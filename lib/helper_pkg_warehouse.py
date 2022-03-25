@@ -358,7 +358,7 @@ class EbuildRepositories:
             "guru": "https://github.com/gentoo/guru",
             "mirrorshq": "https://gitee.com/mirrorshq/gentoo-overlay",
             "bombyx-netutils": "https://gitee.com/bombyx-netutils/gentoo-overlay",
-            "fpemud-os": "https://github.com/fpemud-os/gentoo-overlay",
+            "fpemud-os": "https://gitee.com/fpemud-os/gentoo-overlay",
         }
 
     def getRepositoryList(self):
