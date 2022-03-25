@@ -271,7 +271,7 @@ class FmSysChecker:
 
     def _checkPreMountRootfsLayout(self, layout):
         mRootfs = [m for m in layout.get_mount_entries() if m.mountpoint == "/"][0]
-        with TmpMount(mRootfs.target, options=mRootfs.mnt_opts) as mp:
+        with TmpMount(mRootfs.device, options=mRootfs.opts) as mp:
             obj = strict_fsh.PreMountRootFs(mp.mountpoint,
                                             mounted_boot=(layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI),
                                             mounted_etc=False,
