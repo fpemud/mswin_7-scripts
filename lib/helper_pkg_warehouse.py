@@ -448,8 +448,7 @@ class EbuildRepositories:
 
         if self.__hasPatch(repoName):
             print("Patching...")
-            self.__patchRepoN(repoName)
-            self.__patchRepoS(repoName)
+            self.__patchRepo(repoName)
             print("Done.")
 
         with open(self.getRepoCfgReposFile(repoName), "w") as f:
@@ -468,8 +467,7 @@ class EbuildRepositories:
 
         if self.__hasPatch(repoName):
             print("Patching...")
-            self.__patchRepoN(repoName)
-            self.__patchRepoS(repoName)
+            self.__patchRepo(repoName)
             print("Done.")
 
     def _repoGentooCreate(self, repoDir):
@@ -491,25 +489,19 @@ class EbuildRepositories:
 
     def __hasPatch(self, repoName):
         repoName2 = "repo-%s" % (repoName)
-        for dirName in ["pkgwh-n-patch", "pkgwh-s-patch"]:
+        for dirName in ["pkgwh-n-patch", "pkgwh-patch-remove-xdg-autostart", "pkgwh-s-patch"]:
             modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
             if os.path.exists(modDir):
                 return True
         return False
 
-    def __patchRepoN(self, repoName):
+    def __patchRepo(self, repoName):
         repoName2 = "repo-%s" % (repoName)
-        modDir = os.path.join(FmConst.dataDir, "pkgwh-n-patch", repoName2)
-        if os.path.exists(modDir):
-            jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
-            FmUtil.portagePatchRepository(repoName2, self.getRepoDir(repoName), "N-patch", modDir, jobCount)
-
-    def __patchRepoS(self, repoName):
-        repoName2 = "repo-%s" % (repoName)
-        modDir = os.path.join(FmConst.dataDir, "pkgwh-s-patch", repoName2)
-        if os.path.exists(modDir):
-            jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
-            FmUtil.portagePatchRepository(repoName2, self.getRepoDir(repoName), "S-patch", modDir, jobCount)
+        for dirName in ["pkgwh-n-patch", "pkgwh-patch-remove-xdg-autostart", "pkgwh-s-patch"]:
+            modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
+            if os.path.exists(modDir):
+                jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
+                FmUtil.portagePatchRepository(repoName2, self.getRepoDir(repoName), dirName, modDir, jobCount)
 
 
 class RepositoryCheckError(Exception):
