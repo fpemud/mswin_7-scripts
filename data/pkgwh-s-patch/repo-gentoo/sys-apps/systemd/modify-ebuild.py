@@ -105,6 +105,9 @@ find "${D}" -name "*kexec*" | xargs rm -rf
 find "${D}" -name "*ask-password*" | xargs rm -rf
 find "${D}" -name "*reply-password*" | xargs rm -rf
 
+# don't use any timer functionality, only few entries in /usr/lib/tmpfiles.d has age and they all seems deprecated
+find "${D}" -name "*systemd-tmpfiles-clean*" | xargs rm -rf
+
 # no target by default
 find "${D}" -name "/etc/systemd/system/multi-user.target.wants" | xargs rm -rf
 
