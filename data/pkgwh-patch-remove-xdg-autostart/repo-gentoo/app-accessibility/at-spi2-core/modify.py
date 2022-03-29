@@ -18,7 +18,7 @@ try:
         pos += 1
 
         # do insert
-        buf = buf[:pos] + 'INSTALL_MASK="${INSTALL_MASK} /etc\n' + buf[pos:]
+        buf = buf[:pos] + 'INSTALL_MASK="${INSTALL_MASK} /etc"\n' + buf[pos:]
         with open(fn, "w") as f:
             f.write(buf)
 except ValueError:
