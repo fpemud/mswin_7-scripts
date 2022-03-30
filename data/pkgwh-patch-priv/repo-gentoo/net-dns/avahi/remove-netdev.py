@@ -9,14 +9,14 @@ try:
         buf = pathlib.Path(fn).read_text()
 
         # remove dep
-        buf = buf.replace("acct-group/netdev", "")
+        buf = buf.replace("acct-group/netdev\n", "")
 
         # insert
         pos = buf.find("--enable-gobject\n")
         if pos == -1:
             raise ValueError()
         pos += len("--enable-gobject\n")
-        buf = buf[:pos] + "--with-avahi-priv-access-group=wheel\n" + buf[pos:]
+        buf = buf[:pos] + "\t\t--with-avahi-priv-access-group=wheel\n" + buf[pos:]
 
         # do write
         with open(fn, "w") as f:
