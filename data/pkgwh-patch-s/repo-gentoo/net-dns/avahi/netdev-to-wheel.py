@@ -15,7 +15,7 @@ try:
         pos = buf.find("--enable-gobject\n")
         if pos == -1:
             raise ValueError()
-        pos += 1
+        pos += len("--enable-gobject\n")
         buf = buf[:pos] + "--with-avahi-priv-access-group=wheel\n" + buf[pos:]
 
         # do write
