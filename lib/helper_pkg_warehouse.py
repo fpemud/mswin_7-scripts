@@ -489,7 +489,7 @@ class EbuildRepositories:
 
     def __hasPatch(self, repoName):
         repoName2 = "repo-%s" % (repoName)
-        for dirName in ["pkgwh-patch-n", "pkgwh-patch-remove-xdg-autostart", "pkgwh-patch-s"]:
+        for dirName in ["pkgwh-patch-n", "pkgwh-patch-extra-files", "pkgwh-patch-remove-xdg-autostart", "pkgwh-patch-s"]:
             modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
             if os.path.exists(modDir):
                 return True
@@ -497,7 +497,7 @@ class EbuildRepositories:
 
     def __patchRepo(self, repoName):
         repoName2 = "repo-%s" % (repoName)
-        for dirName in ["pkgwh-patch-n", "pkgwh-patch-remove-xdg-autostart", "pkgwh-patch-s"]:
+        for dirName in ["pkgwh-patch-n", "pkgwh-patch-extra-files", "pkgwh-patch-remove-xdg-autostart", "pkgwh-patch-s"]:
             modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
             if os.path.exists(modDir):
                 jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
