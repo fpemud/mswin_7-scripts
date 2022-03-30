@@ -10,7 +10,7 @@ try:
     buf2 = """
 ## patched by s ####
 rm -rf ${D}/usr/lib/systemd/network
-[ -z "$(ls -A ${D}/etc)" ] && rmdir ${D}/etc
+rm -rf ${D}/etc
 ## end ####"""
     buf2 = buf2.replace("\n", "\n\t")
     buf2 += "\n"
