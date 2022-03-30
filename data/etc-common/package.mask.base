@@ -84,3 +84,6 @@ sys-fs/lvm2
 
 # we manage kernel ourself
 sys-kernel/installkernel-*
+
+# we should install non-software groups as few as possible
+acct-group/netdev
