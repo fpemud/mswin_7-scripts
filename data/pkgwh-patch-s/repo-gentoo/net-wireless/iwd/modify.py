@@ -8,13 +8,9 @@ import pathlib
 try:
     # what to insert (with blank line in the beginning and the end)
     buf2 = """
-## patched by fpemud-refsystem ####
-mkdir -p "${D}/usr/lib/tmpfiles.d"
-echo "d /var/lib/iwd 700" >> "${D}/usr/lib/tmpfiles.d/iwd.conf"
-
-rm -rf ${D}/var/lib/iwd
-[ -z "$(ls -A ${D}/var/lib)" ] && rmdir ${D}/var/lib
-[ -z "$(ls -A ${D}/var)" ] && rmdir ${D}/var
+## patched by s ####
+rm -rf ${D}/usr/lib/systemd/network
+[ -z "$(ls -A ${D}/etc)" ] && rmdir ${D}/etc
 ## end ####"""
     buf2 = buf2.replace("\n", "\n\t")
     buf2 += "\n"
@@ -35,13 +31,8 @@ rm -rf ${D}/var/lib/iwd
             raise ValueError()
         pos += 1
 
-        # do insert
+        # do write
         buf = buf[:pos] + buf2 + buf[pos:]
-        with open(fn, "w") as f:
-            f.write(buf)
-
-
-        # do insert
         with open(fn, "w") as f:
             f.write(buf)
 except ValueError:
