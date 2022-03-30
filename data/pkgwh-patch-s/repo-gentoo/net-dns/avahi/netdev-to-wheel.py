@@ -15,13 +15,10 @@ try:
         pos = buf.find("--enable-gobject\n")
         if pos == -1:
             raise ValueError()
-        pos = buf.find("\n}\n", pos)
-        if pos == -1:
-            raise ValueError()
         pos += 1
-
-        # do insert
         buf = buf[:pos] + "--with-avahi-priv-access-group=wheel\n" + buf[pos:]
+
+        # do write
         with open(fn, "w") as f:
             f.write(buf)
 except ValueError:
