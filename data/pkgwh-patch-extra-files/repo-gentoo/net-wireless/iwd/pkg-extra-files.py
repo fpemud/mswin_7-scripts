@@ -7,6 +7,7 @@ for fn in glob.glob("*.ebuild"):
     with open(fn, "a") as f:
         f.write("""
 pkg_extra_files() {
+        echo "/etc/iwd/main.conf"
         echo "/var/lib/iwd/***"
 }
 """)
