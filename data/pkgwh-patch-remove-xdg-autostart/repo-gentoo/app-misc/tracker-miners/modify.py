@@ -7,18 +7,12 @@ import pathlib
 try:
     for fn in glob.glob("*.ebuild"):
         buf = pathlib.Path(fn).read_text()
-
-        # insert after EAPI
-        pos = buf.find("EAPI=")
-        if pos == -1:
-            raise ValueError()
-        pos = buf.find("\n", pos)
-        if pos == -1:
-            raise ValueError()
-        pos += 1
+        buf += "\n"
+        buf += "multilib_src_install_all() {\n"
+        buf += "        rm -rf ${D}/etc\n"
+        buf += "}\n"
 
         # do insert
-        buf = buf[:pos] + 'INSTALL_MASK="${INSTALL_MASK} /etc"\n' + buf[pos:]
         with open(fn, "w") as f:
             f.write(buf)
 except ValueError:
