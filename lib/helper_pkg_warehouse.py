@@ -19,6 +19,7 @@ import robust_layer.simple_subversion
 import robust_layer.rsync
 import robust_layer.simple_fops
 from fm_util import FmUtil
+from fm_util import TempChdir
 from fm_param import FmConst
 
 
@@ -489,7 +490,7 @@ class EbuildRepositories:
 
     def __hasPatch(self, repoName):
         repoName2 = "repo-%s" % (repoName)
-        with TmpChdir(FmConst.dataDir):
+        with TempChdir(FmConst.dataDir):
             dirNameList = glob.glob("pkgwh-patch-*")
         for dirName in dirNameList:
             modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
@@ -499,7 +500,7 @@ class EbuildRepositories:
 
     def __patchRepo(self, repoName):
         repoName2 = "repo-%s" % (repoName)
-        with TmpChdir(FmConst.dataDir):
+        with TempChdir(FmConst.dataDir):
             dirNameList = glob.glob("pkgwh-patch-*")
         for dirName in dirNameList:
             modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
@@ -1360,6 +1361,8 @@ class CloudOverlayDb:
                     if tUrl.startswith("git://github.com/"):        # FIXME: github does not support git:// anymore
                         tUrl = tUrl.replace("git://", "https://")
                     if tVcsType == vcsType and tUrl.startswith(urlPrefix + "://"):
+                        if overlayName == "deepin":
+                            print(overlayName, tVcsType, tUrl)
                         ret[overlayName] = (tVcsType, tUrl)
                         break
                 if overlayName in ret:
