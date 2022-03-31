@@ -38,7 +38,7 @@ if item == "sync-overlay":
 if item == "add-trusted-overlay":
     overlayName = sys.argv[3]
     overlayVcsType = sys.argv[4]
-    overlayUrl = sys.argv[4]
+    overlayUrl = sys.argv[5]
     EbuildOverlays().addTrustedOverlay(overlayName, overlayVcsType, overlayUrl)
     sys.exit(0)
 
