@@ -1365,8 +1365,6 @@ class CloudOverlayDb:
                     if tUrl.startswith("git://github.com/"):        # FIXME: github does not support git:// anymore
                         tUrl = tUrl.replace("git://", "https://")
                     if tVcsType == vcsType and tUrl.startswith(urlPrefix + "://"):
-                        if overlayName == "deepin":
-                            print(overlayName, tVcsType, tUrl)
                         ret[overlayName] = (tVcsType, tUrl)
                         break
                 if overlayName in ret:
