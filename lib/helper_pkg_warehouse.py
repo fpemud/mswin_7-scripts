@@ -910,10 +910,12 @@ class EbuildOverlays:
         else:
             assert False
 
-        if self.__overlayHasPatch(overlayName, ["pkgwh-n-patch", "pkgwh-s-patch"]):
+        with TempChdir(FmConst.dataDir):
+            dirNameList = glob.glob("pkgwh-patch-*")
+        if self.__overlayHasPatch(overlayName, dirNameList):
             print("Patching...")
-            self.__overlaySourceDirPatch(overlayName, overlayFilesDir, "N-patch", "pkgwh-n-patch")
-            self.__overlaySourceDirPatch(overlayName, overlayFilesDir, "S-patch", "pkgwh-s-patch")
+            for dirName in dirNameList:
+                self.__overlaySourceDirPatch(overlayName, overlayFilesDir, dirName)
             print("Done.")
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
@@ -930,10 +932,12 @@ class EbuildOverlays:
         else:
             assert False
 
-        if self.__overlayHasPatch(overlayName, ["pkgwh-n-patch", "pkgwh-s-patch"]):
+        with TempChdir(FmConst.dataDir):
+            dirNameList = glob.glob("pkgwh-patch-*")
+        if self.__overlayHasPatch(overlayName, dirNameList):
             print("Patching...")
-            self.__overlaySourceDirPatch(overlayName, overlayFilesDir, "N-patch", "pkgwh-n-patch")
-            self.__overlaySourceDirPatch(overlayName, overlayFilesDir, "S-patch", "pkgwh-s-patch")
+            for dirName in dirNameList:
+                self.__overlaySourceDirPatch(overlayName, overlayFilesDir, dirName)
             print("Done.")
 
     def _removeDuplicatePackage(self, overlayFilesDir):
@@ -1123,12 +1127,12 @@ class EbuildOverlays:
                 return True
         return False
 
-    def __overlaySourceDirPatch(self, overlayName, overlaySourceDir, typeName, dirName):
+    def __overlaySourceDirPatch(self, overlayName, overlaySourceDir, dirName):
         overlayName2 = "overlay-%s" % (overlayName)
         modDir = os.path.join(FmConst.dataDir, dirName, overlayName2)
         if os.path.exists(modDir):
             jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
-            FmUtil.portagePatchRepository(overlayName2, overlaySourceDir, typeName, modDir, jobCount)
+            FmUtil.portagePatchRepository(overlayName2, overlaySourceDir, dirName, modDir, jobCount)
 
     def __overlayDirUglyTrick(self, overlayName, overlayDir):
         # common trick

@@ -1679,7 +1679,7 @@ class FmUtil:
             if not os.path.isfile(fullfn):
                 continue
             if not os.path.exists(dstDir):
-                print("%s script \"%s\" for \"%s\" is outdated." % (patchTypeName, fullfn[len(patchDir) + 1:], repoName))
+                print("WARNING: %s script \"%s\" for \"%s\" is outdated." % (patchTypeName, fullfn[len(patchDir) + 1:], repoName))
                 continue
             out = None
             with TempChdir(dstDir):
