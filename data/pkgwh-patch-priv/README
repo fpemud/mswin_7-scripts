@@ -17,6 +17,7 @@ system services (or after pkgwh-patch) that fully complies with the above model:
 
 
 system services that not fully complies with the above model:
+  systemd[-policykit]:
   bluez:                      it seems other-user can change setting
   modemmanager[-policykit]:   it seems other-user can change setting
   networkmanager[-policykit]:
