@@ -8,7 +8,8 @@ try:
     for fn in glob.glob("*.ebuild"):
         buf = pathlib.Path(fn).read_text()
         buf += "\n"
-        buf += "multilib_src_install_all() {\n"
+        buf += "src_install() {\n"
+        buf += "        meson_src_install\n"
         buf += "        rm -rf ${D}/etc\n"
         buf += "}\n"
 
