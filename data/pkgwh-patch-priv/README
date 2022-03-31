@@ -17,8 +17,8 @@ system service (or after pkgwh-patch) that fully complies with the above model:
 
 
 system service that not fully complies with the above model:
-  bluez:                      it seems other-users can change setting
-  modemmanager[-policykit]:   it seems other-users can change setting
+  bluez:                      it seems other-user can change setting
+  modemmanager[-policykit]:   it seems other-user can change setting
   networkmanager[-policykit]:
   geoclue:
   cupsd:
