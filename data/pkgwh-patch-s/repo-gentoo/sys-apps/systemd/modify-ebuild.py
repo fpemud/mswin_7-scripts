@@ -89,6 +89,11 @@ find "${D}" -name "*timesync*" | xargs rm -rf
 find "${D}" -name "*ntp*" | xargs rm -rf
 find "${D}" -path "/lib/systemd/ntp-units.d*" | xargs rm -rf
 
+# don't use systemd-oomd
+find "${D}" -name "*oomd*" | xargs rm -rf
+find "${D}" -name "*oomctl*" | xargs rm -rf
+find "${D}" -name "*oom1*" | xargs rm -rf
+
 # systemd-firstboot should only be executed manually
 find "${D}" -name "*systemd-firstboot.service*" | xargs rm -rf
 
