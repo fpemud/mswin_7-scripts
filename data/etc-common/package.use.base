@@ -190,6 +190,8 @@ net-im/zoom                                                                     
 # for /usr merge
 */*                                                                                                        -split-usr
 
+# use simpler priviledge model
+net-misc/modemmanager                           -policykit
 
 
 

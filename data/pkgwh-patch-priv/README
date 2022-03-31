@@ -1,7 +1,7 @@
 system priviledge model:
 1. root can do everything, root should be able to have dbus session bus and GUI
 2. users in wheel group can change all settings
-3. other user can't change any setting, but can read all system information
+3. other-user can't change any setting, but can read all system information
 4. isolation between users should be as strong as possible
 
 under the above model, only safe program should be run.
@@ -9,3 +9,16 @@ unsafe programs should be run in flatpak sandbox, using xdg-portal to access oth
 
 use as few users/groups as possible
 remove hardware groups such as netdev
+
+
+system service (or after pkgwh-patch) that fully complies with the above model:
+  iwd
+  avahi
+
+
+system service that not fully complies with the above model:
+  bluez:                      it seems other-users can change setting
+  modemmanager[-policykit]:   it seems other-users can change setting
+  networkmanager[-policykit]:
+  geoclue:
+  cupsd:
