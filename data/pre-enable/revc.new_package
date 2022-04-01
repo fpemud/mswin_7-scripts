@@ -1,4 +1,3 @@
 [main]
-name = tatsh
-url = https://github.com/Tatsh/tatsh-overlay
+name = tatsh-overlay
 package = games-action/revc
