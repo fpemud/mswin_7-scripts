@@ -649,3 +649,12 @@ class StructUtil:
             buf += buf2
         return struct.unpack(fmt, buf)
 
+
+
+        # write to /etc/portage/mirrors
+        if len(localPortageMirrorDict) > 0:
+            with open(FmConst.portageMirrorsFile, "w") as f:
+                for name, mlist in localPortageMirrorDict.items():
+                    f.write(name + "\t" + " ".join(mlist) + "\n")
+        else:
+            robust_layer.simple_fops.rm(FmConst.portageMirrorsFile)

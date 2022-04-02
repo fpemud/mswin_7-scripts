@@ -236,24 +236,6 @@ class FmUtil:
         return FmUtil._getMachineInfoCache.get(key, None)
 
     @staticmethod
-    def pmdbGetMirrors(name, typeName, countryCode, protocolList, count=None):
-        buf = FmUtil.githubGetFileContent("mirrorshq", "public-mirror-db", os.path.join(name, typeName + ".json"))
-        jsonList = json.loads(buf)
-
-        # filter by protocolList
-        jsonList = [x for x in jsonList if x["protocol"] in protocolList]
-
-        # filter by countryCode
-        jsonList = [x for x in jsonList if x["country-code"] == countryCode]
-
-        # filter by count
-        if count is not None:
-            jsonList = jsonList[0:min(len(jsonList), count)]
-
-        # return value
-        return [x["url"] for x in jsonList]
-
-    @staticmethod
     def githubGetFileContent(user, repo, filepath):
         with TempCreateFile() as tmpFile:
             url = "https://github.com/%s/%s/trunk/%s" % (user, repo, filepath)
