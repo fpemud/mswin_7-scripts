@@ -476,7 +476,7 @@ class EbuildRepositories:
         self._repoGentooSync(repoDir)
 
     def _repoGentooSync(self, repoDir):
-        mr = FmUtil.portageGetGentooPortageRsyncMirror(FmConst.portageCfgMakeConf, FmConst.defaultRsyncMirror)
+        mr = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS").split()[0]
         robust_layer.rsync.exec("-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir)   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
     def __generateReposConfContent(self, repoName):

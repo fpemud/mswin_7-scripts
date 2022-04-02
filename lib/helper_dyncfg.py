@@ -3,10 +3,7 @@
 
 import re
 import mrget
-import requests
-import robust_layer.simple_fops
 from fm_util import FmUtil
-from fm_util import AvahiServiceBrowser
 from fm_util import CcacheLocalService
 from fm_param import FmConst
 

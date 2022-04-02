@@ -12,10 +12,6 @@ class FmConst:
     libexecDir = os.path.join("/usr/libexec", programName)
     dataDir = os.path.join("/usr/share", programName)
 
-    defaultGentooMirror = "http://distfiles.gentoo.org"
-    defaultRsyncMirror = "rsync://rsync.gentoo.org/gentoo-portage"
-    defaultKernelMirror = "https://www.kernel.org/pub/linux/kernel"
-
     portageCfgDir = "/etc/portage"
     portageDataDir = "/var/lib/portage"
     portageCacheDir = "/var/cache/portage"

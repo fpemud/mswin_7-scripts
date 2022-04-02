@@ -8,7 +8,6 @@ import bz2
 import pwd
 import grp
 import spwd
-import json
 import glob
 import stat
 import time
@@ -1477,24 +1476,6 @@ class FmUtil:
             item = (pkgName, sorted(list(useMap[pkgName])))
             useFlagList.append(item)
         return FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
-
-    @staticmethod
-    def portageGetGentooHttpMirror(makeConf, defaultMirror, filesWanted):
-        for mr in FmUtil.getMakeConfVar(makeConf, "GENTOO_MIRRORS").split():
-            good = True
-            for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/%s" % (mr, fn)):
-                    good = False
-                    break
-            if good:
-                return mr
-        return defaultMirror
-
-    @staticmethod
-    def portageGetGentooPortageRsyncMirror(makeConf, defaultMirror):
-        for mr in FmUtil.getMakeConfVar(makeConf, "RSYNC_MIRRORS").split():
-            return mr
-        return defaultMirror
 
     @staticmethod
     def portageGetLinuxKernelMirror(makeConf, defaultMirror, kernelVersion, filesWanted):

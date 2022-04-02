@@ -560,27 +560,6 @@ class FmSysChecker:
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
 
-            # check/fix GENTOO_DEFAULT_MIRROR variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "GENTOO_DEFAULT_MIRROR") != FmConst.defaultGentooMirror:
-                if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "GENTOO_DEFAULT_MIRROR", FmConst.defaultGentooMirror)
-                else:
-                    raise FmCheckException("variable GENTOO_DEFAULT_MIRROR in %s does not exist or has invalid value" % (FmConst.portageCfgMakeConf))
-
-            # check/fix RSYNC_DEFAULT_MIRROR variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "RSYNC_DEFAULT_MIRROR") != FmConst.defaultRsyncMirror:
-                if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "RSYNC_DEFAULT_MIRROR", FmConst.defaultRsyncMirror)
-                else:
-                    raise FmCheckException("variable RSYNC_DEFAULT_MIRROR in %s does not exist or has invalid value" % (FmConst.portageCfgMakeConf))
-
-            # check/fix KERNEL_DEFAULT_MIRROR variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "KERNEL_DEFAULT_MIRROR") != FmConst.defaultKernelMirror:
-                if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "KERNEL_DEFAULT_MIRROR", FmConst.defaultKernelMirror)
-                else:
-                    raise FmCheckException("variable KERNEL_DEFAULT_MIRROR in %s does not exist or has invalid value" % (FmConst.portageCfgMakeConf))
-
         # check /etc/portage/repos.conf directory
         self.__checkAndFixEtcDir(FmConst.portageCfgReposDir)
 
