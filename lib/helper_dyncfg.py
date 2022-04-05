@@ -11,10 +11,6 @@ from fm_param import FmConst
 class DynCfgModifier:
 
     def updateMirrors(self):
-        mrget.Cache().update("gentoo")
-        mrget.Cache().update("gentoo-portage")
-        mrget.Cache().update("kernel")
-
         gentooMirrors = mrget.target_urls("mirror://gentoo", lambda x: x["protocol"] in ["http", "https", "ftp"], 3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", lambda x: x["protocol"] == "rsync", 3)
         kernelMirrors = mrget.target_urls("mirror://kernel", lambda x: x["protocol"] in ["http", "https", "ftp"], 3)
