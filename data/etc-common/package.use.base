@@ -110,6 +110,7 @@ dev-ruby/bundler                                                                
 sys-process/procps                                                                                         -systemd
 net-misc/networkmanager                                                                                    -systemd
 net-wireless/iwd                                                                                           -systemd         # don't use systemd-resolve
+sys-auth/pambase                                                                                           systemd          # for systemd-logind
 net-wireless/bluez                                                                                         systemd          # for bluez this flag installs service files, strange?
 virtual/libudev                                                                                            systemd          # so that we can use systemd-udev
 
