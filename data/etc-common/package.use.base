@@ -111,6 +111,7 @@ sys-process/procps                                                              
 net-misc/networkmanager                                                                                    -systemd
 net-wireless/iwd                                                                                           -systemd         # don't use systemd-resolve
 net-wireless/bluez                                                                                         systemd          # for bluez this flag installs service files, strange?
+virtual/libudev                                                                                            systemd          # so that we can use systemd-udev
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
