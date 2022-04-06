@@ -228,3 +228,5 @@ sys-auth/pambase                                                    -passwdqc
 # 
 x11-base/xorg-server                        -elogind                        # why it enables by default?
 x11-base/xorg-server						-suid -systemd -udev -xorg
+
+ys-apps/accountsservice                 systemd                             # it requires this, faint
