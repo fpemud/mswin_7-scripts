@@ -46,7 +46,8 @@ from helper_pkg_merger import PkgMerger
 # *. no virtual-printer is allowed. virtual-printer is a mis-use of print framework, they should be implemented as other form
 # *. no abstract unix domain socket should exist (https://utcc.utoronto.ca/~cks/space/blog/linux/SocketAbstractNamespace?showcomments, comment's from Lennart)
 # *. no direcotry is mounted more than once
-# *. check geolocation and timezone matchness, auto-fix can update timezone. (we don't auto update timezone, since it could be dangerous to change datetime abrubtly)
+# *. check geolocation and timezone matchness. no auto-fix, timezone shuold be auto-updated.
+# *. check no realtime process or at least only kernel threads can be realtime.
 #
 # exception rules:
 # 1. use "printError" than "raise exception" if possible
