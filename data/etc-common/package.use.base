@@ -10,7 +10,6 @@
 */*                                                        libsecret gnome-keyring
 */*                                                        nsplugin
 */*                                                        policykit
-#*/*                                                        systemd
 */*                                                        xattr
 */*                                                        ipv6
 */*                                                        INPUT_DEVICES: -* libinput
