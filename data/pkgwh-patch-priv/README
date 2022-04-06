@@ -21,6 +21,7 @@ system services that not fully complies with the above model:
   bluez:                      it seems other-user can change setting
   modemmanager[-policykit]:   it seems other-user can change setting
   networkmanager[-policykit]:
+  pcsc-lite[-policykit]:      it seems other-user and wheel have same priviledge
   geoclue:
   cupsd:
 
