@@ -12,7 +12,6 @@
 */*                                                        policykit
 */*                                                        systemd
 */*                                                        xattr
-*/*                                                        realtime
 */*                                                        ipv6
 */*                                                        INPUT_DEVICES: -* libinput
 

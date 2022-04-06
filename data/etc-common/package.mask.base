@@ -91,3 +91,6 @@ acct-group/netdev
 # zoninfo in python standard library deprecates these since python 3.9
 # dev-python/pytz
 dev-python/pytzdata
+
+# I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
+sys-auth/rtkit
