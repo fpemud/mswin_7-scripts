@@ -114,6 +114,7 @@ sys-auth/pambase                                                                
 net-wireless/bluez                                                                                         systemd          # for bluez this flag installs service files, strange?
 virtual/libudev                                                                                            systemd          # so that we can use systemd-udev
 sys-auth/polkit                                                                                            systemd          # or it will depend on elogind
+sys-auth/seatd                                                                                             systemd          # so that libseat can communicate with systemd
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
