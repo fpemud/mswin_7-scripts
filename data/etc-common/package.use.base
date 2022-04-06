@@ -9,7 +9,6 @@
 */*                                                        ios
 */*                                                        libsecret gnome-keyring
 */*                                                        nsplugin
-*/*                                                        policykit
 */*                                                        xattr
 */*                                                        ipv6
 */*                                                        INPUT_DEVICES: -* libinput
