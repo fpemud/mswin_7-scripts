@@ -10,7 +10,7 @@
 */*                                                        libsecret gnome-keyring
 */*                                                        nsplugin
 */*                                                        policykit
-*/*                                                        systemd
+#*/*                                                        systemd
 */*                                                        xattr
 */*                                                        ipv6
 */*                                                        INPUT_DEVICES: -* libinput
@@ -111,6 +111,8 @@ dev-ruby/bundler                                                                
 # we use systemd only as an init system
 sys-process/procps                                                                                         -systemd
 net-misc/networkmanager                                                                                    -systemd
+net-wireless/iwd                                                                                           -systemd         # don't use systemd-resolve
+net-wireless/bluez                                                                                         systemd          # for bluez this flag installs service files, strange?
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
@@ -197,7 +199,6 @@ net-misc/modemmanager                           -policykit
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
-net-wireless/iwd                                                    -systemd                            # don't use systemd-resolve
 net-wireless/iwd                                                    -crda
 sys-apps/systemd                                                    -gcrypt -resolvconf
 app-emulation/qemu                                                  usb
