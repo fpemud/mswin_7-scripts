@@ -94,3 +94,5 @@ dev-python/pytzdata
 
 # I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
 sys-auth/rtkit
+acct-user/rtkit
+acct-group/rtkit
