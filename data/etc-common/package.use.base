@@ -116,7 +116,7 @@ sys-apps/util-linux                                                             
 sys-libs/glibc                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
 media-video/wireplumber                                                                                    systemd          # to enable standalone usage
 media-video/pipewire                                                                                       systemd          # so that it uses systemd service instead of xdg autostart
-
+sys-apps/accountsservice                                                                                   systemd          # it requires this, faint
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
@@ -172,7 +172,7 @@ sys-apps/systemd                                                                
 sys-apps/systemd                                                                                           vanilla
 
 # monitoring daemon is not needed
-sys-apps/smartmontools                                                                                     -caps -daemon -systemd
+sys-apps/smartmontools                                                                                     -caps -daemon
 
 # lightdm-gtk-greeter should not be installed by dependency resolving
 x11-misc/lightdm                                                                                           -gtk
@@ -194,6 +194,9 @@ net-im/zoom                                                                     
 
 # for /usr merge
 */*                                                                                                        -split-usr
+
+# don't use rtkit
+app-emulation/wine-vanilla                                                                                 -realtime
 
 # use simpler priviledge model
 net-misc/modemmanager                           -policykit
@@ -233,4 +236,4 @@ sys-auth/pambase                                                    -passwdqc
 x11-base/xorg-server                        -elogind                        # why it enables by default?
 x11-base/xorg-server						-suid -systemd -udev -xorg
 
-sys-apps/accountsservice                 systemd                             # it requires this, faint
+
