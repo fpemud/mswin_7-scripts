@@ -106,24 +106,21 @@ net-dns/dnsmasq                                                                 
 virtual/wine                                                                                              abi_x86_32
 
 # package which is badly written so that its doc flag is critical
-dev-ruby/bundler                                                                                           doc     # so as to install man pages
+dev-ruby/bundler                                                                                          doc     # so as to install man pages
 
 # we use systemd only as an init system
-sys-auth/pambase                                                                                           systemd          # for systemd-logind
-net-wireless/bluez                                                                                         systemd          # for bluez this flag installs service files, strange?
-virtual/libudev                                                                                            systemd          # so that we can use systemd-udev
-sys-auth/polkit                                                                                            systemd          # or it will depend on elogind
-sys-auth/seatd                                                                                             systemd          # so that libseat can communicate with systemd
-sys-apps/dbus                                                                                              systemd          # I'm not sure, but I think it'd better to enable it
-sys-apps/util-linux                                                                                        systemd          # I'm not sure, but I think it'd better to enable it
-sys-libs/glibc                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
-media-video/wireplumber                                                                                    systemd          # to enable standalone usage
-media-video/pipewire                                                                                       systemd          # so that it uses systemd service instead of xdg autostart
-sys-apps/accountsservice                                                                                   systemd          # it requires this, faint
-
-# we prefer gles, but some packages still needs opengl
-
-
+*/*                                                                                                       -systemd
+sys-auth/pambase                                                                                          systemd          # for systemd-logind
+net-wireless/bluez                                                                                        systemd          # for bluez this flag installs service files, strange?
+virtual/libudev                                                                                           systemd          # so that we can use systemd-udev
+sys-auth/polkit                                                                                           systemd          # or it will depend on elogind
+sys-auth/seatd                                                                                            systemd          # so that libseat can communicate with systemd
+sys-apps/dbus                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
+sys-apps/util-linux                                                                                       systemd          # I'm not sure, but I think it'd better to enable it
+sys-libs/glibc                                                                                            systemd          # I'm not sure, but I think it'd better to enable it
+media-video/wireplumber                                                                                   systemd          # to enable standalone usage
+media-video/pipewire                                                                                      systemd          # so that it uses systemd service instead of xdg autostart
+sys-apps/accountsservice                                                                                  systemd          # it requires this, faint
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
@@ -190,6 +187,11 @@ app-emulation/wine-vanilla                                                      
 app-emulation/wine-staging                                                                                 X
 dev-util/electron                                                                                          X -wayland   # electron wayland support needs ozone which is broken now
 gui-wm/wayfire                                                                                             X            # enable Xwayland
+app-misc/ddcutil                                                                                           X            # drm needs X?
+
+# we prefer gles, but some packages still needs opengl
+app-emulation/qemu                                                                                        opengl
+games-emulation/dosbox-staging                                                                            opengl
 
 # don't use package built-in component
 app-editors/vscode                                                                                         system-electron system-ripgrep
@@ -229,14 +231,11 @@ net-misc/xrdp                                                       fuse
 sys-block/gparted                                                   f2fs fat hfs jfs ntfs reiserfs udf xfs
 media-libs/libcanberra                                              -udev
 www-apps/gogs                                                       -pam
-dev-games/mygui                                                     -opengl         # mygui[ogre] is more common, ogre is an opengl wrapper
 */*                                                                 glamor -xa -xv -xvmc				# xorg related
-#*/*                                                                colord
 net-misc/networkmanager                                             -modemmanager
 dev-lang/php                                                        gd              # it seems many other use flag needs it
 media-gfx/imagemagick                                               -openmp         # bug 547922
 media-video/pipewire                                                extra pipewire-alsa echo-cancel
-app-misc/ddcutil                                                    X               # drm needs X?
 sys-auth/pambase                                                    -passwdqc
 
 
@@ -244,4 +243,5 @@ sys-auth/pambase                                                    -passwdqc
 x11-base/xorg-server                        -elogind                        # why it enables by default?
 x11-base/xorg-server						-suid -systemd -udev -xorg
 
-
+# why colord needs polkit
+#*/*                                                                colord
