@@ -107,14 +107,14 @@ virtual/wine                                                                    
 dev-ruby/bundler                                                                                           doc     # so as to install man pages
 
 # we use systemd only as an init system
-sys-process/procps                                                                                         -systemd
-net-misc/networkmanager                                                                                    -systemd
-net-wireless/iwd                                                                                           -systemd         # don't use systemd-resolve
 sys-auth/pambase                                                                                           systemd          # for systemd-logind
 net-wireless/bluez                                                                                         systemd          # for bluez this flag installs service files, strange?
 virtual/libudev                                                                                            systemd          # so that we can use systemd-udev
 sys-auth/polkit                                                                                            systemd          # or it will depend on elogind
 sys-auth/seatd                                                                                             systemd          # so that libseat can communicate with systemd
+sys-apps/util-linux                                                                                        systemd          # I'm not sure, but I think it'd better to enable it
+sys-libs/glibc                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
+
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
