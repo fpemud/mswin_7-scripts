@@ -1,7 +1,6 @@
 # global function support
 */*                                                        adns
 */*                                                        cjk
-*/*                                                        colord
 */*                                                        dbus
 */*                                                        fontconfig truetype
 */*                                                        gstreamer
@@ -23,7 +22,7 @@
 */*                                                        opencl
 */*                                                        opencv
 */*                                                        drm gbm
-*/*                                                        egl eglfs gles2 gles2-only gles3 opengl zink
+*/*                                                        egl eglfs gles2 gles2-only gles3 zink
 */*                                                        gallium vulkan
 */*                                                        openvg
 */*                                                        vaapi vdpau
@@ -199,7 +198,7 @@ net-im/zoom                                                                     
 app-emulation/wine-vanilla                                                                                 -realtime
 
 # use simpler priviledge model
-#net-misc/modemmanager                                                                                      -policykit
+
 
 
 
@@ -224,6 +223,7 @@ media-libs/libcanberra                                              -udev
 www-apps/gogs                                                       -pam
 dev-games/mygui                                                     -opengl         # mygui[ogre] is more common, ogre is an opengl wrapper
 */*                                                                 glamor -xa -xv -xvmc				# xorg related
+#*/*                                                                colord
 net-misc/networkmanager                                             -modemmanager
 dev-lang/php                                                        gd              # it seems many other use flag needs it
 media-gfx/imagemagick                                               -openmp         # bug 547922
