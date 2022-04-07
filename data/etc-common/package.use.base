@@ -114,6 +114,8 @@ sys-auth/polkit                                                                 
 sys-auth/seatd                                                                                             systemd          # so that libseat can communicate with systemd
 sys-apps/util-linux                                                                                        systemd          # I'm not sure, but I think it'd better to enable it
 sys-libs/glibc                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
+media-video/wireplumber                                                                                    systemd          # to enable standalone usage
+media-video/pipewire                                                                                       systemd          # so that it uses systemd service instead of xdg autostart
 
 
 # use full power of qemu, especially when there's no extra dependencies
