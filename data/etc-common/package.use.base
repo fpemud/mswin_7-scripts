@@ -25,7 +25,7 @@
 */*                                                        egl eglfs gles2 gles2-only gles3 zink
 */*                                                        gallium vulkan
 */*                                                        openvg
-*/*                                                        vaapi vdpau
+*/*                                                        vaapi
 */*                                                        v4l
 */*                                                        readline
 */*                                                        startup-notification
@@ -65,6 +65,9 @@
 
 # disable VLC support
 */*                                                                                                       -vlc
+
+# vdpau is old? who replaces it?
+*/*                                                                                                       -vdpau
 
 # disable DE related flags as much as possible
 */*                                                                                                       -gnome -kde
@@ -116,6 +119,10 @@ sys-libs/glibc                                                                  
 media-video/wireplumber                                                                                    systemd          # to enable standalone usage
 media-video/pipewire                                                                                       systemd          # so that it uses systemd service instead of xdg autostart
 sys-apps/accountsservice                                                                                   systemd          # it requires this, faint
+
+# we prefer gles, but some packages still needs opengl
+
+
 
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
