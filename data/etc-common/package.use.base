@@ -114,6 +114,7 @@ net-wireless/bluez                                                              
 virtual/libudev                                                                                            systemd          # so that we can use systemd-udev
 sys-auth/polkit                                                                                            systemd          # or it will depend on elogind
 sys-auth/seatd                                                                                             systemd          # so that libseat can communicate with systemd
+sys-apps/dbus                                                                                              systemd          # I'm not sure, but I think it'd better to enable it
 sys-apps/util-linux                                                                                        systemd          # I'm not sure, but I think it'd better to enable it
 sys-libs/glibc                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
 media-video/wireplumber                                                                                    systemd          # to enable standalone usage
