@@ -66,9 +66,6 @@
 # disable VLC support
 */*                                                                                                       -vlc
 
-# vdpau is old? (at least it does not support pure wayland) who replaced it?
-*/*                                                                                                       -vdpau
-
 # disable DE related flags as much as possible
 */*                                                                                                       -gnome -kde
 
