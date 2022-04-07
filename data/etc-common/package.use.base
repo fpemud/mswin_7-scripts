@@ -199,7 +199,7 @@ net-im/zoom                                                                     
 app-emulation/wine-vanilla                                                                                 -realtime
 
 # use simpler priviledge model
-net-misc/modemmanager                           -policykit
+#net-misc/modemmanager                                                                                      -policykit
 
 
 
