@@ -36,7 +36,7 @@
 */*                                                        bluray dv dvb dvd mms mpeg theora vcd x264 x265 xvid vpx
 
 # audio format related flags
-*/*                                                        a52 aac airplay alac aptx cdda dts flac lame ldac mad mp3 musepack ogg opus speex vorbis wavpack
+*/*                                                        a52 aac airplay alac aptx cdda dts flac lame ldac mad mp3 musepack ogg opus sndfile speex vorbis wavpack
 
 # image format related flags
 */*                                                        apng exif gif jpeg jpeg2k mng png svg tiff webp wmf
