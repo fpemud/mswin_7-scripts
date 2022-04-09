@@ -50,7 +50,7 @@ if __name__ == "__main__":
     version = findKernelVersion(url, ktype)
 
     kernelFile = "linux-%s.tar.xz" % (version)
-    fullKernelFile = os.path.join("/var/cache/portage/kcache", kernelFile)
+    fullKernelFile = os.path.join("/var/cache/bbki/distfiles", kernelFile)
     if os.path.exists(fullKernelFile):
         shutil.copy(fullKernelFile, kernelFile)
     else:
