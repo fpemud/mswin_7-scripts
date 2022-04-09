@@ -113,6 +113,7 @@ dev-util/d-feet
 dev-util/dex2jar
 dev-util/meld
 dev-util/rocminfo
+dev-util/vulkan-tools
 gnome-base/dconf-editor
 gui-apps/wl-clipboard
 media-gfx/termtosvg
