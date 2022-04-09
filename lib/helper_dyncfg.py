@@ -13,11 +13,9 @@ class DynCfgModifier:
     def updateMirrors(self):
         gentooMirrors = mrget.target_urls("mirror://gentoo", lambda x: x["protocol"] in ["http", "https", "ftp"], 3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", lambda x: x["protocol"] == "rsync", 3)
-        kernelMirrors = mrget.target_urls("mirror://kernel", lambda x: x["protocol"] in ["http", "https", "ftp"], 3)
 
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "GENTOO_MIRRORS", gentooMirrors)
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS", rsyncMirrors)
-        FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "KERNEL_MIRRORS", kernelMirrors)
 
     def updateDownloadCommand(self):
         fetchCmd = "/usr/libexec/robust_layer/wget -q --show-progress -O \\\"\\${DISTDIR}/\\${FILE}\\\" \\\"\\${URI}\\\""

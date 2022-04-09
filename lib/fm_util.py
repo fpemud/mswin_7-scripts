@@ -1478,57 +1478,6 @@ class FmUtil:
         return FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
 
     @staticmethod
-    def portageGetLinuxKernelMirror(makeConf, defaultMirror, kernelVersion, filesWanted):
-        # we support two mirror file structure:
-        # 1. all files placed under /: a simple structure suitable for local mirrors
-        # 2. /{v3.x,v4.x,...}/*:       an overly complicated structure used by official kernel mirrors
-
-        subdir = None
-        for i in range(3, 9):
-            if kernelVersion.startswith(str(i)):
-                subdir = "v%d.x" % (i)
-        assert subdir is not None
-
-        mirrorList = FmUtil.getMakeConfVar(makeConf, "KERNEL_MIRRORS").split()
-
-        # try file structure 1
-        for mr in mirrorList:
-            good = True
-            for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/%s" % (mr, fn)):
-                    good = False
-                    break
-            if good:
-                return (mr, filesWanted)
-
-        # try file structure 2
-        for mr in mirrorList:
-            good = True
-            for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/%s/%s" % (mr, subdir, fn)):
-                    good = False
-                    break
-            if good:
-                return (mr, ["%s/%s" % (subdir, fn) for fn in filesWanted])
-
-        # use default mirror
-        return (defaultMirror, ["%s/%s" % (subdir, fn) for fn in filesWanted])
-
-    @staticmethod
-    def portageGetLinuxFirmwareMirror(makeConf, defaultMirror, filesWanted):
-        ret = defaultMirror
-        for mr in FmUtil.getMakeConfVar(makeConf, "KERNEL_MIRRORS").split():
-            good = True
-            for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/firmware/%s" % (mr, fn)):
-                    good = False
-                    break
-            if good:
-                ret = mr
-                break
-        return (ret, ["firmware/%s" % (fn) for fn in filesWanted])
-
-    @staticmethod
     def portageGetArch():
         return "amd64"
 
