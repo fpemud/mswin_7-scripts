@@ -5,6 +5,7 @@ import os
 import io
 import sys
 import gzip
+import mrget
 import shutil
 import subprocess
 import lxml.html
@@ -37,7 +38,12 @@ def download(url, version, kernelFile):
     assert subdir is not None
 
     urlKernelFile = os.path.join(subdir, kernelFile)
-    subprocess.run(["wget", "%s/pub/linux/kernel/%s" % (url, urlKernelFile)])
+
+    url = "%s/pub/linux/kernel/%s" % (url, urlKernelFile)
+    url = url.replace("https://www.kernel.org/pub/linux/kernel", "mirror://linux-kernel")
+    url = mrget.target_urls(url)[0]
+
+    subprocess.run(["wget", "-c", url])
 
 
 if __name__ == "__main__":
