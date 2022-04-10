@@ -752,6 +752,32 @@ class FmSysChecker:
             self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiKernelAddonDir, "?-base",            # /etc/portage/bbki.kernel_addon/01-base
                                                    commonDir, "bbki.kernel_addon.base")
 
+            # /etc/portage/bbki.kernel_addon/10-cpu
+            fn = os.path.join(self._etcDir, "10-cpu")
+            if not os.path.exists(fn):
+                if self.bAutoFix:
+                    FmUtil.touchFile(fn)
+                else:
+                    raise FmCheckException("\"%s\" does not exist" % (fn))
+            standardBuf = ""
+            if self.param.runMode in ["normal", "setup"]:
+                hwInfo = self.param.machineInfoGetter.hwInfo()
+                if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
+                    standardBuf += "x86-intel\n"
+                elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
+                    standardBuf += "x86-amd\n"
+                else:
+                    assert False
+            else:
+                standardBuf += "x86-intel\n"
+                standardBuf += "x86-amd\n"
+            if pathlib.Path(fn).read_text() != standardBuf:
+                if self.bAutoFix:
+                    with open(fn, "w") as f:
+                        f.write(standardBuf)
+                else:
+                    raise FmCheckException("invalid content in \"%s\"" % (fn))
+
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
