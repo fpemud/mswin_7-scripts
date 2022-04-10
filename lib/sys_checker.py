@@ -763,14 +763,14 @@ class FmSysChecker:
             if self.param.runMode in ["normal", "setup"]:
                 hwInfo = self.param.machineInfoGetter.hwInfo()
                 if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
-                    standardBuf += "x86-intel\n"
+                    standardBuf += "linux-addon/x86-intel\n"
                 elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
-                    standardBuf += "x86-amd\n"
+                    standardBuf += "linux-addon/x86-amd\n"
                 else:
                     assert False
             else:
-                standardBuf += "x86-intel\n"
-                standardBuf += "x86-amd\n"
+                standardBuf += "linux-addon/x86-intel\n"
+                standardBuf += "linux-addon/x86-amd\n"
             if pathlib.Path(fn).read_text() != standardBuf:
                 if self.bAutoFix:
                     with open(fn, "w") as f:
