@@ -1,0 +1,3 @@
+[main]
+name = calculate
+package = sys-libs/libcpuid
