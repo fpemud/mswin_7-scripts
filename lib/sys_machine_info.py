@@ -558,7 +558,9 @@ class _UtilHwDict:
 
                 # amd models
                 if "Ryzen Threadripper 1920X" in m.group(1):
-                    ret["cpu"]["model"] = "1920X"
+                    ret["cpu"]["model"] = "Ryzen Threadripper 1920X"
+                if "Ryzen Threadripper 2990WX" in m.group(1):
+                    ret["cpu"]["model"] = "Ryzen Threadripper 2990WX"
 
         ret["cpu"]["cores"] = multiprocessing.cpu_count()
 
