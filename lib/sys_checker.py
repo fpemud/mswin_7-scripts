@@ -766,6 +766,9 @@ class FmSysChecker:
                     standardBuf += "linux-addon/x86-intel\n"
                 elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
                     standardBuf += "linux-addon/x86-amd\n"
+                    if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
+                        print(hwInfo.hwDict["cpu"]["model"])
+                        standardBuf += "linux-addon/zenpower3\n"
                 else:
                     assert False
             else:
