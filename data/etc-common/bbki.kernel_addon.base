@@ -5,6 +5,6 @@ linux-addon/wireless-regdb
 #linux-addon/amdgpu-unofficial-firmware
 #linux-addon/ipw2100-firmware
 #linux-addon/ipw2200-firmware
-linux-addon/rtl8761b
+linux-addon/rtl8761
 #linux-addon/vhba-module
 linux-addon/virtualbox-modules
