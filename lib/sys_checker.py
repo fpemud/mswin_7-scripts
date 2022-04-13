@@ -48,6 +48,12 @@ from helper_pkg_merger import PkgMerger
 # *. no direcotry is mounted more than once
 # *. check geolocation and timezone matchness. no auto-fix, timezone shuold be auto-updated.
 # *. check no realtime process or at least only kernel threads can be realtime.
+
+# *. noop i/o scheduler should be used when I'm a VM
+# *. bfq should be used for all harddisk (http://phoronix.com/scan.php?page=article&item=linux-420-io&num=3), low_latency should be enabled
+# *. scsi_mod.use_blk_mq=1   what it is?
+# *. 
+
 #
 # exception rules:
 # 1. use "printError" than "raise exception" if possible
