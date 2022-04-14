@@ -19,7 +19,6 @@ class FmSysCleaner:
 
         self.opCleanKernel = os.path.join(FmConst.libexecDir, "op-clean-kernel.py")
         self.opCleanPkgAndUse = os.path.join(FmConst.libexecDir, "op-clean-packages-useflags.py")
-        self.opCleanKcache = os.path.join(FmConst.libexecDir, "op-clean-kcache.py")
 
     def clean(self, bPretend):
         # modify dynamic config
@@ -89,11 +88,6 @@ class FmSysCleaner:
                             self.infoPrinter.printInfo("        - %s to %s..." % (layout.get_esp(), dst))
                             layout.sync_esp(dst)
                     print("")
-
-        # clean kcache
-        self.infoPrinter.printInfo(">> Cleaning %s..." % (FmConst.kcacheDir))
-        self._execAndSyncDownQuietly(buildServer, self.opCleanKcache, "%s %d" % (self.param.runMode, bPretend), directory=FmConst.kcacheDir)
-        print("")
 
         # clean not-used packages and USE flags
         self.infoPrinter.printInfo(">> Cleaning packages...")

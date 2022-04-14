@@ -52,7 +52,6 @@ from helper_pkg_merger import PkgMerger
 # *. noop i/o scheduler should be used when I'm a VM
 # *. bfq should be used for all harddisk (http://phoronix.com/scan.php?page=article&item=linux-420-io&num=3), low_latency should be enabled
 # *. scsi_mod.use_blk_mq=1   what it is?
-# *. 
 
 #
 # exception rules:
@@ -491,13 +490,6 @@ class FmSysChecker:
                 os.makedirs(FmConst.laymanfilesDir, exist_ok=True)
             else:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.laymanfilesDir))
-
-        # check /var/cache/portage/kcache
-        if not os.path.isdir(FmConst.kcacheDir):
-            if self.bAutoFix:
-                os.makedirs(FmConst.kcacheDir, exist_ok=True)
-            else:
-                raise FmCheckException("\"%s\" is not a directory" % (FmConst.kcacheDir))
 
         # check /var/cache/portage/distfiles
         if not os.path.isdir(FmConst.distDir):

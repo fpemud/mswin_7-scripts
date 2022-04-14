@@ -175,6 +175,11 @@ Cluster:
 
 Directory structure:
   fpemud-os maintains directory /var/lib/portage:
+     /var/lib/bbki
+       |-- repo
+             |-- ...
+     /var/cache/bbki
+       |-- ...
      /var/lib/portage
        |-- repo-XXX
        |     |-- ... (symlinks to ebuilds in repofiles directory)
@@ -190,8 +195,6 @@ Directory structure:
        |-- laymanfiles
        |     |-- OVERLAY-NAME
        |           |-- ... (overlay files)
-       |-- kcache
-       |     |-- ...
        |-- distfiles
              |-- ...
 

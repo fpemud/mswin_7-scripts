@@ -36,8 +36,6 @@ class FmConst:
     cloudOverlayDbDir = os.path.join(portageCacheDir, "overlay-db")
     laymanfilesDir = os.path.join(portageCacheDir, "laymanfiles")
     distDir = os.path.join(portageCacheDir, "distfiles")
-    kcacheDir = os.path.join(portageCacheDir, "kcache")
-    archLinuxCacheDir = os.path.join(portageCacheDir, "arch-linux")
     gentooLinuxCacheDir = os.path.join(portageCacheDir, "gentoo-linux")
     mswinCacheDir = os.path.join(portageCacheDir, "ms-win")
 
