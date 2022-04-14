@@ -1,0 +1,3 @@
+[main]
+name = HomeAssistantRepository
+package = dev-python/yeelight
