@@ -12,6 +12,7 @@ try:
         buf = buf.replace("~dev-python/attrs", ">=dev-python/attrs")
         buf = buf.replace("~dev-python/bcrypt", ">=dev-python/bcrypt")
         buf = buf.replace("~dev-python/cryptography", ">=dev-python/cryptography")
+        buf = buf.replace("~dev-python/h11", ">=dev-python/h11")
         buf = re.sub(r"~dev-python/grpcio-[0-9\.]+", "dev-python/grpcio", buf)
 
         # save and generate manifest
