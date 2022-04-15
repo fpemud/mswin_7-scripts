@@ -101,3 +101,9 @@ acct-group/rtkit
 x11-libs/libvdpau
 x11-libs/libva-vdpau-driver
 x11-misc/vdpauinfo
+
+# we prefer the following paradim:
+#   App --> Pipewire --> ALSA
+#              |
+#              +-------> Bluetooth
+media-sound/bluez-alsa
