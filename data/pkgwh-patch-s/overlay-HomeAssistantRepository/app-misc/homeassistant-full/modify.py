@@ -10,6 +10,7 @@ try:
 
         buf = buf.replace("~dev-python/attrs", ">=dev-python/attrs")
         buf = buf.replace("~dev-python/bcrypt", ">=dev-python/bcrypt")
+        buf = buf.replace("~dev-python/cryptography", ">=dev-python/cryptography")
 
         # save and generate manifest
         with open(fn, "w") as f:
