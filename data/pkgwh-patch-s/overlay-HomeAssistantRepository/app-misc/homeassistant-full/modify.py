@@ -15,6 +15,7 @@ try:
         buf = buf.replace("~dev-python/h11", ">=dev-python/h11")
         buf = buf.replace("~dev-python/python-slugify", ">=dev-python/python-slugify")
         buf = buf.replace("~dev-python/pyudev", ">=dev-python/pyudev")
+        buf = buf.replace("~dev-python/regex", ">=dev-python/regex")
         buf = re.sub(r"~dev-python/grpcio-[0-9\.]+", "dev-python/grpcio", buf)
         buf = re.sub(r"<dev-python/python-engineio-.*", "", buf, re.M)
 
