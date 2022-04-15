@@ -1,0 +1,3 @@
+[main]
+name = lanodanOverlay
+package = app-emulation/wine-wayland
