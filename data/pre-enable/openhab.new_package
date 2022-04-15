@@ -1,0 +1,4 @@
+[main]
+name = pyrice
+url = https://github.com/pyrice/pyrice-overlay
+package = app-misc/openhab
