@@ -14,6 +14,7 @@ try:
         buf = buf.replace("~dev-python/cryptography", ">=dev-python/cryptography")
         buf = buf.replace("~dev-python/h11", ">=dev-python/h11")
         buf = re.sub(r"~dev-python/grpcio-[0-9\.]+", "dev-python/grpcio", buf)
+        buf = re.sub(r"<dev-python/python-engineio-.*", "", buf, re.M)
 
         # save and generate manifest
         with open(fn, "w") as f:
