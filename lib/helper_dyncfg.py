@@ -11,9 +11,11 @@ from fm_param import FmConst
 class DynCfgModifier:
 
     def updateMirrors(self):
+        mrget.Cache().update("*")
+
+        # update make.conf
         gentooMirrors = mrget.target_urls("mirror://gentoo", filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"], max_count=3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", filter_key=lambda x: x["protocol"] == "rsync", max_count=3)
-
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "GENTOO_MIRRORS", gentooMirrors)
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS", rsyncMirrors)
 
