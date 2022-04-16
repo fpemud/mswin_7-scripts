@@ -26,7 +26,7 @@ class DynCfgModifier:
         # update /etc/portage/mirrors
         buf = ""
         for name in mrget.Cache().get_all_mirror_names():
-            mlist = mrget.target_urls("mirror://%s" % (name), filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"], max_count=3)
+            mlist = mrget.target_urls("mirror://%s" % (name), filter_key=lambda x: "url" in x and x["protocol"] in ["http", "https", "ftp"], max_count=3)
             if len(mlist) > 0:
                 buf += name + "\t" + " ".join(mlist) + "\n"
         if buf != "":
