@@ -3,6 +3,7 @@
 
 import re
 import mrget
+import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst
@@ -13,11 +14,23 @@ class DynCfgModifier:
     def updateMirrors(self):
         mrget.Cache().update("*")
 
-        # update make.conf
+        # update /etc/portage/make.conf
         gentooMirrors = mrget.target_urls("mirror://gentoo", filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"], max_count=3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", filter_key=lambda x: x["protocol"] == "rsync", max_count=3)
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "GENTOO_MIRRORS", gentooMirrors)
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS", rsyncMirrors)
+
+        # update /etc/portage/mirrors
+        buf = ""
+        for name in set(mrget.Cache().get_all_mirror_names()) - set(FmUtil.portageReadRepoThirdPartyMirrors().keys()):
+            mlist = mrget.target_urls("mirror://%s" % (name), filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"], max_count=3)
+            if len(mlist) > 0:
+                buf += name + "\t" + " ".join(mlist) + "\n"
+        if buf != "":
+            with open(FmConst.portageMirrorsFile, "w") as f:
+                f.write(buf)
+        else:
+            robust_layer.simple_fops.rm(FmConst.portageMirrorsFile)
 
     def updateDownloadCommand(self):
         fetchCmd = "/usr/libexec/robust_layer/wget -q --show-progress -O \\\"\\${DISTDIR}/\\${FILE}\\\" \\\"\\${URI}\\\""

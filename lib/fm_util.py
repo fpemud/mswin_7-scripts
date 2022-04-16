@@ -1478,6 +1478,18 @@ class FmUtil:
         return FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
 
     @staticmethod
+    def portageReadRepoThirdPartyMirrors(repoDir):
+        mirrorDict = dict()
+        for line in pathlib.Path(os.path.join(repoDir, "profiles", "thirdpartymirrors")).read_text().split("\n"):
+            if line != "" and not line.startswith("#"):
+                items = line.strip().split(" ")
+                mirrorDict[items[0]] = []
+                for i in items[1:]:
+                    if i != "":
+                        mirrorDict[items[0]].append(i)
+        return mirrorDict
+
+    @staticmethod
     def portageGetArch():
         return "amd64"
 
