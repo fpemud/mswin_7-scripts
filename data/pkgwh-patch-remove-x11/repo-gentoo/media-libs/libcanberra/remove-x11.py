@@ -9,6 +9,7 @@ try:
     buf2 = """
 ## patched by fpemud-refsystem ####
 rm -rf ${D}/etc/X11
+[ -z "$(ls -A ${D}/etc)" ] && rmdir ${D}/etc
 ## end ####"""
     buf2 = buf2.replace("\n", "\n\t")
     buf2 += "\n"
