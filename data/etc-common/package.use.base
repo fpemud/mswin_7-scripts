@@ -134,6 +134,7 @@ app-emulation/qemu                                                              
 
 # don't use pulseaudio
 */*                                                                                                        -pulseaudio
+media-sound/pulseaudio                                                                                     -daemon
 
 # tcp-wrappers is not a full-fledged firewall, so don't use it
 */*                                                                                                        -tcpd
