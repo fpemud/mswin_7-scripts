@@ -54,8 +54,9 @@ from helper_pkg_merger import PkgMerger
 # *. scsi_mod.use_blk_mq=1   what it is?
 
 # FIXME: 
-# *. for Sony 1000-MX3 headset, only use A2DP + AVCRP profile. don't use HSP/HFP profile.
-# *. don't use it's microphone, use the microphone in camera.
+# *. for Sony 1000-MX3 headset: only use A2DP + AVCRP profile. don't use HSP/HFP profile.
+# *.                            don't use it's microphone, use the microphone in camera.
+# *. enable mSBC codec in pipewire? why not enable by default? it won't auto downgrade to CVSD?
 
 #
 # exception rules:
