@@ -53,6 +53,10 @@ from helper_pkg_merger import PkgMerger
 # *. bfq should be used for all harddisk (http://phoronix.com/scan.php?page=article&item=linux-420-io&num=3), low_latency should be enabled
 # *. scsi_mod.use_blk_mq=1   what it is?
 
+# FIXME: 
+# *. for Sony 1000-MX3 headset, only use A2DP + AVCRP profile. don't use HSP/HFP profile.
+# *. don't use it's microphone, use the microphone in camera.
+
 #
 # exception rules:
 # 1. use "printError" than "raise exception" if possible
