@@ -56,7 +56,12 @@ from helper_pkg_merger import PkgMerger
 # FIXME: 
 # *. for Sony 1000-MX3 headset: only use A2DP + AVCRP profile. don't use HSP/HFP profile.
 # *.                            don't use it's microphone, use the microphone in camera.
-# *. enable mSBC codec in pipewire? why not enable by default? it won't auto downgrade to CVSD?
+# *. enable mSBC, SBC-XQ codec in pipewire? why not enable by default? won't auto downgrade to CVSD?
+# *. enable bluez experimental API?
+# *. check battery level (we don't use upower to display battery level in realtime), or use richman daemon?
+# *. only use bluez "bredr"? "dual" and "le" is not stable?
+# *. disable LE
+
 
 #
 # exception rules:
