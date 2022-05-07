@@ -61,6 +61,7 @@ from helper_pkg_merger import PkgMerger
 # *. check battery level (we don't use upower to display battery level in realtime), or use richman daemon?
 # *. only use bluez "bredr"? "dual" and "le" is not stable?
 # *. disable LE
+# *. enable bluez5.hw-volume [hfp_hfs hsp_hs ad2p_sink hfp_ag, hsp_ag, a2dp_source]?
 
 
 #
