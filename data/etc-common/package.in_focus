@@ -74,6 +74,9 @@ media-fonts/vlgothic
 ## fonts: korean ###################################################
 media-fonts/baekmuk-fonts
 
+## sound fonts #####################################################
+media-sound/fluid-soundfont
+
 ## utility: userspace file systems and utilities ###################
 gnome-base/gvfs
 sys-fs/e2fsprogs
@@ -200,6 +203,7 @@ media-gfx/gimp
 media-gfx/inkscape
 media-gfx/freecad
 media-gfx/librecad
+media-sound/musescore
 
 ## utility: coin endpoints #########################################
 net-p2p/bitcoind
