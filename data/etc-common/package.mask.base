@@ -108,3 +108,6 @@ x11-misc/vdpauinfo
 #              |
 #              +-------> Bluetooth
 media-sound/bluez-alsa
+
+# we don't use X anymore
+x11-base/xorg-server
