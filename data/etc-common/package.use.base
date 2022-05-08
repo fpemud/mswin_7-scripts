@@ -76,12 +76,12 @@
 # use sys-libs/ncurses, why sys-libs/slang?
 */*                                                                                                       -slang
 
-# prefered sound route: 1. pipewire
-#                       2. gstreamer -> pipewire
-#                       3. openal -> pipewire
+# prefered sound route: 1. pipewire -> alsa
+#                       2. gstreamer -> pipewire -> alsa
+#                       3. openal -> pipewire -> alsa
 #                       4. alsa
-app-emulation/wine-vanilla                                                                                alsa            # gstreamer support in wine is not an alsa replacement
-app-emulation/wine-staging                                                                                alsa            # gstreamer support in wine is not an alsa replacement
+app-emulation/wine-vanilla                                                                                alsa            # gstreamer support in wine is not an alsa replacement, doesn't support pipewire
+app-emulation/wine-staging                                                                                alsa            # gstreamer support in wine is not an alsa replacement, doesn't support pipewire
 app-emulation/virtualbox                                                                                  alsa            # does not and should not support gstreamer?
 games-emulation/dosbox-staging                                                                            alsa            # doesn't support gstreamer and pipewire
 media-libs/libmikmod                                                                                      -alsa openal    # use openal, don't use default alsa
