@@ -90,6 +90,7 @@ media-sound/mpg123                                                              
 media-sound/moc                                                                                           alsa            # doesn't support gstreamer and pipewire
 media-sound/musescore                                                                                     alsa            # doesn't support gstreamer and pipewire
 media-sound/timidity++                                                                                    alsa            # doesn't support gstreamer and pipewire
+media-sound/vkeybd                                                                                        alsa            # doesn't support gstreamer and pipewire
 media-video/mpv                                                                                           alsa            # doesn't support gstreamer and pipewire
 net-im/zoom                                                                                               alsa            # doesn't support gstreamer and pipewire
 

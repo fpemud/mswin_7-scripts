@@ -75,6 +75,7 @@ media-fonts/vlgothic
 media-fonts/baekmuk-fonts
 
 ## sound fonts #####################################################
+media-sound/arachno-soundfont
 media-sound/fluid-soundfont
 
 ## utility: userspace file systems and utilities ###################
