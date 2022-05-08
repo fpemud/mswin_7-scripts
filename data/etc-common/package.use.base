@@ -86,8 +86,10 @@ media-libs/libsdl                                                               
 media-libs/libsdl2                                                                                        pipewire        # doesn't support gstreamer
 media-libs/mediastreamer2                                                                                 alsa            # doesn't support gstreamer and pipewire
 media-sound/mpg123                                                                                        alsa            # doesn't support gstreamer and pipewire
+media-sound/timidity++                                                                                    alsa            # doesn't support gstreamer and pipewire
 media-video/mpv                                                                                           alsa            # doesn't support gstreamer and pipewire
 net-im/zoom                                                                                               alsa            # doesn't support gstreamer and pipewire
+
 
 # use dev-python/python-magic instead
 sys-apps/file                                                                                             -python
