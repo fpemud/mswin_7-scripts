@@ -88,6 +88,7 @@ media-libs/mediastreamer2                                                       
 media-sound/lmms                                                                                          alsa            # doesn't support gstreamer and pipewire
 media-sound/mpg123                                                                                        alsa            # doesn't support gstreamer and pipewire
 media-sound/moc                                                                                           alsa            # doesn't support gstreamer and pipewire
+media-sound/musescore                                                                                     alsa            # doesn't support gstreamer and pipewire
 media-sound/timidity++                                                                                    alsa            # doesn't support gstreamer and pipewire
 media-video/mpv                                                                                           alsa            # doesn't support gstreamer and pipewire
 net-im/zoom                                                                                               alsa            # doesn't support gstreamer and pipewire
