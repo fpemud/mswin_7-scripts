@@ -248,6 +248,7 @@ dev-lang/php                                                        gd          
 media-gfx/imagemagick                                               -openmp         # bug 547922
 media-video/pipewire                                                extra pipewire-alsa echo-cancel
 sys-auth/pambase                                                    -passwdqc
+media-video/mpv                                                     archive
 
 
 # 
