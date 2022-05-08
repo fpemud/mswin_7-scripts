@@ -84,6 +84,7 @@ app-emulation/wine-vanilla                                                      
 app-emulation/wine-staging                                                                                alsa            # gstreamer support in wine is not an alsa replacement
 app-emulation/virtualbox                                                                                  alsa            # does not and should not support gstreamer?
 games-emulation/dosbox-staging                                                                            alsa            # doesn't support gstreamer and pipewire
+media-libs/libmikmod                                                                                      -alsa openal    # use openal, don't use default alsa
 media-libs/libsdl                                                                                         alsa            # doesn't support gstreamer and pipewire
 media-libs/libsdl2                                                                                        pipewire        # doesn't support gstreamer
 media-libs/mediastreamer2                                                                                 alsa            # doesn't support gstreamer and pipewire
