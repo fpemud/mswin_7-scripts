@@ -21,7 +21,7 @@
 */*                                                        gnutls
 */*                                                        gudev introspection
 */*                                                        opencl
-*/*                                                        openal
+*/*                                                        ao openal
 */*                                                        opencv
 */*                                                        drm gbm
 */*                                                        egl eglfs gles2 gles2-only gles3 vkd3d zink
