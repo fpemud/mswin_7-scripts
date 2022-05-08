@@ -27,7 +27,7 @@ class FmSysUpdater:
         self.opEmergeWorld = os.path.join(FmConst.libexecDir, "op-emerge-world.py")
         self.opEmerge9999 = os.path.join(FmConst.libexecDir, "op-emerge-9999.py")
 
-    def update(self, bSync, bFetchAndBuild):
+    def update(self, bSync):
         if self.param.runMode in ["normal", "setup"]:
             layout = strict_hdds.get_storage_layout()
         else:

@@ -353,7 +353,7 @@ class FmMain:
     def doUpdate(self, bSync):
         self.param.sysChecker.basicCheck()
 
-        self.param.sysUpdater.update(bSync, True)
+        self.param.sysUpdater.update(bSync)
         return 0
 
     def doClean(self, bPretend):
