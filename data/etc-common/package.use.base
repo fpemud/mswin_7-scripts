@@ -88,6 +88,7 @@ media-libs/libmikmod                                                            
 media-libs/libsdl                                                                                         alsa            # doesn't support gstreamer and pipewire
 media-libs/libsdl2                                                                                        pipewire        # doesn't support gstreamer
 media-libs/mediastreamer2                                                                                 alsa            # doesn't support gstreamer and pipewire
+media-sound/fluidsynth                                                                                    alsa            # doesn't support gstreamer and pipewire
 media-sound/lmms                                                                                          alsa            # doesn't support gstreamer and pipewire
 media-sound/mpg123                                                                                        alsa            # doesn't support gstreamer and pipewire
 media-sound/moc                                                                                           alsa            # doesn't support gstreamer and pipewire
