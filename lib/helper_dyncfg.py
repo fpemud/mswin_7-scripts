@@ -46,7 +46,6 @@ class DynCfgModifier:
         cpuNum = hwInfo.hwDict["cpu"]["cores"]
         memSize = hwInfo.hwDict["memory"]["size"]
         bFanless = ("fan" not in hwInfo.hwDict)
-        bHugeMemory = (memSize >= 24)
 
         # determine parallelism parameters
         if bFanless:
@@ -54,14 +53,13 @@ class DynCfgModifier:
             jobcountEmerge = 1
             loadavg = 1
         else:
-            if bHugeMemory:
-                jobcountMake = cpuNum + 2
-                jobcountEmerge = cpuNum
-                loadavg = cpuNum
-            else:
-                jobcountMake = cpuNum
-                jobcountEmerge = cpuNum
-                loadavg = max(1, cpuNum - 1)
+            jobcountMake = int(memSize / 0.8)               # every CPU consumes 800M memory
+            jobcountMake = min(jobcountMake, cpuNum + 2)
+            assert jobcountMake >= 1
+
+            jobcountEmerge = min(10, cpuNum)
+
+            loadavg = max(1, cpuNum)
 
         # check/fix MAKEOPTS variable
         # for bug 559064 and 592660, we need to add -j and -l, it sucks
