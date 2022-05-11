@@ -100,6 +100,7 @@ app-arch/unzip
 app-arch/zip
 app-cdr/mirage2iso
 app-crypt/sbsigntools
+app-dicts/crow-translate
 app-editors/hexedit
 app-editors/nano
 app-misc/cpufetch
