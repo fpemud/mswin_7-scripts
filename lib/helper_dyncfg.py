@@ -53,7 +53,7 @@ class DynCfgModifier:
             jobcountEmerge = 1
             loadavg = 1
         else:
-            jobcountMake = int(memSize / 1)               # every CPU consumes 1G memory
+            jobcountMake = int(memSize / 2)               # every CPU consumes 2G memory, err, net-libs/wehkit-gtk needs this much, faint
             jobcountMake = min(jobcountMake, cpuNum + 2)
             assert jobcountMake >= 1
 
