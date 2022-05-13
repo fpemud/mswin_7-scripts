@@ -53,7 +53,7 @@ class DynCfgModifier:
             jobcountEmerge = 1
             loadavg = 1
         else:
-            jobcountMake = int(memSize / 0.8)               # every CPU consumes 800M memory
+            jobcountMake = int(memSize / 1)               # every CPU consumes 1G memory
             jobcountMake = min(jobcountMake, cpuNum + 2)
             assert jobcountMake >= 1
 
