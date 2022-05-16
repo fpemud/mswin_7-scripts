@@ -255,6 +255,7 @@ x11-terms/cool-retro-term
 
 ## application: small games ########################################
 games-action/spacewar
+games-board/ratel                   # https://gitee.com/nico/ratel
 games-kids/scratch
 games-misc/katawa-shoujo
 games-puzzle/2048-qt
