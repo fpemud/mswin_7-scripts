@@ -1,0 +1,4 @@
+[main]
+name = coldnew
+url = https://github.com/coldnew/coldnew-overlay
+package = app-admin/eselect-vala
