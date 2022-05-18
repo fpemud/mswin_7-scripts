@@ -1,4 +1,3 @@
 [main]
 name = salfter
-url = https://gitlab.com/salfter/portage.git
 package = www-misc/kiwix-desktop
