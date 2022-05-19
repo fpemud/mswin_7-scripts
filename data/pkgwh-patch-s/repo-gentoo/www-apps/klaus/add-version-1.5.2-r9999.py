@@ -39,6 +39,11 @@ RDEPEND="
 	ctags? ( dev-python/python-ctags[${PYTHON_USEDEP}] )
 "
 
+src_prepare() {
+	eapply_user
+	sed -i 's/jinja2.ext.autoescape/d' klaus/__init__.py
+}
+
 # The tests can only be run from a git repository
 # so they are not included in the source distributions
 
