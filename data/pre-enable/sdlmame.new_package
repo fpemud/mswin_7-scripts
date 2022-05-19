@@ -1,3 +1,4 @@
 [main]
-name = jorgicio
+name = fuzzy-potato
+url = https://github.com/lferra/fuzzy-potato
 package = games-emulation/sdlmame
