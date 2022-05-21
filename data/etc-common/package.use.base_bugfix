@@ -4,3 +4,4 @@ net-ftp/pftp-shit                                                   -ssl        
 media-libs/mesa                                                     -opencl     # https://bugs.gentoo.org/782685: Clover (the OpenCL runtime in Mesa) supports only a small set of some rather old Radeons, it still tries to attach itself to newer AMD GPUs - and fails, causing segfaults.
 media-video/mpv                                                     -vulkan
 net-libs/nodejs                                                     -lto
+net-misc/curl                                                       -adns       # seems adns+mdns is malfuntional
