@@ -1341,8 +1341,8 @@ class CloudOverlayDb:
 
     def __parse(self, fullfn):
         cList = [
-            ("git", "https", "gitlab.com"),
             ("git", "https", "github.com"),
+            ("git", "https", "gitlab.com"),
             ("git", "https", None),
             ("git", "http", None),
             ("git", "git", None),
