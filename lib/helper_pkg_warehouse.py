@@ -1341,14 +1341,16 @@ class CloudOverlayDb:
 
     def __parse(self, fullfn):
         cList = [
-            ("git", "https"),
-            ("git", "http"),
-            ("git", "git"),
-            ("svn", "https"),
-            ("svn", "http"),
-            ("mercurial", "https"),
-            ("mercurial", "http"),
-            ("rsync", "rsync"),
+            ("git", "https", "github.com"),
+            ("git", "https", "gitlab.com"),
+            ("git", "https", None),
+            ("git", "http", None),
+            ("git", "git", None),
+            ("svn", "https", None),
+            ("svn", "http", None),
+            ("mercurial", "https", None),
+            ("mercurial", "http", None),
+            ("rsync", "rsync", None),
         ]
 
         ret = dict()
@@ -1358,15 +1360,21 @@ class CloudOverlayDb:
             if overlayName in ret:
                 raise Exception("duplicate overlay \"%s\"" % (overlayName))
 
-            for vcsType, urlPrefix in cList:
+            for vcsType, urlProto, urlDomain in cList:
                 for sourceTag in nameTag.xpath("../source"):
                     tVcsType = sourceTag.get("type")
                     tUrl = sourceTag.text
                     if tUrl.startswith("git://github.com/"):        # FIXME: github does not support git:// anymore
                         tUrl = tUrl.replace("git://", "https://")
-                    if tVcsType == vcsType and tUrl.startswith(urlPrefix + "://"):
-                        ret[overlayName] = (tVcsType, tUrl)
-                        break
+                    if tVcsType == vcsType:
+                        if urlDomain is not None:
+                            if tUrl.startswith(urlProto + "://" + urlDomain + "/"):
+                                ret[overlayName] = (tVcsType, tUrl)
+                                break
+                        else:
+                            if tUrl.startswith(urlProto + "://"):
+                                ret[overlayName] = (tVcsType, tUrl)
+                                break
                 if overlayName in ret:
                     break
 
