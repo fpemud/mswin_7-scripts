@@ -277,7 +277,7 @@ class FmSysChecker:
                         self.infoPrinter.printError("Swap service not found.")
 
         with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
-            out = pathlib.Path("/proc/sys/vm/swappiness").read_text()
+            out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
             if out not in ["0", "1"]:
                 self.infoPrinter.printError("Swappiness should be 0 or 1.")
 
