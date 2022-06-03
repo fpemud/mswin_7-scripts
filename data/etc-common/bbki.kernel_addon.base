@@ -1,5 +1,5 @@
+# firmware
 linux-addon/linux-firmware
-linux-addon/wireless-regdb
 #linux-addon/alsa-firmware
 #linux-addon/bluez-firmware
 #linux-addon/amdgpu-unofficial-firmware
@@ -8,3 +8,9 @@ linux-addon/wireless-regdb
 linux-addon/rtl8761
 #linux-addon/vhba-module
 linux-addon/virtualbox-modules
+
+# wireless
+linux-addon/wireless-regdb
+
+# sysctl values
+linux-addon/set-swappiness-to-1
