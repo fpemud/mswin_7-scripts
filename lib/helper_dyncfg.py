@@ -12,11 +12,6 @@ from fm_param import FmConst
 class DynCfgModifier:
 
     def updateMirrors(self):
-        # FIXME
-        # it is definitely not optimal to sync all mirrors
-        # it will be eliminated when we switch from portage to pkgwh
-        mrget.Cache().update(None)
-
         # update /etc/portage/make.conf
         gentooMirrors = mrget.target_urls("mirror://gentoo", filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"], max_count=3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", filter_key=lambda x: x["protocol"] == "rsync", max_count=3)
