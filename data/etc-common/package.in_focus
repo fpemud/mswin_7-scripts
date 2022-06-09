@@ -107,6 +107,8 @@ app-misc/cpufetch
 app-misc/evtest
 app-misc/htmlq
 app-misc/jq
+app-misc/khal
+app-misc/khard
 app-misc/neofetch
 app-misc/screenfetch
 app-misc/trash-cli
