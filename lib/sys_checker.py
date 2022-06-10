@@ -1244,6 +1244,11 @@ class FmSysChecker:
             if "PF_KTHREAD" in v["stat"].process_flags():
                 continue
 
+            # procfs module would raise exception when garbage is in /proc/X/environ (maybe caused by memory corruption)
+            # we do this check to prevent it
+            if b'=' not in pathlib.Path("/proc/%d/environ" % (pid)).read_bytes():
+                continue
+
             envDict = v["environ"]
             if pid == 1:
                 if envDict.get("HOME") != "/":
