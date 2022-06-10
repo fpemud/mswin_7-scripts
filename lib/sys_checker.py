@@ -65,7 +65,7 @@ from helper_pkg_merger import PkgMerger
 # *. enable bluez5.hw-volume [hfp_hfs hsp_hs ad2p_sink hfp_ag, hsp_ag, a2dp_source]?
 
 # shared-mime-info extra files:
-# *. ~/.local/share/mime/ 
+# *. ~/.local/share/mime/
 # *. mimeapps.list in many locations
 # *. ~/.local/share/applications/mimeapps.list, ~/.local/share/applications/defaults.list symlink?
 # *. desktop-mimeapps.list in many locations
@@ -117,7 +117,7 @@ from helper_pkg_merger import PkgMerger
 #   *. CC, CXX, CFLAGS, CXXFLAGS, LIBRARY_PATH, INCLUDE, CPATH, LDPATH
 #   *. SDL_VIDEO_FULLSCREEN_DISPLAY
 #   *. CONFIG_PROTECT, CONFIG_PROTECT_MASK
-#   *. 
+#   *.
 #   optional?:
 #   *. MANPATH
 #   *. INFODIR
@@ -1241,16 +1241,17 @@ class FmSysChecker:
             self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
 
         for pid, v in ps.processes.items():
-            if "PF_KTHREAD" in v.stat.process_flags():
+            if "PF_KTHREAD" in v["stat"].process_flags():
                 continue
 
+            envDict = v["environ"]
             if pid == 1:
-                if v.environ.get("HOME") != "/":
+                if envDict.get("HOME") != "/":
                     __print(pid, "HOME")
-                if "TERM" not in v.environ:
+                if "TERM" not in envDict:
                     __print(pid, "TERM")
             else:
-                assert False
+                pass
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
