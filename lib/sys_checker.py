@@ -51,7 +51,7 @@ from helper_pkg_merger import PkgMerger
 
 # *. noop i/o scheduler should be used when I'm a VM
 # *. bfq should be used for all harddisk (http://phoronix.com/scan.php?page=article&item=linux-420-io&num=3), low_latency should be enabled
-# *. scsi_mod.use_blk_mq=1   what it is?
+# *. scsi_mod.use_blk_mq=1   what is it?
 
 # FIXME:
 # *. for Sony 1000-MX3 headset: only use A2DP + AVCRP profile. don't use HSP/HFP profile.
@@ -63,6 +63,10 @@ from helper_pkg_merger import PkgMerger
 # *. disable LE
 # *. enable bluez5.hw-volume [hfp_hfs hsp_hs ad2p_sink hfp_ag, hsp_ag, a2dp_source]?
 
+# *. shared-mime-info extra files:
+# *. ~/.local/share/mime/ 
+# *. mimeapps.list in many locations
+# *. ~/.local/share/applications/mimeapps.list symlink?
 
 #
 # exception rules:
