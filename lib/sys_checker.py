@@ -70,35 +70,59 @@ from helper_pkg_merger import PkgMerger
 # *. desktop-mimeapps.list in many locations
 
 # environment variable cruft find (how to check it? using /proc? with every process father-son inspected?):
+# env-var is case sensitive
 #   yes:
 #   *. PATH
+#   *. ROOTPATH                                 ??
 #   *. XDG_CURRENT_DESKTOP
 #   *. XDG_SESSION_ID                           ??
 #   *. USER
 #   *. SHELL
 #   *. TERM
+#   *. TERMCAP                                  ??
+#   *. COLUMNS, LINES
 #   *. EDITOR                                   ??
+#   *. PAGER                                    ??
 #   *. MANPATH                                  ??
 #   *. OSTYPE                                   ??
 #   *. PS1                                      bash specific?
 #   *. HISTFILESIZE                             bash specific?
-#   *. PWD
+#   *. PWD, OLDPWD
 #   *. HOSTNAME
 #   *. HOME
 #   *. MAIL                                     ??
 #   *. LANG
 #   *. LANGUAGE
-#   *. LC_*
-#   *. TZ                                       ??
+#   *. LC_ALL, LC_CTYPE, LC_NUMERIC, LC_TIME, LC_COLLATE, LC_MONETARY, LC_MESSAGES, LC_PAPER, LC_NAME, LC_ADDRESS, LC_TELEPHONE, LC_MEASUREMENT, LC_IDENTIFICATION
+#   *. TZ, TZDIR                                ??
 #   *. DISPLAY, WAYLAND_DISPLAY
 #   *. LS_COLORS                                who and when set it?
 #   *. _                                        ??
 #   *. JAVA_HOME
+#   *. http_proxy, ftp_proxy, https_proxy
 #   no:
-#   *. KDE_FULL_SESSION
+#   *. LOGNAME                                  ??
+#   *. POSIXLY_CORRECT                          ??
+#   *. HOSTALIASES                              ??
+#   *. KDE_FULL_SESSION, KDEDIRS
 #   *. DESKTOP_SESSION
+#   *. XDG_SESSION_DESKTOP
+#   *. XDG_DATA_HOME, XDG_CONFIG_HOME, XDG_DATA_DIRS, XDG_CONFIG_DIRS, XDG_CACHE_HOME
+#   *. WINDOW_MANAGER
+#   *. VISUAL
 #   *. DE
+#   *. BROWSER
+#   *. NAUTILUS_SCRIPT_SELECTED_FILE_PATHS, NAUTILUS_SCRIPT_SELECTED_URIS, NAUTILUS_SCRIPT_CURRENT_URI, NAUTILUS_SCRIPT_WINDOW_GEOMETRY
+#   *. CC, CXX, CFLAGS, CXXFLAGS, LIBRARY_PATH, INCLUDE, CPATH, LDPATH
+#   *. SDL_VIDEO_FULLSCREEN_DISPLAY
+#   *. CONFIG_PROTECT, CONFIG_PROTECT_MASK
 #   *. 
+#   optional?:
+#   *. MANPATH
+#   *. INFODIR
+#   *. LD_LIBRARY_PATH
+#   *. LD_PRELOAD
+#   *. TMPDIR
 
 # *. validate all user written desktop files using desktop-file-validate executable
 
