@@ -1233,10 +1233,17 @@ class FmSysChecker:
             self.infoPrinter.printError("Error occured when checking system time, %s." % (str(e)))
 
     def _checkEnvironmentVariables(self):
-        def __print(pid, varName):
-            self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
+        ps = procfs.pidstats()
 
-        for pid, v in procfs.pidstats().processes.items():
+        def __checkValue(varName, value):
+            if envDict.get(varName) != value:
+                self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
+
+        def __checkExist(varName):
+            if varName not in envDict:
+                self.infoPrinter.printError("environment variable %s for process %d must exist" % (varName, pid))
+
+        for pid, v in ps.processes.items():
             # ignore kernel threads
             if "PF_KTHREAD" in v["stat"].process_flags():
                 continue
@@ -1256,12 +1263,11 @@ class FmSysChecker:
 
             envDict = v["environ"]
             if pid == 1:
-                if envDict.get("HOME") != "/":
-                    __print(pid, "HOME")
-                if "TERM" not in envDict:
-                    __print(pid, "TERM")
+                __checkValue("HOME", "/")
+                __checkExist("TERM")
             else:
-                pass
+                __checkExist("PATH")
+                __checkExist("LANG")
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
