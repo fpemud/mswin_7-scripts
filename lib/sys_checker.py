@@ -63,7 +63,7 @@ from helper_pkg_merger import PkgMerger
 # *. disable LE
 # *. enable bluez5.hw-volume [hfp_hfs hsp_hs ad2p_sink hfp_ag, hsp_ag, a2dp_source]?
 
-# *. shared-mime-info extra files:
+# shared-mime-info extra files:
 # *. ~/.local/share/mime/ 
 # *. mimeapps.list in many locations
 # *. ~/.local/share/applications/mimeapps.list, ~/.local/share/applications/defaults.list symlink?
@@ -78,6 +78,8 @@ from helper_pkg_merger import PkgMerger
 #   *. DESKTOP_SESSION
 #   *. DE
 #   *. 
+
+# *. validate all user written desktop files using desktop-file-validate executable
 
 #
 # exception rules:
