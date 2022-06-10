@@ -1261,8 +1261,12 @@ class FmSysChecker:
             if b'=' not in pathlib.Path("/proc/%d/environ" % (pid)).read_bytes():
                 continue
 
+            eff_pid = pid
+            if pid != v["stat"]["tgid"]:
+                eff_pid = v["stat"]["tgid"]:
+
             envDict = v["environ"]
-            if pid == 1:
+            if eff_pid == 1:
                 __checkValue("HOME", "/")
                 __checkExist("TERM")
             else:
