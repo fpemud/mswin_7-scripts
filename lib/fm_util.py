@@ -50,6 +50,10 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def isKernelThread(pid):
+        pass
+
+    @staticmethod
     def bcacheGetHitRatio(setUuid):
         return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
 
@@ -2073,40 +2077,6 @@ class AvahiServiceBrowser:
     def _failure_handler(self, error):
         self._error_message = error
         self._mainloop.quit()
-
-
-class TmpHttpDirFs:
-
-    def __init__(self, url, options=None):
-        self._url = url
-        self._tmppath = tempfile.mkdtemp()
-
-        try:
-            cmd = ["httpdirfs"]
-            if options is not None:
-                cmd.append("-o")
-                cmd.append(options)
-            cmd.append(self._url)
-            cmd.append(self._tmppath)
-            # /usr/bin/httpfs sucks: no way to disable it from printing status information on stderr
-            subprocess.run(cmd, check=True, stderr=subprocess.DEVNULL)
-        except:
-            os.rmdir(self._tmppath)
-            raise
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, type, value, traceback):
-        self.close()
-
-    @property
-    def mountpoint(self):
-        return self._tmppath
-
-    def close(self):
-        subprocess.run(["umount", self._tmppath], check=True)
-        os.rmdir(self._tmppath)
 
 
 class TmpMount:

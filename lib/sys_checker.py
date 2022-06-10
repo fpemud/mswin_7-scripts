@@ -204,6 +204,7 @@ class FmSysChecker:
                     self._checkPortageCfg()
                     self._checkSystemServices()
                     self._checkSystemTime()                 # dynamic system status
+                    self._checkEnvironmentVariables()       # dynamic system status
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
                     self._checkRepositories()
@@ -1226,6 +1227,39 @@ class FmSysChecker:
                         raise
         except Exception as e:
             self.infoPrinter.printError("Error occured when checking system time, %s." % (str(e)))
+
+    def _checkEnvironmentVariables(self):
+        procDict = dict()
+        for fullfn in glob.glob("/proc/*"):
+            m = re.fullmatch("/proc/([0-9]+)", fullfn)
+            if m is not None:
+                pid = int(m.group(1))
+                procDict[pid] = dict()
+                for envStr in pathlib.Path(os.path.join(fullfn, "environ")).read_bytes().split(b'\0'):
+                    tlist = envStr.split(b'=')
+                    procDict[pid][tlist[0].decode("iso8859-1")] = tlist[1]
+
+        def __valueToStr(value, encoding="iso8859-1"):
+            if value is None:
+                return value
+            else:
+                return value.decode(encoding)
+
+        def __print(pid, varName):
+            self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
+
+        for pid in sorted(procDict.keys()):
+            envDict = procDict[pid]
+            if pid == 1:
+                if __valueToStr(envDict.get("HOME")) != "/":
+                    __print(pid, "HOME")
+                if "TERM" not in envDict:
+                    __print(pid, "TERM")
+
+
+
+            else:
+                assert False
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
