@@ -1233,14 +1233,10 @@ class FmSysChecker:
             self.infoPrinter.printError("Error occured when checking system time, %s." % (str(e)))
 
     def _checkEnvironmentVariables(self):
-        ps = procfs.pidstats()
-        pids = list(ps.processes.keys())
-        pids.sort()
-
         def __print(pid, varName):
             self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
 
-        for pid, v in ps.processes.items():
+        for pid, v in procfs.pidstats().processes.items():
             # ignore kernel threads
             if "PF_KTHREAD" in v["stat"].process_flags():
                 continue
