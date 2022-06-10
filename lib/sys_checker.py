@@ -66,7 +66,18 @@ from helper_pkg_merger import PkgMerger
 # *. shared-mime-info extra files:
 # *. ~/.local/share/mime/ 
 # *. mimeapps.list in many locations
-# *. ~/.local/share/applications/mimeapps.list symlink?
+# *. ~/.local/share/applications/mimeapps.list, ~/.local/share/applications/defaults.list symlink?
+# *. desktop-mimeapps.list in many locations
+
+# environment variable cruft find (how to check it? using /proc? with every process father-son inspected?):
+#   yes:
+#   *. XDG_CURRENT_DESKTOP
+#   *. 
+#   no:
+#   *. KDE_FULL_SESSION
+#   *. DESKTOP_SESSION
+#   *. DE
+#   *. 
 
 #
 # exception rules:
