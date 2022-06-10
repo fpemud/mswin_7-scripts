@@ -71,8 +71,29 @@ from helper_pkg_merger import PkgMerger
 
 # environment variable cruft find (how to check it? using /proc? with every process father-son inspected?):
 #   yes:
+#   *. PATH
 #   *. XDG_CURRENT_DESKTOP
-#   *. 
+#   *. XDG_SESSION_ID                           ??
+#   *. USER
+#   *. SHELL
+#   *. TERM
+#   *. EDITOR                                   ??
+#   *. MANPATH                                  ??
+#   *. OSTYPE                                   ??
+#   *. PS1                                      bash specific?
+#   *. HISTFILESIZE                             bash specific?
+#   *. PWD
+#   *. HOSTNAME
+#   *. HOME
+#   *. MAIL                                     ??
+#   *. LANG
+#   *. LANGUAGE
+#   *. LC_*
+#   *. TZ                                       ??
+#   *. DISPLAY, WAYLAND_DISPLAY
+#   *. LS_COLORS                                who and when set it?
+#   *. _                                        ??
+#   *. JAVA_HOME
 #   no:
 #   *. KDE_FULL_SESSION
 #   *. DESKTOP_SESSION
