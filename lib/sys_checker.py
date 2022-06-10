@@ -1245,12 +1245,13 @@ class FmSysChecker:
             if "PF_KTHREAD" in v["stat"].process_flags():
                 continue
 
-            # ignore user process that are started by kernel (not started by pid-1)
-            final_ppid = v["stat"]["ppid"]
-            while ps.processes[final_ppid]["stat"]["ppid"] != 0:
-                final_ppid = ps.processes[final_ppid]["stat"]["ppid"]
-            if final_ppid != 1:
-                continue
+            # ignore user process that are started by kernel (not started by init), for example bpfilter_umh
+            if pid != 1:
+                final_ppid = pid
+                while ps.processes[final_ppid]["stat"]["ppid"] != 0:
+                    final_ppid = ps.processes[final_ppid]["stat"]["ppid"]
+                if final_ppid != 1:
+                    continue
 
             # procfs module would raise exception when garbage is in /proc/X/environ (maybe caused by memory corruption)
             # we do this check to prevent it
