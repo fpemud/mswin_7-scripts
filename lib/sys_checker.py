@@ -1263,7 +1263,7 @@ class FmSysChecker:
 
             eff_pid = pid
             if pid != v["stat"]["tgid"]:
-                eff_pid = v["stat"]["tgid"]:
+                eff_pid = v["stat"]["tgid"]
 
             envDict = v["environ"]
             if eff_pid == 1:
