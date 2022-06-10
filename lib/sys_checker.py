@@ -1241,7 +1241,15 @@ class FmSysChecker:
             self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
 
         for pid, v in ps.processes.items():
+            # ignore kernel threads
             if "PF_KTHREAD" in v["stat"].process_flags():
+                continue
+
+            # ignore user process that are started by kernel (not started by pid-1)
+            final_ppid = v["stat"]["ppid"]
+            while ps.processes[final_ppid]["stat"]["ppid"] != 0:
+                final_ppid = ps.processes[final_ppid]["stat"]["ppid"]
+            if final_ppid != 1:
                 continue
 
             # procfs module would raise exception when garbage is in /proc/X/environ (maybe caused by memory corruption)
