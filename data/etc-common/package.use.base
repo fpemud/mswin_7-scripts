@@ -48,6 +48,9 @@
 # compress format support
 */*                                                        bzip2 gzip lz4 lzma lzo szip xz
 
+# hardware comonent support
+*/*                                                        hackrf
+
 # disable deprecated USE flags
 */*                                                        -deprecated
 */*                                                        -fallback
