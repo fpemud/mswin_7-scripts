@@ -1366,6 +1366,8 @@ class CloudOverlayDb:
                     tUrl = sourceTag.text
                     if tUrl.startswith("git://github.com/"):        # FIXME: github does not support git:// anymore
                         tUrl = tUrl.replace("git://", "https://")
+                    if "repo.or.cz" in tUrl:                        # FIXME: sucks that I can't access this domain name
+                        tUrl = "https://github.com/gentoo-mirror/%s" % (overlayName)
                     if tVcsType == vcsType:
                         if urlDomain is not None:
                             if tUrl.startswith(urlProto + "://" + urlDomain + "/"):
