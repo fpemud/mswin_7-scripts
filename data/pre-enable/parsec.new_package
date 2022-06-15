@@ -1,4 +1,4 @@
 [main]
-name = NyanToo
-url = https://github.com/PenguVoid/NyanToo
+name = siina
+url = https://github.com/Siinamon/siina-overlay
 package = games-util/parsec
