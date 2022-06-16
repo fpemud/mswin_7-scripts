@@ -260,6 +260,7 @@ games-action/spacewar
 games-board/ratel                   # https://gitee.com/nico/ratel
 games-kids/scratch
 games-misc/katawa-shoujo
+games-misc/usolitaire
 games-puzzle/2048-qt
 games-puzzle/crayon-physics-deluxe
 games-puzzle/numptyphysics
