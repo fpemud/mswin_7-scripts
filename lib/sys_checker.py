@@ -55,6 +55,7 @@ from helper_pkg_merger import PkgMerger
 # *. scsi_mod.use_blk_mq=1   what is it?
 
 # *. btrfs find duplicate blocks
+# *. btrfs check fragmentation status
 
 # FIXME:
 # *. for Sony 1000-MX3 headset: only use A2DP + AVCRP profile. don't use HSP/HFP profile.
