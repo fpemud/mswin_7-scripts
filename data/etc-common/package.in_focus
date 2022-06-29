@@ -337,6 +337,7 @@ x11-themes/system76-wallpapers
 x11-themes/catppuccin-wallpapers
 
 ## desktop flavor: Gentoo ##########################################
+x11-themes/gentoo-artwork
 x11-themes/gentoo-artwork-livecd
 x11-themes/larry-backgrounds
 x11-themes/src_prepare-artwork
