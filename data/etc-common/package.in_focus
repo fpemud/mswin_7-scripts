@@ -309,19 +309,28 @@ games-strategy/plants-vs-zombies
 games-strategy/starcraft
 games-strategy/total-annihilation
 
-## desktop environment: GNOME ######################################
+## desktop flavor: GNOME ###########################################
 games-board/gnome-chess
 games-board/gnome-mahjongg
 games-board/gnome-mines
 x11-terms/gnome-terminal
 x11-themes/materia-theme                # FIXME
 
-## desktop environment: KDE ########################################
+## desktop flavor: KDE #############################################
 kde-apps/konsole
 x11-themes/materia-kde                  # FIXME
 
-## desktop environment: MATE #######################################
+## desktop flavor: MATE ############################################
 x11-terms/mate-terminal
+
+## desktop flavor: cutefish ########################################
+cutefish-base/cutefish-wallpapers
+
+## desktop flavor: system76 ########################################
+x11-themes/system76-wallpapers
+
+## desktop flavor: catppuccin ######################################
+x11-themes/catppuccin-wallpapers
 
 
 
