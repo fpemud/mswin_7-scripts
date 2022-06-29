@@ -318,10 +318,14 @@ x11-themes/materia-theme                # FIXME
 
 ## desktop flavor: KDE #############################################
 kde-apps/konsole
+kde-plasma/plasma-workspace-wallpapers
 x11-themes/materia-kde                  # FIXME
 
 ## desktop flavor: MATE ############################################
 x11-terms/mate-terminal
+
+## desktop flavor: Elementary ######################################
+x11-themes/elementary-wallpapers
 
 ## desktop flavor: cutefish ########################################
 cutefish-base/cutefish-wallpapers
@@ -331,6 +335,21 @@ x11-themes/system76-wallpapers
 
 ## desktop flavor: catppuccin ######################################
 x11-themes/catppuccin-wallpapers
+
+## desktop flavor: Gentoo ##########################################
+x11-themes/gentoo-artwork-livecd
+x11-themes/larry-backgrounds
+x11-themes/src_prepare-artwork
+
+## desktop flavor: Fedora ##########################################
+x11-themes/fedora-backgrounds
+
+## desktop flavor: Ubuntu ##########################################
+x11-themes/ubuntu-wallpapers
+x11-themes/ukui-wallpapers
+
+## desktop flavor: Calculate Linux #################################
+media-gfx/calculate-wallpapers
 
 
 
