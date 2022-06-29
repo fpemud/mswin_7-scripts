@@ -344,6 +344,7 @@ x11-themes/src_prepare-artwork
 
 ## desktop flavor: Fedora ##########################################
 x11-themes/fedora-backgrounds
+x11-themes/solar-backgrounds
 
 ## desktop flavor: Ubuntu ##########################################
 x11-themes/ubuntu-wallpapers
