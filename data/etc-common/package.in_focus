@@ -315,6 +315,7 @@ games-board/gnome-mahjongg
 games-board/gnome-mines
 x11-terms/gnome-terminal
 x11-themes/materia-theme                # FIXME
+x11-themes/gnome-backgrounds
 
 ## desktop flavor: KDE #############################################
 kde-apps/konsole
@@ -323,6 +324,7 @@ x11-themes/materia-kde                  # FIXME
 
 ## desktop flavor: MATE ############################################
 x11-terms/mate-terminal
+x11-themes/mate-backgrounds
 
 ## desktop flavor: Elementary ######################################
 x11-themes/elementary-wallpapers
@@ -339,12 +341,19 @@ x11-themes/catppuccin-wallpapers
 ## desktop flavor: Gentoo ##########################################
 x11-themes/gentoo-artwork
 x11-themes/gentoo-artwork-livecd
+x11-themes/gentoo10-backgrounds
 x11-themes/larry-backgrounds
 x11-themes/src_prepare-artwork
 
 ## desktop flavor: Fedora ##########################################
+x11-themes/constantine-backgrounds
 x11-themes/fedora-backgrounds
+x11-themes/goddard-backgrounds
+x11-themes/laughlin-backgrounds
+x11-themes/leonidas-backgrounds
+x11-themes/lovelock-backgrounds
 x11-themes/solar-backgrounds
+x11-themes/verne-backgrounds
 
 ## desktop flavor: Ubuntu ##########################################
 x11-themes/ubuntu-wallpapers
