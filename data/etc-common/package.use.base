@@ -139,6 +139,7 @@ sys-apps/accountsservice                                                        
 */*                                                                                                       -pam
 sys-apps/shadow                                                                                           pam
 sys-apps/systemd                                                                                          pam
+sys-apps/util-linux                                                                                       pam
 net-misc/openssh                                                                                          pam
 
 # use full power of qemu, especially when there's no extra dependencies
