@@ -135,6 +135,12 @@ media-video/wireplumber                                                         
 media-video/pipewire                                                                                      systemd          # so that it uses systemd service instead of xdg autostart
 sys-apps/accountsservice                                                                                  systemd          # it requires this, faint
 
+# we only use pam in login related scenario
+*/*                                                                                                       -pam
+sys-apps/shadow                                                                                           pam
+sys-apps/systemd                                                                                          pam
+net-misc/openssh                                                                                          pam
+
 # use full power of qemu, especially when there's no extra dependencies
 app-emulation/qemu                                                                                         tci
 app-emulation/qemu                                                                                         QEMU_SOFTMMU_TARGETS: *
@@ -234,7 +240,6 @@ sys-apps/systemd                                                    -gcrypt -res
 app-emulation/qemu                                                  usb
 gnome-base/gvfs                                                     afp archive fuse gphoto2 mtp samba
 net-fs/cifs-utils                                                   -acl
-net-fs/samba                                                        -pam
 sys-auth/polkit                                                     -pam            # split polkit and pam totally
 media-tv/kodi                                                       cec -airplay
 media-libs/opencv                                                   gtk
@@ -244,7 +249,6 @@ net-misc/freerdp                                                    cups ffmpeg 
 net-misc/xrdp                                                       fuse
 sys-block/gparted                                                   f2fs fat hfs jfs ntfs reiserfs udf xfs
 media-libs/libcanberra                                              -udev
-www-apps/gogs                                                       -pam
 */*                                                                 glamor -xa -xv -xvmc				# xorg related
 net-misc/networkmanager                                             -modemmanager
 dev-lang/php                                                        gd              # it seems many other use flag needs it
