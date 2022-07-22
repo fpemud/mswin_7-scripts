@@ -67,6 +67,8 @@ from helper_pkg_merger import PkgMerger
 # *. disable LE
 # *. enable bluez5.hw-volume [hfp_hfs hsp_hs ad2p_sink hfp_ag, hsp_ag, a2dp_source]?
 
+# *. no RootDirectory in systemd service files
+
 # shared-mime-info extra files:
 # *. ~/.local/share/mime/
 # *. mimeapps.list in many locations
