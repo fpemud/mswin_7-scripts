@@ -734,3 +734,26 @@ class Resolution:
         assert isinstance(other, self.__class__)
         return self.x > other.x and self.y > other.y
 
+
+
+
+class CloudSnapshotUrls:
+
+    def __init__(self, name):
+        self._name = name
+
+    def communicate(self):
+        baseUrl = "https://mirrors.tuna.tsinghua.edu.cn/gentoo"
+
+        self.snapshotUrl = os.path.join(baseUrl, "snapshots", "%s-latest.tar.xz" % (self._name))
+        self.snapshotGpgUrl = self.snapshotUrl + ".gpgsig"
+        self.snapshotMd5Url = self.snapshotUrl + ".md5sum"
+
+    def dispose(self):
+        if hasattr(self, "snapshotUrl"):
+            del self.snapshotUrl
+        if hasattr(self, "snapshotGpgUrl"):
+            del self.snapshotGpgUrl
+        if hasattr(self, "snapshotMd5Url"):
+            del self.snapshotMd5Url
+

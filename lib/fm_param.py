@@ -33,6 +33,7 @@ class FmConst:
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
     worldFile = os.path.join(portageDataDir, "world")
 
+    patchesForGentooDir = os.path.join(portageCacheDir, "patches-for-gentoo")
     cloudOverlayDbDir = os.path.join(portageCacheDir, "overlay-db")
     laymanfilesDir = os.path.join(portageCacheDir, "laymanfiles")
     distDir = os.path.join(portageCacheDir, "distfiles")

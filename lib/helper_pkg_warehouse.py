@@ -1252,25 +1252,21 @@ class CloudStage3Urls:
             del self.stage3DigestAscUrl
 
 
-class CloudSnapshotUrls:
+class PatchesForGentoo:
 
-    def __init__(self, name):
-        self._name = name
+    def __init__(self):
+        self._bUpdated = False
 
-    def communicate(self):
-        baseUrl = "https://mirrors.tuna.tsinghua.edu.cn/gentoo"
+    def update(self):
+        if self._bUpdated:
+            return
 
-        self.snapshotUrl = os.path.join(baseUrl, "snapshots", "%s-latest.tar.xz" % (self._name))
-        self.snapshotGpgUrl = self.snapshotUrl + ".gpgsig"
-        self.snapshotMd5Url = self.snapshotUrl + ".md5sum"
+        url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
+        robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
+        self._bUpdated = True
 
-    def dispose(self):
-        if hasattr(self, "snapshotUrl"):
-            del self.snapshotUrl
-        if hasattr(self, "snapshotGpgUrl"):
-            del self.snapshotGpgUrl
-        if hasattr(self, "snapshotMd5Url"):
-            del self.snapshotMd5Url
+    def patch(self, repoDirOrOverlayDir):
+        pass
 
 
 class CloudOverlayDb:

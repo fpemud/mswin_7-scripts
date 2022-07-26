@@ -11,6 +11,7 @@ from client_build_server import BuildServerSelector
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import PkgWarehouse
+from helper_pkg_warehouse import PatchesForGentoo
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_dyncfg import DynCfgModifier
 
@@ -35,6 +36,7 @@ class FmSysUpdater:
         bbkiObj = BbkiWrapper(layout)
         pkgwh = PkgWarehouse()
         overlayDb = CloudOverlayDb()
+        patchesForGentoo = PatchesForGentoo()
 
         # set system to unstable status
         if self.param.runMode in ["normal", "setup"]:
@@ -92,6 +94,7 @@ class FmSysUpdater:
             for repoName in pkgwh.repoman.getRepositoryList():
                 repoDir = pkgwh.repoman.getRepoDir(repoName)
                 self.infoPrinter.printInfo(">> Synchronizing repository \"%s\"..." % (repoName))
+                patchesForGentoo.update()                                                                                                   # update patches for gentoo, quietly
                 self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-repo", repoName, directory=repoDir)
                 print("")
 
