@@ -1254,16 +1254,9 @@ class CloudStage3Urls:
 
 class PatchesForGentoo:
 
-    def __init__(self):
-        self._bUpdated = False
-
     def update(self):
-        if self._bUpdated:
-            return
-
         url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
         robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
-        self._bUpdated = True
 
     def patch(self, repoDirOrOverlayDir):
         pass
