@@ -3,7 +3,7 @@
 
 import re
 import mrget
-import monty.shutil
+import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst
@@ -28,7 +28,7 @@ class DynCfgModifier:
             with open(FmConst.portageMirrorsFile, "w") as f:
                 f.write(buf)
         else:
-            monty.shutil.remove(FmConst.portageMirrorsFile)
+            robust_layer.simple_fops.rm(FmConst.portageMirrorsFile)
 
     def updateDownloadCommand(self):
         fetchCmd = "/usr/libexec/robust_layer/wget -q --show-progress -O \\\"\\${DISTDIR}/\\${FILE}\\\" \\\"\\${URI}\\\""

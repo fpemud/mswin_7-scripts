@@ -35,7 +35,6 @@ import platform
 import threading
 import subprocess
 import lxml.html
-import monty.shutil
 import passlib.hosts
 import urllib.request
 import urllib.error
@@ -163,7 +162,7 @@ class FmUtil:
     def syncDirs(srcList, dstDir):
         for fn in os.listdir(dstDir):
             if fn not in srcList:
-                monty.shutil.remove(os.path.join(dstDir, fn))
+                robust_layer.simple_fops.rm(os.path.join(dstDir, fn))
         for fn in srcList:
             fullfn = os.path.join(dstDir, fn)
             if not os.path.exists(fullfn):
@@ -770,7 +769,7 @@ class FmUtil:
     def removeDirContentExclude(dirPath, excludeList):
         for fn in os.listdir(dirPath):
             if fn not in excludeList:
-                monty.shutil.remove(os.path.join(dirPath, fn))
+                robust_layer.simple_fops.rm(os.path.join(dirPath, fn))
 
     @staticmethod
     def removeEmptyDir(dirname):

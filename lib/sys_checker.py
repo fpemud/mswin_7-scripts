@@ -14,7 +14,6 @@ import strict_pgs
 import strict_fsh
 import strict_hdds
 import configparser
-import monty.shutil
 import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
@@ -921,7 +920,7 @@ class FmSysChecker:
             if len(flist) > 0:
                 if self.bAutoFix:
                     for fn in flist:
-                        monty.shutil.remove(fn)
+                        robust_layer.simple_fops.rm(fn)
                 else:
                     for fn in flist:
                         self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
@@ -1075,7 +1074,7 @@ class FmSysChecker:
             fn = os.path.basename(fullfn)
             if not os.path.exists(os.path.join(FmConst.portageCfgReposDir, "%s.conf" % (fn))):
                 if self.bAutoFix:
-                    monty.shutil.remove(fullfn)
+                    robust_layer.simple_fops.rm(fullfn)
                 else:
                     redundantList.append(fullfn)
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
@@ -1086,7 +1085,7 @@ class FmSysChecker:
             libFullfn = os.path.join(FmConst.portageDataDir, "overlay-%s" % (fn))
             if not os.path.exists(libFullfn) or libFullfn in redundantList:
                 if self.bAutoFix:
-                    monty.shutil.remove(fullfn)
+                    robust_layer.simple_fops.rm(fullfn)
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
 
