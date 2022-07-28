@@ -1207,7 +1207,7 @@ class PatchesForGentoo:
 
     def patch(self, repoDirOrOverlayDir, jobCount=1):
         cmd = os.path.join(FmConst.patchesForGentooDir, "patch.py")
-        FmUtil.cmdCall(cmd, "-j", str(jobCount), "-a", repoDirOrOverlayDir)
+        FmUtil.cmdCall(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
 
 
 class CloudOverlayDb:
