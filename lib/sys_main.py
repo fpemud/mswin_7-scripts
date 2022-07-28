@@ -4,13 +4,13 @@
 import os
 import re
 import sys
-import monty
 import shutil
 import pyudev
 import tarfile
 import strict_pgs
 import strict_fsh
 import strict_hdds
+import monty.shutil
 from datetime import datetime
 from fm_util import FmUtil
 from fm_util import TmpMount

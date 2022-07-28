@@ -3,8 +3,8 @@
 
 import os
 import sys
-import monty
 import argparse
+import monty.shutil
 
 if os.getuid() != 0:
     print("You must run this command as root!")

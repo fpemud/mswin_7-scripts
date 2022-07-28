@@ -5,13 +5,13 @@ import os
 import re
 import glob
 import time
-import monty
 import shutil
 import portage
 import pathlib
 import fileinput
 import configparser
 import lxml.etree
+import monty.shutil
 import urllib.request
 import robust_layer.git
 import robust_layer.simple_git

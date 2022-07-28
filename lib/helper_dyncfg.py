@@ -2,8 +2,8 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import re
-import monty
 import mrget
+import monty.shutil
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst

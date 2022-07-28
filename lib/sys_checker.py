@@ -6,7 +6,6 @@ import re
 import glob
 import time
 import stat
-import monty
 import procfs
 import ntplib
 import pathlib
@@ -15,6 +14,7 @@ import strict_pgs
 import strict_fsh
 import strict_hdds
 import configparser
+import monty.shutil
 import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import CcacheLocalService

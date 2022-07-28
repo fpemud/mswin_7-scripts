@@ -5,10 +5,10 @@ import os
 import re
 import glob
 import gzip
-import monty
 import shutil
 import pathlib
 import subprocess
+import monty.shutil
 from fm_util import FmUtil
 from fm_param import FmConst
 

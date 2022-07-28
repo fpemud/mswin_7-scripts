@@ -11,7 +11,6 @@ import spwd
 import glob
 import stat
 import time
-import monty
 import errno
 import fcntl
 import shutil
@@ -36,6 +35,7 @@ import platform
 import threading
 import subprocess
 import lxml.html
+import monty.shutil
 import passlib.hosts
 import urllib.request
 import urllib.error
