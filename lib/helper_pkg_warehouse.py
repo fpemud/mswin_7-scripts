@@ -19,7 +19,6 @@ import robust_layer.simple_subversion
 import robust_layer.rsync
 import robust_layer.simple_fops
 from fm_util import FmUtil
-from fm_util import TempChdir
 from fm_param import FmConst
 
 
@@ -447,10 +446,7 @@ class EbuildRepositories:
             else:
                 assert False
 
-        if self.__hasPatch(repoName):
-            print("Patching...")
-            self.__patchRepo(repoName)
-            print("Done.")
+        PatchesForGentoo().patch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
         with open(self.getRepoCfgReposFile(repoName), "w") as f:
             f.write(self.__generateReposConfContent(repoName))
@@ -466,10 +462,7 @@ class EbuildRepositories:
             else:
                 assert False
 
-        if self.__hasPatch(repoName):
-            print("Patching...")
-            self.__patchRepo(repoName)
-            print("Done.")
+        PatchesForGentoo().patch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
@@ -487,26 +480,6 @@ class EbuildRepositories:
         buf += "priority = %d\n" % (self._repoInfoDict[repoName])
         buf += "location = %s\n" % (repoDir)
         return buf
-
-    def __hasPatch(self, repoName):
-        repoName2 = "repo-%s" % (repoName)
-        with TempChdir(FmConst.dataDir):
-            dirNameList = glob.glob("pkgwh-patch-*")
-        for dirName in dirNameList:
-            modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
-            if os.path.exists(modDir):
-                return True
-        return False
-
-    def __patchRepo(self, repoName):
-        repoName2 = "repo-%s" % (repoName)
-        with TempChdir(FmConst.dataDir):
-            dirNameList = glob.glob("pkgwh-patch-*")
-        for dirName in dirNameList:
-            modDir = os.path.join(FmConst.dataDir, dirName, repoName2)
-            if os.path.exists(modDir):
-                jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
-                FmUtil.portagePatchRepository(repoName2, self.getRepoDir(repoName), dirName, modDir, jobCount)
 
 
 class RepositoryCheckError(Exception):
@@ -910,13 +883,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        with TempChdir(FmConst.dataDir):
-            dirNameList = glob.glob("pkgwh-patch-*")
-        if self.__overlayHasPatch(overlayName, dirNameList):
-            print("Patching...")
-            for dirName in dirNameList:
-                self.__overlaySourceDirPatch(overlayName, overlayFilesDir, dirName)
-            print("Done.")
+        PatchesForGentoo().patch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
@@ -932,13 +899,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        with TempChdir(FmConst.dataDir):
-            dirNameList = glob.glob("pkgwh-patch-*")
-        if self.__overlayHasPatch(overlayName, dirNameList):
-            print("Patching...")
-            for dirName in dirNameList:
-                self.__overlaySourceDirPatch(overlayName, overlayFilesDir, dirName)
-            print("Done.")
+        PatchesForGentoo().patch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
@@ -1258,8 +1219,9 @@ class PatchesForGentoo:
         url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
         robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
 
-    def patch(self, repoDirOrOverlayDir):
-        pass
+    def patch(self, repoDirOrOverlayDir, jobCount=1):
+        cmd = os.path.join(FmConst.patchesForGentooDir, "patch.py")
+        FmUtil.cmdCall(cmd, "-j", jobCount, "-a", repoDirOrOverlayDir)
 
 
 class CloudOverlayDb:
