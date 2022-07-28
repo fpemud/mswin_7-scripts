@@ -5,6 +5,7 @@ import os
 import re
 import glob
 import time
+import monty
 import shutil
 import portage
 import pathlib
@@ -131,7 +132,7 @@ class PkgWarehouse:
                 if os.path.exists(usefn):
                     raise Exception("\"%s\" should not exist" % (usefn))
             else:
-                robust_layer.simple_fops.rm(usefn)
+                monty.shutil.remove(usefn)
         else:
             ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse)
             if not ret:
@@ -422,7 +423,7 @@ class EbuildRepositories:
         # check repository directory validity
         if not os.path.isdir(repoDir):
             if bAutoFix:
-                robust_layer.simple_fops.rm(repoDir)
+                monty.shutil.remove(repoDir)
                 self.createRepository(repoName)
             else:
                 raise RepositoryCheckError("repository directory \"%s\" is invalid" % (repoDir))
@@ -430,7 +431,7 @@ class EbuildRepositories:
         # check repository source url
         if repoName in self._repoGitUrlDict and FmUtil.gitGetUrl(repoDir) != self._repoGitUrlDict[repoName]:
             if bAutoFix:
-                robust_layer.simple_fops.rm(repoDir)
+                monty.shutil.remove(repoDir)
                 self.createRepository(repoName)
             else:
                 raise RepositoryCheckError("repository directory \"%s\" should have URL \"%s\"" % (repoDir, self._repoGitUrlDict[repoName]))
@@ -588,9 +589,9 @@ class EbuildOverlays:
     def removeOverlay(self, overlayName):
         assert self.isOverlayExist(overlayName)
 
-        robust_layer.simple_fops.rm(self.getOverlayFilesDir(overlayName))
-        robust_layer.simple_fops.rm(self.getOverlayDir(overlayName))
-        robust_layer.simple_fops.rm(self.getOverlayCfgReposFile(overlayName))
+        monty.shutil.remove(self.getOverlayFilesDir(overlayName))
+        monty.shutil.remove(self.getOverlayDir(overlayName))
+        monty.shutil.remove(self.getOverlayCfgReposFile(overlayName))
 
     def modifyOverlayVcsTypeAndUrl(self, overlayName, overlayVcsType, overlayUrl):
         assert self.isOverlayExist(overlayName)
@@ -603,13 +604,13 @@ class EbuildOverlays:
         if overlayType == "static":
             assert False
         elif overlayType == "trusted":
-            robust_layer.simple_fops.rm(overlayDir)
+            monty.shutil.remove(overlayDir)
             self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
         elif overlayType == "transient":
-            robust_layer.simple_fops.rm(overlayFilesDir)
+            monty.shutil.remove(overlayFilesDir)
             self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
@@ -675,7 +676,7 @@ class EbuildOverlays:
             # overlay files directory should not exist
             if os.path.exists(overlayFilesDir):
                 if bAutoFix:
-                    robust_layer.simple_fops.rm(overlayFilesDir)
+                    monty.shutil.remove(overlayFilesDir)
                 else:
                     raise OverlayCheckError("\"%s\" should not have overlay files directory \"%s\"" % (overlayName, overlayFilesDir))
         elif overlayType == "transient":
@@ -696,7 +697,7 @@ class EbuildOverlays:
                     assert False
                 if realUrl != overlayUrl:
                     if bAutoFix:
-                        robust_layer.simple_fops.rm(overlayFilesDir)
+                        monty.shutil.remove(overlayFilesDir)
                         self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                         self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                     else:
@@ -716,7 +717,7 @@ class EbuildOverlays:
             # doesn't exist or is invalid
             if not os.path.isdir(overlayDir):
                 if bAutoFix:
-                    robust_layer.simple_fops.rm(overlayDir)
+                    monty.shutil.remove(overlayDir)
                     self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                     self._removeDuplicatePackage(overlayDir)
                 else:
@@ -731,7 +732,7 @@ class EbuildOverlays:
                     assert False
                 if realUrl != overlayUrl:
                     if bAutoFix:
-                        robust_layer.simple_fops.rm(overlayDir)
+                        monty.shutil.remove(overlayDir)
                         self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                         self._removeDuplicatePackage(overlayDir)
                     else:
@@ -775,12 +776,12 @@ class EbuildOverlays:
                     dstEbuildDir = os.path.join(overlayDir, d)
                     if not os.path.exists(srcEbuildDir):
                         if bAutoFix:
-                            robust_layer.simple_fops.rm(dstEbuildDir)
+                            monty.shutil.remove(dstEbuildDir)
                         else:
                             raise OverlayCheckError("package \"%s\" in overlay \"%s\" should not exist any more" % (d, overlayName))
                     if not FmUtil.isTwoDirSame(srcEbuildDir, dstEbuildDir):
                         if bAutoFix:
-                            robust_layer.simple_fops.rm(dstEbuildDir)
+                            monty.shutil.remove(dstEbuildDir)
                             shutil.copytree(srcEbuildDir, dstEbuildDir)
                         else:
                             raise OverlayCheckError("package \"%s\" in overlay \"%s\" is corrupt" % (d, overlayName))
@@ -864,7 +865,7 @@ class EbuildOverlays:
         if not os.path.isdir(os.path.join(overlayDir, pkgName)):
             raise Exception("package \"%s\" is not enabled" % (pkgName))
 
-        robust_layer.simple_fops.rm(os.path.join(overlayDir, pkgName))
+        monty.shutil.remove(os.path.join(overlayDir, pkgName))
         FmUtil.removeEmptyDir(os.path.join(overlayDir, pkgName.split("/")[0]))
 
     def _createOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
@@ -927,7 +928,7 @@ class EbuildOverlays:
             print("Duplicate package \"%s\" is automatically removed." % (item))
 
     def _createEmptyStaticOverlayDir(self, overlayName, overlayDir):
-        robust_layer.simple_fops.rm(overlayDir)
+        monty.shutil.remove(overlayDir)
         os.mkdir(overlayDir)
 
         os.mkdir(os.path.join(overlayDir, "profiles"))
@@ -940,7 +941,7 @@ class EbuildOverlays:
             f.write("thin-manifests = true\n")
 
     def _createTransientOverlayDirFromOverlayFilesDir(self, overlayName, overlayDir, overlayFilesDir):
-        robust_layer.simple_fops.rm(overlayDir)
+        monty.shutil.remove(overlayDir)
         os.mkdir(overlayDir)
 
         # create profile directory
@@ -948,7 +949,7 @@ class EbuildOverlays:
         profileDir = os.path.join(overlayDir, "profiles")
         if os.path.exists(srcProfileDir):
             FmUtil.cmdCall("cp", "-r", srcProfileDir, profileDir)
-            robust_layer.simple_fops.rm(os.path.join(profileDir, "profiles.desc"))
+            monty.shutil.remove(os.path.join(profileDir, "profiles.desc"))
         else:
             os.mkdir(profileDir)
             layoutFn = os.path.join(overlayFilesDir, "metadata", "layout.conf")
@@ -980,13 +981,13 @@ class EbuildOverlays:
 
     def _refreshTransientOverlayDir(self, overlayName, overlayDir, overlayFilesDir):
         profileDir = os.path.join(overlayDir, "profiles")
-        robust_layer.simple_fops.rm(profileDir)
+        monty.shutil.remove(profileDir)
 
         # refresh profile directory
         srcProfileDir = os.path.join(overlayFilesDir, "profiles")
         if os.path.exists(srcProfileDir):
             FmUtil.cmdCall("cp", "-r", srcProfileDir, profileDir)
-            robust_layer.simple_fops.rm(os.path.join(profileDir, "profiles.desc"))
+            monty.shutil.remove(os.path.join(profileDir, "profiles.desc"))
         else:
             os.mkdir(profileDir)
             layoutFn = os.path.join(overlayFilesDir, "metadata", "layout.conf")
@@ -1002,23 +1003,23 @@ class EbuildOverlays:
         srcMetaDataDir = os.path.join(overlayFilesDir, "metadata")
         metaDataDir = os.path.join(overlayDir, "metadata")
         if os.path.exists(srcMetaDataDir):
-            robust_layer.simple_fops.rm(metaDataDir)
+            monty.shutil.remove(metaDataDir)
             shutil.copytree(srcMetaDataDir, metaDataDir)
 
         # refresh eclass directory
         srcEclassDir = os.path.join(overlayFilesDir, "eclass")
         dstEclassDir = os.path.join(overlayDir, "eclass")
         if os.path.exists(srcEclassDir):
-            robust_layer.simple_fops.rm(dstEclassDir)
+            monty.shutil.remove(dstEclassDir)
             shutil.copytree(srcEclassDir, dstEclassDir)
         else:
-            robust_layer.simple_fops.rm(dstEclassDir)
+            monty.shutil.remove(dstEclassDir)
 
         # refresh ebuild directories
         for d in FmUtil.repoGetEbuildDirList(overlayDir):
             srcEbuildDir = os.path.join(overlayFilesDir, d)
             dstEbuildDir = os.path.join(overlayDir, d)
-            robust_layer.simple_fops.rm(dstEbuildDir)
+            monty.shutil.remove(dstEbuildDir)
             if os.path.exists(srcEbuildDir):
                 shutil.copytree(srcEbuildDir, dstEbuildDir)
 
@@ -1241,7 +1242,7 @@ class CloudOverlayDb:
                     break
                 except lxml.etree.XMLSyntaxError as e:
                     print("Failed to parse %s, %s" % (fullfn, e))
-                    robust_layer.simple_fops.rm(fullfn)
+                    monty.shutil.remove(fullfn)
                     time.sleep(1.0)
                 except BaseException as e:
                     print("Failed to acces %s, %s" % (val[1], e))

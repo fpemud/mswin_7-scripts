@@ -3,8 +3,8 @@
 
 import os
 import sys
+import monty
 import argparse
-import robust_layer.simple_fops
 
 if os.getuid() != 0:
     print("You must run this command as root!")
@@ -181,7 +181,7 @@ else:
 
 try:
     with SingletonProcess(param.singletonFile):
-        robust_layer.simple_fops.rm(param.tmpDir)
+        monty.shutil.remove(param.tmpDir)
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
         param.infoPrinter = InfoPrinter()
@@ -255,8 +255,8 @@ try:
             else:
                 assert False
 
-        robust_layer.simple_fops.rm(param.tmpDirOnHdd)
-        robust_layer.simple_fops.rm(param.tmpDir)
+        monty.shutil.remove(param.tmpDirOnHdd)
+        monty.shutil.remove(param.tmpDir)
         if ret != 0:
             sys.exit(ret)
 

@@ -6,6 +6,7 @@ import re
 import glob
 import time
 import stat
+import monty
 import procfs
 import ntplib
 import pathlib
@@ -920,7 +921,7 @@ class FmSysChecker:
             if len(flist) > 0:
                 if self.bAutoFix:
                     for fn in flist:
-                        robust_layer.simple_fops.rm(fn)
+                        monty.shutil.remove(fn)
                 else:
                     for fn in flist:
                         self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
@@ -1074,7 +1075,7 @@ class FmSysChecker:
             fn = os.path.basename(fullfn)
             if not os.path.exists(os.path.join(FmConst.portageCfgReposDir, "%s.conf" % (fn))):
                 if self.bAutoFix:
-                    robust_layer.simple_fops.rm(fullfn)
+                    monty.shutil.remove(fullfn)
                 else:
                     redundantList.append(fullfn)
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
@@ -1085,7 +1086,7 @@ class FmSysChecker:
             libFullfn = os.path.join(FmConst.portageDataDir, "overlay-%s" % (fn))
             if not os.path.exists(libFullfn) or libFullfn in redundantList:
                 if self.bAutoFix:
-                    robust_layer.simple_fops.rm(fullfn)
+                    monty.shutil.remove(fullfn)
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
 

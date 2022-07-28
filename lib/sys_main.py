@@ -4,13 +4,13 @@
 import os
 import re
 import sys
+import monty
 import shutil
 import pyudev
 import tarfile
 import strict_pgs
 import strict_fsh
 import strict_hdds
-import robust_layer.simple_fops
 from datetime import datetime
 from fm_util import FmUtil
 from fm_util import TmpMount
@@ -633,7 +633,7 @@ class FmMain:
 
         with BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Uninstalling Rescue OS...")
-            robust_layer.simple_fops.rm(bbkiObj.rescue_os_spec.root_dir)
+            monty.shutil.remove(bbkiObj.rescue_os_spec.root_dir)
             print("")
 
             self.infoPrinter.printInfo(">> Updating boot-loader...")

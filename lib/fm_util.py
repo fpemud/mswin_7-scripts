@@ -11,6 +11,7 @@ import spwd
 import glob
 import stat
 import time
+import monty
 import errno
 import fcntl
 import shutil
@@ -162,7 +163,7 @@ class FmUtil:
     def syncDirs(srcList, dstDir):
         for fn in os.listdir(dstDir):
             if fn not in srcList:
-                robust_layer.simple_fops.rm(os.path.join(dstDir, fn))
+                monty.shutil.remove(os.path.join(dstDir, fn))
         for fn in srcList:
             fullfn = os.path.join(dstDir, fn)
             if not os.path.exists(fullfn):
@@ -769,7 +770,7 @@ class FmUtil:
     def removeDirContentExclude(dirPath, excludeList):
         for fn in os.listdir(dirPath):
             if fn not in excludeList:
-                robust_layer.simple_fops.rm(os.path.join(dirPath, fn))
+                monty.shutil.remove(os.path.join(dirPath, fn))
 
     @staticmethod
     def removeEmptyDir(dirname):
