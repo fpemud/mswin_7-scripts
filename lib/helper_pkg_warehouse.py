@@ -1080,21 +1080,6 @@ class EbuildOverlays:
             buf += "sync-uri = %s\n" % (overlayUrl)
         return buf
 
-    def __overlayHasPatch(self, overlayName, dirNameList):
-        overlayName2 = "overlay-%s" % (overlayName)
-        for dirName in dirNameList:
-            modDir = os.path.join(FmConst.dataDir, dirName, overlayName2)
-            if os.path.exists(modDir):
-                return True
-        return False
-
-    def __overlaySourceDirPatch(self, overlayName, overlaySourceDir, dirName):
-        overlayName2 = "overlay-%s" % (overlayName)
-        modDir = os.path.join(FmConst.dataDir, dirName, overlayName2)
-        if os.path.exists(modDir):
-            jobCount = FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf)
-            FmUtil.portagePatchRepository(overlayName2, overlaySourceDir, dirName, modDir, jobCount)
-
     def __overlayDirUglyTrick(self, overlayName, overlayDir):
         # common trick
         with fileinput.FileInput(os.path.join(overlayDir, "metadata", "layout.conf"), inplace=True) as f:
