@@ -1205,8 +1205,8 @@ class PatchesForGentoo:
         robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
 
     def patch(self, repoDirOrOverlayDir, jobCount=1):
-        cmd = os.path.join(FmConst.patchesForGentooDir, "patch.py")
-        FmUtil.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
+        cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
+        FmUtil.cmdCall(cmd, "-j", jobCount, "-a", repoDirOrOverlayDir)
 
 
 class CloudOverlayDb:
