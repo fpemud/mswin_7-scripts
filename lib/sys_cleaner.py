@@ -58,7 +58,7 @@ class FmSysCleaner:
             bFileRemoved = False
 
             with BootDirWriter(layout):
-                self._exec(buildServer, self.opCleanKernel, "%s %d" % (self.param.runMode, bPretend), resultFile)
+                self._exec(buildServer, self.opCleanKernel, self.param.runMode, "%d" % (bPretend), resultFile)
                 if buildServer is None:
                     with open(resultFile, "r", encoding="iso8859-1") as f:
                         data = f.read()
