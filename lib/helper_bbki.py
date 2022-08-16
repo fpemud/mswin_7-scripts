@@ -92,6 +92,9 @@ class BbkiWrapper:
     def get_kernel_installer(self, kernel_atom, kernel_addon_atom_list, initramfs_atom=None):
         return self._bbkiObj.get_kernel_installer(kernel_atom, kernel_addon_atom_list, initramfs_atom)
 
+    def clean_boot_entry_files(self, pretend=False):
+        return self._bbkiObj.clean_boot_entry_files(pretend)
+
     def getAuxOsInfo(self):
         if not FmConst.supportOsProber:
             return []
