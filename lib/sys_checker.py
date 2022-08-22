@@ -70,6 +70,9 @@ from helper_pkg_merger import PkgMerger
 # *. no RootDirectory in systemd service files
 # *. no ReadOnlyDirectories and InaccessibleDirectories in systemd service files
 
+# *. no .mount service
+# *. no .automount service
+
 # shared-mime-info extra files:
 # *. ~/.local/share/mime/
 # *. mimeapps.list in many locations
