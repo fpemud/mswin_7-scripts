@@ -392,7 +392,7 @@ class FmMain:
         else:
             assert False
 
-        self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper())
+        self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper(layout))
 
         return 0
 
@@ -415,7 +415,7 @@ class FmMain:
         else:
             assert False
 
-        self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper())
+        self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper(layout))
 
         return 0
 
