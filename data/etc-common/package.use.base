@@ -257,6 +257,7 @@ media-gfx/imagemagick                                               -openmp     
 media-video/pipewire                                                extra pipewire-alsa sound-server echo-cancel
 sys-auth/pambase                                                    -passwdqc
 media-video/mpv                                                     archive
+dev-db/postgresql                                                   llvm
 
 
 # 
