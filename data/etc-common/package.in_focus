@@ -115,7 +115,11 @@ app-misc/trash-cli
 app-text/dos2unix
 app-text/tree
 dev-python/windown                  # it is not only a python module
+dev-db/dbeaver-bin
+dev-db/mysql-workbench
 dev-db/pgadmin4
+dev-db/phpmyadmin
+dev-db/phppgadmin
 dev-util/clinfo
 dev-util/d-feet
 dev-util/dex2jar
