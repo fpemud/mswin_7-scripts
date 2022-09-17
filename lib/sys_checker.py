@@ -35,16 +35,18 @@ from helper_pkg_merger import PkgMerger
 # 9. should not have uid/gid without name
 # *. remove "default" routing table from /etc/iproute2/rt_tables, remove "32767:  from all lookup default" rule (is it set by kernel?)
 # *. hardware check: monitor config by ddcci
-# *. install and uninstall all in_focus packages
+# *. install and uninstall all in_focus packages (ensure they are installable)
 # *. don't enable non-critical INTEL and AMD cpu kernel option (it's a general TODO item, not related to sysman-check)
 # *. check dmesg for "end_request: I/O error, dev 03:06 (sda), sector"
 # *. should mount noatime
+
 # *. verify cups setup is fresh and easy
 #    if printer is exported:
 #       non-network printer exist and only non-network printer can be exported
 #    if printer is not exported:
 #       do nothing
-# *. no virtual-printer is allowed. virtual-printer is a mis-use of print framework, they should be implemented as other form
+# *. no virtual-printer is allowed. virtual-printer is a mis-use of print framework, they should be implemented as other forms
+
 # *. no abstract unix domain socket should exist (https://utcc.utoronto.ca/~cks/space/blog/linux/SocketAbstractNamespace?showcomments, comment's from Lennart)
 # *. no direcotry is mounted more than once
 # *. check geolocation and timezone matchness. no auto-fix, timezone shuold be auto-updated.
