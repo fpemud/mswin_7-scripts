@@ -233,6 +233,9 @@ app-emulation/wine-vanilla                                                      
 
 
 
+# no policykit
+kde-frameworks/kauth                                                                                        -policykit
+
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
