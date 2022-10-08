@@ -212,7 +212,10 @@ media-gfx/gimp
 media-gfx/inkscape
 media-gfx/freecad
 media-gfx/librecad
+media-gfx/akira
 media-sound/musescore
+# https://github.com/penpot/penpot
+# https://github.com/plasmicapp/plasmic
 
 ## utility: coin endpoints #########################################
 net-p2p/bitcoind
