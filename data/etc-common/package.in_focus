@@ -145,6 +145,7 @@ net-misc/aria2
 net-misc/cadaver
 net-misc/nyx
 net-misc/rsync
+net-misc/warcat
 net-misc/wget
 sci-geosciences/gpxsee
 sys-apps/dmidecode
