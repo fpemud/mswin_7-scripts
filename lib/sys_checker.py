@@ -10,6 +10,8 @@ import procfs
 import ntplib
 import pathlib
 import filecmp
+import in_focus
+import subprocess
 import strict_pgs
 import strict_fsh
 import strict_hdds
@@ -785,18 +787,6 @@ class FmSysChecker:
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgAcceptKeywordsDir)
 
-        # check /etc/portage/package.in_focus directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgInFocusDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgInFocusDir)
-
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgInFocusDir, "?-base",            # /etc/portage/package.in_focus/01-base
-                                                   commonDir, "package.in_focus")
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgInFocusDir)
-
         # check /etc/portage/package.license directory
         self.__checkAndFixEtcDir(FmConst.portageCfgLicDir)
         if True:
@@ -1121,28 +1111,11 @@ class FmSysChecker:
             self.pkgwh.checkLinguasUseFlags()
 
     def _checkImportantPackage(self):
-        # get important package list
-        importantPkgList = []
-        for fn in os.listdir(FmConst.portageCfgInFocusDir):
-            with open(os.path.join(FmConst.portageCfgInFocusDir, fn), "r") as f:
-                for line in f.read().split("\n"):
-                    line = line.strip()
-                    if line == "" or line.startswith("#"):
-                        continue
-                    line = re.sub(r'\s*#.*', "", line)
-                    importantPkgList.append(line)
-
-        # get all package list:
-        allPkgList = []
-        for repoName in self.pkgwh.repoman.getRepositoryList():
-            allPkgList += FmUtil.repoGetEbuildDirList(self.pkgwh.repoman.getRepoDir(repoName))
-        for oName in self.pkgwh.layman.getOverlayList():
-            allPkgList += FmUtil.repoGetEbuildDirList(self.pkgwh.layman.getOverlayDir(oName))
-
-        # check existence
-        for pkg in importantPkgList:
-            if pkg not in allPkgList:
-                self.infoPrinter.printError("Important package \"%s\" does not exist in any repository or overlay." % (pkg))
+        for item in in_focus.Database().get_items("gentoo-package"):
+            try:
+                subprocess.check_call(item.get_check_command(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except subprocess.CalledProcessError:
+                self.infoPrinter.printError("In-focus package \"%s\" does not exist in any repository or overlay." % (item.get_package_fullname()))
 
     def _checkWorldFile(self):
         worldFile = os.path.join(FmConst.portageDataDir, "world")

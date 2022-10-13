@@ -27,7 +27,6 @@ class FmConst:
     portageCfgEnvDir = os.path.join(portageCfgDir, "package.env")
     portageCfgLicDir = os.path.join(portageCfgDir, "package.license")
     portageCfgAcceptKeywordsDir = os.path.join(portageCfgDir, "package.accept_keywords")
-    portageCfgInFocusDir = os.path.join(portageCfgDir, "package.in_focus")                  # fpemud-os specific directory
     portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
 
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
