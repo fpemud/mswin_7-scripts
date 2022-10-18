@@ -1,0 +1,4 @@
+[main]
+name = antonin
+url = https://github.com/AntoninRousset/overlay
+package = dev-python/huggingface-hub
