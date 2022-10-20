@@ -123,6 +123,7 @@ dev-db/phppgadmin
 dev-util/clinfo
 dev-util/d-feet
 dev-util/dex2jar
+dev-util/github-cli
 dev-util/meld
 dev-util/rocminfo
 dev-util/vulkan-tools
