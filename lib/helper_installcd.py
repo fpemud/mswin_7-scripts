@@ -238,7 +238,7 @@ class InstallCdBuilder:
             if c.is_enabled():
                 installList.append("dev-util/ccache")
 
-            worldSet = {}
+            worldSet = set()
             ftPortage.update_world_set(worldSet)
             ftSystemd.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
