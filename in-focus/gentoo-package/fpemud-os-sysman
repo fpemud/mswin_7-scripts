@@ -269,6 +269,7 @@ x11-terms/cool-retro-term
 
 ## application: small games ########################################
 games-action/spacewar
+games-arcade/missile
 games-arcade/nibbles
 games-board/ratel                   # https://gitee.com/nico/ratel
 games-kids/scratch
