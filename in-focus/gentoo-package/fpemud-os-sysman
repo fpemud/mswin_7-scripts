@@ -15,8 +15,9 @@ dev-lang/perl
 dev-lang/python
 dev-lang/ruby
 dev-lang/go
-gui-wm/wayfire
+dev-lang/qb64pe
 net-libs/nodejs
+sys-devel/gcc
 
 ## platform: opencl runtime ########################################
 dev-libs/intel-neo
