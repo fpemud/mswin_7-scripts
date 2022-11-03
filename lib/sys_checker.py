@@ -44,6 +44,8 @@ from helper_pkg_merger import PkgMerger
 # *. mounting everything except /dev with the nodev mount option
 # *. no multi-seat, it is broken on linux because there's no way to *hide* device from a seat, and there's no way to restrict access to device for a seat (only for a user).
 
+# *. all filenames should be NFC normalized. take care: unicode standard contains errors, auto-fix may lose inforrmation.
+
 # *. verify cups setup is fresh and easy
 #    if printer is exported:
 #       non-network printer exist and only non-network printer can be exported
