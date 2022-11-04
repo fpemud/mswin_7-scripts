@@ -204,10 +204,13 @@ net-im/zoom
 app-editors/vscode
 app-editors/vscodium
 app-text/sloccount
+dev-php/xdebug
+dev-php/xdebug-client
 dev-python/autopep8
 dev-python/pyflakes
 dev-python/pycodestyle
 dev-util/idea-community
+sys-devel/gdb
 #dbdesigner
 
 ## utility: designing tools ########################################
