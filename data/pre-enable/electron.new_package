@@ -1,4 +1,3 @@
 [main]
-name = 12101111
-url = https://github.com/12101111/overlay.git
+name = pf4public
 package = dev-util/electron
