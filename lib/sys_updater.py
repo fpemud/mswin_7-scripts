@@ -107,25 +107,11 @@ class FmSysUpdater:
             print("")
 
             # sync overlay directories
-            with ParallelRunSequencialPrint() as prspObj:
-                if buildServer is not None:
-                    startCoro = buildServer.asyncStartSshExec
-                    waitCoro = buildServer.asyncWaitSshExec
-                else:
-                    startCoro = FmUtil.asyncStartCmdExec
-                    waitCoro = FmUtil.asyncWaitCmdExec
-                for repo in pkgwh.layman.getOverlayList():
-                    if pkgwh.layman.getOverlayType(repo) == "static":
-                        continue
-                    prspObj.add_task(
-                        startCoro, [self.opSync, self.param.runMode, "sync-overlay", repo],
-                        waitCoro,
-                        pre_func=lambda x=repo: self.infoPrinter.printInfo(">> Synchronizing overlay \"%s\"..." % (x)),
-                        post_func=lambda: print(""),
-                    )
-            # FIXME: there should be no sync down after realtime network filesystem support is done
-            if buildServer is not None:
-                buildServer.syncDownDirectory(FmConst.portageDataDir)
+            for overlayName in pkgwh.layman.getOverlayList():
+                if pkgwh.layman.getOverlayType(overlayName) == "static":
+                    continue
+                self.infoPrinter.printInfo(">> Synchronizing overlay \"%s\"..." % (overlayName))
+                self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-overlay", overlayName, directory=pkgwh.layman.getOverlayDir(overlayName))
 
             # add pre-enabled overlays
             for repo, ourl in pkgwh.getPreEnableOverlays().items():
