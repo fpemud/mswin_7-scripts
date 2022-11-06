@@ -112,6 +112,7 @@ class FmSysUpdater:
                     continue
                 self.infoPrinter.printInfo(">> Synchronizing overlay \"%s\"..." % (overlayName))
                 self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-overlay", overlayName, directory=pkgwh.layman.getOverlayDir(overlayName))
+                print("")
 
             # add pre-enabled overlays
             for repo, ourl in pkgwh.getPreEnableOverlays().items():
