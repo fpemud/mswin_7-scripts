@@ -1,4 +1,4 @@
 [main]
-name = divelgrom
-url = https://github.com/divelgrom/gentoo-overlay
-package = sys-auth/howdy
+name = oiledmachine
+url = https://github.com/orsonteodoro/oiledmachine-overlay
+package = app-admin/howdy
