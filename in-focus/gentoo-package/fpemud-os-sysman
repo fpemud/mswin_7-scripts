@@ -146,8 +146,10 @@ net-misc/aria2
 net-misc/cadaver
 net-misc/nyx
 net-misc/rsync
+net-misc/socat
 net-misc/war2zim
 net-misc/warcat
+net-misc/websocat                   # should be merged into socat
 net-misc/wget
 sci-geosciences/gpxsee
 sys-apps/dmidecode
