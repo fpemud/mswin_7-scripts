@@ -163,6 +163,7 @@ sys-power/iasl
 sys-process/bpytop
 sys-process/lsof
 sys-process/numactl
+www-client/torbrowser
 x11-misc/qt5ct
 
 ## utility: cli shells #############################################
