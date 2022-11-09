@@ -38,12 +38,7 @@ def download(url, version, kernelFile):
     assert subdir is not None
 
     urlKernelFile = os.path.join(subdir, kernelFile)
-
-    url = "%s/pub/linux/kernel/%s" % (url, urlKernelFile)
-    url = url.replace("https://www.kernel.org/pub/linux/kernel", "mirror://linux-kernel")
-    url = mrget.target_urls(url)[0]
-
-    subprocess.run(["wget", "-c", url])
+    subprocess.run(["wget", "-c", "%s/pub/linux/kernel/%s" % (url, urlKernelFile)])
 
 
 if __name__ == "__main__":
@@ -52,7 +47,7 @@ if __name__ == "__main__":
         assert sys.argv[1] in ["stable", "mainline", "longterm"]
         ktype = sys.argv[1]
 
-    url = "https://www.kernel.org"
+    url = mrget.target_urls("mirror://kernel-org")[0]
     version = findKernelVersion(url, ktype)
 
     kernelFile = "linux-%s.tar.xz" % (version)
