@@ -160,6 +160,7 @@ sys-apps/pciutils
 sys-apps/usbutils
 sys-devel/bc
 sys-fs/fatcat
+sys-fs/compsize
 sys-libs/libhugetlbfs               # it is not only a library
 sys-power/iasl
 sys-process/bpytop
