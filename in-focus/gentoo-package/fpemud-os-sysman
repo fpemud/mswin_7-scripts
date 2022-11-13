@@ -103,6 +103,7 @@ app-crypt/sbsigntools
 app-dicts/crow-translate
 app-editors/hexedit
 app-editors/nano
+app-emulation/ruffle
 app-misc/cpufetch
 app-misc/evtest
 app-misc/htmlq
