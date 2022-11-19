@@ -11,7 +11,6 @@ from client_build_server import BuildServerSelector
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import PkgWarehouse
-from helper_pkg_warehouse import PatchesForGentoo
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_dyncfg import DynCfgModifier
 
@@ -90,14 +89,9 @@ class FmSysUpdater:
                 buildServer.syncDownDirectory(FmConst.portageDataDir)
 
             # sync repository directories
-            bPatchForGentooUpdated = False
             for repoName in pkgwh.repoman.getRepositoryList():
                 repoDir = pkgwh.repoman.getRepoDir(repoName)
                 self.infoPrinter.printInfo(">> Synchronizing repository \"%s\"..." % (repoName))
-                if not bPatchForGentooUpdated:
-                    # update patches-for-gentoo, stealthly
-                    PatchesForGentoo().update()
-                    bPatchForGentooUpdated = True
                 self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-repo", repoName, directory=repoDir)
                 print("")
 
