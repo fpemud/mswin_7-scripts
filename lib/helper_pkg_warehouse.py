@@ -447,7 +447,7 @@ class EbuildRepositories:
             else:
                 assert False
 
-        PatchesForGentoo().updateAndPatch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
         with open(self.getRepoCfgReposFile(repoName), "w") as f:
             f.write(self.__generateReposConfContent(repoName))
@@ -463,7 +463,7 @@ class EbuildRepositories:
             else:
                 assert False
 
-        PatchesForGentoo().updateAndPatch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
@@ -884,7 +884,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        PatchesForGentoo().updateAndPatch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
@@ -900,7 +900,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        PatchesForGentoo().updateAndPatch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
@@ -1199,16 +1199,6 @@ class CloudStage3Urls:
             del self.stage3DigestAscUrl
 
 
-class PatchesForGentoo:
-
-    def updateAndPatch(self, repoDirOrOverlayDir, jobCount=1):
-        url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
-        robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
-
-        cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
-        FmUtil.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
-
-
 class CloudOverlayDb:
 
     """We expand overlay name "bgo" to ["bgo", "bgo-overlay", "bgo_overlay"]"""
@@ -1320,3 +1310,13 @@ class CloudOverlayDb:
                 raise Exception("no appropriate source for overlay \"%s\"" % (overlayName))
 
         return ret
+
+
+class _PatchesForGentoo:
+
+    def updateAndPatch(self, repoDirOrOverlayDir, jobCount=1):
+        url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
+        robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
+
+        cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
+        FmUtil.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
