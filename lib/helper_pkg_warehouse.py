@@ -5,6 +5,7 @@ import os
 import re
 import glob
 import time
+import mrget
 import shutil
 import portage
 import pathlib
