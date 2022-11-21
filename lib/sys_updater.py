@@ -5,7 +5,6 @@ import os
 import json
 import strict_hdds
 from fm_util import FmUtil
-from fm_util import ParallelRunSequencialPrint
 from fm_param import FmConst
 from client_build_server import BuildServerSelector
 from helper_bbki import BbkiWrapper
@@ -70,23 +69,10 @@ class FmSysUpdater:
         # do sync
         if bSync:
             # sync bbki repositories
-            with ParallelRunSequencialPrint() as prspObj:
-                if buildServer is not None:
-                    startCoro = buildServer.asyncStartSshExec
-                    waitCoro = buildServer.asyncWaitSshExec
-                else:
-                    startCoro = FmUtil.asyncStartCmdExec
-                    waitCoro = FmUtil.asyncWaitCmdExec
-                for repo in bbkiObj.repositories:
-                    prspObj.add_task(
-                        startCoro, [self.opSync, self.param.runMode, "sync-bbki-repo", repo.name],
-                        waitCoro,
-                        pre_func=lambda x=repo.name: self.infoPrinter.printInfo(">> Synchronizing BBKI repository \"%s\"..." % (x)),
-                        post_func=lambda: print(""),
-                    )
-            # FIXME: there should be no sync down after realtime network filesystem support is done
-            if buildServer is not None:
-                buildServer.syncDownDirectory(FmConst.portageDataDir)
+            for repo in bbkiObj.repositories:
+                self.infoPrinter.printInfo(">> Synchronizing BBKI repository \"%s\"..." % (repo.name))
+                self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-bbki-repo", repo.name, directory=repo.get_dir())
+                print("")
 
             # sync repository directories
             for repoName in pkgwh.repoman.getRepositoryList():
