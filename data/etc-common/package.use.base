@@ -34,7 +34,7 @@
 */*                                                        wayland
 
 # video format related flags
-*/*                                                        bluray dv dvb dvd mms mpeg theora vcd x264 x265 xvid vpx
+*/*                                                        bluray dv dvb dvd mms mpeg openh264 theora vcd x264 x265 xvid vpx
 
 # audio format related flags
 */*                                                        a52 aac airplay alac aptx cdda dts flac lame ldac mad mp3 musepack ogg opus sndfile speex vorbis wavpack
