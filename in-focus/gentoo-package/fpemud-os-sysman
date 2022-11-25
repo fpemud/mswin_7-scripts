@@ -11,6 +11,7 @@ dev-java/openjdk
 dev-java/openjdk-bin
 dev-java/openjdk-jre-bin
 dev-util/electron
+dev-lang/fbc
 dev-lang/perl
 dev-lang/python
 dev-lang/ruby
