@@ -30,7 +30,7 @@ def findKernelVersion(url, typename):
         return td.text
 
 
-def download(url, version, kernelFile):
+def download(version, kernelFile):
     subdir = None
     for i in range(3, 9):
         if version.startswith(str(i)):
@@ -38,7 +38,8 @@ def download(url, version, kernelFile):
     assert subdir is not None
 
     urlKernelFile = os.path.join(subdir, kernelFile)
-    subprocess.run(["wget", "-c", "%s/pub/linux/kernel/%s" % (url, urlKernelFile)])
+    url = mrget.target_urls("mirror://kernel-org-pub/linux/kernel/%s" % (urlKernelFile))[0]
+    subprocess.run(["wget", "-c", url])
 
 
 if __name__ == "__main__":
@@ -55,5 +56,5 @@ if __name__ == "__main__":
     if os.path.exists(fullKernelFile):
         shutil.copy(fullKernelFile, kernelFile)
     else:
-        download(url, version, kernelFile)
+        download(version, kernelFile)
     subprocess.run(["tar", "-xJf", kernelFile])
