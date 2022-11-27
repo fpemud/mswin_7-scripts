@@ -78,6 +78,11 @@ media-sound/apulse
 # use pipewire, only limited package can access camera directly
 media-plugins/gst-plugins-v4l2
 
+# use pipewire, instead of jack
+virtual/jack
+media-sound/jack2
+media-sound/jack-audio-connection-kit
+
 # LVM would be good if it doesn't use config files in /etc
 sys-fs/lvm2
 
