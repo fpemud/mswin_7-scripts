@@ -27,7 +27,6 @@
 */*                                                        gallium vulkan
 */*                                                        openvg
 */*                                                        vaapi
-*/*                                                        v4l
 */*                                                        readline
 */*                                                        startup-notification
 */*                                                        udev

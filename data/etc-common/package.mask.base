@@ -67,9 +67,12 @@ x11-misc/xdg-user-dirs
 net-mail/mailutils
 
 # too bloated, replaced by net-vpn/i2pd
+acct-user/i2p
+acct-group/i2p
 net-vpn/i2p
 
 # don't use pulseaudio (media-sound/pulseaudio is still needed, see package.use)
+media-plugins/gst-plugins-pulse
 media-sound/apulse
 
 # LVM would be good if it doesn't use config files in /etc
