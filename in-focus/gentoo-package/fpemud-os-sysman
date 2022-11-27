@@ -77,6 +77,7 @@ media-fonts/baekmuk-fonts
 
 ## sound fonts #####################################################
 media-sound/arachno-soundfont
+media-sound/fatboy-soundfont
 media-sound/fluid-soundfont
 
 ## utility: userspace file systems and utilities ###################
