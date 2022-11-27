@@ -262,7 +262,7 @@ media-libs/libcanberra                                              -udev
 net-misc/networkmanager                                             -modemmanager
 dev-lang/php                                                        gd              # it seems many other use flag needs it
 media-gfx/imagemagick                                               -openmp         # bug 547922
-media-video/pipewire                                                extra pipewire-alsa sound-server echo-cancel
+media-video/pipewire                                                extra pipewire-alsa sound-server echo-cancel v4l
 sys-auth/pambase                                                    -passwdqc
 media-video/mpv                                                     archive
 dev-db/postgresql                                                   llvm
