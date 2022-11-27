@@ -125,7 +125,6 @@ dev-ruby/bundler                                                                
 # we use systemd only as an init system
 */*                                                                                                       -systemd
 sys-auth/pambase                                                                                          systemd          # for systemd-logind
-net-wireless/bluez                                                                                        systemd          # for bluez this flag installs service files, strange?
 virtual/libudev                                                                                           systemd          # so that we can use systemd-udev
 sys-auth/polkit                                                                                           systemd          # or it will depend on elogind
 sys-auth/seatd                                                                                            systemd          # so that libseat can communicate with systemd
@@ -228,6 +227,12 @@ net-im/zoom                                                                     
 
 # don't use rtkit
 app-emulation/wine-vanilla                                                                                 -realtime
+
+# enable system service stuff
+net-wireless/bluez                                                                                         systemd
+media-sound/fluidsynth                                                                                     systemd
+
+
 
 # use simpler priviledge model
 
