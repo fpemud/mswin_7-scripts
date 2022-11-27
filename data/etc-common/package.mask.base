@@ -71,9 +71,12 @@ acct-user/i2p
 acct-group/i2p
 net-vpn/i2p
 
-# don't use pulseaudio (media-sound/pulseaudio is still needed, see package.use)
+# use pipewire instead of pulseaudio (media-sound/pulseaudio is still needed, see package.use)
 media-plugins/gst-plugins-pulse
 media-sound/apulse
+
+# use pipewire, only limited package can access camera directly
+media-plugins/gst-plugins-v4l2
 
 # LVM would be good if it doesn't use config files in /etc
 sys-fs/lvm2
