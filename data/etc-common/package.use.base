@@ -101,9 +101,8 @@ media-sound/timidity++                                                          
 media-sound/wildmidi                                                                                      -alsa openal    # doesn't support gstreamer and pipewire
 media-sound/vkeybd                                                                                        alsa            # doesn't support gstreamer and pipewire
 media-video/mpv                                                                                           -alsa pipewire
-net-im/zoom                                                                                               alsa            # doesn't support gstreamer and pipewire
+net-im/zoom                                                                                               pulseaudio      # doesn't support alsa, gstreamer and pipewire
 net-misc/freerdp                                                                                          pulseaudio      # strange, it has USE flag alsa, ffmepg, gstreamer and pulseaudio. It seems disable alsa+pulseaudio would make it route to OSS.
-
 
 # use dev-python/python-magic instead
 sys-apps/file                                                                                             -python
