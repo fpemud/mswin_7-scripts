@@ -229,7 +229,6 @@ app-emulation/wine-vanilla                                                      
 
 # enable system service stuff
 net-wireless/bluez                                                                                         systemd
-media-sound/fluidsynth                                                                                     systemd
 
 
 
