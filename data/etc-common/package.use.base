@@ -230,7 +230,8 @@ app-emulation/wine-vanilla                                                      
 # enable system service stuff
 net-wireless/bluez                                                                                         systemd
 
-
+# ease the installation process
+*/*                                                                                                        cdinstall
 
 # use simpler priviledge model
 
