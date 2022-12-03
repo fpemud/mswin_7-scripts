@@ -864,6 +864,41 @@ class FmSysChecker:
                 else:
                     raise FmCheckException("invalid content in \"%s\"" % (fn))
 
+            # /etc/portage/bbki.kernel_addon/20-can-be-virtual-machine
+            fn = os.path.join(self._etcDir, "20-can-be-virtual-machine")
+            if not os.path.exists(fn):
+                if self.bAutoFix:
+                    FmUtil.touchFile(fn)
+                else:
+                    raise FmCheckException("\"%s\" does not exist" % (fn))
+            standardBuf = ""
+            if True:
+                standardBuf += "linux-addon/vm-as-guest\n"
+            if pathlib.Path(fn).read_text() != standardBuf:
+                if self.bAutoFix:
+                    with open(fn, "w") as f:
+                        f.write(standardBuf)
+                else:
+                    raise FmCheckException("invalid content in \"%s\"" % (fn))
+
+            # /etc/portage/bbki.kernel_addon/50-desktop
+            fn = os.path.join(self._etcDir, "50-desktop")
+            if not os.path.exists(fn):
+                if self.bAutoFix:
+                    FmUtil.touchFile(fn)
+                else:
+                    raise FmCheckException("\"%s\" does not exist" % (fn))
+            standardBuf = ""
+            if True:
+                standardBuf += "linux-addon/vm-as-host\n"
+                standardBuf += "linux-addon/desktop\n"
+            if pathlib.Path(fn).read_text() != standardBuf:
+                if self.bAutoFix:
+                    with open(fn, "w") as f:
+                        f.write(standardBuf)
+                else:
+                    raise FmCheckException("invalid content in \"%s\"" % (fn))
+
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
