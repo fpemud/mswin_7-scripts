@@ -280,6 +280,7 @@ x11-terms/cool-retro-term
 games-action/spacewar
 games-arcade/missile
 games-arcade/nibbles
+games-arcade/nottetris2
 games-board/ratel                   # https://gitee.com/nico/ratel
 games-kids/scratch
 games-misc/katawa-shoujo
