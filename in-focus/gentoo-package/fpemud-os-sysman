@@ -99,6 +99,7 @@ app-arch/gzip
 app-arch/p7zip
 app-arch/rar
 app-arch/unzip
+app-arch/upx
 app-arch/zip
 app-cdr/mirage2iso
 app-crypt/sbsigntools
