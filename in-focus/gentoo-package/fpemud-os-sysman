@@ -155,6 +155,8 @@ net-misc/war2zim
 net-misc/warcat
 net-misc/websocat                   # should be merged into socat
 net-misc/wget
+net-p2p/mktorrent
+net-p2p/torrentinfo
 sci-geosciences/gpxsee
 sys-apps/dmidecode
 sys-apps/ethtool
