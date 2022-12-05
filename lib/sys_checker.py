@@ -891,7 +891,7 @@ class FmSysChecker:
             standardBuf = ""
             if True:
                 standardBuf += "linux-addon/vm-as-host\n"
-                standardBuf += "linux-addon/desktop\n"
+                standardBuf += "linux-addon/desktop-functions\n"
             if pathlib.Path(fn).read_text() != standardBuf:
                 if self.bAutoFix:
                     with open(fn, "w") as f:
