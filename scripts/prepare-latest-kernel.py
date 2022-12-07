@@ -38,7 +38,7 @@ def download(version, kernelFile):
     assert subdir is not None
 
     urlKernelFile = os.path.join(subdir, kernelFile)
-    url = mrget.target_urls("mirror://kernel-org-pub/linux/kernel/%s" % (urlKernelFile))[0]
+    url = mrget.target_urls("mirror://kernel-org-pub/linux/kernel/%s" % (urlKernelFile), filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"])[0]
     subprocess.run(["wget", "-c", url])
 
 

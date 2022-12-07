@@ -286,12 +286,10 @@ games-arcade/nibbles
 games-arcade/nottetris2
 games-board/ratel                   # https://gitee.com/nico/ratel
 games-kids/scratch
-games-misc/katawa-shoujo
 games-misc/usolitaire
 games-puzzle/2048-qt
 games-puzzle/crayon-physics-deluxe
 games-puzzle/numptyphysics
-games-puzzle/home-sheep-home2
 
 ## application: serious games ######################################
 games-action/beachhead2002
@@ -315,10 +313,12 @@ games-misc/angry-birds-rio
 games-misc/angry-birds-seasons
 games-misc/angry-birds-space
 games-misc/beholder
+games-misc/katawa-shoujo
 games-misc/kerbal-space-program
 games-misc/neighbours-from-hell
 games-puzzle/braid-gog
 games-puzzle/braid-hb
+games-puzzle/home-sheep-home2
 games-puzzle/limbo
 games-puzzle/loco-mania
 games-puzzle/neverball
@@ -330,6 +330,7 @@ games-simulation/need-for-speed9
 games-simulation/need-for-speed10
 games-simulation/need-for-speed11
 games-simulation/simcity2000
+games-simulation/train-valley
 games-sports/stuntrally
 games-strategy/command-and-conquer-redalert
 games-strategy/command-and-conquer-redalert2
