@@ -80,6 +80,10 @@ media-sound/arachno-soundfont
 media-sound/fatboy-soundfont
 media-sound/fluid-soundfont
 
+## data: word lists ################################################
+app-dicts/raft-wordlists
+app-dicts/seclists
+
 ## utility: userspace file systems and utilities ###################
 gnome-base/gvfs
 sys-fs/e2fsprogs
