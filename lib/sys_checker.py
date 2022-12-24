@@ -10,8 +10,6 @@ import procfs
 import ntplib
 import pathlib
 import filecmp
-import in_focus
-import subprocess
 import strict_pgs
 import strict_fsh
 import strict_hdds
@@ -229,7 +227,6 @@ class FmSysChecker:
                     self._checkRepositories()
                     self._checkOverlays(True)
                     self._checkNews()
-                    self._checkImportantPackage()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
                 with self.infoPrinter.printInfoAndIndent("- Check users and groups..."):
@@ -1146,13 +1143,6 @@ class FmSysChecker:
             self.pkgwh.refreshLinguasUseFlags()
         else:
             self.pkgwh.checkLinguasUseFlags()
-
-    def _checkImportantPackage(self):
-        for item in in_focus.Database().get_items("gentoo-package"):
-            try:
-                subprocess.check_call(item.get_check_command(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            except subprocess.CalledProcessError:
-                self.infoPrinter.printError("In-focus package \"%s\" does not exist in any repository or overlay." % (item.get_package_fullname()))
 
     def _checkWorldFile(self):
         worldFile = os.path.join(FmConst.portageDataDir, "world")

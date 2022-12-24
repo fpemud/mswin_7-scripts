@@ -21,11 +21,6 @@ install:
 	find "$(DESTDIR)/$(prefix)/share/fpemud-os-sysman" -type f | xargs chmod 644
 	find "$(DESTDIR)/$(prefix)/share/fpemud-os-sysman" -type d | xargs chmod 755
 
-	install -d -m 0755 "$(DESTDIR)/$(prefix)/share/in-focus"
-	cp -r in-focus/* "$(DESTDIR)/$(prefix)/share/in-focus"
-	find "$(DESTDIR)/$(prefix)/share/in-focus" -type f | xargs chmod 644
-	find "$(DESTDIR)/$(prefix)/share/in-focus" -type d | xargs chmod 755
-
 	install -d -m 0755 "$(DESTDIR)/lib/udev/rules.d"
 	cp udev/*.rules "$(DESTDIR)/lib/udev/rules.d"
 
