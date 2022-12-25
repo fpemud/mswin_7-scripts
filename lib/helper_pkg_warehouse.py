@@ -722,8 +722,9 @@ class EbuildOverlays:
             # doesn't exist or is invalid
             if not os.path.isdir(overlayDir):
                 if bAutoFix:
+                    realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
                     robust_layer.simple_fops.rm(overlayDir)
-                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrl)
                     self._removeDuplicatePackage(overlayDir)
                 else:
                     raise OverlayCheckError("overlay directory \"%s\" does not exist or is invalid" % (overlayDir))
@@ -735,13 +736,14 @@ class EbuildOverlays:
                     realUrl = FmUtil.svnGetUrl(overlayDir)
                 else:
                     assert False
-                if realUrl != overlayUrl:
+                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
+                if realUrl not in realUrlList:
                     if bAutoFix:
                         robust_layer.simple_fops.rm(overlayDir)
-                        self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                        self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
                         self._removeDuplicatePackage(overlayDir)
                     else:
-                        raise RepositoryCheckError("overlay directory \"%s\" should have URL \"%s\"" % (overlayDir, overlayUrl))
+                        raise RepositoryCheckError("URL in overlay files directory \"%s\" does not match URL \"%s\"" % (overlayFilesDir, overlayUrl))
         elif overlayType == "transient":
             # doesn't exist or is invalid
             if not os.path.isdir(overlayDir) or os.path.islink(overlayDir):
