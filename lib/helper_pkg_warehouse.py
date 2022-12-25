@@ -601,19 +601,20 @@ class EbuildOverlays:
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
         overlayFilesDir = self.getOverlayFilesDir(overlayName)
+        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
         overlayType = self._parseCfgReposFile(pathlib.Path(cfgFile).read_text())[2]
         if overlayType == "static":
             assert False
         elif overlayType == "trusted":
             robust_layer.simple_fops.rm(overlayDir)
-            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
+            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, realUrl)
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
         elif overlayType == "transient":
             robust_layer.simple_fops.rm(overlayFilesDir)
-            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
+            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, realUrl)
             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
