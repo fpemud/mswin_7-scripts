@@ -1,4 +1,4 @@
 [main]
 name = sft
-url = https://github.com/SFTtech/gentoo-overlay
+url = mirror://github/SFTtech/gentoo-overlay
 package = games-board/sabaki

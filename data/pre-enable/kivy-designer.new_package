@@ -1,5 +1,5 @@
 [main]
 name = necromancy
-url = https://github.com/necrose99/necromancy-overlay
+url = mirror://github/necrose99/necromancy-overlay
 package = dev-util/kivy-designer
 

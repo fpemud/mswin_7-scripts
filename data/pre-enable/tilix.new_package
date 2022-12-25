@@ -1,4 +1,4 @@
 [main]
 name = dlang
-url = https://github.com/gentoo/dlang
+url = mirror://github/gentoo/dlang
 package = x11-terms/tilix

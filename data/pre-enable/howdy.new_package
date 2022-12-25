@@ -1,4 +1,4 @@
 [main]
 name = oiledmachine
-url = https://github.com/orsonteodoro/oiledmachine-overlay
+url = mirror://github/orsonteodoro/oiledmachine-overlay
 package = app-admin/howdy

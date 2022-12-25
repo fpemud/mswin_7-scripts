@@ -1,4 +1,4 @@
 [main]
 name = Techwolf
-url = https://github.com/Techwolf/techwolf-overlay
+url = mirror://github/Techwolf/techwolf-overlay
 package = games-emulation/qmc2

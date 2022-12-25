@@ -1,4 +1,4 @@
 [main]
 name = fulhax
-url = https://github.com/fulhax/fulhax-overlay
+url = mirror://github/fulhax/fulhax-overlay
 package = sys-apps/jsawk

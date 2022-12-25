@@ -1,4 +1,4 @@
 [main]
 name = sakaki
-url = https://github.com/sakaki-/sakaki-tools
+url = mirror://github/sakaki-/sakaki-tools
 package = app-portage/mvn2ebuild

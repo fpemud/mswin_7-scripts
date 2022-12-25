@@ -1,4 +1,4 @@
 [main]
 name = pyrice
-url = https://github.com/pyrice/pyrice-overlay
+url = mirror://github/pyrice/pyrice-overlay
 package = app-misc/openhab

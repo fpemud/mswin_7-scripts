@@ -1,6 +1,6 @@
 [main]
 name = emerald
-url = https://github.com/emerald79/emerald-overlay
+url = mirror://github/emerald79/emerald-overlay
 package = app-arch/mpq-tools
 
 

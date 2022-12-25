@@ -1,4 +1,4 @@
 [main]
 name = damo
-url = https://github.com/damobrisbane/damo-overlay
+url = mirror://github/damobrisbane/damo-overlay
 package = net-proxy/fabio

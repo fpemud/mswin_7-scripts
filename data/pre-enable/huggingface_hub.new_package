@@ -1,4 +1,4 @@
 [main]
 name = antonin
-url = https://github.com/AntoninRousset/overlay
+url = mirror://github/AntoninRousset/overlay
 package = dev-python/huggingface-hub

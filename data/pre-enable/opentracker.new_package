@@ -1,4 +1,4 @@
 [main]
 name = junta
-url = https://github.com/beelze/junta
+url = mirror://github/beelze/junta
 package = net-p2p/opentracker
