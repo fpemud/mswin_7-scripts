@@ -98,7 +98,8 @@ sys-fs/lvm2
 sys-kernel/installkernel-*
 
 # we should install non-software groups as few as possible
-acct-group/netdev
+# acct-group/netdev
+# acct-group/android
 
 # zoninfo in python standard library deprecates these since python 3.9
 # dev-python/pytz
