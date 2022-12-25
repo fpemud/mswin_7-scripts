@@ -1299,8 +1299,6 @@ class CloudOverlayDb:
                         tUrl = tUrl.replace("git://", "https://")
                     if "repo.or.cz" in tUrl:                                            # FIXME: sucks that I can't access this domain name
                         tUrl = "https://github.com/gentoo-mirror/%s" % (overlayName)
-                    if tUrl.startswith("https://github.com/"):                          # use github mirror
-                        tUrl = tUrl.replace("https://github.com/", "mirror://github")
                     if tVcsType == vcsType:
                         if urlDomain is not None:
                             if tUrl.startswith(urlProto + "://" + urlDomain + "/"):
@@ -1311,6 +1309,8 @@ class CloudOverlayDb:
                                 ret[overlayName] = (tVcsType, tUrl)
                                 break
                 if overlayName in ret:
+                    if ret[overlayName][1].startswith("https://github.com/"):
+                        ret[overlayName] = (ret[overlayName][0], ret[overlayName][1].replace("https://github.com/", "mirror://github/"))    # use github mirror
                     break
 
             if overlayName not in ret:
