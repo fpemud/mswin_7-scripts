@@ -1315,9 +1315,9 @@ class CloudOverlayDb:
                         url = ret[overlayName][1]
                         url = url.replace("https://github.com/", "mirror://github/")
                         if url.endswith(".git"):
-                            url = url[:-4]              # some github mirrors don't accept .git postfix
+                            url = url[:-4]              # some github mirrors don't accept .git postfix?
                         if url.endswith(".git/"):
-                            url = url[:-5]              # some github mirrors don't accept .git postfix
+                            url = url[:-5]              # some github mirrors don't accept .git postfix?
                         ret[overlayName] = (ret[overlayName][0], url)
                     break
 
