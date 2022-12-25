@@ -560,8 +560,9 @@ class EbuildOverlays:
 
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
+        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
-        self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
+        self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, realUrl)
         try:
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
@@ -576,8 +577,9 @@ class EbuildOverlays:
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
         overlayFilesDir = self.getOverlayFilesDir(overlayName)
+        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
-        self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
+        self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, realUrl)
         try:
             self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
@@ -683,7 +685,8 @@ class EbuildOverlays:
             # doesn't exist or is invalid
             if not os.path.exists(overlayFilesDir) or not os.path.isdir(overlayFilesDir):
                 if bAutoFix:
-                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                    realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
+                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrl)
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
                     raise OverlayCheckError("overlay files directory \"%s\" does not exist or is invalid" % (overlayFilesDir))
@@ -695,13 +698,14 @@ class EbuildOverlays:
                     realUrl = FmUtil.svnGetUrl(overlayFilesDir)
                 else:
                     assert False
-                if realUrl != overlayUrl:
+                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
+                if realUrl not in realUrlList:
                     if bAutoFix:
                         robust_layer.simple_fops.rm(overlayFilesDir)
-                        self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                        self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
                         self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                     else:
-                        raise RepositoryCheckError("overlay files directory \"%s\" should have URL \"%s\"" % (overlayFilesDir, overlayUrl))
+                        raise RepositoryCheckError("URL in overlay files directory \"%s\" does not match URL \"%s\"" % (overlayFilesDir, overlayUrl))
         else:
             assert False
 
@@ -805,20 +809,21 @@ class EbuildOverlays:
         overlayType = self.getOverlayType(overlayName)
         buf = pathlib.Path(cfgFile).read_text()
         priority, location, overlayType, vcsType, overlayUrl, repoName = self._parseCfgReposFile(buf)
+        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
         if overlayType == "static":
             # static overlay is mantained by other means
             pass
         elif overlayType == "trusted":
             try:
-                self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, realUrl)
                 self._removeDuplicatePackage(overlayDir)
             except PrivateOverlayNotAccessiableError:
                 print("Overlay not accessible, ignored.")
         elif overlayType == "transient":
             overlayFilesDir = self.getOverlayFilesDir(overlayName)
             try:
-                self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrl)
                 self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             except PrivateOverlayNotAccessiableError:
                 print("Overlay not accessible, ignored.")
@@ -1290,10 +1295,12 @@ class CloudOverlayDb:
                 for sourceTag in nameTag.xpath("../source"):
                     tVcsType = sourceTag.get("type")
                     tUrl = sourceTag.text
-                    if tUrl.startswith("git://github.com/"):        # FIXME: github does not support git:// anymore
+                    if tUrl.startswith("git://github.com/"):                            # FIXME: github does not support git:// anymore
                         tUrl = tUrl.replace("git://", "https://")
-                    if "repo.or.cz" in tUrl:                        # FIXME: sucks that I can't access this domain name
+                    if "repo.or.cz" in tUrl:                                            # FIXME: sucks that I can't access this domain name
                         tUrl = "https://github.com/gentoo-mirror/%s" % (overlayName)
+                    if tUrl.startswith("https://github.com/"):                          # use github mirror
+                        tUrl = tUrl.replace("https://github.com/", "mirror://github")
                     if tVcsType == vcsType:
                         if urlDomain is not None:
                             if tUrl.startswith(urlProto + "://" + urlDomain + "/"):
