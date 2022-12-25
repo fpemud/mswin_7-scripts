@@ -1311,7 +1311,14 @@ class CloudOverlayDb:
                                 break
                 if overlayName in ret:
                     if ret[overlayName][1].startswith("https://github.com/"):
-                        ret[overlayName] = (ret[overlayName][0], ret[overlayName][1].replace("https://github.com/", "mirror://github/"))    # use github mirror
+                        # for github mirror
+                        url = ret[overlayName][1]
+                        url = url.replace("https://github.com/", "mirror://github/")
+                        if url.endswith(".git"):
+                            url = url[:-4]              # some github mirrors don't accept .git postfix
+                        if url.endswith(".git/"):
+                            url = url[:-5]              # some github mirrors don't accept .git postfix
+                        ret[overlayName] = (ret[overlayName][0], url)
                     break
 
             if overlayName not in ret:
