@@ -24,9 +24,6 @@ virtual/krb5
 # have a too complex concept, break the simplicity of the whole system
 www-apache/pwauth
 
-# no, we prefer sys-libs/readline
-dev-libs/libedit
-
 # use free java implementation
 dev-java/oracle-jdk-bin
 dev-java/oracle-jre-bin
