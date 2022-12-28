@@ -203,11 +203,11 @@ x11-misc/lightdm                                                                
 
 # we use wayland
 */*                                                                                                        -X
-app-emulation/wine-vanilla                                                                                 X            # wine has no wayland support, it has to use Xwayland
-app-emulation/wine-staging                                                                                 X
-dev-util/electron                                                                                          X -wayland   # electron wayland support needs ozone which is broken now
-gui-wm/wayfire                                                                                             X            # enable Xwayland
-app-misc/ddcutil                                                                                           X            # drm needs X?
+#app-emulation/wine-vanilla                                                                                 X            # wine has no wayland support, it has to use Xwayland
+#app-emulation/wine-staging                                                                                 X
+#dev-util/electron                                                                                          X -wayland   # electron wayland support needs ozone which is broken now
+#gui-wm/wayfire                                                                                             X            # enable Xwayland
+#app-misc/ddcutil                                                                                           X            # drm needs X?
 
 # we prefer gles, but some packages still needs opengl
 app-emulation/qemu                                                                                        opengl
