@@ -105,9 +105,9 @@ class RescueCdBuilder:
 
         c = CcacheLocalService()
 
-        ftPortage = gstage4.target_features.UsePortage()
-        ftGenkernel = gstage4.target_features.UseGenkernel()
-        ftOpenrc = gstage4.target_features.UseOpenrc()
+        ftPackageManager = gstage4.target_features.UsePortage()
+        ftKernel = gstage4.target_features.UseBinarykernel()
+        ftPid0 = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
@@ -131,9 +131,9 @@ class RescueCdBuilder:
         ts.arch = arch
         ts.profile = self._archInfoDict[arch][2]
         ftUsrMerge.update_target_settings(ts)
-        ftPortage.update_target_settings(ts)
-        ftGenkernel.update_target_settings(ts)
-        ftOpenrc.update_target_settings(ts)
+        ftPackageManager.update_target_settings(ts)
+        ftKernel.update_target_settings(ts)
+        ftPid0.update_target_settings(ts)
         ftNoDeprecate.update_target_settings(ts)
         ftPerferGnu.update_target_settings(ts)
 
@@ -214,14 +214,12 @@ class RescueCdBuilder:
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 # "sys-fs/ntfs3g",          # FIXME: requires FUSE2 which is deprecated
-                "sys-kernel/gentoo-kernel-bin",
-                "sys-kernel/gentoo-sources",
                 "sys-process/bpytop",
                 "sys-process/lsof",
             }
-            ftPortage.update_world_set(worldSet)
-            ftGenkernel.update_world_set(worldSet)
-            ftOpenrc.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
+            ftKernel.update_world_set(worldSet)
+            ftPid0.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
