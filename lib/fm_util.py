@@ -12,6 +12,7 @@ import glob
 import stat
 import time
 import errno
+import mrget
 import fcntl
 import shutil
 import parted
@@ -2385,7 +2386,7 @@ class SysfsHwMon:
 class CloudCacheGentoo:
 
     def __init__(self, cacheDir):
-        self._baseUrl = "https://mirrors.tuna.tsinghua.edu.cn/gentoo"
+        self._baseUrl = mrget.target_urls("mirror://gentoo", filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"])[0]
 
         self._dir = cacheDir
         self._releasesDir = os.path.join(self._dir, "releases")
