@@ -141,6 +141,7 @@ class RescueCdBuilder:
 
         # FIXME: keep build time small
         buf = ""
+        buf += "dev-lang/spidermonkey\n"
         buf += "sys-devel/llvm\n"
         buf += "sys-devel/clang\n"
         buf += "net-libs/webkit-gtk\n"
