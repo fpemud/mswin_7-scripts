@@ -139,7 +139,7 @@ class RescueCdBuilder:
         ftPerferGnu.update_target_settings(ts)
         ftPreferBinPkg.update_target_settings(ts)
 
-        # FIXME: keep build time small
+        # FIXME: keep build time short
         buf = ""
         buf += "dev-lang/spidermonkey\n"
         buf += "sys-devel/llvm\n"
