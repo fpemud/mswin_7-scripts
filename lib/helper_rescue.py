@@ -139,6 +139,13 @@ class RescueCdBuilder:
         ftPerferGnu.update_target_settings(ts)
         ftPreferBinPkg.update_target_settings(ts)
 
+        # FIXME: keep build time small
+        buf = ""
+        buf += "sys-devel/llvm\n"
+        buf += "sys-devel/clang\n"
+        buf += "net-libs/webkit-gtk\n"
+        ts.pkg_mask_files["20-no-big-package"] = buf
+
         if c.is_enabled():
             s.host_ccache_dir = c.get_ccache_dir()
             ts.build_opts.ccache = True
