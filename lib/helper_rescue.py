@@ -111,6 +111,7 @@ class RescueCdBuilder:
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
+        ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
         ftSshServer = gstage4.target_features.SshServer()
         ftChronyDaemon = gstage4.target_features.ChronyDaemon()
         ftNetworkManager = gstage4.target_features.NetworkManager()
@@ -136,6 +137,7 @@ class RescueCdBuilder:
         ftPid0.update_target_settings(ts)
         ftNoDeprecate.update_target_settings(ts)
         ftPerferGnu.update_target_settings(ts)
+        ftPreferBinPkg.update_target_settings(ts)
 
         if c.is_enabled():
             s.host_ccache_dir = c.get_ccache_dir()
