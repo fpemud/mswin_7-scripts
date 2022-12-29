@@ -2540,9 +2540,10 @@ class CloudCacheGentoo:
                 return (fullfn, fullfnDigest)
 
             if not cached_only:
-                FmUtil.wgetDownload(url, fullfn)
-                FmUtil.wgetDownload(urlDigest, fullfnDigest)
-                return (fullfn, fullfnDigest)
+                if FmUtil.wgetSpider(url):
+                    FmUtil.wgetDownload(url, fullfn)
+                    FmUtil.wgetDownload(urlDigest, fullfnDigest)
+                    return (fullfn, fullfnDigest)
 
         raise FileNotFoundError("no stage3 found")
 
@@ -2581,8 +2582,9 @@ class CloudCacheGentoo:
                 return fullfn
 
             if not cached_only:
-                FmUtil.wgetDownload(url, fullfn)
-                return fullfn
+                if FmUtil.wgetSpider(url):
+                    FmUtil.wgetDownload(url, fullfn)
+                    return fullfn
 
         raise FileNotFoundError("no snapshot found")
 
