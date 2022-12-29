@@ -106,7 +106,7 @@ class RescueCdBuilder:
         c = CcacheLocalService()
 
         ftPackageManager = gstage4.target_features.UsePortage()
-        ftKernel = gstage4.target_features.UseBinarykernel()
+        ftKernel = gstage4.target_features.UseBinaryKernel()
         ftPid0 = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
