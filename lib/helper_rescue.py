@@ -123,7 +123,7 @@ class RescueCdBuilder:
 
         s = gstage4.Settings()
         s.program_name = FmConst.programName
-        s.verbose_level = 10                            # FIXME
+        s.verbose_level = 2                            # FIXME
         s.host_computing_power = self._cp
         s.host_distfiles_dir = FmConst.distDir
 
