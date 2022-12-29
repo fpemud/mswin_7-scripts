@@ -501,7 +501,7 @@ class _Util:
         if True:
             buf = ""
             buf += "# support all the common video cards\n"
-            buf += "*/* VIDEO_CARDS: -* amdgpu intel iris nouveau radeon radeonsi\n"
+            buf += "*/* VIDEO_CARDS: -* amdgpu intel nouveau radeon radeonsi virgl vmware\n"            # FIXME: amdgpu disappeared?
             ret["graphics"] = buf
 
         return ret
