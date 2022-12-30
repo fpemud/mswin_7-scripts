@@ -102,6 +102,7 @@ media-sound/vkeybd                                                              
 media-video/mpv                                                                                           -alsa pipewire
 net-im/zoom                                                                                               pulseaudio      # doesn't support alsa, gstreamer and pipewire
 net-misc/freerdp                                                                                          pulseaudio      # strange, it has USE flag alsa, ffmepg, gstreamer and pulseaudio. It seems disable alsa+pulseaudio would make it route to OSS.
+media-sound/spotify                                                                                       pulseaudio      # doesn't support alsa, gstreamer and pipewire
 
 # use dev-python/python-magic instead
 sys-apps/file                                                                                             -python
