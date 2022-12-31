@@ -116,6 +116,7 @@ class RescueCdBuilder:
         ftChronyDaemon = gstage4.target_features.ChronyDaemon()
         ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
+        ftRootPassword = gstage4.target_features.SetPasswordForUserRoot("123456")
 
         # step
         print("        - Initializing...")
@@ -221,7 +222,7 @@ class RescueCdBuilder:
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("robust_layer", gstage4.BuilderCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
+            builder.add_and_run_custom_action("robust_layer", gstage4.CustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.action_install_packages(install_list=installList, world_set=worldSet)
             builder.action_update_world()
@@ -242,8 +243,8 @@ class RescueCdBuilder:
         print("        - Customizing...")
         if True:
             # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
-            builder.add_and_run_custom_action("set_root_password", gstage4.target_features.SetPasswordForUserRoot("123456").get_custom_action())
-            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.BuilderCustomAction(gstage4.scripts.OneLinerScript("Delete /usr/src content", "rm -rf /usr/src/*")))
+            builder.add_and_run_custom_action("set_root_password", ftRootPassword.get_custom_action())
+            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.CustomAction(gstage4.scripts.OneLinerScript("Delete /usr/src content", "rm -rf /usr/src/*")))
 
         # step
         print("        - Cleaning up...")
