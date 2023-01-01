@@ -121,7 +121,6 @@ class RescueCdBuilder:
         # step
         print("        - Initializing...")
         wdir = gstage4.WorkDir(tmpRootfsDir)
-        wdir.initialize()
 
         s = gstage4.Settings()
         s.program_name = FmConst.programName
@@ -282,14 +281,13 @@ class RescueCdBuilder:
             f.add_directory("/os")
             for arch, v in self._archInfoDict.items():
                 tmpRootfsDir = v[3]
-                sp = gstage4.WorkDir(tmpRootfsDir).get_old_chroot_dir_paths()[-1]
                 dstOsDir = os.path.join("/os", self._archDirDict[arch])
 
                 f.add_directory(dstOsDir)
-                f.add_file(os.path.join(sp, "boot", "vmlinuz"), os.path.join(dstOsDir, "vmlinuz"))
-                f.add_file(os.path.join(sp, "boot", "initramfs.img"), os.path.join(dstOsDir, "initramfs.img"))
-                f.add_file(os.path.join(sp, "usr", "share", "memtest86+", "memtest.bin"), os.path.join(dstOsDir, "memtest.bin"))
-                FmUtil.makeSquashedRootfsFiles(sp, dstOsDir)
+                f.add_file(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), os.path.join(dstOsDir, "vmlinuz"))
+                f.add_file(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), os.path.join(dstOsDir, "initramfs.img"))
+                f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), os.path.join(dstOsDir, "memtest.bin"))
+                FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
             # add boot files
             pass
@@ -313,24 +311,23 @@ class RescueCdBuilder:
             # install files into usb stick
             for arch, v in self._archInfoDict.items():
                 tmpRootfsDir = v[3]
-                sp = gstage4.WorkDir(tmpRootfsDir).get_old_chroot_dir_paths()[-1]
                 dstOsDir = os.path.join(osDir, self._archDirDict[arch])
 
                 os.mkdir(dstOsDir)
-                shutil.move(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
-                shutil.move(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
-                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.bin"), dstOsDir)
-                FmUtil.makeSquashedRootfsFiles(sp, dstOsDir)
+                shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
+                shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
+                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), dstOsDir)
+                FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
                 # install grub
                 if arch == "amd64":
-                    s = grub_install.Source(sp)
+                    s = grub_install.Source(tmpRootfsDir)
                     t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, rootfs_mount_point=mp)
                     t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
                     t.install_platform(grub_install.PlatformType.I386_PC, s)
                     t.install_data_files(s, locales="*", fonts="*", themes="*")
                 elif arch == "arm64":
-                    # src = grub_install.Source(base_dir=sp)
+                    # src = grub_install.Source(base_dir=tmpRootfsDir)
                     # dst = grub_install.Target(boot_dir=mp.mountpoint, hdd_dev=self._devPath)
                     # grub_install.install(src, dst, ["arm64_efi"])
                     assert False

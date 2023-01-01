@@ -562,7 +562,7 @@ class InstallCdBuilder:
 
             # install Gentoo Linux files
             if self._stage4Info["gentoo-linux"]["amd64"]["completed"]:
-                srcDir = self._stage4Info["gentoo-linux"]["amd64"]["work-dir"].get_old_chroot_dir_paths()[-1]
+                srcDir = self._stage4Info["gentoo-linux"]["amd64"]["work-dir"].path
                 dstFile = os.path.join(dataDir, "gentoo-linux-amd64.tar.bz2")
                 with tarfile.open(dstFile, mode="x:bz2") as tf:
                     tf.add(srcDir, arcname="/")
@@ -596,7 +596,7 @@ class InstallCdBuilder:
                     continue
 
                 bFound = True
-                sp = v["work-dir"].get_old_chroot_dir_paths()[-1]
+                sp = v["work-dir"].path
                 dstOsDir = os.path.join(osDir, self._archDirDict[arch])
 
                 os.mkdir(dstOsDir)
