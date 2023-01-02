@@ -105,8 +105,8 @@ class RescueCdBuilder:
 
         c = CcacheLocalService()
 
-        ftPackageManager = gstage4.target_features.UsePortage()
         ftKernel = gstage4.target_features.UseGenkernel("gentoo-sources")
+        ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
@@ -131,11 +131,11 @@ class RescueCdBuilder:
         ts = gstage4.TargetSettings()
         ts.arch = arch
         ts.profile = self._archInfoDict[arch][2]
-        ftUsrMerge.update_target_settings(ts)
-        ftPackageManager.update_target_settings(ts)
         ftKernel.update_target_settings(ts)
+        ftPackageManager.update_target_settings(ts)
         ftServiceManager.update_target_settings(ts)
         ftNoDeprecate.update_target_settings(ts)
+        ftUsrMerge.update_target_settings(ts)
         ftPerferGnu.update_target_settings(ts)
         ftPreferBinPkg.update_target_settings(ts)
 
@@ -214,8 +214,8 @@ class RescueCdBuilder:
                 "sys-process/bpytop",
                 "sys-process/lsof",
             }
-            ftPackageManager.update_world_set(worldSet)
             ftKernel.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
             # ftSshServer.update_world_set(worldSet)
             # ftChronyDaemon.update_world_set(worldSet)
