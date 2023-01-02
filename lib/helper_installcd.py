@@ -10,6 +10,10 @@ import pycdlib
 import windown
 import windown.simple_cfg
 import gstage4
+import gstage4.scripts
+import gstage4.repositories
+import gstage4.custom_actions
+import gstage4.target_features
 import wstage4
 import wstage4.sources
 import grub_install
@@ -239,7 +243,7 @@ class InstallCdBuilder:
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("robust_layer", gstage4.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
+            builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.action_install_packages(install_list=installList, world_set=worldSet)
             builder.action_update_world()
@@ -255,7 +259,7 @@ class InstallCdBuilder:
         # step
         print("        - Customizing...")
         builder.add_and_run_custom_action("set_root_password", ftSetPasswordForRoot.get_custom_action())
-        builder.add_and_run_custom_action("init_fpemud_os", gstage4.SimpleCustomAction(*ftFpemudOs.get_custom_scripts(gentooRepo.get_datadir_path())))
+        builder.add_and_run_custom_action("init_fpemud_os", gstage4.custom_actions.SimpleCustomAction(*ftFpemudOs.get_custom_scripts(gentooRepo.get_datadir_path())))
 
         # step
         print("        - Cleaning up...")
@@ -468,7 +472,7 @@ class InstallCdBuilder:
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("robust_layer", gstage4.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
+            builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.action_install_packages(install_list=installList, world_set=worldSet)
             builder.action_update_world()
@@ -490,7 +494,7 @@ class InstallCdBuilder:
         print("        - Customizing...")
         if True:
             builder.add_and_run_custom_action("set_root_password", ftRootPassword.get_custom_action())
-            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.SimpleCustomAction(gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
+            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
 
         # step
         print("        - Cleaning up...")
