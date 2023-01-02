@@ -112,9 +112,9 @@ class RescueCdBuilder:
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
-        ftSshServer = gstage4.target_features.SshServer()
-        ftChronyDaemon = gstage4.target_features.ChronyDaemon()
-        ftNetworkManager = gstage4.target_features.NetworkManager()
+        # ftSshServer = gstage4.target_features.SshServer()
+        # ftChronyDaemon = gstage4.target_features.ChronyDaemon()
+        # ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
         ftRootPassword = gstage4.target_features.SetPasswordForUserRoot("123456")
 
@@ -217,9 +217,9 @@ class RescueCdBuilder:
             ftPackageManager.update_world_set(worldSet)
             ftKernel.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
-            ftSshServer.update_world_set(worldSet)
-            ftChronyDaemon.update_world_set(worldSet)
-            ftNetworkManager.update_world_set(worldSet)
+            # ftSshServer.update_world_set(worldSet)
+            # ftChronyDaemon.update_world_set(worldSet)
+            # ftNetworkManager.update_world_set(worldSet)
 
             builder.add_and_run_custom_action("robust_layer", gstage4.CustomAction("", Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
@@ -235,11 +235,12 @@ class RescueCdBuilder:
 
         # step
         print("        - Enabling services...")
-        serviceList = []
-        ftSshServer.update_service_list(serviceList)
-        ftChronyDaemon.update_service_list(serviceList)
-        ftNetworkManager.update_service_list(serviceList)
-        builder.action_enable_services(service_list=serviceList)
+        if True:
+            serviceList = []
+            # ftSshServer.update_service_list(serviceList)
+            # ftChronyDaemon.update_service_list(serviceList)
+            # ftNetworkManager.update_service_list(serviceList)
+            builder.action_enable_services(serviceList)
 
         # step
         print("        - Customizing...")
@@ -249,9 +250,11 @@ class RescueCdBuilder:
             builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.CustomAction("", gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
 
         # step
-        print("        - Cleaning up...")
-        builder.action_cleanup()
+        # print("        - Cleaning up...")
+        # if True:
+        #     builder.action_cleanup()
 
+        # builder.finish()
         self._archInfoDict[arch][-1] = True
 
     def exportTargetSystem(self):
