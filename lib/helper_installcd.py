@@ -42,7 +42,7 @@ class InstallCdBuilder:
                     "variant": "systemd",
                     "profile": "default/linux/amd64/17.1",
                     "stage3-file": None,
-                    "work-dir": gstage4.WorkDir(os.path.join(tmpDir, "stage4-gentoo-amd64")),
+                    "work-dir": os.path.join(tmpDir, "stage4-gentoo-amd64"),
                     "completed": False
                 },
                 # "arm64": {
@@ -80,7 +80,7 @@ class InstallCdBuilder:
                 "variant": "openrc",
                 "profile": "default/linux/amd64/17.1/no-multilib",
                 "stage3-file": None,
-                "work-dir": gstage4.WorkDir(os.path.join(tmpDir, "instcd-rootfs-amd64")),
+                "work-dir": os.path.join(tmpDir, "instcd-rootfs-amd64"),
                 "completed": False
             },
             # "arm64": {
@@ -177,8 +177,7 @@ class InstallCdBuilder:
 
         # step
         print("        - Initializing...")
-        wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"]
-        wdir.initialize()
+        wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])    # create work directory
 
         s = gstage4.Settings()
         s.program_name = FmConst.programName
@@ -371,8 +370,7 @@ class InstallCdBuilder:
 
         # step
         print("        - Initializing...")
-        wdir = self._targetSystemInfo[arch]["work-dir"]
-        wdir.initialize()
+        wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory
 
         s = gstage4.Settings()
         s.program_name = FmConst.programName
