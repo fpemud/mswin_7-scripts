@@ -224,7 +224,10 @@ class RescueCdBuilder:
             builder.add_and_run_custom_action("robust_layer", gstage4.CustomAction("", Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.action_install_packages(install_list=installList, world_set=worldSet)
-            builder.action_update_world()
+
+            # FIXME
+            builder.remote_action("update_world")
+            # builder.action_update_world()
 
         # step
         with PrintLoadAvgThread("        - Building kernel..."):
