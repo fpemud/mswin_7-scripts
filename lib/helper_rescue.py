@@ -255,6 +255,7 @@ class RescueCdBuilder:
         # if True:
         #     builder.action_cleanup()
 
+        # finish
         # builder.finish()
         self._archInfoDict[arch][-1] = True
 

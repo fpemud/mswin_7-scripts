@@ -262,6 +262,7 @@ class InstallCdBuilder:
         print("        - Cleaning up...")
         builder.action_cleanup()
 
+        # finish
         builder.finish()
         self._stage4Info["gentoo-linux"][arch]["completed"] = True
 
@@ -356,9 +357,9 @@ class InstallCdBuilder:
     def buildTargetSystem(self, arch):
         c = CcacheLocalService()
 
-        ftPortage = gstage4.target_features.UsePortage()
-        ftGenkernel = gstage4.target_features.UseGenkernel()
-        ftOpenrc = gstage4.target_features.UseOpenrc()
+        ftKernel = gstage4.target_features.UseGenkernel("gentoo-sources")
+        ftPackageManager = gstage4.target_features.UsePortage()
+        ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
@@ -366,6 +367,7 @@ class InstallCdBuilder:
         ftChronyDaemon = gstage4.target_features.ChronyDaemon()
         ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
+        ftRootPassword = gstage4.target_features.SetPasswordForUserRoot("123456")
 
         # step
         print("        - Initializing...")
@@ -381,11 +383,11 @@ class InstallCdBuilder:
         ts = gstage4.TargetSettings()
         ts.arch = arch
         ts.profile = self._targetSystemInfo[arch]["profile"]
-        ftUsrMerge.update_target_settings(ts)
-        ftPortage.update_target_settings(ts)
-        ftGenkernel.update_target_settings(ts)
-        ftOpenrc.update_target_settings(ts)
+        ftKernel.update_target_settings(ts)
+        ftPackageManager.update_target_settings(ts)
+        ftServiceManager.update_target_settings(ts)
         ftNoDeprecate.update_target_settings(ts)
+        ftUsrMerge.update_target_settings(ts)
         ftPerferGnu.update_target_settings(ts)
 
         if c.is_enabled():
@@ -410,7 +412,7 @@ class InstallCdBuilder:
 
         # step
         print("        - Installing overlays...")
-        builder.action_create_overlays(overlay_list=[
+        builder.action_create_overlays([
             Stage4Overlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
             Stage4Overlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
             Stage4Overlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-installcd-meta
@@ -418,11 +420,6 @@ class InstallCdBuilder:
 
         # step
         with PrintLoadAvgThread("        - Updating world..."):
-            scriptList = [
-                Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())
-            ]
-            ftUsrMerge.update_preprocess_script_list_for_update_world(scriptList)
-
             installList = []
             if c.is_enabled():
                 installList.append("dev-util/ccache")
@@ -466,47 +463,43 @@ class InstallCdBuilder:
                 # "sys-fs/ntfs3g",          # FIXME: requires FUSE2 which is deprecated
                 "sys-kernel/gentoo-sources",
             }
-            ftPortage.update_world_set(worldSet)
-            ftGenkernel.update_world_set(worldSet)
-            ftOpenrc.update_world_set(worldSet)
+            ftKernel.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
+            ftServiceManager.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.action_update_world(preprocess_script_list=scriptList, install_list=installList, world_set=worldSet)
+            builder.add_and_run_custom_action("robust_layer", gstage4.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
+            builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
+            builder.action_install_packages(install_list=installList, world_set=worldSet)
+            builder.action_update_world()
 
         # step
         with PrintLoadAvgThread("        - Building kernel..."):
-            scriptList = []
-            if True:
-                s = gstage4.scripts.PlacingFilesScript("Install bcachefs kernel config file")
-                s.append_dir("/usr")
-                s.append_dir("/usr/src")
-                from helper_rescue import TMP_DOT_CONFIG                    # FIXME
-                s.append_file("/usr/src/dot-config", TMP_DOT_CONFIG)
-                scriptList.append(s)
-            builder.action_install_kernel(preprocess_script_list=scriptList)
+            builder.action_install_kernel()
 
         # step
         print("        - Enabling services...")
-        serviceList = []
-        ftSshServer.update_service_list(serviceList)
-        ftChronyDaemon.update_service_list(serviceList)
-        ftNetworkManager.update_service_list(serviceList)
-        builder.action_enable_services(service_list=serviceList)
+        if True:
+            serviceList = []
+            ftSshServer.update_service_list(serviceList)
+            ftChronyDaemon.update_service_list(serviceList)
+            ftNetworkManager.update_service_list(serviceList)
+            builder.action_enable_services(serviceList)
 
         # step
         print("        - Customizing...")
-        scriptList = []
-        # ftGettyAutoLogin.update_custom_script_list(scriptList)
-        gstage4.target_features.SetPasswordForUserRoot("123456").update_custom_script_list(scriptList)  # FIXME
-        scriptList.append(gstage4.scripts.OneLinerScript("Delete /usr/src content", "rm -rf /usr/src/*"))
-        builder.action_customize_system(custom_script_list=scriptList)
+        if True:
+            builder.add_and_run_custom_action("set_root_password", ftRootPassword.get_custom_action())
+            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.SimpleCustomAction(gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
 
         # step
         print("        - Cleaning up...")
         builder.action_cleanup()
 
+        # finish
+        builder.finish()
         self._targetSystemInfo[arch]["completed"] = True
 
     def exportTargetSystem(self):
