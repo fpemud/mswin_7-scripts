@@ -107,7 +107,7 @@ class RescueCdBuilder:
 
         ftPackageManager = gstage4.target_features.UsePortage()
         ftKernel = gstage4.target_features.UseBinaryKernel()
-        ftPid0 = gstage4.target_features.UseOpenrc()
+        ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
@@ -134,7 +134,7 @@ class RescueCdBuilder:
         ftUsrMerge.update_target_settings(ts)
         ftPackageManager.update_target_settings(ts)
         ftKernel.update_target_settings(ts)
-        ftPid0.update_target_settings(ts)
+        ftServiceManager.update_target_settings(ts)
         ftNoDeprecate.update_target_settings(ts)
         ftPerferGnu.update_target_settings(ts)
         ftPreferBinPkg.update_target_settings(ts)
@@ -216,7 +216,7 @@ class RescueCdBuilder:
             }
             ftPackageManager.update_world_set(worldSet)
             ftKernel.update_world_set(worldSet)
-            ftPid0.update_world_set(worldSet)
+            ftServiceManager.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
