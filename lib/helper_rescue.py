@@ -113,9 +113,10 @@ class RescueCdBuilder:
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
-        # ftSshServer = gstage4.target_features.SshServer()
-        # ftChronyDaemon = gstage4.target_features.ChronyDaemon()
-        # ftNetworkManager = gstage4.target_features.NetworkManager()
+        ftMemTest = gstage4.target_features.MemTest()
+        ftSshServer = gstage4.target_features.SshServer()
+        ftChronyDaemon = gstage4.target_features.ChronyDaemon()
+        ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
         ftRootPassword = gstage4.target_features.SetPasswordForUserRoot("123456")
 
@@ -139,6 +140,7 @@ class RescueCdBuilder:
         ftUsrMerge.update_target_settings(ts)
         ftPerferGnu.update_target_settings(ts)
         ftPreferBinPkg.update_target_settings(ts)
+        ftMemTest.update_target_settings(ts)
 
         if c.is_enabled():
             s.host_ccache_dir = c.get_ccache_dir()
@@ -199,7 +201,6 @@ class RescueCdBuilder:
                 "sys-boot/grub",            # also required by boot-chain in USB stick
                 "sys-apps/file",
                 "sys-apps/hdparm",
-                "sys-apps/memtest86+",      # also required by boot-chain in USB stick
                 "sys-apps/nvme-cli",
                 "sys-apps/sdparm",
                 "sys-block/parted",
@@ -219,9 +220,10 @@ class RescueCdBuilder:
             ftKernel.update_world_set(worldSet)
             ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
-            # ftSshServer.update_world_set(worldSet)
-            # ftChronyDaemon.update_world_set(worldSet)
-            # ftNetworkManager.update_world_set(worldSet)
+            ftMemTest.update_world_set(worldSet)
+            ftSshServer.update_world_set(worldSet)
+            ftChronyDaemon.update_world_set(worldSet)
+            ftNetworkManager.update_world_set(worldSet)
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
@@ -239,9 +241,9 @@ class RescueCdBuilder:
         print("        - Enabling services...")
         if True:
             serviceList = []
-            # ftSshServer.update_service_list(serviceList)
-            # ftChronyDaemon.update_service_list(serviceList)
-            # ftNetworkManager.update_service_list(serviceList)
+            ftSshServer.update_service_list(serviceList)
+            ftChronyDaemon.update_service_list(serviceList)
+            ftNetworkManager.update_service_list(serviceList)
             builder.action_enable_services(serviceList)
 
         # step
@@ -252,12 +254,12 @@ class RescueCdBuilder:
             builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
 
         # step
-        # print("        - Cleaning up...")
-        # if True:
-        #     builder.action_cleanup()
+        print("        - Cleaning up...")
+        if True:
+            builder.action_cleanup()
 
         # finish
-        # builder.finish()
+        builder.finish()
         self._archInfoDict[arch][-1] = True
 
     def exportTargetSystem(self):
@@ -295,7 +297,7 @@ class RescueCdBuilder:
                 f.add_directory(dstOsDir)
                 f.add_file(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), os.path.join(dstOsDir, "vmlinuz"))
                 f.add_file(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), os.path.join(dstOsDir, "initramfs.img"))
-                f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), os.path.join(dstOsDir, "memtest.bin"))
+                # f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), os.path.join(dstOsDir, "memtest.bin"))        # FIXME
                 FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
             # add boot files
@@ -325,7 +327,7 @@ class RescueCdBuilder:
                 os.mkdir(dstOsDir)
                 shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
                 shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
-                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), dstOsDir)
+                # shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), dstOsDir)            # FIXME
                 FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
                 # install grub
