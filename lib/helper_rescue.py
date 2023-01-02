@@ -106,7 +106,7 @@ class RescueCdBuilder:
         c = CcacheLocalService()
 
         ftPackageManager = gstage4.target_features.UsePortage()
-        ftKernel = gstage4.target_features.UseBinaryKernel()
+        ftKernel = gstage4.target_features.UseGenkernel("gentoo-sources")
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
@@ -226,7 +226,7 @@ class RescueCdBuilder:
             builder.action_install_packages(install_list=installList, world_set=worldSet)
 
             # FIXME
-            builder.remote_action("update_world")
+            builder.remove_action("update_world")
             # builder.action_update_world()
 
         # step
