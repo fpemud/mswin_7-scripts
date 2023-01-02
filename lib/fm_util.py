@@ -2690,8 +2690,5 @@ class Stage4ScriptUseRobustLayer(gstage4.ScriptInChroot):
             f.write("\n")
         os.chmod(fullfn, 0o755)
 
-    def get_description(self):
-        return "Use robust_layer"
-
     def get_script(self):
         return "main.sh"
