@@ -7,12 +7,12 @@ import bz2
 import shutil
 import tarfile
 import pycdlib
-import grub_install
 import windown
 import windown.simple_cfg
 import gstage4
 import wstage4
 import wstage4.sources
+import grub_install
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
@@ -219,7 +219,7 @@ class InstallCdBuilder:
 
         # step
         print("        - Installing overlays...")
-        builder.action_create_overlays(overlay_list=[
+        builder.action_create_overlays([
             Stage4Overlay("guru", "https://github.com/gentoo/guru"),
             Stage4Overlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
             Stage4Overlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
@@ -229,11 +229,6 @@ class InstallCdBuilder:
 
         # step
         with PrintLoadAvgThread("        - Updating world..."):
-            scriptList = [
-                Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path()),
-            ]
-            ftUsrMerge.update_preprocess_script_list_for_update_world(scriptList)
-
             installList = []
             if c.is_enabled():
                 installList.append("dev-util/ccache")
@@ -245,7 +240,10 @@ class InstallCdBuilder:
             ftChronyDaemon.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.action_update_world(preprocess_script_list=scriptList, install_list=installList, world_set=worldSet)
+            builder.add_and_run_custom_action("robust_layer", gstage4.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
+            builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
+            builder.action_install_packages(install_list=installList, world_set=worldSet)
+            builder.action_update_world()
 
         # step
         print("        - Enabling services...")
@@ -257,15 +255,14 @@ class InstallCdBuilder:
 
         # step
         print("        - Customizing...")
-        scriptList = []
-        ftSetPasswordForRoot.update_custom_script_list(scriptList)
-        ftFpemudOs.update_custom_script_list(gentooRepo.get_datadir_path(), scriptList)
-        builder.action_customize_system(custom_script_list=scriptList)
+        builder.add_and_run_custom_action("set_root_password", ftSetPasswordForRoot.get_custom_action())
+        builder.add_and_run_custom_action("init_fpemud_os", gstage4.SimpleCustomAction(*ftFpemudOs.get_custom_scripts(gentooRepo.get_datadir_path())))
 
         # step
         print("        - Cleaning up...")
         builder.action_cleanup()
 
+        builder.finish()
         self._stage4Info["gentoo-linux"][arch]["completed"] = True
 
     def buildWindowsXpStage4(self, arch):
@@ -435,6 +432,7 @@ class InstallCdBuilder:
                 "app-admin/fpemud-os-installcd-meta",
                 "app-arch/cpio",
                 "app-arch/gzip",
+                "app-arch/lz4",
                 "app-arch/p7zip",
                 "app-arch/unzip",
                 "app-arch/zip",
@@ -707,10 +705,12 @@ class FpemudOs:
         buf += "sys-apps/systemd -sysv-utils\n"
         target_settings.pkg_use_files["10-fpemud-os-sysman"] = buf
 
-    def update_custom_script_list(self, gentoo_repo_dirpath, custom_script_list):
+    def get_custom_scripts(self, gentoo_repo_dirpath):
+        custom_script_list = []
         custom_script_list.append(self._ModifyEbuilds(gentoo_repo_dirpath))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-sysman", "emerge app-admin/fpemud-os-sysman"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Update system", "sysman update"))
+        return custom_script_list
 
 
 DEV_MIN_SIZE_IN_GB = 10                     # 10Gib

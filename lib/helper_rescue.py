@@ -178,6 +178,7 @@ class RescueCdBuilder:
                 "app-admin/fpemud-os-rescuecd-meta",
                 "app-arch/cpio",
                 "app-arch/gzip",
+                "app-arch/lz4",
                 "app-arch/p7zip",
                 "app-arch/unzip",
                 "app-arch/zip",
