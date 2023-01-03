@@ -297,7 +297,8 @@ class RescueCdBuilder:
                 f.add_directory(dstOsDir)
                 f.add_file(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), os.path.join(dstOsDir, "vmlinuz"))
                 f.add_file(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), os.path.join(dstOsDir, "initramfs.img"))
-                # f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), os.path.join(dstOsDir, "memtest.bin"))        # FIXME
+                f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), os.path.join(dstOsDir, "memtest.efi64"))
+                f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), os.path.join(dstOsDir, "memtest64.bios"))
                 FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
             # add boot files
@@ -327,7 +328,8 @@ class RescueCdBuilder:
                 os.mkdir(dstOsDir)
                 shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
                 shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
-                # shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.bin"), dstOsDir)            # FIXME
+                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
                 FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
                 # install grub
@@ -380,10 +382,13 @@ class RescueCdBuilder:
                 f.write("}\n")
                 f.write("\n")
 
-                f.write("# memtest86+ does not work under UEFI\n")
-                f.write('if [ "${grub_platform}" == "pc" ]; then\n')
+                f.write('if [ "${grub_platform}" == "efi" ]; then\n')
                 f.write("    menuentry \"Run Memtest86+\" {\n")
-                f.write("        linux %s/memtest.bin\n" % (osArchDir))
+                f.write("        linux %s/memtest.efi64\n" % (osArchDir))
+                f.write("    }\n")
+                f.write('elif [ "${grub_platform}" == "pc"]; then\n')
+                f.write("    menuentry \"Run Memtest86+\" {\n")
+                f.write("        linux %s/memtest64.bios\n" % (osArchDir))
                 f.write("    }\n")
                 f.write('fi\n')
                 f.write("\n")
