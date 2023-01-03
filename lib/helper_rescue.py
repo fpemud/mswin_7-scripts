@@ -383,11 +383,11 @@ class RescueCdBuilder:
                 f.write("\n")
 
                 f.write('if [ "${grub_platform}" == "efi" ]; then\n')
-                f.write("    menuentry \"Run Memtest86+\" {\n")
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
                 f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
                 f.write("    }\n")
                 f.write('elif [ "${grub_platform}" == "pc"]; then\n')
-                f.write("    menuentry \"Run Memtest86+\" {\n")
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
                 f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
                 f.write("    }\n")
                 f.write('fi\n')
