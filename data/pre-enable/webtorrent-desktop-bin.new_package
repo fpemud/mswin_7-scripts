@@ -1,0 +1,3 @@
+[main]
+name = edgets
+package = net-p2p/webtorrent-desktop-bin
