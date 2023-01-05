@@ -704,6 +704,7 @@ class FpemudOs:
         custom_script_list = []
         custom_script_list.append(self._ModifyEbuilds(gentoo_repo_dirpath))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-sysman", "emerge app-admin/fpemud-os-sysman"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-in-focus-db", "emerge app-admin/fpemud-os-in-focus-db"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Update system", "sysman update"))
         return custom_script_list
 
