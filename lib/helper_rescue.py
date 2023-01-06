@@ -69,9 +69,15 @@ class RescueCdBuilder:
         else:
             assert False
 
-        self._cp = gstage4.ComputingPower.new(hwInfo.hwDict["cpu"]["cores"],
-                                              hwInfo.hwDict["memory"]["size"] * 1024 * 1024 * 1024,
-                                              10 if "fan" in hwInfo.hwDict else 1)
+        self._cp = gstage4.HostInfo()
+        if True:
+            self._cp.cpu_core_count = hwInfo.hwDict["cpu"]["cores"]
+            self._cp.memory_size = hwInfo.hwDict["memory"]["size"] * 1024 * 1024 * 1024
+            self._cp.cooling_level = (10 if "fan" in hwInfo.hwDict else 1)
+            self._cp.distfiles_dir = FmConst.distDir
+            c = CcacheLocalService()
+            if c.is_enabled():
+                self._cp.host_ccache_dir = c.get_ccache_dir()
 
         self._stage3FilesDict = dict()
         self._snapshotFile = None
@@ -104,8 +110,6 @@ class RescueCdBuilder:
     def buildTargetSystem(self, arch):
         tmpRootfsDir = self._archInfoDict[arch][3]
 
-        c = CcacheLocalService()
-
         ftKernel = gstage4.target_features.UseGenkernel("gentoo-sources")
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
@@ -123,30 +127,17 @@ class RescueCdBuilder:
         # step
         print("        - Initializing...")
         wdir = gstage4.WorkDir(tmpRootfsDir)
-
-        s = gstage4.Settings()
-        s.program_name = FmConst.programName
-        s.verbose_level = 2                            # FIXME
-        s.host_computing_power = self._cp
-        s.host_distfiles_dir = FmConst.distDir
-
-        ts = gstage4.TargetSettings()
-        ts.arch = arch
-        ts.profile = self._archInfoDict[arch][2]
-        ftKernel.update_target_settings(ts)
-        ftPackageManager.update_target_settings(ts)
-        ftServiceManager.update_target_settings(ts)
-        ftNoDeprecate.update_target_settings(ts)
-        ftUsrMerge.update_target_settings(ts)
-        ftPerferGnu.update_target_settings(ts)
-        ftPreferBinPkg.update_target_settings(ts)
-        ftMemTest.update_target_settings(ts)
-
-        if c.is_enabled():
-            s.host_ccache_dir = c.get_ccache_dir()
-            ts.build_opts.ccache = True
-
-        builder = gstage4.Builder(s, ts, wdir)
+        builder = gstage4.Builder(FmConst.programName, self._cp, arch, wdir, verbose_level=0)
+        ftKernel.update_target_settings(builder.target_settings)
+        ftPackageManager.update_target_settings(builder.target_settings)
+        ftServiceManager.update_target_settings(builder.target_settings)
+        ftNoDeprecate.update_target_settings(builder.target_settings)
+        ftUsrMerge.update_target_settings(builder.target_settings)
+        ftPerferGnu.update_target_settings(builder.target_settings)
+        ftPreferBinPkg.update_target_settings(builder.target_settings)
+        ftMemTest.update_target_settings(builder.target_settings)
+        if self._cp.ccache_dir is not None:
+            builder.target_settings.build_opts.ccache = True
 
         # step
         print("        - Extracting seed stage...")
@@ -160,6 +151,7 @@ class RescueCdBuilder:
 
         # step
         print("        - Generating configurations...")
+        builder.profile = self._archInfoDict[arch][2]
         builder.action_init_confdir()
 
         # step
@@ -173,7 +165,7 @@ class RescueCdBuilder:
         # step
         with PrintLoadAvgThread("        - Updating world..."):
             installList = []
-            if c.is_enabled():
+            if self._cp.ccache_dir is not None:
                 installList.append("dev-util/ccache")
 
             worldSet = {
