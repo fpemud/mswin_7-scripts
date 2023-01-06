@@ -10,6 +10,7 @@ import procfs
 import ntplib
 import pathlib
 import filecmp
+import gstage4
 import strict_pgs
 import strict_fsh
 import strict_hdds
@@ -163,11 +164,11 @@ class FmSysChecker:
             ftNetworkManager = gstage4.target_features.NetworkManager()
             ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
             ftSupportAllFormats = [
-                gstage4.target_features.SupportAllVideoFormat()
-                gstage4.target_features.SupportAllAudioFormat()
-                gstage4.target_features.SupportAllImageFormat()
-                gstage4.target_features.SupportAllDocumentFormat()
-                gstage4.target_features.SupportAllCompressFormat()
+                gstage4.target_features.SupportAllVideoFormat(),
+                gstage4.target_features.SupportAllAudioFormat(),
+                gstage4.target_features.SupportAllImageFormat(),
+                gstage4.target_features.SupportAllDocumentFormat(),
+                gstage4.target_features.SupportAllCompressFormat(),
             ]
 
             ftNoDeprecate.update_target_settings(self.ts)
@@ -1534,30 +1535,30 @@ class FmSysChecker:
 
         self._etcDirContentFileList.append(linkFile)
 
-    def __checkAndFixDirContentFile(self, etcDir, filename, content):
+    def __checkAndFixDirContentFile(self, etcDir, fileName, content):
         assert etcDir == self._etcDir
 
         if "?" in fileName:
             fileName = fileName.replace("?", "%02d" % (self._etcDirContentIndex))
             self._etcDirContentIndex += 1
 
-        filename = os.path.join(self._etcDir, filename)
+        fileName = os.path.join(self._etcDir, fileName)
 
-        if os.path.exists(filename):
-            with open(filename, "r") as f:
+        if os.path.exists(fileName):
+            with open(fileName, "r") as f:
                 if f.read() == content:
                     return
                 else:
                     if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" has invalid content" % (filename))
+                        raise FmCheckException("\"%s\" has invalid content" % (fileName))
         else:
             if not self.bAutoFix:
-                raise FmCheckException("\"%s\" does not exist" % (filename))
+                raise FmCheckException("\"%s\" does not exist" % (fileName))
 
-        with open(filename, "w") as f:
+        with open(fileName, "w") as f:
             f.write(content)
 
-        self._etcDirContentFileList.append(filename)
+        self._etcDirContentFileList.append(fileName)
 
     def __checkAndFixEtcDirContentEmptyFile(self, etcDir, fileName):
         assert etcDir == self._etcDir
