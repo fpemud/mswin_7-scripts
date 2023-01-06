@@ -156,6 +156,7 @@ class FmSysChecker:
         self.bAutoFix = False
 
         self.ts = gstage4.TargetSettings()
+        self.worldSet = set()
         if True:
             ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
             ftUsrMerge = gstage4.target_features.UsrMerge()
@@ -174,11 +175,11 @@ class FmSysChecker:
             ftNoDeprecate.update_target_settings(self.ts)
             ftUsrMerge.update_target_settings(self.ts)
             ftPreferGnu.update_target_settings(self.ts)
-            ftChrony.update_target_settings(self.ts)
-            ftNetworkManager.update_target_settings(self.ts)
-            ftDisablePcSpeaker.update_target_settings(self.ts)
             for i in ftSupportAllFormats:
                 i.update_target_settings(self.ts)
+
+            ftChrony.update_world_set(self.worldSet)
+            ftNetworkManager.update_world_set(self.worldSet)
 
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
