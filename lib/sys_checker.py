@@ -696,6 +696,8 @@ class FmSysChecker:
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgMaskDir, "?-base_bugfix",        # /etc/portage/package.mask/02-base_bugfix
                                                    commonDir, "package.mask.base_bugfix")
 
+            # FIXME: need to process self.ts.pkg_mask
+
             # gstage4 files
             for fn, buf in self.ts.pkg_mask_files:
                 self.__checkAndFixDirContentFile(FmConst.portageCfgMaskDir, fn, buf)
@@ -739,6 +741,8 @@ class FmSysChecker:
                                                    commonDir, "package.use.base")
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base_bugfix",
                                                    commonDir, "package.use.base_bugfix")
+
+            # FIXME: need to process self.ts.pkg_use
 
             # gstage4 files
             for fn, buf in self.ts.pkg_use_files:
