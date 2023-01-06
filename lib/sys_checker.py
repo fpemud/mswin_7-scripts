@@ -157,6 +157,7 @@ class FmSysChecker:
 
         self.ts = gstage4.TargetSettings()
         self.worldSet = set()
+        self.serviceList = []
         if True:
             ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
             ftUsrMerge = gstage4.target_features.UsrMerge()
@@ -180,6 +181,9 @@ class FmSysChecker:
 
             ftChrony.update_world_set(self.worldSet)
             ftNetworkManager.update_world_set(self.worldSet)
+
+            ftChrony.update_service_list(self.serviceList)
+            ftNetworkManager.update_service_list(self.serviceList)
 
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
@@ -575,7 +579,7 @@ class FmSysChecker:
             "iwd.service",                  # userspace daemon for WiFi/802.1X
         ]
 
-        for s in mustEnableServiceList:
+        for s in self.serviceList + mustEnableServiceList:
             libFn = os.path.join("/lib/systemd/system", s)
             if not os.path.exists(libFn):
                 continue
