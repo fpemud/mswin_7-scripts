@@ -155,7 +155,6 @@ class FmSysChecker:
         self.infoPrinter = None
         self.bAutoFix = False
 
-        self.ts = gstage4.TargetSettings("amd64", )
         self.worldSet = set()
         self.serviceList = []
         if True:
