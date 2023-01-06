@@ -32,33 +32,8 @@
 */*                                                        udev
 */*                                                        wayland
 
-# video format related flags
-*/*                                                        bluray dv dvb dvd mms mpeg openh264 theora vcd x264 x265 xvid vpx
-
-# audio format related flags
-*/*                                                        a52 aac airplay alac aptx cdda dts flac lame ldac mad mp3 musepack ogg opus sndfile speex vorbis wavpack
-
-# image format related flags
-*/*                                                        apng exif gif jpeg jpeg2k mng png svg tiff webp wmf
-
-# document format support
-*/*                                                        djvu xps
-
-# compress format support
-*/*                                                        bzip2 gzip lz4 lzma lzo szip xz
-
 # hardware comonent support
 */*                                                        hackrf
-
-# disable deprecated USE flags
-*/*                                                        -deprecated
-*/*                                                        -fallback
-
-# media-libs/libquvi depends on dev-lang/lua[deprecated]
-*/*                                                                                                       -quvi
-
-# media-libs/libdv depends on libsdl-version-1, which is deprecated
-*/*                                                                                                       -dv
 
 # disable complex protocol: Active Directory
 */*                                                                                                       -ads
@@ -218,9 +193,6 @@ games-emulation/dosbox-staging                                                  
 app-editors/vscode                                                                                         system-electron system-ripgrep
 net-libs/nodejs                                                                                            system-icu
 net-im/zoom                                                                                                -bundled-qt
-
-# framebuffer device is deprecated by DRM
-*/*                                                                                                        -fbdev
 
 # for /usr merge
 */*                                                                                                        -split-usr
