@@ -704,7 +704,7 @@ class FmSysChecker:
             # FIXME: need to process self.ts.pkg_mask
 
             # gstage4 files
-            for fn, buf in self.ts.pkg_mask_files:
+            for fn, buf in self.ts.pkg_mask_files.items():
                 self.__checkAndFixDirContentFile(FmConst.portageCfgMaskDir, fn, buf)
 
             # /etc/portage/package.mask/bugfix
@@ -750,7 +750,7 @@ class FmSysChecker:
             # FIXME: need to process self.ts.pkg_use
 
             # gstage4 files
-            for fn, buf in self.ts.pkg_use_files:
+            for fn, buf in self.ts.pkg_use_files.items():
                 self.__checkAndFixDirContentFile(FmConst.portageCfgUseDir, fn, buf)
 
             # /etc/portage/package.use/98-autouse-manual
