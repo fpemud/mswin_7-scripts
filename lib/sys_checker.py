@@ -1586,7 +1586,7 @@ class FmSysChecker:
         if self.bAutoFix:
             for fn in os.listdir(self._etcDir):
                 fullfn = os.path.join(self._etcDir, fn)
-                if re.fullmatch("[0-9]+-.*", fullfn) and fullfn not in self._etcDirContentFileList:
+                if os.path.islink(fullfn) and fullfn not in self._etcDirContentFileList:        # FIXME: currently, only remove symlinks
                     os.unlink(fullfn)
 
         del self._etcDirContentFileList
