@@ -154,6 +154,31 @@ class FmSysChecker:
         self.infoPrinter = None
         self.bAutoFix = False
 
+        self.ts = gstage4.TargetSettings()
+        if True:
+            ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
+            ftUsrMerge = gstage4.target_features.UsrMerge()
+            ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
+            ftChrony = gstage4.target_features.ChronyDaemon()
+            ftNetworkManager = gstage4.target_features.NetworkManager()
+            ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
+            ftSupportAllFormats = [
+                gstage4.target_features.SupportAllVideoFormat()
+                gstage4.target_features.SupportAllAudioFormat()
+                gstage4.target_features.SupportAllImageFormat()
+                gstage4.target_features.SupportAllDocumentFormat()
+                gstage4.target_features.SupportAllCompressFormat()
+            ]
+
+            ftNoDeprecate.update_target_settings(self.ts)
+            ftUsrMerge.update_target_settings(self.ts)
+            ftPreferGnu.update_target_settings(self.ts)
+            ftChrony.update_target_settings(self.ts)
+            ftNetworkManager.update_target_settings(self.ts)
+            ftDisablePcSpeaker.update_target_settings(self.ts)
+            for i in ftSupportAllFormats:
+                i.update_target_settings(self.ts)
+
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
@@ -670,6 +695,10 @@ class FmSysChecker:
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgMaskDir, "?-base_bugfix",        # /etc/portage/package.mask/02-base_bugfix
                                                    commonDir, "package.mask.base_bugfix")
 
+            # gstage4 files
+            for fn, buf in self.ts.pkg_mask_files:
+                self.__checkAndFixDirContentFile(FmConst.portageCfgMaskDir, fn, buf)
+
             # /etc/portage/package.mask/bugfix
             self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgMaskDir, "bugfix")
 
@@ -709,6 +738,10 @@ class FmSysChecker:
                                                    commonDir, "package.use.base")
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base_bugfix",
                                                    commonDir, "package.use.base_bugfix")
+
+            # gstage4 files
+            for fn, buf in self.ts.pkg_use_files:
+                self.__checkAndFixDirContentFile(FmConst.portageCfgUseDir, fn, buf)
 
             # /etc/portage/package.use/98-autouse-manual
             self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgUseDir, "98-autouse-manual")
@@ -1464,7 +1497,7 @@ class FmSysChecker:
     def __initCheckAndFixEtcDirContent(self, etcDir):
         self._etcDir = etcDir
         self._etcDirContentIndex = 1
-        self._etcSymLinkList = []
+        self._etcDirContentFileList = []
 
     def __checkAndFixEtcDirContentSymlink(self, etcDir, linkName, libDir, targetName):
         assert etcDir == self._etcDir
@@ -1499,7 +1532,32 @@ class FmSysChecker:
             else:
                 raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, targetFile))
 
-        self._etcSymLinkList.append(linkFile)
+        self._etcDirContentFileList.append(linkFile)
+
+    def __checkAndFixDirContentFile(self, etcDir, filename, content):
+        assert etcDir == self._etcDir
+
+        if "?" in fileName:
+            fileName = fileName.replace("?", "%02d" % (self._etcDirContentIndex))
+            self._etcDirContentIndex += 1
+
+        filename = os.path.join(self._etcDir, filename)
+
+        if os.path.exists(filename):
+            with open(filename, "r") as f:
+                if f.read() == content:
+                    return
+                else:
+                    if not self.bAutoFix:
+                        raise FmCheckException("\"%s\" has invalid content" % (filename))
+        else:
+            if not self.bAutoFix:
+                raise FmCheckException("\"%s\" does not exist" % (filename))
+
+        with open(filename, "w") as f:
+            f.write(content)
+
+        self._etcDirContentFileList.append(filename)
 
     def __checkAndFixEtcDirContentEmptyFile(self, etcDir, fileName):
         assert etcDir == self._etcDir
@@ -1515,16 +1573,18 @@ class FmSysChecker:
             else:
                 raise FmCheckException("\"%s\" does not exist" % (fn))
 
+        self._etcDirContentFileList.append(fn)
+
     def __endCheckAndFixEtcDirContent(self, etcDir):
         assert etcDir == self._etcDir
 
         if self.bAutoFix:
             for fn in os.listdir(self._etcDir):
                 fullfn = os.path.join(self._etcDir, fn)
-                if os.path.islink(fullfn) and fullfn not in self._etcSymLinkList:
+                if re.fullmatch("[0-9]+-.*", fullfn) and fullfn not in self._etcDirContentFileList:
                     os.unlink(fullfn)
 
-        del self._etcSymLinkList
+        del self._etcDirContentFileList
         del self._etcDirContentIndex
         del self._etcDir
 
