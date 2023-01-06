@@ -155,34 +155,19 @@ class FmSysChecker:
         self.infoPrinter = None
         self.bAutoFix = False
 
-        self.worldSet = set()
-        self.serviceList = []
-        if True:
-            ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
-            ftUsrMerge = gstage4.target_features.UsrMerge()
-            ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
-            ftChrony = gstage4.target_features.ChronyDaemon()
-            ftNetworkManager = gstage4.target_features.NetworkManager()
-            ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
-            ftSupportAllFormats = [
-                gstage4.target_features.SupportAllVideoFormat(),
-                gstage4.target_features.SupportAllAudioFormat(),
-                gstage4.target_features.SupportAllImageFormat(),
-                gstage4.target_features.SupportAllDocumentFormat(),
-                gstage4.target_features.SupportAllCompressFormat(),
-            ]
-
-            ftNoDeprecate.update_target_settings(self.ts)
-            ftUsrMerge.update_target_settings(self.ts)
-            ftPreferGnu.update_target_settings(self.ts)
-            for i in ftSupportAllFormats:
-                i.update_target_settings(self.ts)
-
-            ftChrony.update_world_set(self.worldSet)
-            ftNetworkManager.update_world_set(self.worldSet)
-
-            ftChrony.update_service_list(self.serviceList)
-            ftNetworkManager.update_service_list(self.serviceList)
+        self.ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
+        self.ftUsrMerge = gstage4.target_features.UsrMerge()
+        self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
+        self.ftChrony = gstage4.target_features.ChronyDaemon()
+        self.ftNetworkManager = gstage4.target_features.NetworkManager()
+        self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
+        self.ftSupportAllFormats = [
+            gstage4.target_features.SupportAllVideoFormat(),
+            gstage4.target_features.SupportAllAudioFormat(),
+            gstage4.target_features.SupportAllImageFormat(),
+            gstage4.target_features.SupportAllDocumentFormat(),
+            gstage4.target_features.SupportAllCompressFormat(),
+        ]
 
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
@@ -577,8 +562,10 @@ class FmSysChecker:
             "iio-sensor-proxy.service",     # multiplex daemon for iio-sensor
             "iwd.service",                  # userspace daemon for WiFi/802.1X
         ]
+        self.ftChrony.update_service_list(mustEnableServiceList)
+        self.ftNetworkManager.update_service_list(mustEnableServiceList)
 
-        for s in self.serviceList + mustEnableServiceList:
+        for s in mustEnableServiceList:
             libFn = os.path.join("/lib/systemd/system", s)
             if not os.path.exists(libFn):
                 continue
