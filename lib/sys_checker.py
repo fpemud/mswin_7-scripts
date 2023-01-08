@@ -162,7 +162,7 @@ class FmSysChecker:
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
-        self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=True, with_direct_alsa=True)
+        self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftSupportAllFormats = [
             gstage4.target_features.SupportAllVideoFormat(),
