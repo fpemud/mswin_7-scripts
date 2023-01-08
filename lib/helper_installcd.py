@@ -683,7 +683,7 @@ class TargetFeatureFpemudOs:
         buf += self._maskFileContent.strip("\n") + "\n"
         buf += "\n"
         buf += self._maskKernelManagerFileContent.strip("\n") + "\n"
-        buf += "\n"        
+        buf += "\n"
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
