@@ -155,7 +155,7 @@ class RescueCdBuilder:
             ftNetworkManager.update_target_settings(ts)
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
-            builder.action_init_confdir()
+            builder.action_init_confdir(ts)
 
         # step
         print("        - Installing overlays...")
