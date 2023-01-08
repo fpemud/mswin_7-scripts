@@ -21,10 +21,9 @@
 */*                                                        opencl
 */*                                                        opencv
 */*                                                        drm gbm
-*/*                                                        egl eglfs gles2 gles2-only gles3 vkd3d zink
-*/*                                                        gallium vulkan
+*/*                                                        vkd3d
+*/*                                                        gallium
 */*                                                        openvg
-*/*                                                        vaapi
 */*                                                        startup-notification
 */*                                                        udev
 

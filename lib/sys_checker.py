@@ -166,12 +166,13 @@ class FmSysChecker:
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
-        self.ftSupportAllFormats = [
+        self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
             gstage4.target_features.SupportAllAudioFormat(),
             gstage4.target_features.SupportAllImageFormat(),
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
+            gstage4.target_features.SupportAllGraphicsApi(),
         ]
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
@@ -596,7 +597,7 @@ class FmSysChecker:
         self.ftPreferSystemComponent.update_target_settings(ts)
         self.ftPreferWayland.update_target_settings(ts)
         self.ftPreferPipewire.update_target_settings(ts)
-        for x in self.ftSupportAllFormats:
+        for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
