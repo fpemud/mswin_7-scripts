@@ -353,7 +353,7 @@ class InstallCdBuilder:
     def buildTargetSystem(self, arch):
         c = CcacheLocalService()
 
-        ftKernel = gstage4.target_features.UseGenkernel("gentoo-sources")
+        ftKernel = gstage4.target_features.UseGenkernel()
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions(service_manager="openrc")

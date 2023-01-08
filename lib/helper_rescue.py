@@ -110,7 +110,7 @@ class RescueCdBuilder:
     def buildTargetSystem(self, arch):
         tmpRootfsDir = self._archInfoDict[arch][3]
 
-        ftKernel = gstage4.target_features.UseGenkernel("gentoo-sources")
+        ftKernel = gstage4.target_features.UseGenkernel()
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions(service_manager="openrc")
