@@ -68,18 +68,6 @@ acct-user/i2p
 acct-group/i2p
 net-vpn/i2p
 
-# use pipewire instead of pulseaudio (media-sound/pulseaudio is still needed, see package.use)
-media-plugins/gst-plugins-pulse
-media-sound/apulse
-
-# use pipewire, only limited package can access camera directly
-media-plugins/gst-plugins-v4l2
-
-# use pipewire, instead of jack
-virtual/jack
-media-sound/jack2
-media-sound/jack-audio-connection-kit
-
 # LVM would be good if it doesn't use config files in /etc
 sys-fs/lvm2
 
@@ -98,10 +86,6 @@ sys-kernel/installkernel-*
 # acct-group/netdev
 # acct-group/android
 
-# zoninfo in python standard library deprecates these since python 3.9
-# dev-python/pytz
-dev-python/pytzdata
-
 # I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
 sys-auth/rtkit
 acct-user/rtkit
@@ -111,12 +95,6 @@ acct-group/rtkit
 x11-libs/libvdpau
 x11-libs/libva-vdpau-driver
 x11-misc/vdpauinfo
-
-# we prefer the following paradim:
-#   App --> Pipewire --> ALSA
-#              |
-#              +-------> Bluetooth
-media-sound/bluez-alsa
 
 # we don't use X anymore
 #x11-base/xorg-server
