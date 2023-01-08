@@ -135,9 +135,6 @@ app-editors/vscode                                                              
 net-libs/nodejs                                                                                            system-icu
 net-im/zoom                                                                                                -bundled-qt
 
-# for /usr merge
-*/*                                                                                                        -split-usr
-
 # don't use rtkit
 app-emulation/wine-vanilla                                                                                 -realtime
 
