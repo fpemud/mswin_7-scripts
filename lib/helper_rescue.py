@@ -242,7 +242,7 @@ class RescueCdBuilder:
         if True:
             # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
+            builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
 
         # step
         print("        - Cleaning up...")
