@@ -2,10 +2,6 @@
 net-wireless/ndiswrapper
 www-plugins/nspluginwrapper
 
-# use systemd-udevd, although I don't like it
-sys-fs/udev
-sys-fs/eudev
-
 # use gvfs to handle user-mount & auto-mount
 sys-apps/pmount
 sys-apps/uam
@@ -85,11 +81,6 @@ sys-kernel/installkernel-*
 sys-auth/rtkit
 acct-user/rtkit
 acct-group/rtkit
-
-# vdpau is from NVIDIA (it does not support pure wayland yet), use vaapi is enough
-x11-libs/libvdpau
-x11-libs/libva-vdpau-driver
-x11-misc/vdpauinfo
 
 # we don't use X anymore
 #x11-base/xorg-server
