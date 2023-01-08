@@ -62,11 +62,6 @@ net-mail/mailutils
 # LVM would be good if it doesn't use config files in /etc
 sys-fs/lvm2
 
-# don't redirect alsa to sound servers, use alsa as a library only, so that overall architecture can be simpler
-# media-plugins/alsa-plugins
-# media-sound/alsa-tools
-# media-sound/alsa-utils
-
 # it is a standalone program, somehow conflicts with net-p2p/bitcoind
 #net-p2p/bitcoin-qt
 
