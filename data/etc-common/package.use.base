@@ -38,9 +38,6 @@
 # disable VLC support
 */*                                                                                                       -vlc
 
-# disable DE related flags as much as possible
-*/*                                                                                                       -gnome -kde
-
 # don't enable upnp by default
 */*                                                                                                       -upnp
 
@@ -88,9 +85,6 @@ net-misc/openssh                                                                
 # auto-ip support
 net-dns/avahi                                                                                              autoipd
 net-misc/networkmanager                                                                                    zeroconf
-
-# use gnome-base/gsettings-desktop-schemas, which is a good work of gnome, all DEs should accept it
-media-libs/libcanberra                                                                                     gnome
 
 # the big, complex net-nds/openldap is definitely not suitable for desktop usage
 # this package should be masked, BUT, many important packages still has mandatory dependence on it
