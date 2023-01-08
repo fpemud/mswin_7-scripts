@@ -155,6 +155,8 @@ class FmSysChecker:
         self.infoPrinter = None
         self.bAutoFix = False
 
+        self.ftPackageManager = gstage4.target_features.UsePortage()
+        self.ftServiceManager = gstage4.target_features.UseSystemd()
         self.ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
@@ -168,6 +170,7 @@ class FmSysChecker:
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
         ]
+        # ftFpemudOs = FpemudOs()                                                       # FIXME
 
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
@@ -575,6 +578,15 @@ class FmSysChecker:
     def _checkPortageCfg(self, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
 
+        ts = gstage4.TargetSettings()
+        self.ftPackageManager.update_target_settings(ts)
+        self.ftServiceManager.update_target_settings(ts)
+        self.ftNoDeprecate.update_target_settings(ts)
+        self.ftUsrMerge.update_target_settings(ts)
+        self.ftPreferGnu.update_target_settings(ts)
+        for x in self.ftSupportAllFormats:
+            x.update_target_settings(ts)
+
         # check /var/lib/portage
         if not os.path.isdir(FmConst.portageDataDir):
             if self.bAutoFix:
@@ -687,10 +699,9 @@ class FmSysChecker:
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgMaskDir, "?-base_bugfix",        # /etc/portage/package.mask/02-base_bugfix
                                                    commonDir, "package.mask.base_bugfix")
 
-            # FIXME: need to process self.ts.pkg_mask
-
             # gstage4 files
-            for fn, buf in self.ts.pkg_mask_files.items():
+            # FIXME: need to process self.ts.pkg_mask
+            for fn, buf in ts.pkg_mask_files.items():
                 self.__checkAndFixDirContentFile(FmConst.portageCfgMaskDir, fn, buf)
 
             # /etc/portage/package.mask/bugfix
@@ -733,10 +744,9 @@ class FmSysChecker:
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base_bugfix",
                                                    commonDir, "package.use.base_bugfix")
 
-            # FIXME: need to process self.ts.pkg_use
-
             # gstage4 files
-            for fn, buf in self.ts.pkg_use_files.items():
+            # FIXME: need to process self.ts.pkg_use
+            for fn, buf in ts.pkg_use_files.items():
                 self.__checkAndFixDirContentFile(FmConst.portageCfgUseDir, fn, buf)
 
             # /etc/portage/package.use/98-autouse-manual
@@ -1174,13 +1184,26 @@ class FmSysChecker:
             self.pkgwh.checkLinguasUseFlags()
 
     def _checkWorldFile(self):
-        worldFile = os.path.join(FmConst.portageDataDir, "world")
-        for line in pathlib.Path(worldFile).read_text().split("\n"):
+        realWorldFile = os.path.join(FmConst.portageDataDir, "world")
+
+        worldSet = set()
+        self.ftPackageManager.update_world_set(worldSet)
+        self.ftServiceManager.update_world_set(worldSet)
+        self.ftChrony.update_world_set(worldSet)
+        self.ftNetworkManager.update_world_set(worldSet)
+
+        realWorldSet = set()
+        for line in pathlib.Path(realWorldFile).read_text().split("\n"):
             line = line.strip()
             if line == "":
                 continue
             if not FmUtil.portageIsPkgInstallable(line):
-                self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (line, worldFile))
+                self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (line, realWorldFile))
+            realWorldSet.add(line)
+
+        for pkg in worldSet:
+            if pkg not in realWorldSet:
+                self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (line, realWorldFile))
 
     def _checkUsersAndGroups(self):
         # make sure passwd/group/shadow are tidy
