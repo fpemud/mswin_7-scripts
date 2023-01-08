@@ -101,23 +101,6 @@ media-sound/pulseaudio                                                          
 # tcp-wrappers is not a full-fledged firewall, so don't use it
 */*                                                                                                        -tcpd
 
-# don't use python2.x
-*/*                                                                                                        -python_targets_python2_7
-*/*                                                                                                        -python_single_target_python2_7
-
-# "wpa_supplicant" is deprecated by "iwd", "nss" is deprecated by "gnutls", "wext" is deprecated
-net-misc/networkmanager                                                                                    iwd -nss -wext
-
-# select between qt4 and qt5
-*/*                                                                                                        -qt4
-media-video/smplayer                                                                                       qt5
-net-analyzer/wireshark                                                                                     qt5
-net-p2p/bitcoin-qt                                                                                         qt5
-
-# select between gtk2 and gtk3
-*/*                                                                                                        -gtk2
-net-misc/spice-gtk                                                                                         gtk3
-
 # auto-ip support
 net-dns/avahi                                                                                              autoipd
 net-misc/networkmanager                                                                                    zeroconf
