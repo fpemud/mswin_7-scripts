@@ -673,8 +673,8 @@ class TargetFeatureFpemudOs:
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
 
-        target_settings.pkg_use_files["10-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
-        target_settings.pkg_mask_files["10-fpemud-os"] = self._maskFileContent.strip("\n") + "\n"
+        target_settings.pkg_use_files["80-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
+        target_settings.pkg_mask_files["80-fpemud-os"] = self._maskFileContent.strip("\n") + "\n"
 
     def get_custom_scripts(self, gentoo_repo_dirpath):
         custom_script_list = []
