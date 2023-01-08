@@ -20,12 +20,6 @@ virtual/krb5
 # have a too complex concept, break the simplicity of the whole system
 www-apache/pwauth
 
-# use free java implementation
-dev-java/oracle-jdk-bin
-dev-java/oracle-jre-bin
-dev-java/ibm-jdk-bin
-dev-java/ibm-jre-bin
-
 # I can't change setting for app-i18n/ibus-pinyin (bug?), ibus-sunpinyin, ibus-googlepinyin are good alternatives
 app-i18n/ibus-pinyin
 
