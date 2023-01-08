@@ -85,9 +85,6 @@ sys-apps/file                                                                   
 # according to avahi homepage, d-bus api is for third-party
 net-dns/avahi                                                                                             -python
 
-# lzo and lz4 is mutile exclusive for openvpn
-net-vpn/openvpn                                                                                           -lz4
-
 # as a network utility, dbus is uneccessary for dnsmasq
 net-dns/dnsmasq                                                                                           -dbus
 
@@ -116,11 +113,6 @@ sys-apps/shadow                                                                 
 sys-apps/systemd                                                                                          pam
 sys-apps/util-linux                                                                                       pam
 net-misc/openssh                                                                                          pam
-
-# use full power of qemu, especially when there's no extra dependencies
-app-emulation/qemu                                                                                         tci
-app-emulation/qemu                                                                                         QEMU_SOFTMMU_TARGETS: *
-app-emulation/qemu                                                                                         QEMU_USER_TARGETS: *
 
 # enable this for dbus related packages, what it is for?
 */*                                                                                                        user-session

@@ -671,14 +671,10 @@ class TargetFeatureFpemudOs:
 
     def update_target_settings(self, target_settings):
         assert "10-fpemud-os" not in target_settings.pkg_use_files
+        assert "10-fpemud-os" not in target_settings.pkg_mask_files
 
-        buf = ""
-        buf += "# eliminate /etc/local.d and some other Gentoo features"
-        buf += "sys-apps/systemd vanilla\n"
-        buf += "\n"
-        buf += "# eliminate /usr/bin/poweroff and friends"
-        buf += "sys-apps/systemd -sysv-utils\n"
-        target_settings.pkg_use_files["10-fpemud-os"] = buf
+        target_settings.pkg_use_files["10-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
+        target_settings.pkg_mask_files["10-fpemud-os"] = self._maskFileContent.strip("\n") + "\n"
 
     def get_custom_scripts(self, gentoo_repo_dirpath):
         custom_script_list = []
@@ -687,6 +683,20 @@ class TargetFeatureFpemudOs:
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-in-focus-db", "emerge app-admin/fpemud-os-in-focus-db"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Update system", "sysman update"))
         return custom_script_list
+
+    _useFileContent = """
+# lzo and lz4 is mutile exclusive for openvpn
+net-vpn/openvpn                                                                                           -lz4
+
+# eliminate /etc/local.d and some other Gentoo features
+sys-apps/systemd vanilla
+
+# eliminate /usr/bin/poweroff and friends
+sys-apps/systemd -sysv-utils
+"""
+
+    _maskFileContent = """
+"""
 
 
 DEV_MIN_SIZE_IN_GB = 10                     # 10Gib

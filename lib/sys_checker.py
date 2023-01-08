@@ -161,8 +161,6 @@ class FmSysChecker:
         self.ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
-        self.ftChrony = gstage4.target_features.ChronyDaemon()
-        self.ftNetworkManager = gstage4.target_features.NetworkManager()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftSupportAllFormats = [
             gstage4.target_features.SupportAllVideoFormat(),
@@ -171,6 +169,9 @@ class FmSysChecker:
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
         ]
+        self.ftChrony = gstage4.target_features.ChronyDaemon()
+        self.ftNetworkManager = gstage4.target_features.NetworkManager()
+        self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
@@ -587,6 +588,7 @@ class FmSysChecker:
         self.ftPreferGnu.update_target_settings(ts)
         for x in self.ftSupportAllFormats:
             x.update_target_settings(ts)
+        self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # check /var/lib/portage
