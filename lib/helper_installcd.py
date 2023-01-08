@@ -678,7 +678,14 @@ class TargetFeatureFpemudOs:
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
 
         target_settings.pkg_use_files["80-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
-        target_settings.pkg_mask_files["80-fpemud-os"] = self._maskFileContent.strip("\n") + "\n"
+
+        buf = ""
+        buf += self._maskFileContent.strip("\n") + "\n"
+        buf += "\n"
+        buf += self._maskKernelManagerFileContent.strip("\n") + "\n"
+        buf += "\n"        
+        buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
+        target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
     def get_custom_scripts(self, gentoo_repo_dirpath):
         custom_script_list = []
@@ -704,6 +711,80 @@ games-strategy/total-annihilation                                               
 """
 
     _maskFileContent = """
+# do not use wrapper program, which is complex
+net-wireless/ndiswrapper
+www-plugins/nspluginwrapper
+
+# use gvfs to handle user-mount & auto-mount
+sys-apps/pmount
+sys-apps/uam
+sys-apps/udevil
+sys-fs/udisks-glue
+
+# use the nscd in glibc
+sys-apps/unscd
+
+# use qemu directly, so libvirt is not needed
+app-emulation/libvirt
+
+# kerberos is too complex to be used
+virtual/krb5
+
+# have a too complex concept, break the simplicity of the whole system
+www-apache/pwauth
+
+# I can't change setting for app-i18n/ibus-pinyin (bug?), ibus-sunpinyin, ibus-googlepinyin are good alternatives
+app-i18n/ibus-pinyin
+
+# there's no USE flag to make it not depend on sys-libs/libselinux
+sys-fs/f2fs-tools
+
+# these packages installs key files in /usr/src, which is bad
+dev-cpp/gmock
+
+# we use /dev/node permission modification and FUSE to deal with removable block devices
+sys-fs/udisks
+
+# we don't use static network configuration scripts
+net-misc/netifrc
+
+# tcp-wrappers is not a full-fledged firewall
+net-misc/tcp-wrappers
+
+# we don't use "XDG user dir", for example ~/Desktop or ~/Downloads
+x11-misc/xdg-user-dirs
+
+# /usr/bin/dotlock has SGID bit set, why?
+net-mail/mailutils
+
+# LVM would be good if it doesn't use config files in /etc
+sys-fs/lvm2
+
+# it is a standalone program, somehow conflicts with net-p2p/bitcoind
+#net-p2p/bitcoin-qt
+
+# we should install non-software groups as few as possible
+# acct-group/netdev
+# acct-group/android
+
+# I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
+sys-auth/rtkit
+acct-user/rtkit
+acct-group/rtkit
+
+# we don't use X anymore
+#x11-base/xorg-server
+#x11-libs/libX11
+#x11-libs/libxcb
+
+# snort is old, and it manipulates /usr/src, use net-analyzer/suricata instead
+net-analyzer/snort
+
+# we prefer net-libs/libtorrent-rasterbar
+net-libs/libtorrent
+"""
+
+    _maskKernelManagerFileContent = """
 # we don't use any kernel & firmware related package
 virtual/linux-sources
 sys-kernel/*-sources
@@ -715,6 +796,41 @@ sys-fs/vhba
 
 # we manage kernel ourself
 sys-kernel/installkernel-*
+"""
+
+    _maskDeprecatedFileContent = """
+# deprecated gnome libs
+# gnome-base/gconf			# dirt-rally needs it
+
+# app-misc/profiled & app-misc/mplugd replaces them all, in doubt
+sys-power/acpid
+sys-power/cpufreqd
+sys-power/cpufrequtils
+sys-power/ncpufreqd
+
+# dev-db/mariadb deprecates dev-db/mysql
+dev-db/mysql
+
+# modern laptop uses SSD, so it is deprecated ?
+app-laptop/laptop-mode-tools
+
+# deprecated by libsdl2
+# virutalbox uses it, many games uses it
+#media-libs/libsdl
+
+# xorg is replaced by wayland
+#x11-base/xorg-server
+#x11-base/xorg-proto
+#x11-libs/libX11
+
+# replaced by games-emulation/dosbox-staging
+games-emulation/dosbox
+
+# don't redirect alsa to sound servers, so that overall architecture can be simpler
+# media-plugins/alsa-plugins
+
+# it depends on libsdl2[X]
+games-fps/xonotic
 """
 
 
