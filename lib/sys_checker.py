@@ -161,7 +161,8 @@ class FmSysChecker:
         self.ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
-        self.ftPreferPipewire = gstage4.target_features.PreferPipewire()
+        self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
+        self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=True, with_direct_alsa=True)
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftSupportAllFormats = [
             gstage4.target_features.SupportAllVideoFormat(),
