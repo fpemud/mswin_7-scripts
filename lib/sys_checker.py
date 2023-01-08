@@ -170,6 +170,7 @@ class FmSysChecker:
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
         ]
+        self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.ChronyDaemon()
         self.ftNetworkManager = gstage4.target_features.NetworkManager()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
@@ -590,6 +591,7 @@ class FmSysChecker:
         self.ftPreferPipewire.update_target_settings(ts)
         for x in self.ftSupportAllFormats:
             x.update_target_settings(ts)
+        self.ftMemTest.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
