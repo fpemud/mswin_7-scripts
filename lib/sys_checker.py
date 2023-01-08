@@ -158,7 +158,7 @@ class FmSysChecker:
 
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd()
-        self.ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
+        self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
