@@ -706,14 +706,6 @@ class FmSysChecker:
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgMaskDir)
 
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgMaskDir, "?-base",               # /etc/portage/package.mask/01-base
-                                                   commonDir, "package.mask.base")
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgMaskDir, "?-base_deprecated",    # /etc/portage/package.mask/02-base_deprecated
-                                                   commonDir, "package.mask.base_deprecated")
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgMaskDir, "?-base_bugfix",        # /etc/portage/package.mask/02-base_bugfix
-                                                   commonDir, "package.mask.base_bugfix")
-
             # gstage4 files
             # FIXME: need to process self.ts.pkg_mask
             for fn, buf in ts.pkg_mask_files.items():
