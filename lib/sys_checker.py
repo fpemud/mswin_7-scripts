@@ -593,6 +593,7 @@ class FmSysChecker:
         self.ftUsrMerge.update_target_settings(ts)
         self.ftPreferGnu.update_target_settings(ts)
         self.ftPreferSystemComponent.update_target_settings(ts)
+        self.ftPreferWayland.update_target_settings(ts)
         self.ftPreferPipewire.update_target_settings(ts)
         for x in self.ftSupportAllFormats:
             x.update_target_settings(ts)
