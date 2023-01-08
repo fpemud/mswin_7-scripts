@@ -63,11 +63,6 @@ x11-misc/xdg-user-dirs
 # /usr/bin/dotlock has SGID bit set, why?
 net-mail/mailutils
 
-# too bloated, replaced by net-vpn/i2pd
-acct-user/i2p
-acct-group/i2p
-net-vpn/i2p
-
 # LVM would be good if it doesn't use config files in /etc
 sys-fs/lvm2
 
