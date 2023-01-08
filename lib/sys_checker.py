@@ -175,7 +175,7 @@ class FmSysChecker:
         ]
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        self.ftNetworkManager = gstage4.target_features.NetworkManager()
+        self.ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftFpemudOs = TargetFeatureFpemudOs()

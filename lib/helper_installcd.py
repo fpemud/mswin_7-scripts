@@ -181,7 +181,7 @@ class InstallCdBuilder:
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager()
+        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -361,7 +361,7 @@ class InstallCdBuilder:
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager()
+        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
         # step
@@ -719,6 +719,7 @@ www-plugins/nspluginwrapper
 sys-apps/pmount
 sys-apps/uam
 sys-apps/udevil
+sys-fs/udisks-glue
 
 # use the nscd in glibc
 sys-apps/unscd
@@ -740,9 +741,6 @@ sys-fs/f2fs-tools
 
 # these packages installs key files in /usr/src, which is bad
 dev-cpp/gmock
-
-# we don't use static network configuration scripts
-net-misc/netifrc
 
 # tcp-wrappers is not a full-fledged firewall
 net-misc/tcp-wrappers

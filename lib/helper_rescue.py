@@ -120,7 +120,7 @@ class RescueCdBuilder:
         ftMemTest = gstage4.target_features.MemTest()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager()
+        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
         # step
