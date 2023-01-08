@@ -22,9 +22,6 @@ app-laptop/laptop-mode-tools
 #x11-base/xorg-proto
 #x11-libs/libX11
 
-# why application relies on old electon?
-<dev-util/electon-6.0.0
-
 # replaced by games-emulation/dosbox-staging
 games-emulation/dosbox
 
