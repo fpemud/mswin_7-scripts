@@ -23,7 +23,6 @@
 */*                                                        drm gbm
 */*                                                        vkd3d
 */*                                                        gallium
-*/*                                                        openvg
 */*                                                        startup-notification
 */*                                                        udev
 
