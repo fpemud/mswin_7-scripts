@@ -670,8 +670,8 @@ class TargetFeatureFpemudOs:
             return "main.sh"
 
     def update_target_settings(self, target_settings):
-        assert "10-fpemud-os" not in target_settings.pkg_use_files
-        assert "10-fpemud-os" not in target_settings.pkg_mask_files
+        assert "80-fpemud-os" not in target_settings.pkg_use_files
+        assert "80-fpemud-os" not in target_settings.pkg_mask_files
 
         target_settings.pkg_use_files["10-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["10-fpemud-os"] = self._maskFileContent.strip("\n") + "\n"
@@ -686,13 +686,13 @@ class TargetFeatureFpemudOs:
 
     _useFileContent = """
 # lzo and lz4 is mutile exclusive for openvpn
-net-vpn/openvpn                                                                                           -lz4
+net-vpn/openvpn                                                                                            -lz4
 
 # eliminate /etc/local.d and some other Gentoo features
-sys-apps/systemd vanilla
+sys-apps/systemd                                                                                           vanilla
 
 # eliminate /usr/bin/poweroff and friends
-sys-apps/systemd -sysv-utils
+sys-apps/systemd                                                                                           -sysv-utils
 
 # enable game expansion pack
 games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
