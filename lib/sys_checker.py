@@ -1203,7 +1203,7 @@ class FmSysChecker:
 
         for pkg in worldSet:
             if pkg not in realWorldSet:
-                self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (line, realWorldFile))
+                self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (pkg, realWorldFile))
 
     def _checkUsersAndGroups(self):
         # make sure passwd/group/shadow are tidy
