@@ -122,7 +122,6 @@ class RescueCdBuilder:
         ftChronyDaemon = gstage4.target_features.ChronyDaemon()
         ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
-        ftRootPassword = gstage4.target_features.SetPasswordForUserRoot("123456")
 
         # step
         print("        - Initializing...")
@@ -166,10 +165,6 @@ class RescueCdBuilder:
 
         # step
         with PrintLoadAvgThread("        - Updating world..."):
-            installList = []
-            if self._cp.ccache_dir is not None:
-                installList.append("dev-util/ccache")
-
             worldSet = {
                 "app-admin/eselect",
                 "app-admin/fpemud-os-rescuecd-meta",
@@ -211,6 +206,8 @@ class RescueCdBuilder:
                 "sys-process/bpytop",
                 "sys-process/lsof",
             }
+            if self._cp.ccache_dir is not None:
+                worldSet.add("dev-util/ccache")
             ftKernel.update_world_set(worldSet)
             ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
@@ -221,11 +218,7 @@ class RescueCdBuilder:
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
-            builder.action_install_packages(install_list=installList, world_set=worldSet)
-
-            # FIXME
-            builder.remove_action("update_world")
-            # builder.action_update_world()
+            builder.action_update_world(worldSet)
 
         # step
         with PrintLoadAvgThread("        - Building kernel..."):
@@ -244,7 +237,7 @@ class RescueCdBuilder:
         print("        - Customizing...")
         if True:
             # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
-            builder.add_and_run_custom_action("set_root_password", ftRootPassword.get_custom_action())
+            builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("delete_usr_src_dir", gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("rm -rf /usr/src/*")))
 
         # step
