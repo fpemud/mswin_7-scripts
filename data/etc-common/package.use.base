@@ -167,10 +167,6 @@ media-libs/libcanberra                                                          
 # this package should be masked, BUT, many important packages still has mandatory dependence on it
 net-nds/openldap                                                                                           -* minimal
 
-# systemd preference
-sys-apps/systemd                                                                                           -sysv-utils
-sys-apps/systemd                                                                                           vanilla
-
 # monitoring daemon is not needed
 sys-apps/smartmontools                                                                                     -caps -daemon
 

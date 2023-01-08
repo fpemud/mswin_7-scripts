@@ -27,6 +27,7 @@ from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_merger import PkgMerger
+from helper_installcd import TargetFeatureFpemudOs
 
 
 # TODO:
@@ -170,7 +171,7 @@ class FmSysChecker:
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
         ]
-        # ftFpemudOs = FpemudOs()                                                       # FIXME
+        self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
@@ -586,6 +587,7 @@ class FmSysChecker:
         self.ftPreferGnu.update_target_settings(ts)
         for x in self.ftSupportAllFormats:
             x.update_target_settings(ts)
+        self.ftFpemudOs.update_target_settings(ts)
 
         # check /var/lib/portage
         if not os.path.isdir(FmConst.portageDataDir):

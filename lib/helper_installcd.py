@@ -182,7 +182,7 @@ class InstallCdBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChronyDaemon = gstage4.target_features.ChronyDaemon()
         ftNetworkManager = gstage4.target_features.NetworkManager()
-        ftFpemudOs = FpemudOs()
+        ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
         print("        - Initializing...")
@@ -648,7 +648,7 @@ class InstallCdBuilder:
                 f.write("")
 
 
-class FpemudOs:
+class TargetFeatureFpemudOs:
 
     class _ModifyEbuilds(gstage4.ScriptInChroot):
 
@@ -670,12 +670,15 @@ class FpemudOs:
             return "main.sh"
 
     def update_target_settings(self, target_settings):
-        assert "10-fpemud-os-sysman" not in target_settings.pkg_use_files
+        assert "10-fpemud-os" not in target_settings.pkg_use_files
 
         buf = ""
+        buf += "# eliminate /etc/local.d and some other Gentoo features"
+        buf += "sys-apps/systemd vanilla\n"
+        buf += "\n"
         buf += "# eliminate /usr/bin/poweroff and friends"
         buf += "sys-apps/systemd -sysv-utils\n"
-        target_settings.pkg_use_files["10-fpemud-os-sysman"] = buf
+        target_settings.pkg_use_files["10-fpemud-os"] = buf
 
     def get_custom_scripts(self, gentoo_repo_dirpath):
         custom_script_list = []
