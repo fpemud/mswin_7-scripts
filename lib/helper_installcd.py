@@ -700,6 +700,17 @@ games-strategy/total-annihilation                                               
 """
 
     _maskFileContent = """
+# we don't use any kernel & firmware related package
+virtual/linux-sources
+sys-kernel/*-sources
+sys-kernel/*-kernel
+sys-kernel/*-kernel-bin
+net-wireless/wireless-regdb
+app-emulation/virtualbox-modules
+sys-fs/vhba
+
+# we manage kernel ourself
+sys-kernel/installkernel-*
 """
 
 
