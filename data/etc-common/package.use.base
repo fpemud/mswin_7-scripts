@@ -144,9 +144,6 @@ app-emulation/wine-vanilla                                                      
 # enable system service stuff
 net-wireless/bluez                                                                                         systemd
 
-# don't install files into /boot
-sys-apps/memtest86+                                                                                        -boot
-
 # use simpler priviledge model
 
 
