@@ -871,6 +871,24 @@ class FmSysChecker:
                 if set(lineList) != set(dirList):
                     raise FmCheckException("invalid content in %s" % (os.path.join(FmConst.portageCfgEnvDir, "01-base")))
 
+        # check /etc/portage/profile/use.mask file
+        if True:
+            fpath = os.path.join(FmConst.portageCfgDir, "profile", "use.mask")
+            if len(ts.use_mask) > 0:
+                os.makedirs(os.path.dirname(fpath), exist_ok=True)
+                self.__checkAndFixEtcFile(fpath, "".join([x + "\n" for x in ts.use_mask]))
+            else:
+                if os.path.exists(fpath):
+                    if not self.bAutoFix:
+                        raise FmCheckException("\"%s\" should not exist" % (fpath))
+                    else:
+                        os.unlink(fpath)
+                if os.listdir(os.path.dirname(fpath)) == 0:
+                    if not self.bAutoFix:
+                        raise FmCheckException("\"%s\" should not exist" % (os.path.dirname(fpath)))
+                    else:
+                        os.rmdir(os.path.dirname(fpath))
+
         # check /etc/portage/bbki.kernel
         self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
 

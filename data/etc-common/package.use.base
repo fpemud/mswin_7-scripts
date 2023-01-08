@@ -28,7 +28,6 @@
 */*                                                        vaapi
 */*                                                        startup-notification
 */*                                                        udev
-*/*                                                        wayland
 
 # hardware comonent support
 */*                                                        hackrf
