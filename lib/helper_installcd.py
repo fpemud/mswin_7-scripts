@@ -693,6 +693,10 @@ sys-apps/systemd vanilla
 
 # eliminate /usr/bin/poweroff and friends
 sys-apps/systemd -sysv-utils
+
+# enable game expansion pack
+games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
+games-strategy/total-annihilation                                                                          core-contingency battle-tactics
 """
 
     _maskFileContent = """

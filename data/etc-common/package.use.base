@@ -105,10 +105,6 @@ media-sound/pulseaudio                                                          
 net-dns/avahi                                                                                              autoipd
 net-misc/networkmanager                                                                                    zeroconf
 
-# enable game expansion pack
-games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
-games-strategy/total-annihilation                                                                          core-contingency battle-tactics
-
 # use gnome-base/gsettings-desktop-schemas, which is a good work of gnome, all DEs should accept it
 media-libs/libcanberra                                                                                     gnome
 
