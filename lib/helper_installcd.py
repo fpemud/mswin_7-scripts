@@ -719,7 +719,6 @@ www-plugins/nspluginwrapper
 sys-apps/pmount
 sys-apps/uam
 sys-apps/udevil
-sys-fs/udisks-glue
 
 # use the nscd in glibc
 sys-apps/unscd
@@ -741,9 +740,6 @@ sys-fs/f2fs-tools
 
 # these packages installs key files in /usr/src, which is bad
 dev-cpp/gmock
-
-# we use /dev/node permission modification and FUSE to deal with removable block devices
-sys-fs/udisks
 
 # we don't use static network configuration scripts
 net-misc/netifrc

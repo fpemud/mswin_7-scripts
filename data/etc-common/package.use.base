@@ -47,9 +47,6 @@
 # don't enable upnp by default
 */*                                                                                                       -upnp
 
-# use sys-libs/ncurses, why sys-libs/slang?
-*/*                                                                                                       -slang
-
 # use dev-python/python-magic instead
 sys-apps/file                                                                                             -python
 
@@ -87,9 +84,6 @@ net-misc/openssh                                                                
 
 # enable this for dbus related packages, what it is for?
 */*                                                                                                        user-session
-
-# we use /dev/node permission modification and FUSE to deal with removable block devices
-*/*                                                                                                        -udisks
 
 # tcp-wrappers is not a full-fledged firewall, so don't use it
 */*                                                                                                        -tcpd
