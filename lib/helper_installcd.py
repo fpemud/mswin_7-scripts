@@ -188,15 +188,7 @@ class InstallCdBuilder:
         # step
         print("        - Initializing...")
         wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])
-        builder = gstage4.Builder(FmConst.programName, self._cp, arch, wdir, verbose_level=0)
-        ftUsrMerge.update_target_settings(builder.target_settings)
-        ftPortage.update_target_settings(builder.target_settings)
-        ftSystemd.update_target_settings(builder.target_settings)
-        ftNoDeprecate.update_target_settings(builder.target_settings)
-        ftPerferGnu.update_target_settings(builder.target_settings)
-        ftFpemudOs.update_target_settings(builder.target_settings)
-        if self._cp.ccache_dir is not None:
-            builder.target_settings.build_opts.ccache = True
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
 
         # step
         print("        - Extracting seed stage...")
@@ -210,8 +202,18 @@ class InstallCdBuilder:
 
         # step
         print("        - Generating configurations...")
-        builder.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
-        builder.action_init_confdir()
+        if True:
+            ts = gstage4.TargetSettings()
+            ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
+            ftUsrMerge.update_target_settings(ts)
+            ftPortage.update_target_settings(ts)
+            ftSystemd.update_target_settings(ts)
+            ftNoDeprecate.update_target_settings(ts)
+            ftPerferGnu.update_target_settings(ts)
+            ftFpemudOs.update_target_settings(ts)
+            if self._cp.ccache_dir is not None:
+                ts.build_opts.ccache = True
+            builder.action_init_confdir(ts)
 
         # step
         print("        - Installing overlays...")
@@ -368,15 +370,7 @@ class InstallCdBuilder:
         # step
         print("        - Initializing...")
         wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory
-        builder = gstage4.Builder(FmConst.programName, self._cp, arch, wdir, verbose_level=0)
-        ftKernel.update_target_settings(builder.target_settings)
-        ftPackageManager.update_target_settings(builder.target_settings)
-        ftServiceManager.update_target_settings(builder.target_settings)
-        ftNoDeprecate.update_target_settings(builder.target_settings)
-        ftUsrMerge.update_target_settings(builder.target_settings)
-        ftPerferGnu.update_target_settings(builder.target_settings)
-        if self._cp.ccache_dir is not None:
-            builder.target_settings.build_opts.ccache = True
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
 
         # step
         print("        - Extracting seed stage...")
@@ -390,8 +384,18 @@ class InstallCdBuilder:
 
         # step
         print("        - Generating configurations...")
-        builder.profile = self._targetSystemInfo[arch]["profile"]
-        builder.action_init_confdir()
+        if True:
+            ts = gstage4.TargetSettings()
+            ts.profile = self._targetSystemInfo[arch]["profile"]
+            ftKernel.update_target_settings(ts)
+            ftPackageManager.update_target_settings(ts)
+            ftServiceManager.update_target_settings(ts)
+            ftNoDeprecate.update_target_settings(ts)
+            ftUsrMerge.update_target_settings(ts)
+            ftPerferGnu.update_target_settings(ts)
+            if self._cp.ccache_dir is not None:
+                ts.build_opts.ccache = True
+            builder.action_init_confdir()
 
         # step
         print("        - Installing overlays...")

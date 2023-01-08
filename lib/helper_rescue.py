@@ -127,17 +127,7 @@ class RescueCdBuilder:
         # step
         print("        - Initializing...")
         wdir = gstage4.WorkDir(tmpRootfsDir)
-        builder = gstage4.Builder(FmConst.programName, self._cp, arch, wdir, verbose_level=0)
-        ftKernel.update_target_settings(builder.target_settings)
-        ftPackageManager.update_target_settings(builder.target_settings)
-        ftServiceManager.update_target_settings(builder.target_settings)
-        ftNoDeprecate.update_target_settings(builder.target_settings)
-        ftUsrMerge.update_target_settings(builder.target_settings)
-        ftPerferGnu.update_target_settings(builder.target_settings)
-        ftPreferBinPkg.update_target_settings(builder.target_settings)
-        ftMemTest.update_target_settings(builder.target_settings)
-        if self._cp.ccache_dir is not None:
-            builder.target_settings.build_opts.ccache = True
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
 
         # step
         print("        - Extracting seed stage...")
@@ -151,8 +141,20 @@ class RescueCdBuilder:
 
         # step
         print("        - Generating configurations...")
-        builder.profile = self._archInfoDict[arch][2]
-        builder.action_init_confdir()
+        if True:
+            ts = gstage4.TargetSettings()
+            ts.profile = self._archInfoDict[arch][2]
+            ftKernel.update_target_settings(ts)
+            ftPackageManager.update_target_settings(ts)
+            ftServiceManager.update_target_settings(ts)
+            ftNoDeprecate.update_target_settings(ts)
+            ftUsrMerge.update_target_settings(ts)
+            ftPerferGnu.update_target_settings(ts)
+            ftPreferBinPkg.update_target_settings(ts)
+            ftMemTest.update_target_settings(ts)
+            if self._cp.ccache_dir is not None:
+                ts.build_opts.ccache = True
+            builder.action_init_confdir()
 
         # step
         print("        - Installing overlays...")
