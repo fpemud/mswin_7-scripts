@@ -118,11 +118,6 @@ x11-misc/lightdm                                                                
 app-emulation/qemu                                                                                        opengl
 games-emulation/dosbox-staging                                                                            opengl
 
-# don't use package built-in component
-app-editors/vscode                                                                                         system-electron system-ripgrep
-net-libs/nodejs                                                                                            system-icu
-net-im/zoom                                                                                                -bundled-qt
-
 # don't use rtkit
 app-emulation/wine-vanilla                                                                                 -realtime
 

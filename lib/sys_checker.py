@@ -161,6 +161,7 @@ class FmSysChecker:
         self.ftNoDeprecate = gstage4.target_features.DoNotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
+        self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
@@ -589,6 +590,7 @@ class FmSysChecker:
         self.ftNoDeprecate.update_target_settings(ts)
         self.ftUsrMerge.update_target_settings(ts)
         self.ftPreferGnu.update_target_settings(ts)
+        self.ftPreferSystemComponent.update_target_settings(ts)
         self.ftPreferPipewire.update_target_settings(ts)
         for x in self.ftSupportAllFormats:
             x.update_target_settings(ts)
