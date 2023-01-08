@@ -94,10 +94,6 @@ net-misc/openssh                                                                
 # we use /dev/node permission modification and FUSE to deal with removable block devices
 */*                                                                                                        -udisks
 
-# don't use pulseaudio
-*/*                                                                                                        -pulseaudio
-media-sound/pulseaudio                                                                                     -*
-
 # tcp-wrappers is not a full-fledged firewall, so don't use it
 */*                                                                                                        -tcpd
 
