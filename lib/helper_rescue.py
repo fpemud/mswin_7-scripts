@@ -127,7 +127,7 @@ class RescueCdBuilder:
         # step
         print("        - Initializing...")
         wdir = gstage4.WorkDir(tmpRootfsDir)
-        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=2)
 
         # step
         print("        - Extracting seed stage...")
