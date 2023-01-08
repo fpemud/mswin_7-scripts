@@ -10,9 +10,6 @@ sys-power/ncpufreqd
 # dev-db/mariadb deprecates dev-db/mysql
 dev-db/mysql
 
-# inetd is deprecated by systemd socket activation
-virtual/inetd
-
 # modern laptop uses SSD, so it is deprecated ?
 app-laptop/laptop-mode-tools
 
@@ -24,11 +21,6 @@ app-laptop/laptop-mode-tools
 #x11-base/xorg-server
 #x11-base/xorg-proto
 #x11-libs/libX11
-
-# use net-misc/chrony instead
-net-misc/ntp
-net-misc/ntpsec
-net-misc/openntpd
 
 # why application relies on old electon?
 <dev-util/electon-6.0.0

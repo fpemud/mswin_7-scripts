@@ -174,7 +174,7 @@ class FmSysChecker:
             gstage4.target_features.SupportAllCompressFormat(),
         ]
         self.ftMemTest = gstage4.target_features.MemTest()
-        self.ftChrony = gstage4.target_features.ChronyDaemon()
+        self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
         self.ftNetworkManager = gstage4.target_features.NetworkManager()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftFpemudOs = TargetFeatureFpemudOs()
@@ -597,6 +597,8 @@ class FmSysChecker:
         for x in self.ftSupportAllFormats:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
+        self.ftChrony.update_target_settings(ts)
+        self.ftNetworkManager.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 

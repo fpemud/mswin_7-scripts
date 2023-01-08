@@ -180,7 +180,7 @@ class InstallCdBuilder:
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
-        ftChronyDaemon = gstage4.target_features.ChronyDaemon()
+        ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager()
         ftFpemudOs = TargetFeatureFpemudOs()
 
@@ -209,6 +209,8 @@ class InstallCdBuilder:
             ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPerferGnu.update_target_settings(ts)
+            ftChrony.update_target_settings(ts)
+            ftNetworkManager.update_target_settings(ts)
             ftFpemudOs.update_target_settings(ts)
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
@@ -232,7 +234,7 @@ class InstallCdBuilder:
             ftPortage.update_world_set(worldSet)
             ftSystemd.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
-            ftChronyDaemon.update_world_set(worldSet)
+            ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
@@ -243,7 +245,7 @@ class InstallCdBuilder:
         print("        - Enabling services...")
         serviceList = []
         ftSshServer.update_service_list(serviceList)
-        ftChronyDaemon.update_service_list(serviceList)
+        ftChrony.update_service_list(serviceList)
         ftNetworkManager.update_service_list(serviceList)
         builder.action_enable_services(service_list=serviceList)
 
@@ -358,7 +360,7 @@ class InstallCdBuilder:
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
-        ftChronyDaemon = gstage4.target_features.ChronyDaemon()
+        ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
@@ -388,6 +390,8 @@ class InstallCdBuilder:
             ftNoDeprecate.update_target_settings(ts)
             ftUsrMerge.update_target_settings(ts)
             ftPerferGnu.update_target_settings(ts)
+            ftChrony.update_target_settings(ts)
+            ftNetworkManager.update_target_settings(ts)
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
             builder.action_init_confdir()
@@ -447,7 +451,7 @@ class InstallCdBuilder:
             ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
-            ftChronyDaemon.update_world_set(worldSet)
+            ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
@@ -463,7 +467,7 @@ class InstallCdBuilder:
         if True:
             serviceList = []
             ftSshServer.update_service_list(serviceList)
-            ftChronyDaemon.update_service_list(serviceList)
+            ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
             builder.action_enable_services(serviceList)
 

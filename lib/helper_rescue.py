@@ -119,7 +119,7 @@ class RescueCdBuilder:
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
         ftMemTest = gstage4.target_features.MemTest()
         ftSshServer = gstage4.target_features.SshServer()
-        ftChronyDaemon = gstage4.target_features.ChronyDaemon()
+        ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
@@ -151,6 +151,8 @@ class RescueCdBuilder:
             ftPerferGnu.update_target_settings(ts)
             ftPreferBinPkg.update_target_settings(ts)
             ftMemTest.update_target_settings(ts)
+            ftChrony.update_target_settings(ts)
+            ftNetworkManager.update_target_settings(ts)
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
             builder.action_init_confdir()
@@ -213,7 +215,7 @@ class RescueCdBuilder:
             ftServiceManager.update_world_set(worldSet)
             ftMemTest.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
-            ftChronyDaemon.update_world_set(worldSet)
+            ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
@@ -229,7 +231,7 @@ class RescueCdBuilder:
         if True:
             serviceList = []
             ftSshServer.update_service_list(serviceList)
-            ftChronyDaemon.update_service_list(serviceList)
+            ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
             builder.action_enable_services(serviceList)
 
