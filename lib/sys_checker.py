@@ -158,6 +158,7 @@ class FmSysChecker:
 
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd()
+        self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
@@ -587,6 +588,7 @@ class FmSysChecker:
         ts = gstage4.TargetSettings()
         self.ftPackageManager.update_target_settings(ts)
         self.ftServiceManager.update_target_settings(ts)
+        self.ftAcceptAllLicenses.update_target_settings(ts)
         self.ftNoDeprecate.update_target_settings(ts)
         self.ftUsrMerge.update_target_settings(ts)
         self.ftPreferGnu.update_target_settings(ts)
@@ -836,17 +838,17 @@ class FmSysChecker:
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgAcceptKeywordsDir)
 
-        # check /etc/portage/package.license directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgLicDir)
+        # check /etc/portage/package.license file
         if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgLicDir)
-
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgLicDir, "?-base",                # /etc/portage/package.license/01-base
-                                                   commonDir, "package.license")
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgLicDir)
+            if len(ts.pkg_license) > 0:
+                self.__checkAndFixEtcFile(FmConst.portageCfgLicFile, "".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
+            else:
+                if os.path.exists(FmConst.portageCfgLicFile):
+                    if not self.bAutoFix:
+                        raise FmCheckException("\"%s\" should not exist" % (FmConst.portageCfgLicFile))
+                    else:
+                        os.unlink(FmConst.portageCfgLicFile)
+            assert len(ts.pkg_license_files) == 0
 
         # check /etc/portage/package.env and /etc/portage/env directory
         self.__checkAndFixEtcDir(FmConst.portageCfgEnvDir)

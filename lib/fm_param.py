@@ -25,7 +25,7 @@ class FmConst:
     portageCfgUnmaskDir = os.path.join(portageCfgDir, "package.unmask")
     portageCfgUseDir = os.path.join(portageCfgDir, "package.use")
     portageCfgEnvDir = os.path.join(portageCfgDir, "package.env")
-    portageCfgLicDir = os.path.join(portageCfgDir, "package.license")
+    portageCfgLicFile = os.path.join(portageCfgDir, "package.license")
     portageCfgAcceptKeywordsDir = os.path.join(portageCfgDir, "package.accept_keywords")
     portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
 
