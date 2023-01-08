@@ -238,7 +238,6 @@ Directory structure:
        |     |-- 91-for-overlays
        |     |-- 99-autokeyword
        |-- package.license
-       |     |-- 01-base -> /usr/share/fpemud-os-sysman/package.license.base
        |-- env
              |-- 01-base -> /usr/share/fpemud-os-sysman/env.base
                    | -- ...
