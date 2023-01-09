@@ -4,6 +4,7 @@
 import os
 import sys
 import json
+import filecmp
 import strict_hdds
 import bbki
 import bbki.util
@@ -58,6 +59,9 @@ if not kernelBuildNeeded:
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
     if not bbki.util.compare_kernel_config_files(bootEntry.kernel_config_filepath, kernelBuilder.get_progress().kernel_config_filepath):
+        kernelBuildNeeded = True
+if not kernelBuildNeeded:
+    if filecmp.cmp(bootEntry.kernel_src_signature_filepath, kernelBuilder.get_progress().kernel_src_signature_filepath):
         kernelBuildNeeded = True
 
 with PrintLoadAvgThread("        - Installing..."):
