@@ -61,7 +61,7 @@ if not kernelBuildNeeded:
     if not bbki.util.compare_kernel_config_files(bootEntry.kernel_config_filepath, kernelBuilder.get_progress().kernel_config_filepath):
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if filecmp.cmp(bootEntry.kernel_src_signature_filepath, kernelBuilder.get_progress().kernel_src_signature_filepath):
+    if not filecmp.cmp(bootEntry.kernel_src_signature_filepath, kernelBuilder.get_progress().kernel_src_signature_filepath, shallow=False):
         kernelBuildNeeded = True
 
 with PrintLoadAvgThread("        - Installing..."):
