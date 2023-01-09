@@ -43,7 +43,7 @@ print("        - Generating .config file...")
 kernelBuilder.generate_kernel_config_file()
 
 print("        - Generating source signature file...")
-kernelBuilder.generate_kernel_config_file()
+kernelBuilder.generate_source_signature_file()
 
 # is build needed?
 bootEntry = bbkiObj.get_pending_boot_entry()
