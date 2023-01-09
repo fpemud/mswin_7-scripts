@@ -64,10 +64,12 @@ if not kernelBuildNeeded:
     if not filecmp.cmp(bootEntry.kernel_src_signature_filepath, kernelBuilder.get_progress().kernel_src_signature_filepath, shallow=False):
         kernelBuildNeeded = True
 
-with PrintLoadAvgThread("        - Installing..."):
-    if kernelBuildNeeded:
+if kernelBuildNeeded:
+    with PrintLoadAvgThread("        - Building and installing..."):
         with BootDirWriter(layout):
             kernelBuilder.install()
+else:
+    print("        - Same kernel and initramfs, no need for building and installing...")
 
 if kernelBuildNeeded:
     kernelBuilder.dispose()
