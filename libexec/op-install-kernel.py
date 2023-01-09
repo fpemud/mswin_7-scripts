@@ -41,6 +41,10 @@ kernelBuilder.patch_kernel()
 print("        - Generating .config file...")
 kernelBuilder.generate_kernel_config_file()
 
+print("        - Generating source signature file...")
+kernelBuilder.generate_kernel_config_file()
+
+# is build needed?
 bootEntry = bbkiObj.get_pending_boot_entry()
 kernelBuildNeeded = False
 if not kernelBuildNeeded:
