@@ -139,7 +139,7 @@ media-video/pipewire                                                extra pipewi
 sys-auth/pambase                                                    -passwdqc
 media-video/mpv                                                     archive
 dev-db/postgresql                                                   llvm
-
+gui-apps/kanshi                                                     varlink
 
 # why colord needs polkit
 #*/*                                                                colord
