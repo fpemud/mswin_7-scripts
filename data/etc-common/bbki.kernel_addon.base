@@ -1,5 +1,5 @@
 # core functions
-linux-addon/noatime-force
+linux-addon/noatime-default
 
 # extra kernel modules
 linux-addon/vhba-module
