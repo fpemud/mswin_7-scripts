@@ -53,8 +53,9 @@ net-dns/dnsmasq                                                                 
 # we need to run 32bit windows program with wine
 virtual/wine                                                                                              abi_x86_32
 
-# package which is badly written so that its doc flag is critical
+# package which is badly written so that it needs extra use flag to install basic man pages
 dev-ruby/bundler                                                                                          doc     # so as to install man pages
+gui-libs/greetd                                                                                           man
 
 # we use systemd only as an init system
 */*                                                                                                       -systemd
