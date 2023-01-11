@@ -249,6 +249,7 @@ class FmSysChecker:
                     self._checkPortageCfg()
                     self._checkSystemServices()
                     self._checkSystemTime()                 # dynamic system status
+                    self._checkUserLinger()
                     self._checkEnvironmentVariables()       # dynamic system status
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
@@ -1325,6 +1326,11 @@ class FmSysChecker:
                         raise
         except Exception as e:
             self.infoPrinter.printError("Error occured when checking system time, %s." % (str(e)))
+
+    def _checkUserLinger(self):
+        fn = "/var/lib/systemd/linger"
+        if os.path.exists(fn):
+            self.infoPrinter.printError("\"%s\" should not exist, we don't use logind user linger function." % (fn))
 
     def _checkEnvironmentVariables(self):
         ps = procfs.pidstats()
