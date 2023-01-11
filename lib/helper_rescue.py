@@ -5,7 +5,6 @@ import os
 import io
 import shutil
 import pycdlib
-import strict_hdds
 import grub_install
 import gstage4
 import gstage4.scripts
@@ -66,7 +65,7 @@ class RescueCdBuilder:
             if FmUtil.isMountPoint(self._devPath):
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
         elif self._devType == self.DEV_TYPE_RESCUE_OS:
-            self._storageLayout = kwargs["storage_layout"]
+            self._storageLayout = kwargs["storage_layout"]      # FIXME: for detecting bios/efi
             self._rescueOsSpec = kwargs["rescue_os_spec"]
             assert len(kwargs) == 2                             # redundant kwargs should not exist
         else:
@@ -155,9 +154,15 @@ class RescueCdBuilder:
             ftPerferGnu.update_target_settings(ts)
             ftPreferBinPkg.update_target_settings(ts)
             ftPreferSystemComponent.update_target_settings(ts)
-            ftMemTest.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
+                ftMemTest.update_target_settings(ts)
+            elif self._devType == self.DEV_TYPE_RESCUE_OS:
+                # rescue os doesn't has its own grub, so no entry for memtest
+                pass
+            else:
+                assert False
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
             builder.action_init_confdir(ts)
@@ -213,12 +218,17 @@ class RescueCdBuilder:
                 "sys-process/bpytop",
                 "sys-process/lsof",
             }
+            if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
+                ftMemTest.update_world_set(worldSet)
+            elif self._devType == self.DEV_TYPE_RESCUE_OS:
+                pass
+            else:
+                assert False
             if self._cp.ccache_dir is not None:
                 worldSet.add("dev-util/ccache")
             ftKernel.update_world_set(worldSet)
             ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
-            ftMemTest.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
@@ -435,21 +445,13 @@ class RescueCdBuilder:
                 assert not v[-1]
 
         # create os directory
-        osDir = os.path.join(self._rescueOsSpec.root_dir, "os")
-        dstOsDir = os.path.join(osDir, self._archDirDict[arch])
         robust_layer.simple_fops.rm(self._rescueOsSpec.root_dir)
-        os.makedirs(dstOsDir)
+        os.makedirs(self._rescueOsSpec.root_dir)
 
         tmpRootfsDir = self._archInfoDict[arch][3]
         shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), self._rescueOsSpec.get_boot_rescue_os_kernel_filepath())
         shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), self._rescueOsSpec.get_boot_rescue_os_initrd_filepath())
-        if self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-            shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
-        elif self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-            shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-        else:
-            assert False
-        FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
+        FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, self._rescueOsSpec.root_dir)
 
 
 DEV_MIN_SIZE_IN_GB = 1                      # 1Gib
