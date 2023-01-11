@@ -384,6 +384,13 @@ class FmSysChecker:
                     else:
                         self.infoPrinter.printError("Swap service not found.")
 
+        with self.infoPrinter.printInfoAndIndent("- Checking mount options"):
+            for mntEntry in layout.get_mount_entries():
+                if "relatime" in mntEntry.mnt_opt_list:
+                    self.infoPrinter.printError("relatime should not be enabled for mount point \"%s\"." % (mntEntry.mountpoint))
+                if "nodiratime" in mntEntry.mnt_opt_list:
+                    self.infoPrinter.printError("nodiratime should not be enabled for mount point \"%s\"." % (mntEntry.mountpoint))
+
         with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
             out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
             if out not in ["0", "1"]:
