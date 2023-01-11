@@ -4,7 +4,6 @@
 import os
 import re
 import sys
-import shutil
 import pyudev
 import tarfile
 import strict_pgs
@@ -614,7 +613,7 @@ class FmMain:
                 bbkiObj.updateBootloaderAfterRescueOsChange()
                 print("")
             except Exception:
-                shutil.rmtree(bbkiObj.rescue_os_spec.root_dir)
+                robust_layer.simple_fops.rm(bbkiObj.rescue_os_spec.root_dir)
                 raise
 
         return 0
