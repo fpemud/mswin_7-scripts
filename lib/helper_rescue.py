@@ -66,9 +66,9 @@ class RescueCdBuilder:
             if FmUtil.isMountPoint(self._devPath):
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
         elif self._devType == self.DEV_TYPE_RESCUE_OS:
-            assert len(kwargs) == 1 and "rescue_os_spec" in kwargs
             self._storageLayout = kwargs["storage_layout"]
             self._rescueOsSpec = kwargs["rescue_os_spec"]
+            assert len(kwargs) == 2                             # redundant kwargs should not exist
         else:
             assert False
 
