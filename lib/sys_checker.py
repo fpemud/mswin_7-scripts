@@ -40,7 +40,6 @@ from helper_installcd import TargetFeatureFpemudOs
 # *. install and uninstall all in_focus packages (ensure they are installable)
 # *. don't enable non-critical INTEL and AMD cpu kernel option (it's a general TODO item, not related to sysman-check)
 # *. check dmesg for "end_request: I/O error, dev 03:06 (sda), sector"
-# *. should mount noatime
 # *. mounting everything except /dev with the nodev mount option
 # *. no multi-seat, it is broken on linux because there's no way to *hide* device from a seat, and there's no way to restrict access to device for a seat (only for a user).
 
