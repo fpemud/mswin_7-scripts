@@ -120,10 +120,10 @@ class RescueCdBuilder:
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
         ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
-        ftMemTest = gstage4.target_features.MemTest()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftMemTest = gstage4.target_features.MemTest()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
         # step
