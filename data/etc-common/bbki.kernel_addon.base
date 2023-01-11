@@ -1,5 +1,8 @@
+# core functions
+linux-addon/noatime-as-default
+
 # extra kernel modules
-#linux-addon/vhba-module
+linux-addon/vhba-module
 #linux-addon/virtualbox-modules
 
 # firmware
