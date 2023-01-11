@@ -1329,8 +1329,8 @@ class FmSysChecker:
 
     def _checkUserLinger(self):
         fn = "/var/lib/systemd/linger"
-        if os.path.exists(fn):
-            self.infoPrinter.printError("\"%s\" should not exist, we don't use logind user linger function." % (fn))
+        if os.path.exists(fn) and len(os.listdir(fn)):
+            self.infoPrinter.printError("\"%s\" should be empty, we don't use logind user linger function." % (fn))
 
     def _checkEnvironmentVariables(self):
         ps = procfs.pidstats()
