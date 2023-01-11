@@ -417,7 +417,19 @@ class RescueCdBuilder:
                 f.write("")
 
     def _exportToRescueOsDir(self):
-        pass
+        osDir = os.path.join(self._rescueOsSpec.root_dir, "os")
+        os.mkdir(osDir)
+
+        for arch, v in self._archInfoDict.items():
+            tmpRootfsDir = v[3]
+            dstOsDir = os.path.join(osDir, self._archDirDict[arch])
+
+            os.mkdir(dstOsDir)
+            shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
+            shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
+            shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+            shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
+            FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
 
 DEV_MIN_SIZE_IN_GB = 1                      # 1Gib

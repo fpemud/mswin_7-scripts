@@ -598,7 +598,7 @@ class FmMain:
         print("")
 
         self.infoPrinter.printInfo(">> Building Rescue OS...")
-        builder.buildTargetSystem("amd64")
+        builder.buildTargetSystem(FmUtil.getCpuArch())
         print("")
 
         # install
