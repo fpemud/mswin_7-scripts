@@ -591,6 +591,7 @@ class FmMain:
         bbkiObj = BbkiWrapper(layout)
         builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_RESCUE_OS,
                                   self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                  storage_layout=layout,
                                   rescue_os_spec=bbkiObj.rescue_os_spec)
 
         self.infoPrinter.printInfo(">> Downloading files...")

@@ -5,6 +5,7 @@ import os
 import io
 import shutil
 import pycdlib
+import strict_hdds
 import grub_install
 import gstage4
 import gstage4.scripts
@@ -12,6 +13,7 @@ import gstage4.seed_stages
 import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
+import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_util import CloudCacheGentoo
@@ -65,6 +67,7 @@ class RescueCdBuilder:
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
         elif self._devType == self.DEV_TYPE_RESCUE_OS:
             assert len(kwargs) == 1 and "rescue_os_spec" in kwargs
+            self._storageLayout = kwargs["storage_layout"]
             self._rescueOsSpec = kwargs["rescue_os_spec"]
         else:
             assert False
@@ -254,8 +257,6 @@ class RescueCdBuilder:
         self._archInfoDict[arch][-1] = True
 
     def exportTargetSystem(self):
-        assert all([x[-1] for x in self._archInfoDict.values()])
-
         if self._devType == self.DEV_TYPE_ISO:
             assert False
         elif self._devType == self.DEV_TYPE_CDROM:
@@ -268,6 +269,9 @@ class RescueCdBuilder:
             assert False
 
     def _exportToIsoFile(self):
+        # all targets have been built
+        assert all([x[-1] for x in self._archInfoDict.values()])
+
         iso = pycdlib.PyCdlib()
         iso.new(udf="2.60")
         try:
@@ -301,6 +305,9 @@ class RescueCdBuilder:
             iso.close()
 
     def _exportToUsbStick(self):
+        # all targets have been built
+        assert all([x[-1] for x in self._archInfoDict.values()])
+
         # format USB stick and get its UUID
         partDevPath = FmUtil.formatDisk(self._devPath, partitionType="vfat", partitionLabel=self._diskLabel)
         uuid = FmUtil.getBlkDevUuid(partDevPath)
@@ -308,6 +315,7 @@ class RescueCdBuilder:
             raise Exception("can not get FS-UUID for %s" % (partDevPath))
 
         with TmpMount(partDevPath) as mp:
+            # create os directory
             osDir = os.path.join(mp.mountpoint, "os")
             os.mkdir(osDir)
 
@@ -417,19 +425,31 @@ class RescueCdBuilder:
                 f.write("")
 
     def _exportToRescueOsDir(self):
+        arch = FmUtil.getCpuArch()
+
+        # only current target has been built
+        for k, v in self._archInfoDict.items():
+            if k == arch:
+                assert v[-1]
+            else:
+                assert not v[-1]
+
+        # create os directory
         osDir = os.path.join(self._rescueOsSpec.root_dir, "os")
-        os.mkdir(osDir)
+        dstOsDir = os.path.join(osDir, self._archDirDict[arch])
+        robust_layer.simple_fops.rm(self._rescueOsSpec.root_dir)
+        os.makedirs(dstOsDir)
 
-        for arch, v in self._archInfoDict.items():
-            tmpRootfsDir = v[3]
-            dstOsDir = os.path.join(osDir, self._archDirDict[arch])
-
-            os.mkdir(dstOsDir)
-            shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
-            shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
+        tmpRootfsDir = self._archInfoDict[arch][3]
+        shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), self._rescueOsSpec.get_boot_rescue_os_kernel_filepath())
+        shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), self._rescueOsSpec.get_boot_rescue_os_initrd_filepath())
+        if self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
             shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+        elif self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
             shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-            FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
+        else:
+            assert False
+        FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
 
 DEV_MIN_SIZE_IN_GB = 1                      # 1Gib
