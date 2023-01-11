@@ -252,7 +252,7 @@ class InstallCdBuilder:
         # step
         print("        - Customizing...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-        builder.add_and_run_custom_action("init_fpemud_os", gstage4.custom_actions.SimpleCustomAction(*ftFpemudOs.get_custom_scripts(gentooRepo.get_datadir_path())))
+        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action(gentooRepo.get_datadir_path()))
 
         # step
         print("        - Cleaning up...")
@@ -687,13 +687,13 @@ class TargetFeatureFpemudOs:
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
-    def get_custom_scripts(self, gentoo_repo_dirpath):
+    def get_custom_action(self, gentoo_repo_dirpath):
         custom_script_list = []
         custom_script_list.append(self._ModifyEbuilds(gentoo_repo_dirpath))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-sysman", "emerge app-admin/fpemud-os-sysman"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-in-focus-db", "emerge app-admin/fpemud-os-in-focus-db"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Update system", "sysman update"))
-        return custom_script_list
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
 # lzo and lz4 is mutile exclusive for openvpn
