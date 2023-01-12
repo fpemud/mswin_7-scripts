@@ -116,7 +116,6 @@ class RescueCdBuilder:
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions(service_manager="openrc")
-        ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
         ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
@@ -150,7 +149,6 @@ class RescueCdBuilder:
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
-            ftUsrMerge.update_target_settings(ts)
             ftPerferGnu.update_target_settings(ts)
             ftPreferBinPkg.update_target_settings(ts)
             ftPreferSystemComponent.update_target_settings(ts)
@@ -234,7 +232,6 @@ class RescueCdBuilder:
             ftNetworkManager.update_world_set(worldSet)
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
-            builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.action_update_world(worldSet)
 
         # step
