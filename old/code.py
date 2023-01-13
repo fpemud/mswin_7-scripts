@@ -881,3 +881,9 @@ class CloudStage3Urls:
             del self.stage3DigestUrl
         if hasattr(self, "stage3DigestAscUrl"):
             del self.stage3DigestAscUrl
+
+
+# H3C CAS 2.0 still use legacy virtio device, so it is needed
+# buf += "VIRTIO_PCI_LEGACY=y\n"
+# buf += "\n"
+
