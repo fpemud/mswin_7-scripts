@@ -887,3 +887,17 @@ class CloudStage3Urls:
 # buf += "VIRTIO_PCI_LEGACY=y\n"
 # buf += "\n"
 
+
+# debug feature
+if False:
+    # killing CONFIG_VT is failed for now
+    buf += "TTY=y\n"
+    buf += "[symbols:VT]=y\n"
+    buf += "[symbols:/Device Drivers/Graphics support/Console display driver support]=y\n"
+    buf += "\n"
+
+
+# debug feature
+if False:
+    # killing CONFIG_VT is failed for now
+    Util.shellCall("/bin/sed -i '/VT=n/d' %s" % self._kcfgRulesTmpFile)
