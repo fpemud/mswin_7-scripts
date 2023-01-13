@@ -128,7 +128,7 @@ class RescueCdBuilder:
         # step
         print("        - Initializing...")
         wdir = gstage4.WorkDir(tmpRootfsDir)
-        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=2)     # FIXME
 
         # step
         print("        - Extracting seed stage...")
@@ -255,12 +255,12 @@ class RescueCdBuilder:
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
 
         # step
-        # print("        - Cleaning up...")
-        # if True:
-        #     builder.action_cleanup()
+        print("        - Cleaning up...")
+        if True:
+            builder.action_cleanup()
 
-        # # finish
-        # builder.finish()
+        # finish
+        builder.finish()
         self._archInfoDict[arch][-1] = True
 
     def exportTargetSystem(self):
