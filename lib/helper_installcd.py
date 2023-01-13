@@ -176,7 +176,7 @@ class InstallCdBuilder:
     def buildGentooLinuxStage4(self, arch):
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
-        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions(service_manager="systemd")
+        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         ftUsrMerge = gstage4.target_features.UsrMerge()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
@@ -356,7 +356,7 @@ class InstallCdBuilder:
         ftKernel = gstage4.target_features.UseGenkernel()
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
-        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions(service_manager="openrc")
+        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
