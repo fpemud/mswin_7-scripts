@@ -177,7 +177,7 @@ class InstallCdBuilder:
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
-        ftUsrMerge = gstage4.target_features.UsrMerge()
+        ftUsrMerge = gstage4.target_features.UsrMerge(archLinuxStyle=True)
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
