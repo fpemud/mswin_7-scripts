@@ -83,7 +83,6 @@ class InstallCdBuilder:
             "amd64": {
                 "subarch": "amd64",
                 "variant": "openrc",
-                "profile": "default/linux/amd64/17.1/no-multilib",
                 "stage3-file": None,
                 "releng-spec": None,
                 "work-dir": os.path.join(tmpDir, "instcd-rootfs-amd64"),
