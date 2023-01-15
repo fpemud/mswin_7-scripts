@@ -467,7 +467,7 @@ class RescueCdBuilder:
         return os.path.join(self._tmpDir, "rescd-rootfs-%s" % (arch))
 
 
-DEV_MIN_SIZE_IN_GB = 1                      # 1Gib
+DEV_MIN_SIZE_IN_GB = 1                      # 1GiB
 
 DEV_MIN_SIZE = 1 * 1024 * 1024 * 1024       # 1GiB
 
