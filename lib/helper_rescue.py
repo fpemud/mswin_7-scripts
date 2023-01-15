@@ -38,13 +38,15 @@ class RescueCdBuilder:
             "amd64": {
                 "subarch": "amd64",
                 "variant": "openrc",
+                "dirname": "x86_64",
                 "completed": False,
             },
-            # "arm64": ["arm64", None],
-        }
-        self._archDirDict = {
-            "amd64": "x86_64",
-            "arm64": "arm64",
+            # "arm64": {
+            #     "subarch": "arm64",
+            #     "variant": None,
+            #     "dirname": "arm64",
+            #     "completed": False,
+            # },
         }
 
         self._devType = devType
@@ -96,7 +98,7 @@ class RescueCdBuilder:
         return self._devType
 
     def getArchName(self, arch):
-        return self._archDirDict[arch]
+        return self._archInfoDict[arch]["dirname"]
 
     def downloadFiles(self):
         # sync
@@ -307,7 +309,7 @@ class RescueCdBuilder:
             f.add_directory("/os")
             for arch, v in self._archInfoDict.items():
                 tmpRootfsDir = self.__tmpRootfsDir(arch)
-                dstOsDir = os.path.join("/os", self._archDirDict[arch])
+                dstOsDir = os.path.join("/os", self._archInfoDict[arch]["dirname"])
 
                 f.add_directory(dstOsDir)
                 f.add_file(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), os.path.join(dstOsDir, "vmlinuz"))
@@ -342,7 +344,7 @@ class RescueCdBuilder:
             # install files into usb stick
             for arch, v in self._archInfoDict.items():
                 tmpRootfsDir = self.__tmpRootfsDir(arch)
-                dstOsDir = os.path.join(osDir, self._archDirDict[arch])
+                dstOsDir = os.path.join(osDir, self._archInfoDict[arch]["dirname"])
 
                 os.mkdir(dstOsDir)
                 shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
@@ -367,7 +369,7 @@ class RescueCdBuilder:
                     assert False
 
             # create grub.cfg
-            osArchDir = os.path.join("/os", self._archDirDict["amd64"])      # FIXME
+            osArchDir = os.path.join("/os", self._archInfoDict["amd64"]["dirname"])      # FIXME
             with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
                 f.write("set default=0\n")
                 f.write("set timeout=90\n")
