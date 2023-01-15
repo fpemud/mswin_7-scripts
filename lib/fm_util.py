@@ -2666,7 +2666,7 @@ class CloudCacheGentooReleng:
         assert self._isSynced()
         list1 = os.listdir(os.path.join(self._dir, "releases", "specs"))
         list2 = os.listdir(os.path.join(self._dir, "releases", "specs-qemu"))
-        return list(set(list1) + set(list2))
+        return sorted(list(set(list1 + list2)))
 
     def get_subarch_list(self, arch):
         assert self._isSynced()
