@@ -85,6 +85,7 @@ class InstallCdBuilder:
                 "variant": "openrc",
                 "profile": "default/linux/amd64/17.1/no-multilib",
                 "stage3-file": None,
+                "releng-spec": None,
                 "work-dir": os.path.join(tmpDir, "instcd-rootfs-amd64"),
                 "completed": False
             },
@@ -165,6 +166,8 @@ class InstallCdBuilder:
         if True:
             cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
             cache.sync()
+            for arch, v in self._targetSystemInfo.items():
+                v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
 
         # get windows-xp source files
         print("        - Downloading Microsoft Windows XP files...")
@@ -358,7 +361,9 @@ class InstallCdBuilder:
     def buildTargetSystem(self, arch):
         c = CcacheLocalService()
 
-        ftKernel = gstage4.target_features.UseGenkernel()
+        ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
+                                                        kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
+                                                        check_kernel_config_version=True)
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -387,7 +392,7 @@ class InstallCdBuilder:
         print("        - Generating configurations...")
         if True:
             ts = gstage4.TargetSettings()
-            ts.profile = self._targetSystemInfo[arch]["profile"]
+            ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
