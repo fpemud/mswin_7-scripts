@@ -2603,6 +2603,43 @@ class CloudCacheGentoo:
         return (fn, fnDigest)
 
 
+class CloudCacheGentooReleng:
+
+    class Stage1Spec:
+        def __init__(self):
+            assert False
+
+    class Stage2Spec:
+        def __init__(self):
+            pass
+
+    class Stage3Spec:
+        def __init__(self):
+            assert False
+
+    def __init__(self, cacheDir):
+        self._baseUrl = "https://gitweb.gentoo.org/proj/releng.git"
+
+        self._dir = cacheDir
+        self._releasesDir = os.path.join(self._dir, "release")
+
+    def sync(self):
+        pass
+
+    def get_arch_list(self):
+        assert self._isSynced()
+        list1 = os.listdir(os.path.join(self._dir, "releases", "specs"))
+        list2 = os.listdir(os.path.join(self._dir, "releases", "specs-qemu"))
+        return list(set(list1) + set(list2))
+
+    def get_spec(self, stage, arch, name):
+        assert stage in ["stage1", "stage2", "stage3"]
+        assert arch in self.get_arch_list()
+
+    def _isSynced(self):
+        return os.path.exists(os.path.join(self._dir, ".git", "config"))
+
+
 class CcacheLocalService:
 
     """
