@@ -2706,7 +2706,7 @@ class CloudCacheGentooReleng:
     def _isSynced(self):
         return os.path.exists(os.path.join(self._dir, ".git", "config"))
 
-    def _parse(buf):
+    def _parse(self, buf):
         ret = {
             "subarch": None,
             "target": None,
