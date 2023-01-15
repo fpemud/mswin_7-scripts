@@ -32,8 +32,14 @@ class RescueCdBuilder:
     DEV_TYPE_RESCUE_OS = "rescue-os"
 
     def __init__(self, devType, tmpDir, hwInfo, **kwargs):
+        self._tmpDir = tmpDir
+
         self._archInfoDict = {
-            "amd64": ["amd64", "openrc", "default/linux/amd64/17.1/no-multilib", os.path.join(tmpDir, "rescd-rootfs-amd64"), False],   # [subarch, variant, profile, rootfs-dir, complete-flag]
+            "amd64": {
+                "subarch": "amd64",
+                "variant": "openrc",
+                "completed": False,
+            },
             # "arm64": ["arm64", None],
         }
         self._archDirDict = {
@@ -84,6 +90,7 @@ class RescueCdBuilder:
 
         self._stage3FilesDict = dict()
         self._snapshotFile = None
+        self._relengSpecDict = dict()
 
     def getDevType(self):
         return self._devType
@@ -92,30 +99,33 @@ class RescueCdBuilder:
         return self._archDirDict[arch]
 
     def downloadFiles(self):
-        cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
-        cache2 = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
-
         # sync
+        cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
-        for arch, v in self._archInfoDict.items():
-            assert arch in cache.get_arch_list()
-            assert v[0] in cache.get_subarch_list(arch)
+        cache2 = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
         cache2.sync()
 
         # prefer local stage3 file
         for arch, v in self._archInfoDict.items():
+            assert arch in cache.get_arch_list()
+            assert v["subarch"] in cache.get_subarch_list(arch)
+        for arch, v in self._archInfoDict.items():
             try:
-                self._stage3FilesDict[arch] = cache.get_latest_stage3(arch, v[0], v[1], cached_only=True)
+                self._stage3FilesDict[arch] = cache.get_latest_stage3(arch, v["subarch"], v["variant"], cached_only=True)
             except FileNotFoundError:
-                self._stage3FilesDict[arch] = cache.get_latest_stage3(arch, v[0], v[1])
+                self._stage3FilesDict[arch] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
 
         # always use newest snapshot
         self._snapshotFile = cache.get_latest_snapshot()
 
-    def buildTargetSystem(self, arch):
-        tmpRootfsDir = self._archInfoDict[arch][3]
+        # get releng spec
+        for arch, v in self._archInfoDict.items():
+            self._relengSpecDict[arch] = cache2.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
 
-        ftKernel = gstage4.target_features.UseGenkernel()
+    def buildTargetSystem(self, arch):
+        ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._relengSpecDict[arch].kernel_sources_pkg_atom,
+                                                        kernel_config=self._relengSpecDict[arch].kernel_config,
+                                                        check_kernel_config_version=True)
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -130,7 +140,7 @@ class RescueCdBuilder:
 
         # step
         print("        - Initializing...")
-        wdir = gstage4.WorkDir(tmpRootfsDir)
+        wdir = gstage4.WorkDir(self.__tmpRootfsDir(arch))
         builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=2)     # FIXME
 
         # step
@@ -147,7 +157,7 @@ class RescueCdBuilder:
         print("        - Generating configurations...")
         if True:
             ts = gstage4.TargetSettings()
-            ts.profile = self._archInfoDict[arch][2]
+            ts.profile = self._relengSpecDict[arch].profile
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
@@ -264,7 +274,7 @@ class RescueCdBuilder:
 
         # finish
         builder.finish()
-        self._archInfoDict[arch][-1] = True
+        self._archInfoDict[arch]["completed"] = True
 
     def exportTargetSystem(self):
         if self._devType == self.DEV_TYPE_ISO:
@@ -280,7 +290,7 @@ class RescueCdBuilder:
 
     def _exportToIsoFile(self):
         # all targets have been built
-        assert all([x[-1] for x in self._archInfoDict.values()])
+        assert all([x["completed"] for x in self._archInfoDict.values()])
 
         iso = pycdlib.PyCdlib()
         iso.new(udf="2.60")
@@ -296,7 +306,7 @@ class RescueCdBuilder:
             f = iso.get_udf_facade()
             f.add_directory("/os")
             for arch, v in self._archInfoDict.items():
-                tmpRootfsDir = v[3]
+                tmpRootfsDir = self.__tmpRootfsDir(arch)
                 dstOsDir = os.path.join("/os", self._archDirDict[arch])
 
                 f.add_directory(dstOsDir)
@@ -316,7 +326,7 @@ class RescueCdBuilder:
 
     def _exportToUsbStick(self):
         # all targets have been built
-        assert all([x[-1] for x in self._archInfoDict.values()])
+        assert all([x["completed"] for x in self._archInfoDict.values()])
 
         # format USB stick and get its UUID
         partDevPath = FmUtil.formatDisk(self._devPath, partitionType="vfat", partitionLabel=self._diskLabel)
@@ -331,7 +341,7 @@ class RescueCdBuilder:
 
             # install files into usb stick
             for arch, v in self._archInfoDict.items():
-                tmpRootfsDir = v[3]
+                tmpRootfsDir = self.__tmpRootfsDir(arch)
                 dstOsDir = os.path.join(osDir, self._archDirDict[arch])
 
                 os.mkdir(dstOsDir)
@@ -440,18 +450,21 @@ class RescueCdBuilder:
         # only current target has been built
         for k, v in self._archInfoDict.items():
             if k == arch:
-                assert v[-1]
+                assert v["completed"]
             else:
-                assert not v[-1]
+                assert not v["completed"]
 
         # create os directory
         robust_layer.simple_fops.rm(self._rescueOsSpec.root_dir)
         os.makedirs(self._rescueOsSpec.root_dir)
 
-        tmpRootfsDir = self._archInfoDict[arch][3]
+        tmpRootfsDir = self.__tmpRootfsDir(arch)
         shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), self._rescueOsSpec.get_boot_rescue_os_kernel_filepath())
         shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), self._rescueOsSpec.get_boot_rescue_os_initrd_filepath())
         FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, self._rescueOsSpec.root_dir)
+
+    def __tmpRootfsDir(self, arch):
+        return os.path.join(self._tmpDir, "rescd-rootfs-%s" % (arch))
 
 
 DEV_MIN_SIZE_IN_GB = 1                      # 1Gib

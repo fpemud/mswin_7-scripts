@@ -2626,29 +2626,34 @@ class CloudCacheGentooReleng:
         def __init__(self, baseDir, arch, subarch, fullfn, buf):
             self.arch = arch
             self.subarch = subarch
+            self.profile = None
             self.kernel_sources_pkg_atom = None
             self.kernel_config = None
 
             for line in buf.split("\n"):
-                key = "boot/kernel/gentoo/sources"
-                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
+                m = re.fullmatch(r"profile:\s+(.*)", line)
+                if m is not None:
+                    self.profile = m.group(1)
+                    break
+                m = re.fullmatch(r"boot/kernel/gentoo/sources:\s+(.*)", line)
                 if m is not None:
                     if m.group(1).startswith("sys-kernel/"):
                         self.kernel_sources_pkg_atom = m.group(1)
                     else:
                         self.kernel_sources_pkg_atom = "sys-kernel/" + m.group(1)
                     break
-                key = "boot/kernel/gentoo/config"
-                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
+                m = re.fullmatch(r"boot/kernel/gentoo/config:\s+(.*)", line)
                 if m is not None:
                     fn = m.group(1).replace("@REPO_DIR@/", "")
                     self.kernel_config = pathlib.Path(os.path.join(baseDir, fn)).read_text()
                     break
 
+            if self.profile is None:
+                raise Exception("no key \"profile\" in \"%s\"" % (fullfn))
             if self.kernel_sources_pkg_atom is None:
-                raise Exception("invalid content for \"%s\"" % (fullfn))
+                raise Exception("no key \"boot/kernel/gentoo/sources\" in \"%s\"" % (fullfn))
             if self.kernel_config is None:
-                raise Exception("invalid content for \"%s\"" % (fullfn))
+                raise Exception("no key \"boot/kernel/gentoo/config\" in \"%s\"" % (fullfn))
 
     def __init__(self, cacheDir):
         self._baseUrl = "https://gitweb.gentoo.org/proj/releng.git"
