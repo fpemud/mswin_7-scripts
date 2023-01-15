@@ -2655,7 +2655,7 @@ class CloudCacheGentooReleng:
         self._dir = cacheDir
 
     def sync(self):
-        pass
+        robust_layer.simple_git.pull(self._dir, reclone_on_failure=True, url=self._baseUrl)
 
     def get_arch_list(self):
         assert self._isSynced()
