@@ -2634,19 +2634,19 @@ class CloudCacheGentooReleng:
                 m = re.fullmatch(r"profile:\s+(.*)", line)
                 if m is not None:
                     self.profile = m.group(1)
-                    break
+                    continue
                 m = re.fullmatch(r"boot/kernel/gentoo/sources:\s+(.*)", line)
                 if m is not None:
                     if m.group(1).startswith("sys-kernel/"):
                         self.kernel_sources_pkg_atom = m.group(1)
                     else:
                         self.kernel_sources_pkg_atom = "sys-kernel/" + m.group(1)
-                    break
+                    continue
                 m = re.fullmatch(r"boot/kernel/gentoo/config:\s+(.*)", line)
                 if m is not None:
                     fn = m.group(1).replace("@REPO_DIR@/", "")
                     self.kernel_config = pathlib.Path(os.path.join(baseDir, fn)).read_text()
-                    break
+                    continue
 
             if self.profile is None:
                 raise Exception("no key \"profile\" in \"%s\"" % (fullfn))
