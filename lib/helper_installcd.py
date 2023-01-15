@@ -19,6 +19,7 @@ import wstage4.sources
 import grub_install
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
+from fm_util import CloudCacheGentooReleng
 from fm_util import CcacheLocalService
 from fm_util import Stage4Overlay
 from fm_util import Stage4ScriptUseRobustLayer
@@ -149,17 +150,21 @@ class InstallCdBuilder:
     def downloadFiles(self):
         # get gentoo source files
         print("        - Downloading Gentoo Linux files...")
-        cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
-        cache.sync()
-        for arch, v in list(self._stage4Info["gentoo-linux"].items()) + list(self._targetSystemInfo.items()):
-            assert arch in cache.get_arch_list()
-            assert v["subarch"] in cache.get_subarch_list(arch)
-        for arch, v in list(self._stage4Info["gentoo-linux"].items()) + list(self._targetSystemInfo.items()):
-            try:
-                v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"], cached_only=True)   # prefer local stage3 file
-            except FileNotFoundError:
-                v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
-        self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
+        if True:
+            cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
+            cache.sync()
+            for arch, v in list(self._stage4Info["gentoo-linux"].items()) + list(self._targetSystemInfo.items()):
+                assert arch in cache.get_arch_list()
+                assert v["subarch"] in cache.get_subarch_list(arch)
+            for arch, v in list(self._stage4Info["gentoo-linux"].items()) + list(self._targetSystemInfo.items()):
+                try:
+                    v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"], cached_only=True)   # prefer local stage3 file
+                except FileNotFoundError:
+                    v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
+            self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
+        if True:
+            cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
+            cache.sync()
 
         # get windows-xp source files
         print("        - Downloading Microsoft Windows XP files...")

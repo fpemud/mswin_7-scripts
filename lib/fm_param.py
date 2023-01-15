@@ -37,6 +37,7 @@ class FmConst:
     laymanfilesDir = os.path.join(portageCacheDir, "laymanfiles")
     distDir = os.path.join(portageCacheDir, "distfiles")
     gentooLinuxCacheDir = os.path.join(portageCacheDir, "gentoo-linux")
+    gentooRelengCacheDir = os.path.join(portageCacheDir, "gentoo-releng")
     mswinCacheDir = os.path.join(portageCacheDir, "ms-win")
 
     bbkiKernelFile = os.path.join(portageCfgDir, "bbki.kernel")

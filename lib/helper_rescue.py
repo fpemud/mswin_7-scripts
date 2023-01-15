@@ -16,6 +16,7 @@ import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_util import CloudCacheGentoo
+from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import CcacheLocalService
 from fm_util import Stage4Overlay
@@ -92,12 +93,14 @@ class RescueCdBuilder:
 
     def downloadFiles(self):
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
+        cache2 = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
 
         # sync
         cache.sync()
         for arch, v in self._archInfoDict.items():
             assert arch in cache.get_arch_list()
             assert v[0] in cache.get_subarch_list(arch)
+        cache2.sync()
 
         # prefer local stage3 file
         for arch, v in self._archInfoDict.items():
