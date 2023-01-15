@@ -2611,17 +2611,48 @@ class CloudCacheGentooReleng:
 
     class Stage2Spec:
         def __init__(self):
-            pass
+            assert False
 
     class Stage3Spec:
         def __init__(self):
             assert False
 
+    class LivecdStage1Spec:
+        def __init__(self):
+            assert False
+
+    class LivecdStage2Spec:
+
+        def __init__(self, baseDir, arch, subarch, fullfn, buf):
+            self.arch = arch
+            self.subarch = subarch
+            self.kernel_sources_pkg_atom = None
+            self.kernel_config = None
+
+            for line in buf.split("\n"):
+                key = "boot/kernel/gentoo/sources"
+                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
+                if m is not None:
+                    if m.group(1).startswith("sys-kernel/"):
+                        self.kernel_sources_pkg_atom = m.group(1)
+                    else:
+                        self.kernel_sources_pkg_atom = "sys-kernel/" + m.group(1)
+                    break
+                key = "boot/kernel/gentoo/config"
+                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
+                if m is not None:
+                    fn = m.group(1).replace("@REPO_DIR@/", "")
+                    self.kernel_config = pathlib.Path(os.path.join(baseDir, fn)).read_text()
+                    break
+
+            if self.kernel_sources_pkg_atom is None:
+                raise Exception("invalid content for \"%s\"" % (fullfn))
+            if self.kernel_config is None:
+                raise Exception("invalid content for \"%s\"" % (fullfn))
+
     def __init__(self, cacheDir):
         self._baseUrl = "https://gitweb.gentoo.org/proj/releng.git"
-
         self._dir = cacheDir
-        self._releasesDir = os.path.join(self._dir, "release")
 
     def sync(self):
         pass
@@ -2632,12 +2663,56 @@ class CloudCacheGentooReleng:
         list2 = os.listdir(os.path.join(self._dir, "releases", "specs-qemu"))
         return list(set(list1) + set(list2))
 
-    def get_spec(self, stage, arch, name):
-        assert stage in ["stage1", "stage2", "stage3"]
+    def get_subarch_list(self, arch):
+        assert self._isSynced()
+        assert False
+
+    def get_spec(self, arch, subarch, name):
+        assert self._isSynced()
         assert arch in self.get_arch_list()
+
+        if arch == "amd64":
+            assert subarch == "amd64"
+            specFullfn = os.path.join(self._dir, "releases", "specs", arch, "%s.spec" % (name))
+            if not os.path.exists(specFullfn):
+                raise FileNotFoundError("no spec file found")
+        else:
+            assert False
+
+        buf = pathlib.Path(specFullfn).read_text()
+        ret = self._parse(buf)
+
+        if ret["subarch"] != subarch:
+            raise FileNotFoundError("no spec file found")
+
+        if ret["target"] == "stage1":
+            return self.Stage1Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "stage2":
+            return self.Stage2Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "stage3":
+            return self.Stage3Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "livecd-stage1":
+            return self.LivecdStage1Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "livecd-stage2":
+            return self.LivecdStage2Spec(self._dir, arch, subarch, specFullfn, buf)
+        else:
+            raise Exception("unknown target \"%s\" in \"%s\"" % (ret["target"], specFullfn))
 
     def _isSynced(self):
         return os.path.exists(os.path.join(self._dir, ".git", "config"))
+
+    def _parse(buf):
+        ret = {
+            "subarch": None,
+            "target": None,
+        }
+        for line in buf.split("\n"):
+            for key in ret.keys():
+                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
+                if m is not None:
+                    ret[key] = m.group(1)
+                    break
+        return ret
 
 
 class CcacheLocalService:
