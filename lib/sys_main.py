@@ -683,9 +683,9 @@ class FmMain:
         builder.buildTargetSystem("amd64")
         print("")
 
-        self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("arm64")))
+        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("arm64")))
         # builder.buildTargetSystem("arm64")
-        print("")
+        # print("")
 
         if builder.getDevType() == RescueCdBuilder.DEV_TYPE_ISO:
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
