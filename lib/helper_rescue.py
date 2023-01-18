@@ -461,8 +461,8 @@ class RescueCdBuilder:
         os.makedirs(self._rescueOsSpec.root_dir)
 
         tmpRootfsDir = self.__tmpRootfsDir(arch)
-        shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), self._rescueOsSpec.get_boot_rescue_os_kernel_filepath())
-        shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), self._rescueOsSpec.get_boot_rescue_os_initrd_filepath())
+        shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), self._rescueOsSpec.kernel_filepath)
+        shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), self._rescueOsSpec.initrd_filepath)
         FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, self._rescueOsSpec.root_dir)
 
     def __tmpRootfsDir(self, arch):
