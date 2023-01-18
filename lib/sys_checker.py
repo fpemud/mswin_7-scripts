@@ -43,8 +43,6 @@ from helper_installcd import TargetFeatureFpemudOs
 # *. mounting everything except /dev with the nodev mount option
 # *. no multi-seat, it is broken on linux because there's no way to *hide* device from a seat, and there's no way to restrict access to device for a seat (only for a user).
 
-# *. btrfs-scrub
-
 # *. verify cups setup is fresh and easy
 #    if printer is exported:
 #       non-network printer exist and only non-network printer can be exported
@@ -61,6 +59,7 @@ from helper_installcd import TargetFeatureFpemudOs
 # *. bfq should be used for all harddisk (http://phoronix.com/scan.php?page=article&item=linux-420-io&num=3), low_latency should be enabled
 # *. scsi_mod.use_blk_mq=1   what is it?
 
+# *. btrfs-scrub
 # *. btrfs find duplicate blocks
 # *. btrfs check fragmentation status
 
