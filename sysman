@@ -144,6 +144,10 @@ def getArgParser():
     parser2.set_defaults(op="backup")
     parser2.add_argument("devpath")
 
+    parser2 = subparsers.add_parser("restore", help="Do restore")
+    parser2.set_defaults(op="restore")
+    parser2.add_argument("devpath")
+
     ###########################################################################
 
     parser2 = subparsers.add_parser("log-to-memory", help="Log to memory")
@@ -252,6 +256,8 @@ try:
                 ret = FmMain(param).buildInstallDisk(args.devpath)
             elif args.op == "backup":
                 ret = FmMain(param).backup(args.devpath)
+            elif args.op == "restore":
+                ret = FmMain(param).restore(args.devpath)
             else:
                 assert False
 

@@ -803,6 +803,9 @@ class FmMain:
                     print(fullfn)
                     tf.add(fullfn, recursive=False)
 
+    def restore(self, devPath):
+        assert False
+
     def logToMemory(self):
         assert False
 
