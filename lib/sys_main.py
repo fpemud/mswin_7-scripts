@@ -604,17 +604,13 @@ class FmMain:
 
         # install
         with BootDirWriter(layout):
-            try:
-                self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
-                builder.exportTargetSystem()
-                print("")
+            self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
+            builder.exportTargetSystem()
+            print("")
 
-                self.infoPrinter.printInfo(">> Updating boot-loader...")
-                bbkiObj.updateBootloaderAfterRescueOsChange()
-                print("")
-            except Exception:
-                robust_layer.simple_fops.rm(bbkiObj.rescue_os_spec.root_dir)
-                raise
+            self.infoPrinter.printInfo(">> Updating boot-loader...")
+            bbkiObj.updateBootloaderAfterRescueOsChange()
+            print("")
 
         return 0
 
