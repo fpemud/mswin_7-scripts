@@ -52,7 +52,7 @@ from helper_installcd import TargetFeatureFpemudOs
 
 # *. no abstract unix domain socket should exist (https://utcc.utoronto.ca/~cks/space/blog/linux/SocketAbstractNamespace?showcomments, comment's from Lennart)
 # *. no direcotry is mounted more than once
-# *. check geolocation and timezone matchness. no auto-fix, timezone shuold be auto-updated.
+# *. check geolocation and timezone matchness. no auto-fix, timezone should be auto-updated.
 # *. check no realtime process or at least only kernel threads can be realtime.
 
 # *. noop i/o scheduler should be used when I'm a VM
