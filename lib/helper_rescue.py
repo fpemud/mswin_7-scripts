@@ -460,10 +460,34 @@ class RescueCdBuilder:
         robust_layer.simple_fops.rm(self._rescueOsSpec.root_dir)
         os.makedirs(self._rescueOsSpec.root_dir)
 
-        tmpRootfsDir = self.__tmpRootfsDir(arch)
-        shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), self._rescueOsSpec.kernel_filepath)
-        shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), self._rescueOsSpec.initrd_filepath)
-        FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, self._rescueOsSpec.root_dir)
+        # place kernel and initramfs
+        shutil.move(os.path.join(self.__tmpRootfsDir(arch), "boot", "vmlinuz"), self._rescueOsSpec.kernel_filepath)
+        shutil.move(os.path.join(self.__tmpRootfsDir(arch), "boot", "initramfs.img"), self._rescueOsSpec.initrd_filepath)
+
+        # generate rootfs squash image
+        sqfsFile, sqfsSumFile = FmUtil.makeSquashedRootfsFiles(self.__tmpRootfsDir(arch), self._rescueOsSpec.root_dir)
+
+        # generate kernel cmdline file
+        if self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+            devPath = self._storageLayout.dev_boot
+            assert sqfsFile.startswith("/boot")
+            sqfsFile = sqfsFile[len("/boot"):]
+        elif self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+            devPath = self._storageLayout.dev_rootfs
+        else:
+            assert False
+        with open(self._rescueOsSpec.kernel_cmdline_filepath, "w") as f:
+            f.write(" ".join([
+                "root=/dev/ram0",
+                "init=/linuxrc",
+                "dev_uuid=%s" % (FmUtil.getBlkDevUuid(dev)),
+                "looptype=squashfs",
+                "loop=%s" % (sqfsFile),
+                "cdroot",
+                "dokeymap",
+                "docache",
+                "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+            ])
 
     def __tmpRootfsDir(self, arch):
         return os.path.join(self._tmpDir, "rescd-rootfs-%s" % (arch))
