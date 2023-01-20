@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ROOTDIR=$(realpath $(dirname $(realpath "$0"))/..)
-FILES="${ROOTDIR}/sysman"
+FILES="${ROOTDIR}/bin/sysman"
 FILES="${FILES} $(find ${ROOTDIR}/lib -name '*.py' | tr '\n' ' ')"
 FILES="${FILES} $(find ${ROOTDIR}/libexec -name '*.py' | tr '\n' ' ')"
 ERRFLAG=0

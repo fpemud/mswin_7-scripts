@@ -5,6 +5,7 @@ import os
 import io
 import shutil
 import pycdlib
+import strict_hdds
 import grub_install
 import gstage4
 import gstage4.scripts
@@ -441,8 +442,7 @@ class RescueCdBuilder:
                 buf = buf.replace("%DISK_NAME%", self._diskName)
                 f.write(buf)
 
-            # create livecd
-            # FIXME: it sucks that genkernel's initrd requires this file
+            # create livecd marker file, genkernel's initrd requires this file
             with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
                 f.write("")
 
@@ -464,15 +464,24 @@ class RescueCdBuilder:
         shutil.move(os.path.join(self.__tmpRootfsDir(arch), "boot", "vmlinuz"), self._rescueOsSpec.kernel_filepath)
         shutil.move(os.path.join(self.__tmpRootfsDir(arch), "boot", "initramfs.img"), self._rescueOsSpec.initrd_filepath)
 
+        # create livecd marker file, genkernel's initrd requires this file
+        markerFile = os.path.join(self._rescueOsSpec.root_dir, "livecd")
+        with open(markerFile, "w") as f:
+            f.write("")
+
         # generate rootfs squash image
         sqfsFile, sqfsSumFile = FmUtil.makeSquashedRootfsFiles(self.__tmpRootfsDir(arch), self._rescueOsSpec.root_dir)
 
         # generate kernel cmdline file
         if self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-            devPath = self._storageLayout.dev_boot
             assert sqfsFile.startswith("/boot")
-            sqfsFile = sqfsFile[len("/boot"):]
+            assert markerFile.startswith("/boot")
+            kcmdSqfsFile = sqfsFile[len("/boot"):]
+            kcmdMarkerFile = markerFile[len("/boot"):]
+            devPath = self._storageLayout.dev_boot
         elif self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+            kcmdSqfsFile = sqfsFile
+            kcmdMarkerFile = markerFile
             devPath = self._storageLayout.dev_rootfs
         else:
             assert False
@@ -480,14 +489,15 @@ class RescueCdBuilder:
             f.write(" ".join([
                 "root=/dev/ram0",
                 "init=/linuxrc",
-                "dev_uuid=%s" % (FmUtil.getBlkDevUuid(dev)),
+                "dev_uuid=%s" % (FmUtil.getBlkDevUuid(devPath)),
                 "looptype=squashfs",
-                "loop=%s" % (sqfsFile),
+                "loop=%s" % (kcmdSqfsFile),
                 "cdroot",
+                "cdroot_marker=%s" % (kcmdMarkerFile),
                 "dokeymap",
                 "docache",
                 "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-            ])
+            ]))
 
     def __tmpRootfsDir(self, arch):
         return os.path.join(self._tmpDir, "rescd-rootfs-%s" % (arch))
