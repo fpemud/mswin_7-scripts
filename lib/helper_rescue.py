@@ -393,7 +393,7 @@ class RescueCdBuilder:
                 f.write("\n")
 
                 f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
                 f.write("    initrd %s/initramfs.img\n" % (osArchDir))
                 f.write("}\n")
                 f.write("\n")
@@ -489,7 +489,6 @@ class RescueCdBuilder:
             f.write(" ".join([
                 "root=/dev/ram0",
                 "init=/linuxrc",
-                "dev_uuid=%s" % (FmUtil.getBlkDevUuid(devPath)),
                 "looptype=squashfs",
                 "loop=%s" % (kcmdSqfsFile),
                 "cdroot",
@@ -498,6 +497,7 @@ class RescueCdBuilder:
                 "docache",
                 "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
             ]))
+            # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
 
     def __tmpRootfsDir(self, arch):
         return os.path.join(self._tmpDir, "rescd-rootfs-%s" % (arch))
