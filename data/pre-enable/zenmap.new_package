@@ -1,0 +1,3 @@
+[main]
+name = argent-main
+package = net-analyzer/zenmap
