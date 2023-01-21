@@ -204,6 +204,7 @@ class RescueCdBuilder:
                 "app-editors/nano",
                 "app-misc/mc",
                 "app-misc/tmux",
+                "app-text/tree",
                 "dev-lang/python",
                 "dev-util/strace",
                 "dev-vcs/git",
@@ -231,6 +232,7 @@ class RescueCdBuilder:
                 # "sys-fs/ntfs3g",          # FIXME: requires FUSE2 which is deprecated
                 "sys-process/bpytop",
                 "sys-process/lsof",
+                "sys-process/iotop",
             }
             if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
                 ftMemTest.update_world_set(worldSet)
