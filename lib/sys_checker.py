@@ -250,6 +250,7 @@ class FmSysChecker:
                     self._checkSystemServices()
                     self._checkSystemTime()                 # dynamic system status
                     self._checkUserLinger()
+                    self._checkNoKmodStaticNodes()
                     self._checkEnvironmentVariables()       # dynamic system status
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
@@ -578,10 +579,14 @@ class FmSysChecker:
 
     def _checkServiceFiles(self):
         mustEnableServiceList = [
+            "kmod-static-nodes.service",
+            "kmod-no-static-nodes.service",
+        ]
+        mustEnableServiceList += [
             "bluetooth.service",            # userspace daemon for bluetooth hardware
             "cups.service",                 # multiplex daemon for printer
             "iio-sensor-proxy.service",     # multiplex daemon for iio-sensor
-            "iwd.service",                  # userspace daemon for WiFi/802.1X
+            "iwd.service",                  # userspace daemon for WiFi/802.1X hardware
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
@@ -1339,6 +1344,15 @@ class FmSysChecker:
         fn = "/var/lib/systemd/linger"
         if os.path.exists(fn) and len(os.listdir(fn)):
             self.infoPrinter.printError("\"%s\" should be empty, we don't use logind user linger function." % (fn))
+
+    def _checkNoKmodStaticNodes(self):
+        fn = "/usr/lib/systemd/system/kmod-static-nodes.service"
+        if os.path.exists(fn):
+            self.infoPrinter.printError("\"%s\" should not exist." % (fn))
+
+        fn = "/run/udev/static_node-tags"
+        if os.path.exists(fn):
+            self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
     def _checkEnvironmentVariables(self):
         ps = procfs.pidstats()
