@@ -376,7 +376,7 @@ class FmSysChecker:
                 if layout.dev_swap is not None:
                     serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
                     if serviceName is not None:
-                        if self.param.runMode == "normal":
+                        if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
                             if FmUtil.systemdIsServiceEnabled(serviceName):
                                 pass
                             else:
@@ -590,8 +590,9 @@ class FmSysChecker:
             libFn = os.path.join("/lib/systemd/system", s)
             if not os.path.exists(libFn):
                 continue
-            if not FmUtil.systemdIsServiceEnabled(s):
-                self.infoPrinter.printError("\"%s\" is not enabled." % (s))
+            if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
+                if not FmUtil.systemdIsServiceEnabled(s):
+                    self.infoPrinter.printError("\"%s\" is not enabled." % (s))
 
     def _checkPortageCfg(self, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
