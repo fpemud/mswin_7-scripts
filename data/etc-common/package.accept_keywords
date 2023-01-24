@@ -81,3 +81,6 @@ net-fs/samba               -~x86 -~amd64
 
 # ???
 media-video/ffmpeg         -~x86 -~amd64
+
+# ???
+sys-apps/man-pages         -~x86 -~amd64
