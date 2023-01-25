@@ -251,6 +251,7 @@ class FmSysChecker:
                     self._checkSystemTime()                 # dynamic system status
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
+                    self._checkTmpFiles()
                     self._checkEnvironmentVariables()       # dynamic system status
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
@@ -1346,11 +1347,20 @@ class FmSysChecker:
             self.infoPrinter.printError("\"%s\" should be empty, we don't use logind user linger function." % (fn))
 
     def _checkNoKmodStaticNodes(self):
+        # we don't use kmod-static-nodes, it's complicate just like socket-activation
+        # we auto load kernel modules with static node on system boot
+
         fn = "/usr/lib/systemd/system/kmod-static-nodes.service"
         if os.path.exists(fn):
             self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
         fn = "/run/udev/static_node-tags"
+        if os.path.exists(fn):
+            self.infoPrinter.printError("\"%s\" should not exist." % (fn))
+
+    def _checkTmpFiles(self):
+        # we don't use runtime tmpfiles configuration, it's too complex
+        fn = "/run/tmpfiles.d"
         if os.path.exists(fn):
             self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
