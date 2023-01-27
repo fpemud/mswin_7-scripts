@@ -1826,20 +1826,6 @@ class FmUtil:
         pass
 
     @staticmethod
-    def getDevPathListForFixedHdd():
-        ret = []
-        for line in FmUtil.cmdCall("lsblk", "-o", "NAME,TYPE", "-n").split("\n"):
-            m = re.fullmatch("(\\S+)\\s+(\\S+)", line)
-            if m is None:
-                continue
-            if m.group(2) != "disk":
-                continue
-            if re.search("/usb[0-9]+/", os.path.realpath("/sys/block/%s/device" % (m.group(1)))) is not None:      # USB device
-                continue
-            ret.append("/dev/" + m.group(1))
-        return ret
-
-    @staticmethod
     def libUsed(binFile):
         """Return a list of the paths of the shared libraries used by binFile"""
 

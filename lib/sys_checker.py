@@ -203,15 +203,16 @@ class FmSysChecker:
 
             with self.infoPrinter.printInfoAndIndent(">> Preparing..."):
                 self.basicCheck()
+                layout = strict_hdds.get_storage_layout()
 
             if self.param.runMode in ["normal", "setup"]:
                 with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
-                    self._checkHarddisks(deepHardwareCheck)
+                    self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
                     self._checkCooling()
 
             if self.param.runMode in ["normal", "setup"]:
                 with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
-                    layout = self._checkAndGetStorageLayout()
+                    self._checkStorageLayout(layout)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking file system layout..."):
                 with self.infoPrinter.printInfoAndIndent("- Check rootfs..."):
@@ -277,23 +278,18 @@ class FmSysChecker:
             self.infoPrinter = None
             self.bAutoFix = False
 
-    def _checkHarddisks(self, deepCheck):
-        tlist = FmUtil.getDevPathListForFixedHdd()
-        if len(tlist) == 0:
-            self.infoPrinter.printError("No hard disk?!")
-            return
-
+    def _checkHarddisks(self, diskList, deepCheck):
         # hardware check
         if not deepCheck:
-            for hdd in tlist:
+            for hdd in diskList:
                 with self.infoPrinter.printInfoAndIndent("- Doing basic hardware check for %s(%s)" % (hdd, FmUtil.getBlkDevModel(hdd))):
                     rc, out = FmUtil.cmdCallWithRetCode("smartctl", "-H", hdd)
                     if re.search("failure", out, re.I) is not None:
                         self.infoPrinter.printError("HDD health check failed! Run \"smartctl -H %s\" to do future inspection!" % (hdd))
         else:
             with self.infoPrinter.printInfoAndIndent("- Starting extensive hardware test for %s(%s)" % (hdd, FmUtil.getBlkDevModel(hdd))):
-                tlist2 = list(tlist)
-                for hdd in tlist:
+                tlist2 = list(diskList)
+                for hdd in diskList:
                     try:
                         rc, out = FmUtil.cmdCallWithRetCode("smartctl", "-t", "long", hdd)
                         if rc == 0:
@@ -347,13 +343,10 @@ class FmSysChecker:
                 if count != 0:
                     self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
-    def _checkAndGetStorageLayout(self):
-        layout = None
-
+    def _checkStorageLayout(self, layout):
         with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
             def __errCb(checkCode, message):
                 self.infoPrinter.printError(message)
-            layout = strict_hdds.get_storage_layout()
             layout.check(self.bAutoFix, __errCb)
             if layout.name in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
                 layout.opt_check("swap", self.bAutoFix, __errCb)
