@@ -671,8 +671,8 @@ class TargetFeatureFpemudOs:
             with open(fullfn, "w") as f:
                 f.write("#!/bin/sh\n")
                 f.write("\n")
-                f.write("cd %s\n" % (self._gentooRepoDir))                                          # remove symlink /sbin/stunnel
-                f.write("sed -i '/dosym/d' sys-apps/systemd/*.ebuild\n")
+                f.write("cd %s\n" % (self._gentooRepoDir))                                          # remove sys-apps/sysvinit dependency
+                f.write(r"sed -i '/!sysv-utils\?/d' sys-apps/systemd/*.ebuild\n")
                 f.write("ebuild $(ls sys-apps/systemd/*.ebuild | head -n1) manifest\n")
                 f.write("\n")
             os.chmod(fullfn, 0o755)
@@ -715,6 +715,7 @@ class TargetFeatureFpemudOs:
 
     def get_custom_action_modify_gentoo_repository(self, gentoo_repo_dirpath):
         custom_script_list = []
+        custom_script_list.append(self._ModifyEbuildSystemd(gentoo_repo_dirpath))
         custom_script_list.append(self._ModifyEbuildStunnel(gentoo_repo_dirpath))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
