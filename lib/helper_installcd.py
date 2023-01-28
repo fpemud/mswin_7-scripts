@@ -673,7 +673,7 @@ class TargetFeatureFpemudOs:
                 f.write("#!/bin/sh\n")
                 f.write("\n")
                 f.write("cd %s\n" % (self._gentooRepoDir))                                          # remove sys-apps/sysvinit dependency
-                f.write(r"sed -i '/!sysv-utils\?/d' sys-apps/systemd/*.ebuild\n")
+                f.write(r"sed -i '/!sysv-utils\?/d' sys-apps/systemd/*.ebuild" + "\n")
                 f.write("ebuild $(ls sys-apps/systemd/*.ebuild | head -n1) manifest\n")
                 f.write("\n")
             os.chmod(fullfn, 0o755)
