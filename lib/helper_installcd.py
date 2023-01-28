@@ -170,15 +170,15 @@ class InstallCdBuilder:
 
         # get windows-xp source files
         print("        - Downloading Microsoft Windows XP files...")
-        os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
-        for arch, v in self._stage4Info["windows-xp"].items():
-            self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
+        # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
+        # for arch, v in self._stage4Info["windows-xp"].items():
+        #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
 
         # get windows-7 source files
         print("        - Downloading Microsoft Windows 7 files...")
-        os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
-        for arch, v in self._stage4Info["windows-7"].items():
-            self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
+        # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
+        # for arch, v in self._stage4Info["windows-7"].items():
+        #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
 
     def buildGentooLinuxStage4(self, arch):
         ftPortage = gstage4.target_features.UsePortage()

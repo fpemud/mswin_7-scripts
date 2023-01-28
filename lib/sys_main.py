@@ -741,11 +741,11 @@ class FmMain:
         # print("")
 
         self.infoPrinter.printInfo(">> Building stage4 for Windows XP (%s)..." % (builder.getArchName("amd64")))
-        builder.buildWindowsXpStage4("amd64")
+        # builder.buildWindowsXpStage4("amd64")
         print("")
 
         self.infoPrinter.printInfo(">> Building stage4 for Windows 7 (%s)..." % (builder.getArchName("amd64")))
-        builder.buildWindows7Stage4("amd64")
+        # builder.buildWindows7Stage4("amd64")
         print("")
 
         self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("amd64")))
