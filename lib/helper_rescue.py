@@ -144,7 +144,7 @@ class RescueCdBuilder:
         # step
         print("        - Initializing...")
         wdir = gstage4.WorkDir(self.__tmpRootfsDir(arch))
-        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=2)     # FIXME
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
 
         # step
         print("        - Extracting seed stage...")

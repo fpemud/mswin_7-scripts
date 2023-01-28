@@ -194,7 +194,7 @@ class InstallCdBuilder:
         # step
         print("        - Initializing...")
         wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])
-        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
+        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=2)
 
         # step
         print("        - Extracting seed stage...")
@@ -230,7 +230,7 @@ class InstallCdBuilder:
             Stage4Overlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
             Stage4Overlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
             Stage4Overlay("junkdrawer", "https://github.com/doctaweeks/junkdrawer-overlay"),        # dev-python/pycdlib
-            Stage4Overlay("fpemud", "https://gitee.com/fpemud/fpemud-overlay"),
+            Stage4Overlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),
         ])
 
         # step
@@ -250,16 +250,17 @@ class InstallCdBuilder:
 
         # step
         print("        - Enabling services...")
-        serviceList = []
-        ftSshServer.update_service_list(serviceList)
-        ftChrony.update_service_list(serviceList)
-        ftNetworkManager.update_service_list(serviceList)
-        builder.action_enable_services(service_list=serviceList)
+        if True:
+            serviceList = []
+            ftSshServer.update_service_list(serviceList)
+            ftChrony.update_service_list(serviceList)
+            ftNetworkManager.update_service_list(serviceList)
+            builder.action_enable_services(service_list=serviceList)
 
         # step
         print("        - Customizing...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action(gentooRepo.get_datadir_path()))
+        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os(gentooRepo.get_datadir_path()))
 
         # step
         print("        - Cleaning up...")
@@ -660,7 +661,26 @@ class InstallCdBuilder:
 
 class TargetFeatureFpemudOs:
 
-    class _ModifyEbuilds(gstage4.ScriptInChroot):
+    class _ModifyEbuildSystemd(gstage4.ScriptInChroot):
+
+        def __init__(self, gentoo_repo_dirpath):
+            self._gentooRepoDir = gentoo_repo_dirpath
+
+        def fill_script_dir(self, script_dir_hostpath):
+            fullfn = os.path.join(script_dir_hostpath, "main.sh")
+            with open(fullfn, "w") as f:
+                f.write("#!/bin/sh\n")
+                f.write("\n")
+                f.write("cd %s\n" % (self._gentooRepoDir))                                          # remove symlink /sbin/stunnel
+                f.write("sed -i '/dosym/d' sys-apps/systemd/*.ebuild\n")
+                f.write("ebuild $(ls sys-apps/systemd/*.ebuild | head -n1) manifest\n")
+                f.write("\n")
+            os.chmod(fullfn, 0o755)
+
+        def get_script(self):
+            return "main.sh"
+
+    class _ModifyEbuildStunnel(gstage4.ScriptInChroot):
 
         def __init__(self, gentoo_repo_dirpath):
             self._gentooRepoDir = gentoo_repo_dirpath
@@ -693,9 +713,13 @@ class TargetFeatureFpemudOs:
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
-    def get_custom_action(self, gentoo_repo_dirpath):
+    def get_custom_action_modify_gentoo_repository(self, gentoo_repo_dirpath):
         custom_script_list = []
-        custom_script_list.append(self._ModifyEbuilds(gentoo_repo_dirpath))
+        custom_script_list.append(self._ModifyEbuildStunnel(gentoo_repo_dirpath))
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    def get_custom_action_init_fpemud_os(self):
+        custom_script_list = []
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-sysman", "emerge app-admin/fpemud-os-sysman"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-in-focus-db", "emerge app-admin/fpemud-os-in-focus-db"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("Update system", "sysman update"))
