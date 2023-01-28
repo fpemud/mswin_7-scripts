@@ -246,6 +246,7 @@ class InstallCdBuilder:
 
             builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
+            builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
             builder.action_update_world(worldSet)
 
         # step
@@ -260,7 +261,7 @@ class InstallCdBuilder:
         # step
         print("        - Customizing...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os(gentooRepo.get_datadir_path()))
+        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
 
         # step
         print("        - Cleaning up...")
