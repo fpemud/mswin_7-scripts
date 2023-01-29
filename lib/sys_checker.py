@@ -1358,14 +1358,14 @@ class FmSysChecker:
             self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
         # tmpfiles can only be used for limited scopes
-        prefixList = ["/run", "/var/cache", "/var/db", "/var/lib", "/var/log"]
+        prefixList = ["/run", "/var/cache", "/var/db", "/var/lib", "/var/log", "/var/spool"]
         for dirpath in ["/usr/lib/tmpfiles.d", "/etc/tmpfiles.d"]:
             if os.path.isdir(dirpath):
                 for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
                     for line in pathlib.Path(fullfn).read_text().split("\n"):
                         line = line.strip()
                         if line != "" and not line.startswith("#"):
-                            line = re.search(r"\S+ (\S+)( |$)", line).group(1)
+                            line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
                             if not any([line.startswith(x + "/") for x in prefixList]):
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
 
