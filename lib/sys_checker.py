@@ -1357,18 +1357,17 @@ class FmSysChecker:
         if os.path.exists(fn):
             self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
-        # tmpfiles can only be used for /run, /var
+        # tmpfiles can only be used for limited scopes
+        prefixList = ["/run", "/var/cache", "/var/db", "/var/lib", "/var/log"]
         for dirpath in ["/usr/lib/tmpfiles.d", "/etc/tmpfiles.d"]:
-            if not os.path.isdir(dirpath):
-                continue
-            for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
-                for line in pathlib.Path(fullfn).read_text().split("\n"):
-                    line = line.strip()
-                    if line == "" or line.startswith("#"):
-                        continue
-                    line = re.search(r"\S+ (\S+)( |$)", line).group(1)
-                    if not (line == "/var" or line.startswith("/var/") or line == "/run" or line.startswith("/run")):
-                        self.infoPrinter.printError("Path \"%s\" in \"%s\" is disallowed." % (line, fullfn))
+            if os.path.isdir(dirpath):
+                for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
+                    for line in pathlib.Path(fullfn).read_text().split("\n"):
+                        line = line.strip()
+                        if line != "" and not line.startswith("#"):
+                            line = re.search(r"\S+ (\S+)( |$)", line).group(1)
+                            if not any([line.startswith(x + "/") for x in prefixList]):
+                                self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
 
     def _checkEnvironmentVariables(self):
         ps = procfs.pidstats()
