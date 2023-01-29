@@ -1357,16 +1357,29 @@ class FmSysChecker:
         if os.path.exists(fn):
             self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
+        # tmpfiles can only be used for /run, /var
+        for dirpath in ["/usr/lib/tmpfiles.d", "/etc/tmpfiles.d"]:
+            if not os.path.isdir(dirpath):
+                continue
+            for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
+                for line in pathlib.Path(fullfn).read_text().split("\n"):
+                    line = line.strip()
+                    if line == "" or line.startswith("#"):
+                        continue
+                    line = re.search(r"\S+ (\S+)( |$)", line).group(1)
+                    if not (line == "/var" or line.startswith("/var/") or line == "/run" or line.startswith("/run")):
+                        self.infoPrinter.printError("Path \"%s\" in \"%s\" is disallowed." % (line, fullfn))
+
     def _checkEnvironmentVariables(self):
         ps = procfs.pidstats()
 
         def __checkValue(varName, value):
             if envDict.get(varName) != value:
-                self.infoPrinter.printError("environment variable %s for process %d is invalid" % (varName, pid))
+                self.infoPrinter.printError("Environment variable %s for process %d is invalid" % (varName, pid))
 
         def __checkExist(varName):
             if varName not in envDict:
-                self.infoPrinter.printError("environment variable %s for process %d must exist" % (varName, pid))
+                self.infoPrinter.printError("Environment variable %s for process %d must exist" % (varName, pid))
 
         for pid, v in ps.processes.items():
             # ignore kernel threads

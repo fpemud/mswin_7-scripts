@@ -60,7 +60,6 @@ gui-libs/greetd                                                                 
 # we use systemd only as an init system
 */*                                                                                                       -systemd
 sys-auth/pambase                                                                                          systemd          # for systemd-logind
-virtual/libudev                                                                                           systemd          # so that we can use systemd-udev
 sys-auth/polkit                                                                                           systemd          # or it will depend on elogind
 sys-auth/seatd                                                                                            systemd          # so that libseat can communicate with systemd
 sys-apps/dbus                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
