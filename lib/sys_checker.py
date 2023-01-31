@@ -1358,7 +1358,7 @@ class FmSysChecker:
             self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
         # tmpfiles can only be used for limited scopes
-        prefixList = ["/run", "/var/cache", "/var/db", "/var/lib", "/var/log", "/var/spool"]
+        prefixList = ["/var/cache", "/var/db", "/var/lib", "/var/log", "/var/spool"]
         for dirpath in ["/usr/lib/tmpfiles.d", "/etc/tmpfiles.d"]:
             if os.path.isdir(dirpath):
                 for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
