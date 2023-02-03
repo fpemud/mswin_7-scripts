@@ -1,0 +1,3 @@
+[main]
+name = pentoo
+package = app-forensics/liblnk
