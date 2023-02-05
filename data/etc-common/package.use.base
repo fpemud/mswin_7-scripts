@@ -25,10 +25,14 @@
 */*                                                        gallium
 */*                                                        startup-notification
 */*                                                        udev
-*/*                                                        upnp
 
+# upnp support
+*/*                                                        upnp                             # FIXME: all software should have upnp function
+                                                                                            #        all software should disable upnp by default
+                                                                                            #        it should be enabled according to the device's network position (in priavte network + gateway supports upnp)
+                                                                                            #        how to do all above things?
 
-# hardware comonent support
+# hardware component support
 */*                                                        hackrf
 
 # disable complex protocol: Active Directory
