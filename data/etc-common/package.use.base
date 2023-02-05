@@ -25,6 +25,8 @@
 */*                                                        gallium
 */*                                                        startup-notification
 */*                                                        udev
+*/*                                                        upnp
+
 
 # hardware comonent support
 */*                                                        hackrf
@@ -37,9 +39,6 @@
 
 # disable VLC support
 */*                                                                                                       -vlc
-
-# don't enable upnp by default
-*/*                                                                                                       -upnp
 
 # use dev-python/python-magic instead
 sys-apps/file                                                                                             -python
