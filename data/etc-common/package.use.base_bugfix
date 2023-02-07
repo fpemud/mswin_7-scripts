@@ -6,3 +6,5 @@ media-video/mpv                                                     -vulkan
 net-libs/nodejs                                                     -lto
 net-misc/curl                                                       -adns       # seems adns+mdns is malfuntional
 www-client/chromium                                                 -system-png # chromium needs libpng[-apng]
+www-client/chromium                                                 libcxx      # chromium needs it or build fail
+
