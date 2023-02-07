@@ -271,9 +271,6 @@ class FmSysChecker:
                         self._checkPackageFileScope(pkgNameVer)
                         self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
-
-            with self.infoPrinter.printInfoAndIndent(">> Checking cruft files..."):
-                self._checkSystemCruft()
         finally:
             self.infoPrinter = None
             self.bAutoFix = False
@@ -1510,43 +1507,6 @@ class FmSysChecker:
         #         e2dir.execPkgCheckScript(fbasename)
         #     except Ebuild2CheckError as e:
         #         self.infoPrinter.printError(e.message)
-
-    def _checkSystemCruft(self):
-        rootFs = strict_fsh.RootFs()
-
-        # get wildcards
-        wildcards = rootFs.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM)
-
-        # filter wildcards: filter layout files
-        wildcards = strict_fsh.deduct_wildcards(wildcards, rootFs.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_LAYOUT))
-
-        # filter wildcards: filter boot files, which we manage by ourself
-        wildcards = strict_fsh.deduct_wildcards(wildcards, rootFs.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_BOOT))
-
-        # filter wildcards: filter trash files
-        wildcards = strict_fsh.deduct_wildcards(wildcards, rootFs.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
-
-        # filter wildcards: filter all package extra files
-        for pkgAtom in FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir):
-            wildcards2 = FmUtil.repoGetPkgExtraFilesWildcards(FmConst.portageDbDir, pkgAtom)
-            wildcards = strict_fsh.deduct_wildcards(wildcards, wildcards2)
-
-        # get files
-        fileSet = set(rootFs.wildcards_glob(wildcards))
-
-        # filter files: filter installed files
-        if True:
-            fileSet -= FmUtil.portageGetInstalledFileSet(expanded=True)
-
-        # show or delete
-        for cf in sorted(list(fileSet)):
-            if self.bAutoFix:
-                # auto remove cruft file: broken symlink
-                if os.path.islink(cf) and not os.path.exists(cf):
-                    os.unlink(cf)
-                    continue
-            # show cruft file
-            self.infoPrinter.printError("Cruft file found: %s" % (cf))
 
     def __checkAndFixEtcDir(self, etcDir):
         if not os.path.exists(etcDir):
