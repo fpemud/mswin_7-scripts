@@ -90,8 +90,6 @@ from helper_installcd import TargetFeatureFpemudOs
 #   yes:
 #   *. PATH
 #   *. ROOTPATH                                 ??
-#   *. XDG_CURRENT_DESKTOP
-#   *. XDG_SESSION_ID                           ??
 #   *. USER
 #   *. SHELL
 #   *. TERM
@@ -106,7 +104,7 @@ from helper_installcd import TargetFeatureFpemudOs
 #   *. PWD, OLDPWD
 #   *. HOSTNAME
 #   *. HOME
-#   *. MAIL                                     ??
+#   *. MAIL, EMAIL                              ??
 #   *. LANG
 #   *. LANGUAGE
 #   *. LC_ALL, LC_CTYPE, LC_NUMERIC, LC_TIME, LC_COLLATE, LC_MONETARY, LC_MESSAGES, LC_PAPER, LC_NAME, LC_ADDRESS, LC_TELEPHONE, LC_MEASUREMENT, LC_IDENTIFICATION
@@ -116,13 +114,16 @@ from helper_installcd import TargetFeatureFpemudOs
 #   *. _                                        ??
 #   *. JAVA_HOME
 #   *. http_proxy, ftp_proxy, https_proxy
+#   *. XDG_CURRENT_DESKTOP, XDG_RUNTIME_DIR
+#   *. XDG_SEAT
 #   no:
 #   *. LOGNAME                                  ??
 #   *. POSIXLY_CORRECT                          ??
 #   *. HOSTALIASES                              ??
 #   *. KDE_FULL_SESSION, KDEDIRS
 #   *. DESKTOP_SESSION
-#   *. XDG_SESSION_DESKTOP
+#   *. XDG_VTNR
+#   *. XDG_SESSION_ID, XDG_SESSION_CLASS, XDG_SESSION_TYPE, XDG_SESSION_DESKTOP
 #   *. XDG_DATA_HOME, XDG_CONFIG_HOME, XDG_DATA_DIRS, XDG_CONFIG_DIRS, XDG_CACHE_HOME
 #   *. WINDOW_MANAGER
 #   *. VISUAL
