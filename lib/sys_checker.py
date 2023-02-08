@@ -1339,12 +1339,8 @@ class FmSysChecker:
             self.infoPrinter.printError("\"%s\" should be empty, we don't use logind user linger function." % (fn))
 
     def _checkNoKmodStaticNodes(self):
-        # we don't use kmod-static-nodes, it's complicate just like socket-activation
+        # we don't use kmod-static-nodes, it's complicate
         # we auto load kernel modules with static node on system boot
-
-        fn = "/usr/lib/systemd/system/kmod-static-nodes.service"
-        if os.path.exists(fn):
-            self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
         fn = "/run/udev/static_node-tags"
         if os.path.exists(fn):
