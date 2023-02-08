@@ -1007,3 +1007,12 @@ class FakeChroot:
 
     def __exit__(self, type, value, traceback):
         self.dispose()
+
+
+
+    def _nonEmptySplit(theStr, delimiter):
+        ret = []
+        for i in theStr.split(delimiter):
+            if i != "":
+                ret.append(i)
+        return ret

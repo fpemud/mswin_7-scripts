@@ -1249,12 +1249,6 @@ class FmSysChecker:
             with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
                 pass
 
-        # do checks
-        with strict_pgs.PasswdGroupShadow() as pgs:
-            pgs.verify()
-            if len(pgs.getStandAloneGroupList()) > 0:
-                raise FmCheckException("there should be no stand alone groups")
-
     def _checkSystemLocale(self):
         """Check system locale configuration"""
 
