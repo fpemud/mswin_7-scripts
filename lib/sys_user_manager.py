@@ -37,9 +37,9 @@ class FmUserManager:
         with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
             pgs.addNormalUser(username, passwd)
             pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "users")
-            if "games" in pgs.getSoftwareGroupList():
+            if "games" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "games")
-            if "vboxusers" in pgs.getSoftwareGroupList():
+            if "vboxusers" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "vboxusers")
 
         winprSamFile.setUser(username, passwd)
@@ -96,9 +96,9 @@ class FmUserManager:
 
         with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
             pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "users")
-            if "games" in pgs.getSoftwareGroupList():
+            if "games" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "games")
-            if "vboxusers" in pgs.getSoftwareGroupList():
+            if "vboxusers" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "vboxusers")
 
         winprSamFile.setUser(username, passwd)
