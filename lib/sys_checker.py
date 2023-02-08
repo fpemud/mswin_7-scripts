@@ -254,6 +254,7 @@ class FmSysChecker:
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
                     self._checkTmpFiles()
+                    self._checkSysUsers()
                     self._checkEnvironmentVariables()       # dynamic system status
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
@@ -1366,6 +1367,12 @@ class FmSysChecker:
                             line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
                             if not any([line.startswith(x + "/") for x in prefixList]):
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
+
+    def _checkSysUsers(self):
+        # we don't use runtime sysusers configuration, it's too complex
+        fn = "/run/sysusers.d"
+        if os.path.exists(fn):
+            self.infoPrinter.printError("\"%s\" should not exist." % (fn))
 
     def _checkEnvironmentVariables(self):
         ps = procfs.pidstats()
