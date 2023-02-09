@@ -54,9 +54,6 @@ dev-lang/vala              -~x86 -~amd64
 # nodejs
 net-libs/nodejs            -~x86 -~amd64
 
-# policykit
-sys-auth/polkit            -~x86 -~amd64
-
 # web component
 net-libs/webkit-gtk        -~x86 -~amd64
 dev-lang/spidermonkey      -~x86 -~amd64

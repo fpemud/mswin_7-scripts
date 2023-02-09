@@ -110,10 +110,6 @@ net-wireless/bluez                                                              
 
 
 
-# no policykit
-kde-frameworks/kauth                                                                                        -policykit
-
-
 # package specified flags
 sys-apps/debianutils                                                -installkernel
 net-wireless/iwd                                                    -crda
