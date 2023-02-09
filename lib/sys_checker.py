@@ -1249,6 +1249,10 @@ class FmSysChecker:
             with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
                 pass
 
+        with strict_pgs.PasswdGroupShadow(msrc="fpemud-os") as pgs:
+            for uname in pgs.getSystemUserList():
+                
+
     def _checkSystemLocale(self):
         """Check system locale configuration"""
 
