@@ -1261,11 +1261,16 @@ class FmSysChecker:
                 # other properties of home direcotry is checked in self._checkRootfsLayout()
 
             for uname in pgs.getSystemUserList():
+                homeDir = pwd.getpwnam(uname).pw_dir
                 if uname == "root":
-                    continue
-                if pwd.getpwnam(uname).pw_dir == "/dev/null":
-                    continue
-                self.infoPrinter.printError("System user %s should not have home directory." % (uname))
+                    if homeDir != "/root":
+                        self.infoPrinter.printError("System user %s has invalid home directory \"%s\"." % (uname, homeDir))
+                elif uname == "nobody":
+                    if homeDir != "/var/empty":
+                        self.infoPrinter.printError("System user %s has invalid home directory \"%s\"." % (uname, homeDir))
+                else:
+                    if homeDir != "/dev/null":
+                        self.infoPrinter.printError("System user %s should not have home directory." % (uname))
 
             if len(pgs.getRedundantUserList()) > 0:
                 self.infoPrinter.printError("There should be no redundant users.")
