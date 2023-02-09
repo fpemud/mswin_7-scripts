@@ -1251,31 +1251,26 @@ class FmSysChecker:
                 pass
 
         # do checks
-        with strict_pgs.PasswdGroupShadow() as pgs:
+        with strict_pgs.PasswdGroupShadow(msrc="fpemud-os") as pgs:
             pgs.verify()
 
             for uname in pgs.getNormalUserList():
                 homeDir = pwd.getpwnam(uname).pw_dir
                 if not os.path.isdir(homeDir):
-                    self.infoPrinter.printError("User %s has no home directory.")
+                    self.infoPrinter.printError("Normal user %s has no home directory." % (uname))
                 # other properties of home direcotry is checked in self._checkRootfsLayout()
 
             for uname in pgs.getSystemUserList():
                 if uname == "root":
                     continue
-                homeDir = pwd.getpwnam(uname).pw_dir
-                if homeDir == "/dev/null":
+                if pwd.getpwnam(uname).pw_dir == "/dev/null":
                     continue
-                self.infoPrinter.printError("System user %s should not have home directory.")
+                self.infoPrinter.printError("System user %s should not have home directory." % (uname))
 
             if len(pgs.getRedundantUserList()) > 0:
                 self.infoPrinter.printError("There should be no redundant users.")
             if len(pgs.getRedundantGroupList()) > 0:
                 self.infoPrinter.printError("There should be no redundant groups.")
-
-        with strict_pgs.PasswdGroupShadow(msrc="fpemud-os") as pgs:
-            for uname in pgs.getSystemUserList():
-                
 
     def _checkSystemLocale(self):
         """Check system locale configuration"""
