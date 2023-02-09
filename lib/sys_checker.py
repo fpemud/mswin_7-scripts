@@ -3,6 +3,7 @@
 
 import os
 import re
+import pwd
 import glob
 import time
 import stat
@@ -1248,6 +1249,29 @@ class FmSysChecker:
         if self.bAutoFix:
             with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
                 pass
+
+        # do checks
+        with strict_pgs.PasswdGroupShadow() as pgs:
+            pgs.verify()
+
+            for uname in pgs.getNormalUserList():
+                homeDir = pwd.getpwnam(uname).pw_dir
+                if not os.path.isdir(homeDir):
+                    self.infoPrinter.printError("User %s has no home directory.")
+                # other properties of home direcotry is checked in self._checkRootfsLayout()
+
+            for uname in pgs.getSystemUserList():
+                if uname == "root":
+                    continue
+                homeDir = pwd.getpwnam(uname).pw_dir
+                if homeDir == "/dev/null":
+                    continue
+                self.infoPrinter.printError("System user %s should not have home directory.")
+
+            if len(pgs.getRedundantUserList()) > 0:
+                self.infoPrinter.printError("There should be no redundant users.")
+            if len(pgs.getRedundantGroupList()) > 0:
+                self.infoPrinter.printError("There should be no redundant groups.")
 
         with strict_pgs.PasswdGroupShadow(msrc="fpemud-os") as pgs:
             for uname in pgs.getSystemUserList():
