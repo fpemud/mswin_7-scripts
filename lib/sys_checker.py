@@ -181,6 +181,7 @@ class FmSysChecker:
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
         self.ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
+        self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
@@ -613,6 +614,7 @@ class FmSysChecker:
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
+        self.ftNoPolkit.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
