@@ -1158,6 +1158,8 @@ class FmUtil:
             return True
         if fbasename == "profiles" or fbasename.startswith("profiles/"):
             return True
+        if fbasename == "eclass" or fbasename.startswith("eclass/"):
+            return True
         return False
 
     @staticmethod
