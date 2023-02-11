@@ -259,6 +259,8 @@ from helper_installcd import TargetFeatureFpemudOs
 # _JAVA_AWT_WM_NONREPARENTING=1
 
 
+# MAIL_DIR, ENV_SUPATH, and ENV_PATH
+
 
 
 # *. validate all user written desktop files using desktop-file-validate executable
