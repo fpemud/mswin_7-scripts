@@ -377,7 +377,6 @@ class FmSysChecker:
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
                     self._checkTmpFiles()
-                    self._checkSysUsers()
                     self._checkEnvironmentVariables()       # dynamic system status
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
@@ -387,6 +386,7 @@ class FmSysChecker:
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
                 with self.infoPrinter.printInfoAndIndent("- Check users and groups..."):
+                    self._checkSysUsers()
                     self._checkUsersAndGroups()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking software packages..."):
@@ -1384,15 +1384,19 @@ class FmSysChecker:
                 # other properties of home direcotry is checked in self._checkRootfsLayout()
 
             for uname in pgs.getSystemUserList():
-                homeDir = pwd.getpwnam(uname).pw_dir
                 if uname == "root":
+                    homeDir = pwd.getpwnam(uname).pw_dir
                     if homeDir != "/root":
                         self.infoPrinter.printError("System user %s has invalid home directory \"%s\"." % (uname, homeDir))
+                    shell = pwd.getpwnam(uname).pw_shell
+                    if shell != "/root":
+                        self.infoPrinter.printError("System user %s has invalid shell \"%s\"." % (uname, shell))
                 elif uname == "nobody":
+                    homeDir = pwd.getpwnam(uname).pw_dir
                     if homeDir != "/var/empty":
                         self.infoPrinter.printError("System user %s has invalid home directory \"%s\"." % (uname, homeDir))
                 else:
-                    if homeDir != "/dev/null":
+                    if pwd.getpwnam(uname).pw_dir != "/dev/null":
                         self.infoPrinter.printError("System user %s should not have home directory." % (uname))
 
             if len(pgs.getRedundantUserList()) > 0:
