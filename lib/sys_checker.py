@@ -749,6 +749,7 @@ class FmSysChecker:
             "/etc/grub.d",
             "/etc/sudoers.d",
             "/etc/kernel",
+            "/lib/netifrc",                                         # removing net-misc/netifrc scripts
         ]
 
         # check /var/lib/portage
