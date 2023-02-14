@@ -280,7 +280,10 @@ class FmSysChecker:
         self.bAutoFix = False
 
         self.ftPackageManager = gstage4.target_features.UsePortage()
-        self.ftServiceManager = gstage4.target_features.UseSystemd()
+        self.ftServiceManager = gstage4.target_features.UseSystemd(module_flags={
+            "sysvinit": gstage4.target_features.UseSystemd.MODULE_FLAG_EXCLUDE,
+            "systemd-pstore": gstage4.target_features.UseSystemd.MODULE_FLAG_EXCLUDE,
+        })
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge(archLinuxStyle=True)
