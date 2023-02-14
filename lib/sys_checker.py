@@ -291,9 +291,11 @@ class FmSysChecker:
             "systemd-portabled": "exclude",
             "systemd-pstore": "exclude",
             "systemd-resolvd": "exclude",
+            "systemd-sysusers": "exclude",
             "systemd-timedated": "exclude",         # eselect is enough
             "systemd-timesyncd": "exclude",         # chrony is better
             "systemd-userdbd": "exclude",
+            "ldconfig.service": "exclude",          # we update ld cache during package install, not system boot
         })
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
