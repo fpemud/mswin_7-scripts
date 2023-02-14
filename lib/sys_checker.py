@@ -258,10 +258,7 @@ from helper_installcd import TargetFeatureFpemudOs
 # _=set
 # _JAVA_AWT_WM_NONREPARENTING=1
 
-
 # MAIL_DIR, ENV_SUPATH, and ENV_PATH
-
-
 
 # *. validate all user written desktop files using desktop-file-validate executable
 
@@ -281,8 +278,19 @@ class FmSysChecker:
 
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd(module_flags={
-            "sysvinit": gstage4.target_features.UseSystemd.MODULE_FLAG_EXCLUDE,
-            "systemd-pstore": gstage4.target_features.UseSystemd.MODULE_FLAG_EXCLUDE,
+            "sysvinit": "exclude",
+            "systemd-boot": "exclude",
+            "systemd-hostnamed": "exclude",         # we don't change hostname dynamically
+            "systemd-localed": "exclude",           # eselect is enough
+            "systemd-machined": "exclude",
+            "systemd-networkd": "exclude",
+            "systemd-oomd": "exclude",
+            "systemd-portabled": "exclude",
+            "systemd-pstore": "exclude",
+            "systemd-resolvd": "exclude",
+            "systemd-timedated": "exclude",         # eselect is enough
+            "systemd-timesyncd": "exclude",         # chrony is better
+            "systemd-userdbd": "exclude",
         })
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
