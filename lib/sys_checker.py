@@ -739,6 +739,18 @@ class FmSysChecker:
         self.ftNoUdisks.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
+        # FIXME
+        ts.install_mask = [
+            "/etc/default /etc/skel",                     # they are not used since we use pkg-fpemud/fpemud-refsystem
+            "/etc/prelink.conf.d",                        # for simplicity, don't use prelink
+            "/etc/cron.*",
+            "/etc/logrotate.d",
+            "/etc/xinetd.d",
+            "/etc/grub.d",
+            "/etc/sudoers.d",
+            "/etc/kernel",
+        ]
+
         # check /var/lib/portage
         if not os.path.isdir(FmConst.portageDataDir):
             if self.bAutoFix:
