@@ -280,7 +280,10 @@ class FmSysChecker:
         self.ftServiceManager = gstage4.target_features.UseSystemd(module_flags={
             "sysvinit": "exclude",
             "systemd-boot": "exclude",
+            "systemd-coredump": "exclude",          # diagnosing things are beyound us
             "systemd-hostnamed": "exclude",         # we don't change hostname dynamically
+            "systemd-firstboot": "exclude",
+            "systemd-kexec": "exclude",
             "systemd-localed": "exclude",           # eselect is enough
             "systemd-machined": "exclude",
             "systemd-networkd": "exclude",
