@@ -1007,7 +1007,7 @@ class FmSysChecker:
                 data["00-common"] = ts.install_mask
 
             innerFnDict = dict()
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
+            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
             for file_name, obj in data.items():
                 for pkgWildcard, installMaskList in obj.items():
                     if len(obj) > 1:
@@ -1016,12 +1016,12 @@ class FmSysChecker:
                         innerFn = "%s.env" % (file_name)
                     self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDataDir, innerFn, "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList]))
                     innerFnDict[(file_name, pkgWildcard)] = innerFn
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
+            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
 
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
+            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
             for file_name, obj in data.items():
                 self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDir, file_name, "".join(['%s %s\n' % (x, innerFnDict[(file_name, x)]) for x in obj.keys()]))
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
+            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
 
         # check /etc/portage/profile/use.mask file
         if True:
