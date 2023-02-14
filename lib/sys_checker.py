@@ -1004,7 +1004,9 @@ class FmSysChecker:
             data = ts.install_mask_files.copy()
             assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
             if len(ts.install_mask) > 0:
-                data["00-common"] = ts.install_mask
+                data["00-common"] = {
+                    "*/*": ts.install_mask
+                }
 
             innerFnDict = dict()
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
