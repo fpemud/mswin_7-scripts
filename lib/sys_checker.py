@@ -985,24 +985,27 @@ class FmSysChecker:
         self.__checkAndFixEtcDir(FmConst.portageCfgEnvDir)
         self.__checkAndFixEtcDir(FmConst.portageCfgEnvDataDir)
         if True:
+            data = ts.install_mask_files.copy()
+            assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
+            if len(ts.install_mask) > 0:
+                data["00-common"] = ts.install_mask
+
+            innerFnDict = dict()
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgEnvDir, "01-base", commonDir, "package.env")   # /etc/portage/package.env/01-base
+            for file_name, obj in data.items():
+                for pkgWildcard, installMaskList in obj.items():
+                    if len(obj) > 1:
+                        innerFn = "%s-%02d.env" % (file_name, len(innerFnDict) + 1)
+                    else:
+                        innerFn = "%s.env" % (file_name)
+                    self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDataDir, innerFn, "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList]))
+                    innerFnDict[(file_name, pkgWildcard)] = innerFn
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
 
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgEnvDataDir, "01-base", commonDir, "env.base")  # /etc/portage/env/01-base (directory symlink)
+            for file_name, obj in data.items():
+                self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDir, file_name, "".join(['%s %s\n' % (x, innerFnDict[(file_name, x)]) for x in obj.keys()]))
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
-
-            # /etc/portage/package.env/01-base and /etc/portage/env/01-base should be consistent
-            with open(os.path.join(FmConst.portageCfgEnvDir, "01-base"), "r") as f:
-                lineList = f.read().split("\n")
-                lineList = [x.strip() for x in lineList]
-                lineList = [x for x in lineList if x != "" and not x.startswith("#")]
-                lineList = [x.split(" ")[0] for x in lineList]
-                lineList.remove("*/*")
-                dirList = FmUtil.getFileList(os.path.join(FmConst.portageCfgEnvDataDir, "01-base"), 2, "d")
-                if set(lineList) != set(dirList):
-                    raise FmCheckException("invalid content in %s" % (os.path.join(FmConst.portageCfgEnvDir, "01-base")))
 
         # check /etc/portage/profile/use.mask file
         if True:
