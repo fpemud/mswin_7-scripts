@@ -298,6 +298,7 @@ class FmSysChecker:
             "systemd-timesyncd": "exclude",         # chrony is better
             "systemd-update": "exclude",
             "systemd-userdbd": "exclude",
+            "fstab": "exclude",
             "fs-operations": "exclude",
             "ldconfig.service": "exclude",          # we update ld cache during package install, not system boot
             "sysvinit": "exclude",
