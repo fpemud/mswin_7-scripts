@@ -1026,7 +1026,7 @@ class FmSysChecker:
             for file_name, obj in data.items():
                 for pkgWildcard, installMaskList in obj.items():
                     if len(obj) > 1:
-                        innerFn = "%s-%02d.env" % (file_name, len(innerFnDict) + 1)
+                        innerFn = "%s-%d.env" % (file_name, len(innerFnDict) + 1)
                     else:
                         innerFn = "%s.env" % (file_name)
                     self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDataDir, innerFn, "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList]))
