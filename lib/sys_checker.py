@@ -278,7 +278,6 @@ class FmSysChecker:
 
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd(module_flags={
-            "sysvinit": "exclude",
             "systemd-boot": "exclude",
             "systemd-coredump": "exclude",          # diagnosing things are beyound us
             "systemd-hostnamed": "exclude",         # we don't change hostname dynamically
@@ -290,12 +289,18 @@ class FmSysChecker:
             "systemd-oomd": "exclude",
             "systemd-portabled": "exclude",
             "systemd-pstore": "exclude",
+            "systemd-repart": "exclude",
             "systemd-resolvd": "exclude",
+            "systemd-sysext": "exclude",
+            "systemd-sysupdate": "exclude",
             "systemd-sysusers": "exclude",
             "systemd-timedated": "exclude",         # eselect is enough
             "systemd-timesyncd": "exclude",         # chrony is better
+            "systemd-update": "exclude",
             "systemd-userdbd": "exclude",
+            "fs-operations": "exclude",
             "ldconfig.service": "exclude",          # we update ld cache during package install, not system boot
+            "sysvinit": "exclude",
         })
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
