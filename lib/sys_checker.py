@@ -331,6 +331,7 @@ class FmSysChecker:
             "logoutd",                                  # we don't use /etc/porttime
             "chfn",                                     # we don't use user finger info, it's too old and too limited
             "chsh",                                     # FIXME: we use a simpler implementation
+            "expiry",                                   # we don't use password expiry
             "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
             "user-and-group-operations-for-admin",      # we use strict_pgs instead
         ])
