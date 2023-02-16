@@ -326,6 +326,7 @@ class FmSysChecker:
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
+        self.ftNoSudo = gstage4.target_features.NotUseSudo()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
@@ -759,6 +760,7 @@ class FmSysChecker:
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
+        self.ftNoSudo.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
@@ -769,7 +771,6 @@ class FmSysChecker:
             "/etc/logrotate.d",
             "/etc/xinetd.d",
             "/etc/grub.d",
-            "/etc/sudoers.d",
             "/etc/kernel",
             "/lib/netifrc",                                         # removing net-misc/netifrc scripts
         ]
