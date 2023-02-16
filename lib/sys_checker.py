@@ -914,10 +914,6 @@ class FmSysChecker:
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgUnmaskDir)
 
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUnmaskDir, "?-base",
-                                                   os.path.join(commonDir, "package.unmask.base"))
-
             # /etc/portage/package.unmask/98-manual
             self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgUnmaskDir, "98-manual")
 
@@ -1077,11 +1073,14 @@ class FmSysChecker:
         # check /etc/portage/repo.postsync.d directory
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+
             if len(ts.repo_postsync_patch_directories) > 0:
                 execFn = "/usr/libexec/gstage4/patch-repository"
                 self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(execFn), execFn)
                 for fn in ts.repo_postsync_patch_directories:
                     self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(fn), fn)
+
+            # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
         # check /etc/portage/bbki.kernel
