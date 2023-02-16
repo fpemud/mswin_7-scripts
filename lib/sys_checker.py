@@ -1092,7 +1092,7 @@ class FmSysChecker:
 
             # standard files
             self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiKernelAddonDir, "?-base",            # /etc/portage/bbki.kernel_addon/01-base
-                                                   commonDir, "bbki.kernel_addon.base")
+                                                   os.path.join(commonDir, "bbki.kernel_addon.base"))
 
             # /etc/portage/bbki.kernel_addon/10-cpu
             fn = os.path.join(self._etcDir, "10-cpu")
@@ -1167,7 +1167,7 @@ class FmSysChecker:
 
             # standard files
             self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiMaskDir, "?-not_adapted",            # /etc/portage/bbki.mask/01-not_adapted
-                                                   commonDir, "bbki.mask.not_adapted")
+                                                   os.path.join(commonDir, "bbki.mask.not_adapted"))
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
