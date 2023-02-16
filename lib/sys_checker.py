@@ -329,7 +329,6 @@ class FmSysChecker:
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
         self.ftTailorShadow = gstage4.target_features.TailorShadow([
             "logoutd",                          # we don't use /etc/porttime
-            "chage",                            # we don't use password expiry
             "chfn",                             # we don't use user finger info, it's too old and too limited
             "chsh",                             # FIXME: we use a simpler implementation
             "groupmems",                        # we use strict_pgs, no extra member is allowed for a user's primary group
