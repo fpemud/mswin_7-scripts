@@ -331,6 +331,7 @@ class FmSysChecker:
             "chage",            # we don't use password expiry
             "chfn",             # we don't use user finger info, it's too old
             "chsh"              # FIXME: we use a simpler implementation
+            "pwck-and-grpck",   # we use strict_pgs instead
         ])
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
