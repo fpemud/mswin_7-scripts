@@ -328,10 +328,11 @@ class FmSysChecker:
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
         self.ftTailorShadow = gstage4.target_features.TailorShadow([
-            "chage",            # we don't use password expiry
-            "chfn",             # we don't use user finger info, it's too old
-            "chsh"              # FIXME: we use a simpler implementation
-            "pwck-and-grpck",   # we use strict_pgs instead
+            "chage",                    # we don't use password expiry
+            "chfn",                     # we don't use user finger info, it's too old and too limited
+            "chsh"                      # FIXME: we use a simpler implementation
+            "pwck-and-grpck",           # we use strict_pgs instead
+            "pwconv-and-grpconv",       # we use strict_pgs instead
         ])
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
