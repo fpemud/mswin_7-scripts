@@ -327,6 +327,7 @@ class FmSysChecker:
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
+        self.ftTailorShadow = gstage4.target_features.TailorShadow(["chfn"])
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
@@ -761,6 +762,7 @@ class FmSysChecker:
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
+        self.ftTailorShadow.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
