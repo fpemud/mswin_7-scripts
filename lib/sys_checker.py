@@ -917,7 +917,7 @@ class FmSysChecker:
 
             # standard files
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUnmaskDir, "?-base",
-                                                   commonDir, "package.unmask.base")
+                                                   os.path.join(commonDir, "package.unmask.base"))
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgUnmaskDir)
@@ -929,9 +929,9 @@ class FmSysChecker:
 
             # standard files
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base",
-                                                   commonDir, "package.use.base")
+                                                   os.path.join(commonDir, "package.use.base"))
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base_bugfix",
-                                                   commonDir, "package.use.base_bugfix")
+                                                   os.path.join(commonDir, "package.use.base_bugfix"))
 
             # gstage4 files
             # FIXME: need to process self.ts.pkg_use
@@ -1006,7 +1006,7 @@ class FmSysChecker:
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgAcceptKeywordsDir)
 
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgAcceptKeywordsDir, "?-base",
-                                                   commonDir, "package.accept_keywords")
+                                                   os.path.join(commonDir, "package.accept_keywords"))
 
             # /etc/portage/package.accept_keywords/99-autokeyword
             self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgAcceptKeywordsDir, "99-autokeyword")
@@ -1076,9 +1076,10 @@ class FmSysChecker:
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
             if len(ts.repo_postsync_patch_directories) > 0:
-                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "patch-repository", "/usr/libexec/gstage4", "patch-repository")
-                for x in ts.repo_postsync_patch_directories:
-                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, x, "/usr/libexec/gstage4", x)
+                execFn = "/usr/libexec/gstage4/patch-repository"
+                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(execFn), execFn)
+                for fn in ts.repo_postsync_patch_directories:
+                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(fn), fn)
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
         # check /etc/portage/bbki.kernel
@@ -1764,38 +1765,37 @@ class FmSysChecker:
         self._etcDirContentIndex = 1
         self._etcDirContentFileList = []
 
-    def __checkAndFixEtcDirContentSymlink(self, etcDir, linkName, libDir, targetName):
+    def __checkAndFixEtcDirContentSymlink(self, etcDir, linkName, target):
         assert etcDir == self._etcDir
-        assert os.path.exists(os.path.join(libDir, targetName))
+        assert os.path.exists(target)
 
         if "?" in linkName:
             linkName = linkName.replace("?", "%02d" % (self._etcDirContentIndex))
             self._etcDirContentIndex += 1
 
         linkFile = os.path.join(self._etcDir, linkName)
-        targetFile = os.path.join(libDir, targetName)
 
         # <linkFile> does not exist, fix: create the symlink
         if not os.path.lexists(linkFile):
             if self.bAutoFix:
-                os.symlink(targetFile, linkFile)
+                os.symlink(target, linkFile)
             else:
-                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, targetFile))
+                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
 
         # <linkFile> is not a symlink, fix: keep the original file, create the symlink
         if not os.path.islink(linkFile):
             if self.bAutoFix:
                 os.rename(linkFile, os.path.join(self._etcDir, self.__portageGetUnknownFilename(self._etcDir)))
-                os.symlink(targetFile, linkFile)
+                os.symlink(target, linkFile)
             else:
-                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, targetFile))
+                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
 
         # <linkFile> is wrong, fix: re-create the symlink
-        if os.readlink(linkFile) != targetFile:
+        if os.readlink(linkFile) != target:
             if self.bAutoFix:
-                robust_layer.simple_fops.ln(targetFile, linkFile)
+                robust_layer.simple_fops.ln(target, linkFile)
             else:
-                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, targetFile))
+                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
 
         self._etcDirContentFileList.append(linkFile)
 
