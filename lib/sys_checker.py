@@ -277,32 +277,7 @@ class FmSysChecker:
         self.bAutoFix = False
 
         self.ftPackageManager = gstage4.target_features.UsePortage()
-        self.ftServiceManager = gstage4.target_features.UseSystemd(module_flags={
-            "systemd-boot": "exclude",
-            "systemd-coredump": "exclude",          # diagnosing things are beyound us
-            "systemd-hostnamed": "exclude",         # we don't change hostname dynamically
-            "systemd-firstboot": "exclude",
-            "systemd-kexec": "exclude",
-            "systemd-localed": "exclude",           # eselect is enough
-            "systemd-machined": "exclude",
-            "systemd-networkd": "exclude",
-            "systemd-oomd": "exclude",
-            "systemd-portabled": "exclude",
-            "systemd-pstore": "exclude",
-            "systemd-repart": "exclude",
-            "systemd-resolvd": "exclude",
-            "systemd-sysext": "exclude",
-            "systemd-sysupdate": "exclude",
-            "systemd-sysusers": "exclude",
-            "systemd-timedated": "exclude",         # eselect is enough
-            "systemd-timesyncd": "exclude",         # chrony is better
-            "systemd-update": "exclude",
-            "systemd-userdbd": "exclude",
-            "fstab": "exclude",
-            "fs-operations": "exclude",
-            "ldconfig.service": "exclude",          # we update ld cache during package install, not system boot
-            "sysvinit": "exclude",
-        })
+        self.ftServiceManager = gstage4.target_features.UseSystemd()
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         self.ftUsrMerge = gstage4.target_features.UsrMerge(archLinuxStyle=True)
@@ -327,6 +302,31 @@ class FmSysChecker:
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
+        self.ftTailorSystemd = gstage4.target_features.TailorSystemd([
+            "systemd-boot",
+            "systemd-coredump",                         # diagnosing things are beyound us
+            "systemd-hostnamed",                        # we don't change hostname dynamically
+            "systemd-firstboot",
+            "systemd-kexec",
+            "systemd-localed",                          # eselect is enough
+            "systemd-machined",
+            "systemd-networkd",
+            "systemd-oomd",
+            "systemd-portabled",
+            "systemd-pstore",
+            "systemd-resolvd",
+            "systemd-sysext",
+            "systemd-sysupdate",
+            "systemd-sysusers",
+            "systemd-timedated",                        # eselect is enough
+            "systemd-timesyncd",                        # chrony is better
+            "systemd-update",
+            "systemd-userdbd",
+            "fstab",
+            "fs-operations",
+            "ldconfig.service",                         # we update ld cache during package install, not system boot
+            "sysvinit",
+        ])
         self.ftTailorShadow = gstage4.target_features.TailorShadow([
             "logoutd",                                  # we don't use /etc/porttime
             "chfn",                                     # we don't use user finger info, it's too old and too limited
@@ -769,6 +769,7 @@ class FmSysChecker:
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
+        self.ftTailorSystemd.update_target_settings(ts)
         self.ftTailorShadow.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
