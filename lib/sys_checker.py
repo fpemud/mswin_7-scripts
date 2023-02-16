@@ -333,8 +333,6 @@ class FmSysChecker:
             "chfn",                             # we don't use user finger info, it's too old and too limited
             "chsh",                             # FIXME: we use a simpler implementation
             "groupmems",                        # we use strict_pgs, no extra member is allowed for a user's primary group
-            "pwck-and-grpck",                   # we use strict_pgs instead
-            "pwconv-and-grpconv",               # we use strict_pgs instead
             "user-and-group-operations",        # we use strict_pgs instead
         ])
         self.ftFpemudOs = TargetFeatureFpemudOs()
