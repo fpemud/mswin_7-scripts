@@ -775,7 +775,6 @@ class FmSysChecker:
         # FIXME
         ts.install_mask = [
             "/etc/default /etc/skel",                     # they are not used since we use pkg-fpemud/fpemud-refsystem
-            "/etc/prelink.conf.d",                        # for simplicity, don't use prelink
             "/etc/cron.*",
             "/etc/logrotate.d",
             "/etc/xinetd.d",
