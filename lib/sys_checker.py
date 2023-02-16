@@ -325,7 +325,6 @@ class FmSysChecker:
             "fstab",
             "fs-operations",
             "ldconfig.service",                         # we update ld cache during package install, not system boot
-            "sysvinit",
         ])
         self.ftTailorShadow = gstage4.target_features.TailorShadow([
             "logoutd",                                  # we don't use /etc/porttime
