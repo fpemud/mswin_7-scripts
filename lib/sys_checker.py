@@ -892,8 +892,8 @@ class FmSysChecker:
             for fn, buf in ts.pkg_mask_files.items():
                 self.__checkAndFixDirContentFile(FmConst.portageCfgMaskDir, fn, buf)
 
-            # /etc/portage/package.mask/bugfix
-            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgMaskDir, "bugfix")
+            # /etc/portage/package.mask/98-manual
+            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgMaskDir, "98-manual")
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgMaskDir)
@@ -917,6 +917,9 @@ class FmSysChecker:
             # standard files
             self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUnmaskDir, "?-base",
                                                    os.path.join(commonDir, "package.unmask.base"))
+
+            # /etc/portage/package.unmask/98-manual
+            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgUnmaskDir, "98-manual")
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.portageCfgUnmaskDir)
