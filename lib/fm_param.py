@@ -28,6 +28,7 @@ class FmConst:
     portageCfgLicFile = os.path.join(portageCfgDir, "package.license")
     portageCfgAcceptKeywordsDir = os.path.join(portageCfgDir, "package.accept_keywords")
     portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
+    portageCfgRepoPostsyncDir = os.path.join(portageCfgDir, "repo.postsync.d")
 
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
     worldFile = os.path.join(portageDataDir, "world")

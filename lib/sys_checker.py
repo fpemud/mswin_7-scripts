@@ -302,7 +302,7 @@ class FmSysChecker:
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
-        self.ftTailorSystemd = gstage4.target_features.TailorSystemd([
+        self.ftTailorSystemd = gstage4.target_features.TailorSystemd([], [
             "systemd-boot",
             "systemd-coredump",                         # diagnosing things are beyound us
             "systemd-hostnamed",                        # we don't change hostname dynamically
@@ -1072,6 +1072,15 @@ class FmSysChecker:
                         raise FmCheckException("\"%s\" should not exist" % (os.path.dirname(fpath)))
                     else:
                         os.rmdir(os.path.dirname(fpath))
+
+        # check /etc/portage/repo.postsync.d directory
+        if True:
+            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+            if len(ts.repo_postsync_patch_directories) > 0:
+                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "patch-repository", "/usr/libexec/gstage4", "patch-repository")
+                for x in ts.repo_postsync_patch_directories:
+                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, x, "/usr/libexec/gstage4", x)
+            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
         # check /etc/portage/bbki.kernel
         self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
