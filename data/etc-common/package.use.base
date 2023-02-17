@@ -74,7 +74,6 @@ sys-apps/accountsservice                                                        
 
 # we only use pam in login related scenario
 */*                                                                                                       -pam
-sys-apps/shadow                                                                                           pam
 sys-apps/systemd                                                                                          pam
 sys-apps/util-linux                                                                                       pam
 net-misc/openssh                                                                                          pam
