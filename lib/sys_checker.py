@@ -777,7 +777,7 @@ class FmSysChecker:
 
         # FIXME
         ts.install_mask = [
-            "/etc/default /etc/skel",                     # they are not used since we use pkg-fpemud/fpemud-refsystem
+            "/etc/default",                                         # they are not used since we use pkg-fpemud/fpemud-refsystem
             "/etc/cron.*",
             "/etc/logrotate.d",
             "/etc/xinetd.d",
