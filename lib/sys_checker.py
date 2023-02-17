@@ -1076,7 +1076,7 @@ class FmSysChecker:
         # check /etc/portage/repo.postsync.d directory
         if True:
             if len(ts.repo_postsync_patch_directories) > 0:
-                scriptFn = os.path.basename(cp.repo_postsync_patch_script)
+                scriptFn = "10-" + os.path.basename(cp.repo_postsync_patch_script)
                 scriptDirFn = scriptFn + ".d"
 
                 os.makedirs(FmConst.portageCfgRepoPostsyncDir, exists_ok=True)
@@ -1084,7 +1084,7 @@ class FmSysChecker:
 
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
-                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "10-" + scriptFn, cp.repo_postsync_patch_script)
+                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, scriptFn, cp.repo_postsync_patch_script)
                 for fn in ts.repo_postsync_patch_directories:
                     self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDirFn, os.path.basename(fn)), fn)
 
