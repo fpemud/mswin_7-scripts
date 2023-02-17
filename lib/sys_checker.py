@@ -774,7 +774,7 @@ class FmSysChecker:
         self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(cp, ts)
-        self.ftTailorShadow.update_target_settings(cp, ts)
+        self.ftTailorShadow.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
