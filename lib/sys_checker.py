@@ -1085,7 +1085,6 @@ class FmSysChecker:
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
                 self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "10-" + scriptFn, cp.repo_postsync_patch_script)
-
                 for fn in ts.repo_postsync_patch_directories:
                     self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDirFn, os.path.basename(fn)), fn)
 
