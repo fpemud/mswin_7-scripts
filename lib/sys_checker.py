@@ -749,6 +749,8 @@ class FmSysChecker:
     def _checkPortageCfg(self, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
 
+        cp = gstage4.HostInfo()
+
         ts = gstage4.TargetSettings()
         self.ftPackageManager.update_target_settings(ts)
         self.ftServiceManager.update_target_settings(ts)
@@ -769,8 +771,8 @@ class FmSysChecker:
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
-        self.ftTailorSystemd.update_target_settings(ts)
-        self.ftTailorShadow.update_target_settings(ts)
+        self.ftTailorSystemd.update_target_settings(cp, ts)
+        self.ftTailorShadow.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
@@ -1074,15 +1076,18 @@ class FmSysChecker:
         # check /etc/portage/repo.postsync.d directory
         if True:
             if len(ts.repo_postsync_patch_directories) > 0:
+                scriptFn = os.path.basename(cp.repo_postsync_patch_script)
+                scriptDn = scriptFn + ".d"
+
                 os.makedirs(FmConst.portageCfgRepoPostsyncDir, exists_ok=True)
+                os.makedirs(os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDn), exists_ok=True)
 
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
-                execFn = "/usr/libexec/gstage4/patch-repository"
-                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "10-%s" % (os.path.basename(execFn)), execFn)
+                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "10-" + scriptFn, cp.repo_postsync_patch_script)
 
                 for fn in ts.repo_postsync_patch_directories:
-                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(fn), fn)
+                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDn, os.path.basename(fn)), fn)
 
                 # remove redundant files
                 self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
