@@ -1079,8 +1079,8 @@ class FmSysChecker:
                 scriptFn = "10-" + os.path.basename(cp.repo_postsync_patch_script)
                 scriptDirFn = scriptFn + ".d"
 
-                os.makedirs(FmConst.portageCfgRepoPostsyncDir, exists_ok=True)
-                os.makedirs(os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn), exists_ok=True)
+                os.makedirs(FmConst.portageCfgRepoPostsyncDir, exist_ok=True)
+                os.makedirs(os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn), exist_ok=True)
 
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
