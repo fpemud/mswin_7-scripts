@@ -1075,6 +1075,7 @@ class FmSysChecker:
         if True:
             if len(ts.repo_postsync_patch_directories) > 0:
                 os.makedirs(FmConst.portageCfgRepoPostsyncDir, exists_ok=True)
+
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
                 execFn = "/usr/libexec/gstage4/patch-repository"
