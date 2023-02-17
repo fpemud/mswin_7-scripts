@@ -1079,7 +1079,7 @@ class FmSysChecker:
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
                 execFn = "/usr/libexec/gstage4/patch-repository"
-                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(execFn), execFn)
+                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "10-%s" % (os.path.basename(execFn)), execFn)
 
                 for fn in ts.repo_postsync_patch_directories:
                     self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(fn), fn)
