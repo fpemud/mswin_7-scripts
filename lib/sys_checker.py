@@ -7,6 +7,7 @@ import pwd
 import glob
 import time
 import stat
+import shutil
 import procfs
 import ntplib
 import pathlib
@@ -1072,16 +1073,23 @@ class FmSysChecker:
 
         # check /etc/portage/repo.postsync.d directory
         if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
-
             if len(ts.repo_postsync_patch_directories) > 0:
+                self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+
                 execFn = "/usr/libexec/gstage4/patch-repository"
                 self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(execFn), execFn)
+
                 for fn in ts.repo_postsync_patch_directories:
                     self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.basename(fn), fn)
 
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+                # remove redundant files
+                self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+            else:
+                if os.path.exists(FmConst.portageCfgRepoPostsyncDir):
+                    if not self.bAutoFix:
+                        raise FmCheckException("\"%s\" should not exist" % (FmConst.portageCfgRepoPostsyncDir))
+                    else:
+                        shutil.rmtree(FmConst.portageCfgRepoPostsyncDir)
 
         # check /etc/portage/bbki.kernel
         self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
