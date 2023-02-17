@@ -783,7 +783,6 @@ class FmSysChecker:
             "/etc/xinetd.d",
             "/etc/grub.d",
             "/etc/kernel",
-            "/lib/netifrc",                                         # removing net-misc/netifrc scripts
         ]
 
         # check /var/lib/portage
