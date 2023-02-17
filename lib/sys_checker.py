@@ -1086,7 +1086,6 @@ class FmSysChecker:
 
                 self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, scriptFn, cp.repo_postsync_patch_script)
                 for fn in ts.repo_postsync_patch_directories:
-                    print(fn)
                     self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDirFn, os.path.basename(fn)), fn)
 
                 # remove redundant files

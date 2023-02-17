@@ -1245,6 +1245,7 @@ class _PatchesForGentoo:
 
         for fullfn in glob.glob(FmConst.portageCfgRepoPostsyncDir):
             if os.stat(fullfn) & stat.S_IXUSR:
+                print(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
                 FmUtil.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
 
         cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
