@@ -5,6 +5,7 @@ import os
 import re
 import glob
 import time
+import stat
 import mrget
 import shutil
 import portage
@@ -446,7 +447,7 @@ class EbuildRepositories:
             else:
                 assert False
 
-        _PatchesForGentoo().updateAndPatch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
         with open(self.getRepoCfgReposFile(repoName), "w") as f:
             f.write(self.__generateReposConfContent(repoName))
@@ -462,7 +463,7 @@ class EbuildRepositories:
             else:
                 assert False
 
-        _PatchesForGentoo().updateAndPatch(self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
@@ -891,7 +892,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        _PatchesForGentoo().updateAndPatch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
@@ -907,7 +908,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        _PatchesForGentoo().updateAndPatch(overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
@@ -1238,9 +1239,13 @@ class CloudOverlayDb:
 
 class _PatchesForGentoo:
 
-    def updateAndPatch(self, repoDirOrOverlayDir, jobCount=1):
+    def updateAndPatch(self, repoNameOrOverlayName, repoDirOrOverlayDir, jobCount=1):
         url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
         robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
+
+        for fullfn in glob.glob(FmConst.portageCfgRepoPostsyncDir):
+            if os.stat(fullfn) & stat.S_IXUSR:
+                FmUtil.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
 
         cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
         FmUtil.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
