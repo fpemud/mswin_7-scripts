@@ -1077,17 +1077,17 @@ class FmSysChecker:
         if True:
             if len(ts.repo_postsync_patch_directories) > 0:
                 scriptFn = os.path.basename(cp.repo_postsync_patch_script)
-                scriptDn = scriptFn + ".d"
+                scriptDirFn = scriptFn + ".d"
 
                 os.makedirs(FmConst.portageCfgRepoPostsyncDir, exists_ok=True)
-                os.makedirs(os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDn), exists_ok=True)
+                os.makedirs(os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn), exists_ok=True)
 
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
                 self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, "10-" + scriptFn, cp.repo_postsync_patch_script)
 
                 for fn in ts.repo_postsync_patch_directories:
-                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDn, os.path.basename(fn)), fn)
+                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDirFn, os.path.basename(fn)), fn)
 
                 # remove redundant files
                 self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
