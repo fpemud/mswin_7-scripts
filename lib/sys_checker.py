@@ -301,6 +301,7 @@ class FmSysChecker:
         self.ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
+        self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
         self.ftTailorSystemd = gstage4.target_features.TailorSystemd([], [
@@ -769,6 +770,7 @@ class FmSysChecker:
         self.ftNetworkManager.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
+        self.ftNoLogrotate.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(cp, ts)
@@ -779,7 +781,6 @@ class FmSysChecker:
         ts.install_mask = [
             "/etc/default",                                         # they are not used since we use pkg-fpemud/fpemud-refsystem
             "/etc/cron.*",
-            "/etc/logrotate.d",
             "/etc/xinetd.d",
             "/etc/grub.d",
             "/etc/kernel",
