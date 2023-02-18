@@ -343,8 +343,8 @@ class FmSysChecker:
             "socket-activation",
         ])
         self.ftTailorEselect = gstage4.target_features.TailorEselect([
-            "kernel",
-            "rc",
+            "kernel-module",
+            "rc-module",
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
