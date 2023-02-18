@@ -340,7 +340,11 @@ class FmSysChecker:
             "user-and-group-operations-for-admin",      # we use strict_pgs instead
         ])
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi([
-            "socket-activatio",
+            "socket-activation",
+        ])
+        self.ftTailorEselect = gstage4.target_features.TailorEselect([
+            "kernel",
+            "rc",
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
@@ -784,6 +788,7 @@ class FmSysChecker:
         self.ftTailorSystemd.update_target_settings(cp, ts)
         self.ftTailorShadow.update_target_settings(ts)
         self.ftTailorAvahi.update_target_settings(cp, ts)
+        self.ftTailorEselect.update_target_settings(ts)
         self.ftUseGogMirror.update_target_settings(cp, ts)
         self.ftUseHbMirror.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
