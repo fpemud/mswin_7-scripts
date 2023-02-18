@@ -1082,16 +1082,16 @@ class FmSysChecker:
                 scriptDirFn = scriptFn + ".d"
 
                 os.makedirs(FmConst.portageCfgRepoPostsyncDir, exist_ok=True)
-                os.makedirs(os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn), exist_ok=True)
-
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
-
                 self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, scriptFn, cp.repo_postsync_patch_script)
-                for fn in ts.repo_postsync_patch_directories:
-                    self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, os.path.join(scriptDirFn, os.path.basename(fn)), fn)
-
-                # remove redundant files
+                self.__checkAndFixEtcDirContentDir(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
                 self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+
+                scriptDirFullfn = os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
+                self.__initCheckAndFixEtcDirContent(scriptDirFullfn)
+                for fn in ts.repo_postsync_patch_directories:
+                    self.__checkAndFixEtcDirContentSymlink(scriptDirFullfn, os.path.basename(fn), fn)
+                self.__endCheckAndFixEtcDirContent(scriptDirFullfn)
             else:
                 if os.path.exists(FmConst.portageCfgRepoPostsyncDir):
                     if not self.bAutoFix:
@@ -1852,6 +1852,22 @@ class FmSysChecker:
         if not os.path.exists(fn):
             if self.bAutoFix:
                 FmUtil.touchFile(fn)
+            else:
+                raise FmCheckException("\"%s\" does not exist" % (fn))
+
+        self._etcDirContentFileList.append(fn)
+
+    def __checkAndFixEtcDirContentDir(self, etcDir, dirName):
+        assert etcDir == self._etcDir
+
+        if "?" in dirName:
+            dirName = dirName.replace("?", "%02d" % (self._etcDirContentIndex))
+            self._etcDirContentIndex += 1
+
+        fn = os.path.join(self._etcDir, dirName)
+        if not os.path.exists(fn):
+            if self.bAutoFix:
+                os.mkdir(fn)
             else:
                 raise FmCheckException("\"%s\" does not exist" % (fn))
 
