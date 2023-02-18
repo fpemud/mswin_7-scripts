@@ -336,6 +336,9 @@ class FmSysChecker:
             "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
             "user-and-group-operations-for-admin",      # we use strict_pgs instead
         ])
+        self.ftTailorAvahi = gstage4.target_features.TailorAvahi([
+            "socket-activatio",
+        ])
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
@@ -775,6 +778,7 @@ class FmSysChecker:
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(cp, ts)
         self.ftTailorShadow.update_target_settings(ts)
+        self.ftTailorAvahi.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
