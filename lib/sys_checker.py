@@ -342,6 +342,8 @@ class FmSysChecker:
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi([
             "socket-activatio",
         ])
+        self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
+        self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
@@ -782,6 +784,8 @@ class FmSysChecker:
         self.ftTailorSystemd.update_target_settings(cp, ts)
         self.ftTailorShadow.update_target_settings(ts)
         self.ftTailorAvahi.update_target_settings(cp, ts)
+        self.ftUseGogMirror.update_target_settings(cp, ts)
+        self.ftUseHbMirror.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
