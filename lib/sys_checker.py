@@ -304,7 +304,10 @@ class FmSysChecker:
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
-        self.ftTailorSystemd = gstage4.target_features.TailorSystemd([], [
+        self.ftTailorSystemd = gstage4.target_features.TailorSystemd([
+            "systemd-udevd-socket-activation",
+            "kmod-static-nodes",
+        ], [
             "systemd-boot",
             "systemd-coredump",                         # diagnosing things are beyound us
             "systemd-hostnamed",                        # we don't change hostname dynamically
