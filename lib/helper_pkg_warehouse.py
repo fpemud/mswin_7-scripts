@@ -1244,7 +1244,7 @@ class _PatchesForGentoo:
         robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
 
         for fullfn in glob.glob(FmConst.portageCfgRepoPostsyncDir):
-            if os.stat(fullfn).st_mode & stat.S_IXUSR:
+            if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
                 print(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
                 FmUtil.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
 
