@@ -304,10 +304,10 @@ class FmSysChecker:
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
-        self.ftTailorSystemd = gstage4.target_features.TailorSystemd([
+        self.ftTailorSystemd = gstage4.target_features.TailorSystemd(disable_items=[
             "systemd-udevd-socket-activation",
             "kmod-static-nodes",
-        ], [
+        ], remove_items=[
             "systemd-boot",
             "systemd-coredump",                         # diagnosing things are beyound us
             "systemd-hostnamed",                        # we don't change hostname dynamically
@@ -331,7 +331,7 @@ class FmSysChecker:
             "fs-operations",
             "ldconfig.service",                         # we update ld cache during package install, not system boot
         ])
-        self.ftTailorShadow = gstage4.target_features.TailorShadow([
+        self.ftTailorShadow = gstage4.target_features.TailorShadow(remove_items=[
             "logoutd",                                  # we don't use /etc/porttime
             "chfn",                                     # we don't use user finger info, it's too old and too limited
             "chsh",                                     # FIXME: we use a simpler implementation
@@ -340,15 +340,15 @@ class FmSysChecker:
             "old-group-operations",
             "user-and-group-operations-for-admin",      # we use strict_pgs instead
         ])
-        self.ftTailorAvahi = gstage4.target_features.TailorAvahi([
+        self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
             "socket-activation",
         ])
-        self.ftTailorEselect = gstage4.target_features.TailorEselect([
+        self.ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
             "kernel-module",
             "rc-module",
         ])
-        self.ftTailorGit = gstage4.target_features.TailorGit([
-            "add-http-connection-timeout",
+        self.ftTailorGit = gstage4.target_features.TailorGit(enable_items=[
+            "http-connection-timeout",
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
