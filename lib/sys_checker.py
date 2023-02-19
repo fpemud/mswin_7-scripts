@@ -1487,7 +1487,7 @@ class FmSysChecker:
                     if homeDir != "/root":
                         self.infoPrinter.printError("System user %s has invalid home directory \"%s\"." % (uname, homeDir))
                     shell = pwd.getpwnam(uname).pw_shell
-                    if shell != "/root":
+                    if shell != "/bin/sh":
                         self.infoPrinter.printError("System user %s has invalid shell \"%s\"." % (uname, shell))
                 elif uname == "nobody":
                     homeDir = pwd.getpwnam(uname).pw_dir
