@@ -773,7 +773,7 @@ class FmSysChecker:
         self.ftServiceManager.update_target_settings(ts)
         self.ftAcceptAllLicenses.update_target_settings(ts)
         self.ftNoDeprecate.update_target_settings(ts)
-        self.ftUsrMerge.update_target_settings(ts)
+        self.ftUsrMerge.update_target_settings(cp, ts)
         self.ftDeNeutral.update_target_settings(ts)
         self.ftPreferGnu.update_target_settings(ts)
         self.ftPreferSystemComponent.update_target_settings(ts)
