@@ -347,7 +347,7 @@ class FmSysChecker:
             "kernel-module",
             "rc-module",
         ])
-        self.ftTailorGit = gstage4.target_features.TailorGit(enable_items=[
+        self.ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout",
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
