@@ -281,7 +281,7 @@ class FmSysChecker:
         self.ftServiceManager = gstage4.target_features.UseSystemd()
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
         self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
-        self.ftUsrMerge = gstage4.target_features.UsrMerge(archLinuxStyle=True)
+        self.ftUsrMerge = gstage4.target_features.UsrMerge(merge_sbin=True)
         self.ftDeNeutral = gstage4.target_features.DesktopEnvironmentNeutral()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
