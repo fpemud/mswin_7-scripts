@@ -304,6 +304,9 @@ class FmSysChecker:
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
+        self.ftTailorBaselayout = gstage4.target_features.TailorSystemd(remove_items=[
+            "/etc/shells",
+        ])
         self.ftTailorSystemd = gstage4.target_features.TailorSystemd(disable_items=[
             "systemd-udevd-socket-activation",
             "kmod-static-nodes",
@@ -789,6 +792,7 @@ class FmSysChecker:
         self.ftNoLogrotate.update_target_settings(ts)
         self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
+        self.ftTailorBaselayout.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(cp, ts)
         self.ftTailorShadow.update_target_settings(ts)
         self.ftTailorAvahi.update_target_settings(cp, ts)
