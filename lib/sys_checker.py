@@ -304,7 +304,7 @@ class FmSysChecker:
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
-        self.ftTailorBaselayout = gstage4.target_features.TailorSystemd(remove_items=[
+        self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
         ])
         self.ftTailorSystemd = gstage4.target_features.TailorSystemd(disable_items=[
