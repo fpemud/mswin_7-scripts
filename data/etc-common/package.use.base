@@ -106,6 +106,9 @@ net-wireless/bluez                                                              
 # use simpler priviledge model
 sys-auth/pambase                                                    -passwdqc
 
+# capability support
+*/*                                                                 caps
+sys-auth/pambase                                                    -caps
 
 
 # package specified flags
