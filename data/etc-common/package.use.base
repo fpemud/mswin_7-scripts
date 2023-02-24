@@ -14,7 +14,6 @@
 # api support
 */*                                                        aio
 */*                                                        cairo
-*/*                                                        caps
 */*                                                        glade qml
 */*                                                        gnutls
 */*                                                        gudev introspection
@@ -93,7 +92,7 @@ net-misc/networkmanager                                                         
 net-nds/openldap                                                                                           -* minimal
 
 # monitoring daemon is not needed
-sys-apps/smartmontools                                                                                     -caps -daemon
+sys-apps/smartmontools                                                                                     -daemon
 
 # lightdm-gtk-greeter should not be installed by dependency resolving
 x11-misc/lightdm                                                                                           -gtk
@@ -105,7 +104,7 @@ app-emulation/wine-vanilla                                                      
 net-wireless/bluez                                                                                         systemd
 
 # use simpler priviledge model
-
+sys-auth/pambase                                                    -passwdqc
 
 
 
@@ -130,7 +129,6 @@ net-misc/networkmanager                                             -modemmanage
 dev-lang/php                                                        gd              # it seems many other use flag needs it
 media-gfx/imagemagick                                               -openmp         # bug 547922
 media-video/pipewire                                                extra pipewire-alsa sound-server echo-cancel v4l
-sys-auth/pambase                                                    -passwdqc
 media-video/mpv                                                     archive
 dev-db/postgresql                                                   llvm
 gui-apps/kanshi                                                     varlink
