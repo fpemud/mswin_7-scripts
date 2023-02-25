@@ -104,7 +104,7 @@ app-emulation/wine-vanilla                                                      
 net-wireless/bluez                                                                                         systemd
 
 # use simpler priviledge model
-sys-auth/pambase                                                    -passwdqc
+sys-auth/pambase                                                                                           -passwdqc
 
 # capability support, don't enable it globally
 # at least sys-auth/pambase and sys-apps/smartmontools has some complexity with it
