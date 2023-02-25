@@ -5,7 +5,7 @@
 */*                                                        fontconfig truetype
 */*                                                        icu
 */*                                                        ios
-*/*                                                        libsecret gnome-keyring
+*/*                                                        libsecret
 */*                                                        lto
 */*                                                        nsplugin
 */*                                                        xattr
