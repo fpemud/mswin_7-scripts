@@ -106,17 +106,6 @@ net-wireless/bluez                                                              
 # use simpler priviledge model
 sys-auth/pambase                                                                                           -passwdqc
 
-# capability support, don't enable it globally
-# at least sys-auth/pambase and sys-apps/smartmontools has some complexity with it
-app-crypt/pinentry                                                                                         caps
-app-misc/pax-utils                                                                                         caps
-net-misc/iputils                                                                                           caps
-sys-apps/coreutils                                                                                         caps
-sys-apps/iproute2                                                                                          caps
-sys-apps/util-linux                                                                                        caps
-sys-libs/basu                                                                                              caps
-sys-libs/glibc                                                                                             caps
-
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
