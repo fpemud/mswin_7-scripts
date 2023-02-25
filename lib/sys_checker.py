@@ -285,7 +285,7 @@ class FmSysChecker:
         self.ftUsrMerge = gstage4.target_features.UsrMerge(merge_sbin=True)
         self.ftDeNeutral = gstage4.target_features.DesktopEnvironmentNeutral()
         self.ftUseCapability = gstage4.target_features.UseCapability()
-        self.ftUseGnomeKeyring = gstage4.target_features.ftUseGnomeKeyring()
+        self.ftUseGnomeKeyring = gstage4.target_features.UseGnomeKeyring()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
