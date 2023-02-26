@@ -310,33 +310,36 @@ class FmSysChecker:
         self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
         ])
-        self.ftTailorSystemd = gstage4.target_features.TailorSystemd(disable_items=[
-            "systemd-udevd-socket-activation",
-            "kmod-static-nodes",
-        ], remove_items=[
-            "systemd-boot",
-            "systemd-coredump",                         # diagnosing things are beyound us
-            "systemd-hostnamed",                        # we don't change hostname dynamically
-            "systemd-firstboot",
-            "systemd-kexec",
-            "systemd-localed",                          # eselect is enough
-            "systemd-machined",
-            "systemd-networkd",
-            "systemd-oomd",
-            "systemd-portabled",
-            "systemd-pstore",
-            "systemd-resolvd",
-            "systemd-sysext",
-            "systemd-sysupdate",
-            "systemd-sysusers",
-            "systemd-timedated",                        # eselect is enough
-            "systemd-timesyncd",                        # chrony is better
-            "systemd-update",
-            "systemd-userdbd",
-            "fstab",
-            "fs-operations",
-            "ldconfig.service",                         # we update ld cache during package install, not system boot
-        ])
+        self.ftTailorSystemd = gstage4.target_features.TailorSystemd(
+            disable_items=[
+                "systemd-udevd-socket-activation",
+                "kmod-static-nodes",
+            ],
+            remove_items=[
+                "systemd-boot",
+                "systemd-coredump",                         # diagnosing things are beyound us
+                "systemd-hostnamed",                        # we don't change hostname dynamically
+                "systemd-firstboot",
+                "systemd-kexec",
+                "systemd-localed",                          # eselect is enough
+                "systemd-machined",
+                "systemd-networkd",
+                "systemd-oomd",
+                "systemd-portabled",
+                "systemd-pstore",
+                "systemd-resolvd",
+                "systemd-sysext",
+                "systemd-sysupdate",
+                "systemd-sysusers",
+                "systemd-timedated",                        # eselect is enough
+                "systemd-timesyncd",                        # chrony is better
+                "systemd-update",
+                "systemd-userdbd",
+                "fstab",
+                "fs-operations",
+                "ldconfig.service",                         # we update ld cache during package install, not system boot
+            ]
+        )
         self.ftTailorShadow = gstage4.target_features.TailorShadow(remove_items=[
             "logoutd",                                  # we don't use /etc/porttime
             "chfn",                                     # we don't use user finger info, it's too old and too limited
