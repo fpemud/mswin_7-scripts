@@ -19,8 +19,9 @@ class DynCfgModifier:
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS", rsyncMirrors)
 
         # update /etc/portage/mirrors
+        # FIXME: portage's solution is not good
         buf = ""
-        for name in mrget.MemoryCache().get_all_mirror_names():
+        for name in ["hb", "gog"]:
             mlist = mrget.target_urls("mirror://%s" % (name), filter_key=lambda x: "url" in x and x["protocol"] in ["http", "https", "ftp"], max_count=3)
             if len(mlist) > 0:
                 buf += name + "\t" + " ".join(mlist) + "\n"
