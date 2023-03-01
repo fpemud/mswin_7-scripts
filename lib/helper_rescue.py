@@ -143,22 +143,10 @@ class RescueCdBuilder:
 
         # step
         print("        - Initializing...")
-        wdir = gstage4.WorkDir(self.__tmpRootfsDir(arch))
-        builder = gstage4.Builder(FmConst.programName, self._cp, wdir, verbose_level=0)
-
-        # step
-        print("        - Extracting seed stage...")
-        with gstage4.seed_stages.GentooStage3Archive(*self._stage3FilesDict[arch]) as ss:
-            builder.action_unpack(ss)
-
-        # step
-        print("        - Installing gentoo repository...")
-        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
-        builder.action_create_gentoo_repository(gentooRepo)
-
-        # step
-        print("        - Generating configurations...")
+        builder = None
         if True:
+            wdir = gstage4.WorkDir(self.__tmpRootfsDir(arch))
+
             ts = gstage4.TargetSettings()
             ts.profile = self._relengSpecDict[arch].profile
             ftKernel.update_target_settings(ts)
@@ -179,7 +167,23 @@ class RescueCdBuilder:
                 assert False
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
-            builder.action_init_confdir(ts)
+
+            builder = gstage4.Builder(FmConst.programName, self._cp, wdir, ts, verbose_level=0)
+
+        # step
+        print("        - Extracting seed stage...")
+        with gstage4.seed_stages.GentooStage3Archive(*self._stage3FilesDict[arch]) as ss:
+            builder.action_unpack(ss)
+
+        # step
+        print("        - Installing gentoo repository...")
+        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
+        builder.action_create_gentoo_repository(gentooRepo)
+
+        # step
+        print("        - Generating configurations...")
+        if True:
+            builder.action_init_confdir()
 
         # step
         print("        - Installing overlays...")
