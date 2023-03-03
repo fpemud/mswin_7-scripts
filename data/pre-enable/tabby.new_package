@@ -1,0 +1,3 @@
+[main]
+name = fyn-overlay
+package = x11-terms/tabby
