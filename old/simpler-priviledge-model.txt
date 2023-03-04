@@ -1,0 +1,19 @@
+RESOURCE-CATEGORY                                         PRIVILEDGE                                                                              RESOURCE-EXAMPLE
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+local global resource                                     every normal user, system user can access                                               CPU, GPU, fixed-harddisk and other device that is defined as global resource
+                                                          remotely logined normal user can access                                                 global resource can also be dynamic, for example, a manually-poweron-poweroff-when-required usb printer can be a global resource
+                                                          can be published through network, with arbitary priviledge mode
+
+local seat resource                                       only current seat user (a normal user) can access                                       compositor, screen, keyboard, usb-stick, usb-device and other device that is defined as seat resource
+
+local normal user resource                                
+
+
+public resource on network (LAN or internet)              no priviledge involved (possible but unwise to restrict access)                         general web-site, bittorrent, ipfs
+
+private resource on network and sysadmin has password     same as "local global resource"                                                         local mirror for private web-site, printer on network with password
+                                                          generally, normal user and system user can only access it through system service
+
+private resource on network and normal user has password  no priviledge involved                                                                  baidu-netdisk, email
+                                                          normal user access it through application or user service
+                                                          system user my access it if sysadmin set password in config file of system service
