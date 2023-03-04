@@ -17,14 +17,13 @@ local normal user resource                                   only current user (
                                                              user can authroize it to other normal user or system user (through x-attr or app or user service)
                                                              user can also publish it on network (through app or user service, which stops when the last user session close), with arbitary priviledge mode
 
-network public resource (LAN or internet)                    no priviledge involved (possible but unwise to restrict access)                                                                                                                                                       general web-site, bittorrent, ipfs
+network public resource (LAN or internet)                    no priviledge involved (restrict access is possible but is unwise)                                                                                                                                                    general web-site, bittorrent, ipfs
 
 network restricted resource and sysadmin has password        same as "local public global resource" or "local restricted global resource"                                                                                                                                          local mirror for private web-site, printer on network with password
                                                              generally, normal user and system user can only access it through system service
 
 network restricted resource and normal user has password     no priviledge involved                                                                                                                                                                                                baidu-netdisk, email, forum
-                                                             normal user access it through application or user service
-                                                             system user my access it if sysadmin set password in config file of system service
+                                                             normal user access it through user app or user service
 
 
 Some scence:
