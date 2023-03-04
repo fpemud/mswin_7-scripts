@@ -33,5 +33,10 @@ Some scence:
 3. password input may be needed periodically. for example, system may prompt for password every one hour. of course it's bad user experence, but it is allowed.
 4. To optimize the above problem, we can prompt for password only at some critical-point, for example, "su" / "passwd" can require user input password after he didn't input password for one hour. the password timing is global, which should be done by PAM.
 
+Suggestion: don't restrict network access:
+1. network should be seen as basic facility, not resource
+2. it's complex. for example, two user login simutaneously. how to restrict user B not using / seeing user A's network? it's possible but complex.
+
+
 
 
