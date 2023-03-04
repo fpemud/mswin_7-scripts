@@ -10,14 +10,15 @@ local restricted global resource                             only some normal us
                                                              can be published on network (through system service, user app, user service), with arbitary priviledge mode
 
 local seat resource                                          only current user (a normal user) on this seat can access                                                                                                                                                             compositor, screen, keyboard, usb-stick, usb-device and other device that is defined as seat resource
-                                                             user can authroize it to other normal user or system user (through x-attr or app or user service)
+                                                             user can authroize it to other normal user or system user (through x-attr or app / user service + user-id / group-id authorize)
                                                              user can also publish it on network (through app or user service, which stops when the user's session on this seat close, only one session is allowed on a seat), with arbitary priviledge mode
 
 local normal user resource                                   only current user (a normal user) can access                                                                                                                                                                          user home dir, 
-                                                             user can authroize it to other normal user or system user (through x-attr or app or user service)
+                                                             user can authroize it to other normal user or system user (through x-attr or app / user service + user-id / group-id authorize)
                                                              user can also publish it on network (through app or user service, which stops when the last user session close), with arbitary priviledge mode
 
-network public resource (LAN or internet)                    no priviledge involved (restrict access is possible but is unwise)                                                                                                                                                    general web-site, bittorrent, ipfs
+network public resource (LAN or internet)                    no priviledge involved                                                                                                                                                                                                general web-site, bittorrent, ipfs
+                                                             everyone can access, restrict access to local user is possible but is unwise
 
 network restricted resource and sysadmin has password        same as "local public global resource" or "local restricted global resource"                                                                                                                                          local mirror for private web-site, printer on network with password
                                                              generally, normal user and system user can only access it through system service
