@@ -1,19 +1,25 @@
-RESOURCE-CATEGORY                                         PRIVILEDGE                                                                              RESOURCE-EXAMPLE
+RESOURCE-CATEGORY                                         PRIVILEDGE                                                                                                                                                                                                            RESOURCE-EXAMPLE
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local global resource                                     every normal user, system user can access                                               CPU, GPU, fixed-harddisk and other device that is defined as global resource
-                                                          remotely logined normal user can access                                                 global resource can also be dynamic, for example, a manually-poweron-poweroff-when-required usb printer can be a global resource
-                                                          can be published through network, with arbitary priviledge mode
+local global resource                                     every normal user, system user can access                                                                                                                                                                             CPU, GPU, fixed-harddisk, other device that is defined as global resource, go-play-service, image-generation-service
+                                                          remotely logined normal user can access                                                                                                                                                                               global resource can also be dynamic, for example, a manually-poweron-poweroff-when-required usb printer can be a global resource
+                                                          can be published on network (through system service), with arbitary priviledge mode
 
-local seat resource                                       only current seat user (a normal user) can access                                       compositor, screen, keyboard, usb-stick, usb-device and other device that is defined as seat resource
+local system user resource                                only current system user can access                                                                                                                                                                                   inner files for system service
+                                                          can authroize it to other normal user or system user (through x-attr)
 
-local normal user resource                                
+local seat resource                                       only current user (a normal user) on this seat can access                                                                                                                                                             compositor, screen, keyboard, usb-stick, usb-device and other device that is defined as seat resource
+                                                          user can authroize it to other normal user or system user (through x-attr or app or user service)
+                                                          user can also publish it on network (through app or user service, which stops when the user's session on this seat close, only one session is allowed on a seat), with arbitary priviledge mode
 
+local normal user resource                                only current user (a normal user) can access                                                                                                                                                                          user home dir, 
+                                                          user can authroize it to other normal user or system user (through x-attr or app or user service)
+                                                          user can also publish it on network (through app or user service, which stops when the last user session close), with arbitary priviledge mode
 
-public resource on network (LAN or internet)              no priviledge involved (possible but unwise to restrict access)                         general web-site, bittorrent, ipfs
+public resource on network (LAN or internet)              no priviledge involved (possible but unwise to restrict access)                                                                                                                                                       general web-site, bittorrent, ipfs
 
-private resource on network and sysadmin has password     same as "local global resource"                                                         local mirror for private web-site, printer on network with password
+private resource on network and sysadmin has password     same as "local global resource"                                                                                                                                                                                       local mirror for private web-site, printer on network with password, 
                                                           generally, normal user and system user can only access it through system service
 
-private resource on network and normal user has password  no priviledge involved                                                                  baidu-netdisk, email
+private resource on network and normal user has password  no priviledge involved                                                                                                                                                                                                baidu-netdisk, email, forum
                                                           normal user access it through application or user service
                                                           system user my access it if sysadmin set password in config file of system service
