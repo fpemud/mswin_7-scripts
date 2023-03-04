@@ -1,25 +1,37 @@
-RESOURCE-CATEGORY                                         PRIVILEDGE                                                                                                                                                                                                            RESOURCE-EXAMPLE
+RESOURCE-CATEGORY                                            PRIVILEDGE                                                                                                                                                                                                            RESOURCE-EXAMPLE
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-local global resource                                     every normal user, system user can access                                                                                                                                                                             CPU, GPU, fixed-harddisk, other device that is defined as global resource, go-play-service, image-generation-service
-                                                          remotely logined normal user can access                                                                                                                                                                               global resource can also be dynamic, for example, a manually-poweron-poweroff-when-required usb printer can be a global resource
-                                                          can be published on network (through system service), with arbitary priviledge mode
+local public global resource                                 every normal user, system user can access                                                                                                                                                                             CPU, GPU, fixed-harddisk, other device that is defined as global resource, go-play-service, ai-picture-generation-service
+                                                             both locally logined normal user and remotely logined normal user are equal                                                                                                                                           can be dynamic, for example, a manually-poweron-poweroff-when-required usb printer can be a global resource
+                                                             can be published on network (through system service, user app, user service), with arbitary priviledge mode
 
-local system user resource                                only current system user can access                                                                                                                                                                                   inner files for system service
-                                                          can authroize it to other normal user or system user (through x-attr)
+local restricted global resource                             only some normal user, some system user can access                                                                                                                                                                    inner files of a system service, inner files of a system service which can be managed by wheel group, su for wheel group only
+                                                             use only user-id or group-id to authroize, don't use password, token, rsa-key, etc (so don't install polkit)                                                                                                          can be dynamic, for example, a system-service can temperaly let bittorrent system service save a file to its inner directory
+                                                             both locally logined normal user and remotely logined normal user are equal
+                                                             can be published on network (through system service, user app, user service), with arbitary priviledge mode
 
-local seat resource                                       only current user (a normal user) on this seat can access                                                                                                                                                             compositor, screen, keyboard, usb-stick, usb-device and other device that is defined as seat resource
-                                                          user can authroize it to other normal user or system user (through x-attr or app or user service)
-                                                          user can also publish it on network (through app or user service, which stops when the user's session on this seat close, only one session is allowed on a seat), with arbitary priviledge mode
+local seat resource                                          only current user (a normal user) on this seat can access                                                                                                                                                             compositor, screen, keyboard, usb-stick, usb-device and other device that is defined as seat resource
+                                                             user can authroize it to other normal user or system user (through x-attr or app or user service)
+                                                             user can also publish it on network (through app or user service, which stops when the user's session on this seat close, only one session is allowed on a seat), with arbitary priviledge mode
 
-local normal user resource                                only current user (a normal user) can access                                                                                                                                                                          user home dir, 
-                                                          user can authroize it to other normal user or system user (through x-attr or app or user service)
-                                                          user can also publish it on network (through app or user service, which stops when the last user session close), with arbitary priviledge mode
+local normal user resource                                   only current user (a normal user) can access                                                                                                                                                                          user home dir, 
+                                                             user can authroize it to other normal user or system user (through x-attr or app or user service)
+                                                             user can also publish it on network (through app or user service, which stops when the last user session close), with arbitary priviledge mode
 
-public resource on network (LAN or internet)              no priviledge involved (possible but unwise to restrict access)                                                                                                                                                       general web-site, bittorrent, ipfs
+network public resource (LAN or internet)                    no priviledge involved (possible but unwise to restrict access)                                                                                                                                                       general web-site, bittorrent, ipfs
 
-private resource on network and sysadmin has password     same as "local global resource"                                                                                                                                                                                       local mirror for private web-site, printer on network with password, 
-                                                          generally, normal user and system user can only access it through system service
+network restricted resource and sysadmin has password        same as "local public global resource" or "local restricted global resource"                                                                                                                                          local mirror for private web-site, printer on network with password
+                                                             generally, normal user and system user can only access it through system service
 
-private resource on network and normal user has password  no priviledge involved                                                                                                                                                                                                baidu-netdisk, email, forum
-                                                          normal user access it through application or user service
-                                                          system user my access it if sysadmin set password in config file of system service
+network restricted resource and normal user has password     no priviledge involved                                                                                                                                                                                                baidu-netdisk, email, forum
+                                                             normal user access it through application or user service
+                                                             system user my access it if sysadmin set password in config file of system service
+
+
+Some scence:
+1. password input is only needed when user login, back from screen-locker / system-resume (when user comes back after he leaves).
+2. especially, no current password for "passwd", "su".
+3. password input may be needed periodically. for example, system may prompt for password every one hour. of course it's bad user experence, but it is allowed.
+4. To optimize the above problem, we can prompt for password only at some critical-point, for example, "su" / "passwd" can require user input password after he didn't input password for one hour. the password timing is global, which should be done by PAM.
+
+
+
