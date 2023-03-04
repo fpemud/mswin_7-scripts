@@ -347,7 +347,6 @@ class FmSysChecker:
             "expiry",                                   # we don't use password expiry
             "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
             "old-group-operations",
-            "user-and-group-operations-for-admin",      # we use strict_pgs instead
         ])
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
             "socket-activation",
