@@ -5,7 +5,7 @@ local public global resource                                 every normal user, 
                                                              can be published on network (through system service, user app, user service), with arbitary priviledge mode
 
 local restricted global resource                             only some normal user, some system user can access                                                                                                                                                                    inner files of a system service, inner files of a system service which can be managed by wheel group, su for wheel group only
-                                                             use only user-id or group-id to authroize, don't use password, token, rsa-key, etc (so don't install polkit)                                                                                                          can be dynamic, for example, a system-service can temperaly let bittorrent system service save a file to its inner directory
+                                                             use only user-id or group-id to authroize, don't use password, token, rsa-key, etc                                                                                                                                    can be dynamic, for example, a system-service can temperaly let bittorrent system service save a file to its inner directory
                                                              both locally logined normal user and remotely logined normal user are equal
                                                              can be published on network (through system service, user app, user service), with arbitary priviledge mode
 
@@ -13,7 +13,7 @@ local seat resource                                          only current user (
                                                              user can authroize it to other normal user or system user (through posix-ACL or app / user service + user-id / group-id authorize)
                                                              user can also publish it on network (through app or user service, which stops when the user's session on this seat close, only one session is allowed on a seat), with arbitary priviledge mode
 
-local normal user resource                                   only current user (a normal user) can access                                                                                                                                                                          user home dir, 
+local normal user resource                                   only current user (a normal user) can access                                                                                                                                                                          user home dir
                                                              user can authroize it to other normal user or system user (through posix-ACL or app / user service + user-id / group-id authorize)
                                                              user can also publish it on network (through app or user service, which stops when the last user session close), with arbitary priviledge mode
 
@@ -30,13 +30,6 @@ network restricted resource and normal user has password     no priviledge invol
 Some scence:
 1. password input is only needed when user login, back from screen-locker / system-resume (when user comes back after he leaves).
 2. especially, no current password for "passwd", "su".
-3. password input may be needed periodically. for example, system may prompt for password every one hour. of course it's bad user experence, but it is allowed.
+3. password input may be needed periodically, make it safer if hacker comes when user is leaving. for example, system may prompt for password every one hour. of course it's bad user experence, but it is allowed.
 4. To optimize the above problem, we can prompt for password only at some critical-point, for example, "su" / "passwd" can require user input password after he didn't input password for one hour. the password timing is global, which should be done by PAM.
-
-Suggestion: don't restrict network access:
-1. network should be seen as basic facility, not resource
-2. it's complex. for example, two user login simutaneously. how to restrict user B not using / seeing user A's network? it's possible but complex.
-
-
-
-
+5. Theses periodical and critical-point password prompt, may be in CLI or GUI. 
