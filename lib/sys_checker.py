@@ -285,7 +285,6 @@ class FmSysChecker:
         self.ftUsrMerge = gstage4.target_features.UsrMerge(merge_sbin=True)
         self.ftDeNeutral = gstage4.target_features.DesktopEnvironmentNeutral()
         self.ftUseCapability = gstage4.target_features.UseCapability()
-        self.ftSetDownloader = gstage4.target_features.SetDownloader()
         self.ftUseGnomeKeyring = gstage4.target_features.UseGnomeKeyring()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
@@ -358,6 +357,7 @@ class FmSysChecker:
         ])
         self.ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout",
+            "robust-extension",
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
@@ -1461,7 +1461,6 @@ class FmSysChecker:
         worldSet = set()
         self.ftPackageManager.update_world_set(worldSet)
         self.ftServiceManager.update_world_set(worldSet)
-        self.ftSetDownloader.update_world_set(worldSet)
         self.ftChrony.update_world_set(worldSet)
         self.ftNetworkManager.update_world_set(worldSet)
 
