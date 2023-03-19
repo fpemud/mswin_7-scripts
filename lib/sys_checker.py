@@ -349,7 +349,7 @@ class FmSysChecker:
             "old-group-operations",
         ])
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
-            "socket-activation",
+            "auto-activation",
         ])
         self.ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
             "kernel-module",
