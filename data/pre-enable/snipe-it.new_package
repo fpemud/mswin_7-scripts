@@ -1,6 +1,0 @@
-[main]
-name = awesome
-url = https://gitlab.awesome-it.de/overlays/awesome
-package = www-apps/snipe-it
-
-
