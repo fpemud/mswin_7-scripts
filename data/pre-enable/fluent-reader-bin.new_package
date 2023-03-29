@@ -1,0 +1,3 @@
+[main]
+name = touchfish-os
+package = net-news/fluent-reader-bin
