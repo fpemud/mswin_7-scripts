@@ -1,3 +1,3 @@
 [main]
 name = haarp
-package = app-misc/lastpass-cli
+package = app-admin/lastpass-cli
