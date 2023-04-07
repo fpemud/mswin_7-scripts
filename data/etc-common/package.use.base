@@ -130,6 +130,7 @@ media-video/pipewire                                                extra pipewi
 media-video/mpv                                                     archive
 dev-db/postgresql                                                   llvm
 gui-apps/kanshi                                                     varlink
+www-client/chromium                                                 X -hangouts screencast
 
 # why colord needs polkit
 #*/*                                                                colord
