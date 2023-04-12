@@ -10,9 +10,15 @@
 system services                   using systemd
 per-logined-user services         using systemd-user (is there any per-user service?)
 per-session services              ?
-per-seat services                 (is there any per-seat service?)
 
 
 
-questions:
-1. Are all per-user serviceper-login-user service
+Q: For non-logined user, is there any need to run service for them? Aka, Is systemd linger-user needed?
+A: No, I think there's no need for that by users.
+   
+Q: Is there any per-seat service?
+A: Currently in Linux world, no one supports per-seat service.
+   Seemingly Per-seat functions (sound routing, multi-monitor layout, etc) are all implemented in per-session service.
+   I don't know if it is optimal, 
+
+
