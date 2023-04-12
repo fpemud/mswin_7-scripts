@@ -1,0 +1,18 @@
+ logined-user
+     |
+    1:N
+     |
+  session -- N:1 -- seat
+
+
+
+
+system services                   using systemd
+per-logined-user services         using systemd-user (is there any per-user service?)
+per-session services              ?
+per-seat services                 (is there any per-seat service?)
+
+
+
+questions:
+1. Are all per-user serviceper-login-user service
