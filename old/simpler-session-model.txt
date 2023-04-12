@@ -18,7 +18,5 @@ A: No, I think there's no need for that by users.
    
 Q: Is there any per-seat service?
 A: Currently in Linux world, no one supports per-seat service.
-   Seemingly Per-seat functions (sound routing, multi-monitor layout, etc) are all implemented in per-session service.
-   I don't know if it is optimal, 
-
-
+   I seems per-seat functions (sound routing, multi-monitor layout, etc) are all implemented in per-session service.
+   I'm not sure if it is optimal, but we follow this scheme.
