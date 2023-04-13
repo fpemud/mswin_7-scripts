@@ -12,6 +12,7 @@ sys-devel/libtool          -~x86 -~amd64
 
 # llvm
 sys-devel/llvm             -~x86 -~amd64
+sys-devel/llvmgold         -~x86 -~amd64
 sys-devel/clang            -~x86 -~amd64
 
 # system utilities
