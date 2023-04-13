@@ -8,7 +8,7 @@
 
 
 system services                   using systemd
-per-logined-user services         using systemd-user (is there any per-user service?)
+per-logined-user services         using systemd-user (dbus, dconf)
 per-session services              ?
 
 
