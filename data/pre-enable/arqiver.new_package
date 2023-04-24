@@ -1,4 +1,0 @@
-[main]
-name = gslinux
-url = mirror://github/gslinux-overlay/gslinux
-package = app-arch/arqiver
