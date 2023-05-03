@@ -224,6 +224,7 @@ class RescueCdBuilder:
                 "sys-apps/nvme-cli",
                 "sys-apps/sdparm",
                 "sys-block/parted",
+                "sys-boot/os-prober",
                 "sys-devel/bc",
                 "sys-fs/bcache-tools",
                 "sys-fs/btrfs-progs",
