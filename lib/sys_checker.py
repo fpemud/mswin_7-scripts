@@ -1147,12 +1147,6 @@ class FmSysChecker:
                                                    os.path.join(commonDir, "bbki.kernel_addon.base"))
 
             # /etc/portage/bbki.kernel_addon/10-cpu
-            fn = os.path.join(self._etcDir, "10-cpu")
-            if not os.path.exists(fn):
-                if self.bAutoFix:
-                    FmUtil.touchFile(fn)
-                else:
-                    raise FmCheckException("\"%s\" does not exist" % (fn))
             standardBuf = ""
             if self.param.runMode in ["normal", "setup"]:
                 hwInfo = self.param.machineInfoGetter.hwInfo()
@@ -1167,47 +1161,20 @@ class FmSysChecker:
             else:
                 standardBuf += "linux-addon/x86-intel\n"
                 standardBuf += "linux-addon/x86-amd\n"
-            if pathlib.Path(fn).read_text() != standardBuf:
-                if self.bAutoFix:
-                    with open(fn, "w") as f:
-                        f.write(standardBuf)
-                else:
-                    raise FmCheckException("invalid content in \"%s\"" % (fn))
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-cpu", standardBuf)
 
             # /etc/portage/bbki.kernel_addon/20-can-be-virtual-machine
-            fn = os.path.join(self._etcDir, "20-can-be-virtual-machine")
-            if not os.path.exists(fn):
-                if self.bAutoFix:
-                    FmUtil.touchFile(fn)
-                else:
-                    raise FmCheckException("\"%s\" does not exist" % (fn))
             standardBuf = ""
             if True:
                 standardBuf += "linux-addon/vm-as-guest\n"
-            if pathlib.Path(fn).read_text() != standardBuf:
-                if self.bAutoFix:
-                    with open(fn, "w") as f:
-                        f.write(standardBuf)
-                else:
-                    raise FmCheckException("invalid content in \"%s\"" % (fn))
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-can-be-virtual-machine", standardBuf)
 
             # /etc/portage/bbki.kernel_addon/50-desktop
-            fn = os.path.join(self._etcDir, "50-desktop")
-            if not os.path.exists(fn):
-                if self.bAutoFix:
-                    FmUtil.touchFile(fn)
-                else:
-                    raise FmCheckException("\"%s\" does not exist" % (fn))
             standardBuf = ""
             if True:
                 standardBuf += "linux-addon/vm-as-host\n"
                 standardBuf += "linux-addon/desktop-functions\n"
-            if pathlib.Path(fn).read_text() != standardBuf:
-                if self.bAutoFix:
-                    with open(fn, "w") as f:
-                        f.write(standardBuf)
-                else:
-                    raise FmCheckException("invalid content in \"%s\"" % (fn))
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "50-desktop", standardBuf)
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
