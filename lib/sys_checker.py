@@ -1858,23 +1858,24 @@ class FmSysChecker:
             fileName = fileName.replace("?", "%02d" % (self._etcDirContentIndex))
             self._etcDirContentIndex += 1
 
-        fileName = os.path.join(self._etcDir, fileName)
+        fullfn = os.path.join(self._etcDir, fileName)
 
-        if os.path.exists(fileName):
-            with open(fileName, "r") as f:
+        if os.path.exists(fullfn):
+            with open(fullfn, "r") as f:
                 if f.read() == content:
+                    self._etcDirContentFileList.append(fullfn)
                     return
                 else:
                     if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" has invalid content" % (fileName))
+                        raise FmCheckException("\"%s\" has invalid content" % (fullfn))
         else:
             if not self.bAutoFix:
-                raise FmCheckException("\"%s\" does not exist" % (fileName))
+                raise FmCheckException("\"%s\" does not exist" % (fullfn))
 
-        with open(fileName, "w") as f:
+        with open(fullfn, "w") as f:
             f.write(content)
 
-        self._etcDirContentFileList.append(fileName)
+        self._etcDirContentFileList.append(fullfn)
 
     def __checkAndFixEtcDirContentEmptyFile(self, etcDir, fileName):
         assert etcDir == self._etcDir
@@ -1883,14 +1884,14 @@ class FmSysChecker:
             fileName = fileName.replace("?", "%02d" % (self._etcDirContentIndex))
             self._etcDirContentIndex += 1
 
-        fn = os.path.join(self._etcDir, fileName)
-        if not os.path.exists(fn):
+        fullfn = os.path.join(self._etcDir, fileName)
+        if not os.path.exists(fullfn):
             if self.bAutoFix:
-                FmUtil.touchFile(fn)
+                FmUtil.touchFile(fullfn)
             else:
-                raise FmCheckException("\"%s\" does not exist" % (fn))
+                raise FmCheckException("\"%s\" does not exist" % (fullfn))
 
-        self._etcDirContentFileList.append(fn)
+        self._etcDirContentFileList.append(fullfn)
 
     def __checkAndFixEtcDirContentDir(self, etcDir, dirName):
         assert etcDir == self._etcDir
@@ -1899,14 +1900,14 @@ class FmSysChecker:
             dirName = dirName.replace("?", "%02d" % (self._etcDirContentIndex))
             self._etcDirContentIndex += 1
 
-        fn = os.path.join(self._etcDir, dirName)
-        if not os.path.exists(fn):
+        fullfn = os.path.join(self._etcDir, dirName)
+        if not os.path.exists(fullfn):
             if self.bAutoFix:
-                os.mkdir(fn)
+                os.mkdir(fullfn)
             else:
-                raise FmCheckException("\"%s\" does not exist" % (fn))
+                raise FmCheckException("\"%s\" does not exist" % (fullfn))
 
-        self._etcDirContentFileList.append(fn)
+        self._etcDirContentFileList.append(fullfn)
 
     def __endCheckAndFixEtcDirContent(self, etcDir):
         assert etcDir == self._etcDir
