@@ -1914,9 +1914,9 @@ class FmSysChecker:
         if self.bAutoFix:
             for fn in os.listdir(self._etcDir):
                 fullfn = os.path.join(self._etcDir, fn)
-                if os.path.islink(fullfn) and fullfn not in self._etcDirContentFileList:                                                                                # remove symlinks
+                if os.path.islink(fullfn) and fullfn not in self._etcDirContentFileList:                               # remove symlinks
                     os.unlink(fullfn)
-                elif os.path.isfile(fullfn) and not os.path.islink(fullfn) and os.path.basename(fn).startswith("10-") and fullfn not in self._etcDirContentFileList:    # remove redundant "10-*" files
+                elif os.path.isfile(fullfn) and fn.startswith("10-") and fullfn not in self._etcDirContentFileList:    # remove redundant "10-*" files
                     os.unlink(fullfn)
 
         del self._etcDirContentFileList
