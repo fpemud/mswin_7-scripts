@@ -791,7 +791,7 @@ class FmSysChecker:
         self.ftPreferSystemComponent.update_target_settings(ts)
         self.ftPreferWayland.update_target_settings(ts)
         self.ftPreferPipewire.update_target_settings(ts)
-        self.ftKillConfigVt.update_target_settings(ts)
+        self.ftKillConfigVt.update_target_settings(cp, ts)
         for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
