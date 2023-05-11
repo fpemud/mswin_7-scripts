@@ -290,7 +290,7 @@ class FmSysChecker:
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
-        self.ftKillConfigVt = gstage4.target_features.KillConfigVT()
+        self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
@@ -789,9 +789,9 @@ class FmSysChecker:
         self.ftUseGnomeKeyring.update_target_settings(ts)
         self.ftPreferGnu.update_target_settings(ts)
         self.ftPreferSystemComponent.update_target_settings(ts)
-        self.ftPreferWayland.update_target_settings(ts)
+        self.ftPreferWayland.update_target_settings(cp, ts)
         self.ftPreferPipewire.update_target_settings(ts)
-        self.ftKillConfigVt.update_target_settings(cp, ts)
+        self.ftNoVt.update_target_settings(cp, ts)
         for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
