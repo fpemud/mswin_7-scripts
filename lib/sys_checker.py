@@ -292,6 +292,7 @@ class FmSysChecker:
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
         self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
+        self.ftDisableFstab = gstage4.target_features.DisableFstab()
         self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
             gstage4.target_features.SupportAllAudioFormat(),
@@ -792,6 +793,7 @@ class FmSysChecker:
         self.ftPreferWayland.update_target_settings(cp, ts)
         self.ftPreferPipewire.update_target_settings(ts)
         self.ftNoVt.update_target_settings(cp, ts)
+        self.ftDisableFstab.update_target_settings(cp, ts)
         for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
