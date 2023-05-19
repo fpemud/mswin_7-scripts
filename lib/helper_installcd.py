@@ -849,10 +849,6 @@ dev-db/mysql
 # modern laptop uses SSD, so it is deprecated ?
 app-laptop/laptop-mode-tools
 
-# deprecated by libsdl2
-# virutalbox uses it, many games uses it
-#media-libs/libsdl
-
 # xorg is replaced by wayland
 #x11-base/xorg-server
 #x11-base/xorg-proto
