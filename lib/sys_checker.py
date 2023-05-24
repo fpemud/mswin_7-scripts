@@ -17,7 +17,6 @@ import strict_pgs
 import strict_fsh
 import strict_hdds
 import configparser
-import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_util import TmpMount
@@ -1231,7 +1230,7 @@ class FmSysChecker:
             if len(flist) > 0:
                 if self.bAutoFix:
                     for fn in flist:
-                        robust_layer.simple_fops.rm(fn)
+                        FmUtil.forceDelete(fn)
                 else:
                     for fn in flist:
                         self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
@@ -1385,7 +1384,7 @@ class FmSysChecker:
             fn = os.path.basename(fullfn)
             if not os.path.exists(os.path.join(FmConst.portageCfgReposDir, "%s.conf" % (fn))):
                 if self.bAutoFix:
-                    robust_layer.simple_fops.rm(fullfn)
+                    FmUtil.forceDelete(fullfn)
                 else:
                     redundantList.append(fullfn)
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
@@ -1396,7 +1395,7 @@ class FmSysChecker:
             libFullfn = os.path.join(FmConst.portageDataDir, "overlay-%s" % (fn))
             if not os.path.exists(libFullfn) or libFullfn in redundantList:
                 if self.bAutoFix:
-                    robust_layer.simple_fops.rm(fullfn)
+                    FmUtil.forceDelete(fullfn)
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
 
@@ -1779,7 +1778,7 @@ class FmSysChecker:
         if not self.bAutoFix:
             raise FmCheckException("\"%s\" is an invalid symlink" % (filename))
         else:
-            robust_layer.simple_fops.ln(target, filename)
+            FmUtil.forceSymlink(target, filename)
 
     def __initCheckAndFixEtcDirContent(self, etcDir):
         self._etcDir = etcDir
@@ -1814,7 +1813,7 @@ class FmSysChecker:
         # <linkFile> is wrong, fix: re-create the symlink
         if os.readlink(linkFile) != target:
             if self.bAutoFix:
-                robust_layer.simple_fops.ln(target, linkFile)
+                FmUtil.forceSymlink(target, linkFile)
             else:
                 raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
 

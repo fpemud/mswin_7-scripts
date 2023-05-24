@@ -41,7 +41,6 @@ import urllib.request
 import urllib.error
 import robust_layer
 import robust_layer.wget
-import robust_layer.simple_fops
 from datetime import datetime
 from OpenSSL import crypto
 from gi.repository import Gio
@@ -62,6 +61,12 @@ class FmUtil:
             os.remove(path)             # other type of file, such as device node
         else:
             pass                        # path does not exist, do nothing
+
+    def forceSymlink(target, link_path):
+        if os.path.islink(link_path) and os.readlink(link_path) == target:      # already exist
+            return
+        FmUtil.forceDelete(link_path)                   # os.symlink won't overwrite anything, so we delete it first
+        os.symlink(target, link_path)
 
     @staticmethod
     def isKernelThread(pid):
@@ -176,7 +181,7 @@ class FmUtil:
     def syncDirs(srcList, dstDir):
         for fn in os.listdir(dstDir):
             if fn not in srcList:
-                robust_layer.simple_fops.rm(os.path.join(dstDir, fn))
+                FmUtil.forceDelete(os.path.join(dstDir, fn))
         for fn in srcList:
             fullfn = os.path.join(dstDir, fn)
             if not os.path.exists(fullfn):
@@ -783,7 +788,7 @@ class FmUtil:
     def removeDirContentExclude(dirPath, excludeList):
         for fn in os.listdir(dirPath):
             if fn not in excludeList:
-                robust_layer.simple_fops.rm(os.path.join(dirPath, fn))
+                FmUtil.forceDelete(os.path.join(dirPath, fn))
 
     @staticmethod
     def removeEmptyDir(dirname):

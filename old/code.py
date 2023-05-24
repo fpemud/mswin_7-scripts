@@ -419,11 +419,11 @@ class ArchLinuxBasedOsBuilder:
     def bootstrapExtract(self):
         os.makedirs(self.tmpDir, exist_ok=True)
         FmUtil.cmdCall("/bin/tar", "-xzf", os.path.join(self.cacheDir, self.dataFile), "-C", self.tmpDir)
-        robust_layer.simple_fops.rm(self.bootstrapDir)
+        FmUtil.forceDelete(self.bootstrapDir)
         os.rename(os.path.join(self.tmpDir, "root.x86_64"), self.bootstrapDir)
 
     def createRootfs(self, initcpioHooksDir=None, pkgList=[], localPkgFileList=[], fileList=[], cmdList=[]):
-        robust_layer.simple_fops.rm(self.rootfsDir)
+        FmUtil.forceDelete(self.rootfsDir)
         os.mkdir(self.rootfsDir)
 
         os.makedirs(self.pkgCacheDir, exist_ok=True)
@@ -527,8 +527,8 @@ class ArchLinuxBasedOsBuilder:
             FmUtil.shellExec("/usr/bin/sha512sum \"%s\" > \"%s\"" % (os.path.basename(rootfsDataFile), rootfsMd5File))
 
     def clean(self):
-        robust_layer.simple_fops.rm(self.rootfsDir)
-        robust_layer.simple_fops.rm(self.bootstrapDir)
+        FmUtil.forceDelete(self.rootfsDir)
+        FmUtil.forceDelete(self.bootstrapDir)
         del self.rootfsDir
         del self.bootstrapDir
         del self.signFile
@@ -657,7 +657,7 @@ class StructUtil:
                 for name, mlist in localPortageMirrorDict.items():
                     f.write(name + "\t" + " ".join(mlist) + "\n")
         else:
-            robust_layer.simple_fops.rm(FmConst.portageMirrorsFile)
+            FmUtil.forceDelete(FmConst.portageMirrorsFile)
 
 
     @staticmethod

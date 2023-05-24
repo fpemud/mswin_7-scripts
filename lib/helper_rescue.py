@@ -13,7 +13,6 @@ import gstage4.seed_stages
 import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
-import robust_layer.simple_fops
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_util import CloudCacheGentoo
@@ -465,7 +464,7 @@ class RescueCdBuilder:
                 assert not v["completed"]
 
         # create os directory
-        robust_layer.simple_fops.rm(self._rescueOsSpec.root_dir)
+        FmUtil.forceDelete(self._rescueOsSpec.root_dir)
         os.makedirs(self._rescueOsSpec.root_dir)
 
         # place kernel and initramfs
