@@ -212,6 +212,7 @@ class RescueCdBuilder:
                 "dev-lang/python",
                 "dev-util/strace",
                 "dev-vcs/git",
+                "dev-vcs/subversion",
                 "net-misc/rsync",
                 "net-misc/wget",
                 "sys-apps/dmidecode",

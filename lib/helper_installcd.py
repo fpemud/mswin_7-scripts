@@ -438,6 +438,7 @@ class InstallCdBuilder:
                 "app-misc/tmux",
                 "dev-lang/python",
                 "dev-vcs/git",
+                "dev-vcs/subversion",
                 "net-misc/rsync",
                 "net-misc/wget",
                 "sys-apps/dmidecode",
