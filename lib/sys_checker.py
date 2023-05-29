@@ -86,6 +86,8 @@ from helper_installcd import TargetFeatureFpemudOs
 # *. ~/.local/share/applications/mimeapps.list, ~/.local/share/applications/defaults.list symlink?
 # *. desktop-mimeapps.list in many locations
 
+# use ~/.config/git/config, don't use ~/.gitconfig
+
 # environment variable cruft find (how to check it? using /proc? with every process father-son inspected?):
 # env-var is case sensitive
 #   yes:
