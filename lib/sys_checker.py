@@ -88,7 +88,7 @@ from helper_installcd import TargetFeatureFpemudOs
 
 # use ~/.config/git/config, don't use ~/.gitconfig
 
-# all processes within a systemd service should belong to one process group
+# all processes within a systemd service should belong to one process group, and the systemd main process should be group leader
 
 # environment variable cruft find (how to check it? using /proc? with every process father-son inspected?):
 # env-var is case sensitive
