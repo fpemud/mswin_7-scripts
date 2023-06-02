@@ -1,0 +1,3 @@
+[main]
+name = jm-overlay
+package = app-accessibility/whisper-ggml-models
