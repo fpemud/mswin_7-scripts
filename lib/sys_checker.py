@@ -567,10 +567,8 @@ class FmSysChecker:
         with self.infoPrinter.printInfoAndIndent("- Checking mount options"):
             if layout.get_bootdir_rw_controller().is_controllable():
                 if layout.get_bootdir_rw_controller().is_writable():
-                    if self.bAutoFix:
-                        layout.get_bootdir_rw_controller().to_read_only()
-                    else:
-                        self.infoPrinter.printError("Storage layout should be mounted read-only.")
+                    # we don't auto-fix it, user may want to keep this state
+                    self.infoPrinter.printError("Storage layout should be mounted read-only.")
 
             disallowedMntOpts = ["atime", "relatime", "nodiratime"]
             for mntEntry in layout.get_mount_entries():
