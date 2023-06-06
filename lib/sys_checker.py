@@ -566,7 +566,7 @@ class FmSysChecker:
 
         with self.infoPrinter.printInfoAndIndent("- Checking mount options"):
             if layout.is_read_only():
-                self.infoPrinter.printError("Storage layout is mounted read-only.")
+                self.infoPrinter.printError("The whole file system is mounted read-only.")
 
             if layout.name in ["efi-ext4", "efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
                 if layout.get_bootdir_rw_controller().is_writable():
