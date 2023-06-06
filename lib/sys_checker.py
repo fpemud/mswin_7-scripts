@@ -565,10 +565,13 @@ class FmSysChecker:
                         self.infoPrinter.printError("Swap service not found.")
 
         with self.infoPrinter.printInfoAndIndent("- Checking mount options"):
-            if layout.name in ["efi-bcache-btrfs", "efi-bcachefs", "efi-btrfs"]:
+            if layout.is_read_only():
+                self.infoPrinter.printError("Storage layout is mounted read-only.")
+
+            if layout.name in ["efi-ext4", "efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
                 if layout.get_bootdir_rw_controller().is_writable():
                     # we don't auto-fix it, user may want to keep this state
-                    self.infoPrinter.printError("Storage layout should be mounted read-only.")
+                    self.infoPrinter.printError("Boot directory should be mounted read-only.")
 
             disallowedMntOpts = ["atime", "relatime", "nodiratime"]
             for mntEntry in layout.get_mount_entries():
