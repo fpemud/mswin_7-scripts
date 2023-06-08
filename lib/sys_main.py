@@ -382,12 +382,14 @@ class FmMain:
 
         if layout.name in ["bios-ext4", "efi-ext4"]:
             raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
-        elif layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
-            self.infoPrinter.printInfo(">> Adding harddisk...")
-            layout.add_disk(devpath)
-            print("")
-        else:
-            assert False
+        assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
+
+        if layout.get_bootdir_rw_controller().is_writable():
+            raise Exception("boot directory should be mounted read-only")
+
+        self.infoPrinter.printInfo(">> Adding harddisk...")
+        layout.add_disk(devpath)
+        print("")
 
         self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper(layout))
 
@@ -405,12 +407,14 @@ class FmMain:
 
         if layout.name in ["bios-ext4", "efi-ext4"]:
             raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
-        elif layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
-            self.infoPrinter.printInfo(">> Removing harddisk...")
-            layout.remove_disk(devpath)
-            print("")
-        else:
-            assert False
+        assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
+
+        if layout.get_bootdir_rw_controller().is_writable():
+            raise Exception("boot directory should be mounted read-only")
+
+        self.infoPrinter.printInfo(">> Removing harddisk...")
+        layout.remove_disk(devpath)
+        print("")
 
         self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper(layout))
 
