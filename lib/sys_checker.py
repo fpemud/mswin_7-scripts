@@ -535,11 +535,11 @@ class FmSysChecker:
 
             layout.check(self.bAutoFix, __errCb)
             if layout.name in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
-                layout.opt_check("swap", self.bAutoFix, __errCb)
+                layout.opt_check("swap", auto_fix=self.bAutoFix, error_callback=__errCb)
             if layout.name == "efi-bcache-btrfs":
-                layout.opt_check("bcache-write-mode", "writeback", self.bAutoFix, __errCb)
+                layout.opt_check("bcache-write-mode", "writeback", auto_fix=self.bAutoFix, error_callback=__errCb)
             if True:
-                layout.opt_check("mount-write-mode", False, __errCb)    # we don't do auto-fix here, user may want to keep this state
+                layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
 
             disallowedMntOpts = ["atime", "relatime", "nodiratime"]
             for mntEntry in layout.get_mount_entries():
