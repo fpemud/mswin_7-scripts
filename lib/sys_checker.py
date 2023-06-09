@@ -532,11 +532,20 @@ class FmSysChecker:
         with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
             def __errCb(checkCode, message):
                 self.infoPrinter.printError(message)
+
             layout.check(self.bAutoFix, __errCb)
             if layout.name in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
                 layout.opt_check("swap", self.bAutoFix, __errCb)
             if layout.name == "efi-bcache-btrfs":
                 layout.opt_check("bcache-write-mode", "writeback", self.bAutoFix, __errCb)
+            if True:
+                layout.opt_check("mount-write-mode", False, __errCb)    # we don't do auto-fix here, user may want to keep this state
+
+            disallowedMntOpts = ["atime", "relatime", "nodiratime"]
+            for mntEntry in layout.get_mount_entries():
+                for mo in disallowedMntOpts:
+                    if mo in mntEntry.mnt_opt_list:
+                        self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
         with self.infoPrinter.printInfoAndIndent("- Checking swap service"):
             # swap service should only exist in /etc
@@ -563,21 +572,6 @@ class FmSysChecker:
                                 self.infoPrinter.printError("Swap serivce is not enabled.")
                     else:
                         self.infoPrinter.printError("Swap service not found.")
-
-        with self.infoPrinter.printInfoAndIndent("- Checking mount options"):
-            if layout.is_read_only():
-                self.infoPrinter.printError("The whole file system is mounted read-only.")
-
-            if layout.name in ["efi-ext4", "efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
-                if layout.get_bootdir_rw_controller().is_writable():
-                    # we don't auto-fix it, user may want to keep this state
-                    self.infoPrinter.printError("Boot directory should be mounted read-only.")
-
-            disallowedMntOpts = ["atime", "relatime", "nodiratime"]
-            for mntEntry in layout.get_mount_entries():
-                for mo in disallowedMntOpts:
-                    if mo in mntEntry.mnt_opt_list:
-                        self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
         with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
             out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
