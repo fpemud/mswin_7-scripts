@@ -384,9 +384,6 @@ class FmMain:
             raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
         assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
 
-        if layout.get_bootdir_rw_controller().is_writable():
-            raise Exception("boot directory should be mounted read-only")
-
         self.infoPrinter.printInfo(">> Adding harddisk...")
         layout.add_disk(devpath)
         print("")
@@ -408,9 +405,6 @@ class FmMain:
         if layout.name in ["bios-ext4", "efi-ext4"]:
             raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
         assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
-
-        if layout.get_bootdir_rw_controller().is_writable():
-            raise Exception("boot directory should be mounted read-only")
 
         self.infoPrinter.printInfo(">> Removing harddisk...")
         layout.remove_disk(devpath)
