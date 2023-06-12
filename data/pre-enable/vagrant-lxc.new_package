@@ -1,4 +1,0 @@
-[main]
-name = linuxmonk
-url = mirror://github/ganto/linuxmonk-overlay
-package = app-emulation/vagrant-lxc
