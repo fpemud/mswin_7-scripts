@@ -1,4 +1,0 @@
-[main]
-name = ssnb
-url = mirror://github/samuelbernardo/ssnb-overlay
-package = app-benchmarks/phoronix-test-suite
