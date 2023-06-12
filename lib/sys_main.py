@@ -137,14 +137,6 @@ class FmMain:
                     sz = FmUtil.getBlkDevSize(devpath)
                     return FmUtil.formatSize(sz)
 
-                print("Boot mode:")
-                if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                    print("    UEFI")
-                elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                    print("    BIOS")
-                else:
-                    assert False
-
                 print("Storage layout:")
                 print("    Name: %s" % (layout.name))
                 if layout.name == "bios-ext4":
