@@ -147,7 +147,6 @@ class FmMain:
 
                 print("Storage layout:")
                 print("    Name: %s" % (layout.name))
-                print("    State: ready")
                 if layout.name == "bios-ext4":
                     print("    Boot disk: %s" % (layout.boot_disk))
                     print("    Root partititon: %s (%s)" % (layout.dev_rootfs, __partSize(layout.dev_rootfs)))
