@@ -125,6 +125,7 @@ class RescueCdBuilder:
             self._relengSpecDict[arch] = cache2.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
 
     def buildTargetSystem(self, arch):
+        ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._relengSpecDict[arch].kernel_sources_pkg_atom,
                                                         kernel_config=self._relengSpecDict[arch].kernel_config,
                                                         check_kernel_config_version=True)
@@ -148,6 +149,7 @@ class RescueCdBuilder:
 
             ts = gstage4.TargetSettings()
             ts.profile = self._relengSpecDict[arch].profile
+            ftFixbug.update_target_settings(self._cp, ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)

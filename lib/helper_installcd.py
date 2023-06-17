@@ -181,6 +181,7 @@ class InstallCdBuilder:
         #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
 
     def buildGentooLinuxStage4(self, arch):
+        ftFixbug = gstage4.target_features.FixBugs()
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -199,6 +200,7 @@ class InstallCdBuilder:
 
             ts = gstage4.TargetSettings()
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
+            ftFixbug.update_target_settings(self._cp, ts)
             ftUsrMerge.update_target_settings(ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
