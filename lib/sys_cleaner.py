@@ -26,7 +26,6 @@ class FmSysCleaner:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateDownloadCommand()
             dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
             dcm.updateCcache()
         print("")
