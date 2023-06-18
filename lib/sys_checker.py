@@ -1652,11 +1652,19 @@ class FmSysChecker:
                 __checkExist("LANG")
 
     def _checkBarkspider(self):
+        needOptimizeList = []
+
         ctx = barkspider.SystemContext()
         for app_name in ctx.get_app_names(installed_only=True):
             app_stat, msg, last_update_time = ctx.get_app_info(app_name)
             if app_stat != barkspider.AppStat.FULLY_OPTIMIZED:
-                self.infoPrinter.printError("Application %s is not optimized by barkspider.")
+                if self.bAutoFix:
+                    needOptimizeList.append(app_name)
+                else:
+                    self.infoPrinter.printError("Application %s is not optimized by barkspider.")
+
+        if len(needOptimizeList) > 0:
+            ctx.optimize_app_config(needOptimizeList)
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
