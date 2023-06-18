@@ -13,6 +13,7 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
+import barkspider
 import strict_pgs
 import strict_fsh
 import strict_hdds
@@ -442,6 +443,7 @@ class FmSysChecker:
                     self._checkNoKmodStaticNodes()
                     self._checkTmpFiles()
                     self._checkEnvironmentVariables()       # dynamic system status
+                    self._checkBarkspider()
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
                     self._checkRepositories()
@@ -1648,6 +1650,13 @@ class FmSysChecker:
             else:
                 __checkExist("PATH")
                 __checkExist("LANG")
+
+    def _checkBarkspider(self):
+        ctx = barkspider.SystemContext()
+        for app_name in ctx.get_app_names(installed_only=True):
+            app_stat, msg, last_update_time = ctx.get_app_info(app_name)
+            if app_stat != barkspider.AppStat.FULLY_OPTIMIZED:
+                self.infoPrinter.printError("Application %s is not optimized by barkspider.")
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
