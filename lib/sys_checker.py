@@ -1654,6 +1654,7 @@ class FmSysChecker:
     def _checkBarkspider(self):
         needOptimizeList = []
 
+        # check, record if we will do auto-fix
         ctx = barkspider.SystemContext()
         for app_name in ctx.get_app_names(installed_only=True):
             app_stat, msg, last_update_time = ctx.get_app_info(app_name)
@@ -1664,7 +1665,14 @@ class FmSysChecker:
                     self.infoPrinter.printError("Application %s is not optimized by barkspider.")
 
         if len(needOptimizeList) > 0:
+            # auto-fix
             ctx.optimize_app_config(needOptimizeList)
+
+            # re-check after auto-fix
+            for app_name in needOptimizeList:
+                app_stat, msg, last_update_time = ctx.get_app_info(app_name)
+                if app_stat != barkspider.AppStat.FULLY_OPTIMIZED:
+                    self.infoPrinter.printError("Application %s is not optimized by barkspider.")
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
