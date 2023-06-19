@@ -92,6 +92,8 @@ from helper_installcd import TargetFeatureFpemudOs
 # all processes within a systemd service should belong to one process group, and the systemd service main process should be group leader
 # all processes within a systemd service should belong to one session? systemd service main process should be session leader?
 
+# no xwayland process is allowed
+
 # environment variable cruft find (how to check it? using /proc? with every process father-son inspected?):
 # env-var is case sensitive
 #   yes:
