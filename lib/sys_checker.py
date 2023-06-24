@@ -366,7 +366,7 @@ class FmSysChecker:
             "rc-module",
         ])
         self.ftTailorGit = gstage4.target_features.TailorGit(add_items=[
-            "http-connection-timeout",
+            "http-connection-timeout-extension",
             "robust-extension",
         ])
         self.ftTailorWget = gstage4.target_features.TailorWget(add_items=[
