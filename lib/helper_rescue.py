@@ -20,7 +20,6 @@ from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import CcacheLocalService
 from fm_util import Stage4Overlay
-from fm_util import Stage4ScriptUseRobustLayer
 from fm_param import FmConst
 
 
@@ -138,6 +137,13 @@ class RescueCdBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftTailorGit = gstage4.target_features.TailorGit(add_items=[
+            "http-connection-timeout-extension",
+            "robust-extension",
+        ])
+        ftTailorWget = gstage4.target_features.TailorWget(add_items=[
+            "robust-extension",
+        ])
         ftMemTest = gstage4.target_features.MemTest()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
@@ -159,6 +165,8 @@ class RescueCdBuilder:
             ftPreferSystemComponent.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            ftTailorGit.update_target_settings(self._cp, ts)
+            ftTailorWget.update_target_settings(self._cp, ts)
             if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
                 ftMemTest.update_target_settings(ts)
             elif self._devType == self.DEV_TYPE_RESCUE_OS:
@@ -256,7 +264,6 @@ class RescueCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.action_update_world(worldSet)
 
         # step

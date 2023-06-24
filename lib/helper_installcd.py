@@ -22,7 +22,6 @@ from fm_util import CloudCacheGentoo
 from fm_util import CloudCacheGentooReleng
 from fm_util import CcacheLocalService
 from fm_util import Stage4Overlay
-from fm_util import Stage4ScriptUseRobustLayer
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
 from fm_param import FmConst
@@ -190,6 +189,13 @@ class InstallCdBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftTailorGit = gstage4.target_features.TailorGit(add_items=[
+            "http-connection-timeout-extension",
+            "robust-extension",
+        ])
+        ftTailorWget = gstage4.target_features.TailorWget(add_items=[
+            "robust-extension",
+        ])
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -208,6 +214,8 @@ class InstallCdBuilder:
             ftPerferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            ftTailorGit.update_target_settings(self._cp, ts)
+            ftTailorWget.update_target_settings(self._cp, ts)
             ftFpemudOs.update_target_settings(ts)
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True
@@ -250,7 +258,6 @@ class InstallCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
             builder.action_update_world(worldSet)
@@ -475,7 +482,6 @@ class InstallCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("robust_layer", gstage4.custom_actions.SimpleCustomAction(Stage4ScriptUseRobustLayer(gentooRepo.get_datadir_path())))
             builder.action_update_world(worldSet)
 
         # step
