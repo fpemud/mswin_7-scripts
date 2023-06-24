@@ -21,26 +21,25 @@ import asyncio
 import asyncio_pool
 import socket
 import struct
+import pyudev
+import random
 import filecmp
 import fnmatch
 import gstage4
-import pyudev
-import random
 import termios
 import hashlib
-import tempfile
 import blessed
 import zipfile
 import portage
+import tempfile
 import platform
 import threading
 import subprocess
+import robust_layer
 import lxml.html
 import passlib.hosts
 import urllib.request
 import urllib.error
-import robust_layer
-import robust_layer.wget
 from datetime import datetime
 from OpenSSL import crypto
 from gi.repository import Gio
@@ -1261,9 +1260,9 @@ class FmUtil:
     @staticmethod
     def wgetDownload(url, localFile=None):
         if localFile is None:
-            FmUtil.cmdExec("wget", "-q", "--show-progress", *robust_layer.wget.additional_param(), url)
+            FmUtil.cmdExec("wget", "-q", "--show-progress", url)
         else:
-            FmUtil.cmdExec("wget", "-q", "--show-progress", *robust_layer.wget.additional_param(), "-O", localFile, url)
+            FmUtil.cmdExec("wget", "-q", "--show-progress", "-O", localFile, url)
 
     @staticmethod
     def downloadIfNewer(url, fullfn):

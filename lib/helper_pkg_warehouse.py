@@ -11,13 +11,13 @@ import shutil
 import portage
 import pathlib
 import fileinput
+import subprocess
 import configparser
 import lxml.etree
 import robust_layer.git
 import robust_layer.simple_git
 import robust_layer.subversion
 import robust_layer.simple_subversion
-import robust_layer.rsync
 from fm_util import FmUtil
 from fm_param import FmConst
 
@@ -470,7 +470,7 @@ class EbuildRepositories:
 
     def _repoGentooSync(self, repoDir):
         mr = mrget.target_urls("mirror://gentoo-portage", filter_key=lambda x: x["protocol"] == "rsync")[0]
-        robust_layer.rsync.exec("-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir)   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
+        subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
     def __generateReposConfContent(self, repoName):
         repoDir = self.getRepoDir(repoName)
