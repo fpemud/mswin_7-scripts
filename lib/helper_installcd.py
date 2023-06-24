@@ -196,6 +196,9 @@ class InstallCdBuilder:
         ftTailorWget = gstage4.target_features.TailorWget(add_items=[
             "robust-extension",
         ])
+        ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
+            "robust-extension",
+        ])
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -216,6 +219,7 @@ class InstallCdBuilder:
             ftNetworkManager.update_target_settings(ts)
             ftTailorGit.update_target_settings(self._cp, ts)
             ftTailorWget.update_target_settings(self._cp, ts)
+            ftTailorRsync.update_target_settings(self._cp, ts)
             ftFpemudOs.update_target_settings(ts)
             if self._cp.ccache_dir is not None:
                 ts.build_opts.ccache = True

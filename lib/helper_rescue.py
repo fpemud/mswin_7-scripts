@@ -144,6 +144,9 @@ class RescueCdBuilder:
         ftTailorWget = gstage4.target_features.TailorWget(add_items=[
             "robust-extension",
         ])
+        ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
+            "robust-extension",
+        ])
         ftMemTest = gstage4.target_features.MemTest()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
@@ -167,6 +170,7 @@ class RescueCdBuilder:
             ftNetworkManager.update_target_settings(ts)
             ftTailorGit.update_target_settings(self._cp, ts)
             ftTailorWget.update_target_settings(self._cp, ts)
+            ftTailorRsync.update_target_settings(self._cp, ts)
             if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
                 ftMemTest.update_target_settings(ts)
             elif self._devType == self.DEV_TYPE_RESCUE_OS:

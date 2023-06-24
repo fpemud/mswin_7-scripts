@@ -372,6 +372,9 @@ class FmSysChecker:
         self.ftTailorWget = gstage4.target_features.TailorWget(add_items=[
             "robust-extension",
         ])
+        self.ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
+            "robust-extension",
+        ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
         self.ftFpemudOs = TargetFeatureFpemudOs()
@@ -826,6 +829,7 @@ class FmSysChecker:
         self.ftTailorEselect.update_target_settings(ts)
         self.ftTailorGit.update_target_settings(cp, ts)
         self.ftTailorWget.update_target_settings(cp, ts)
+        self.ftTailorRsync.update_target_settings(cp, ts)
         self.ftUseGogMirror.update_target_settings(cp, ts)
         self.ftUseHbMirror.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
