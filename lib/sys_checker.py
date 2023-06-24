@@ -1662,27 +1662,27 @@ class FmSysChecker:
                 __checkExist("LANG")
 
     def _checkBarkspider(self):
-        needOptimizeList = []
+        needRobustifyList = []
 
         # check, record if we will do auto-fix
         ctx = barkspider.SystemContext()
         for app_name in ctx.get_app_names(installed_only=True):
             app_stat, msg, last_update_time = ctx.get_app_info(app_name)
-            if app_stat != barkspider.AppStat.FULLY_OPTIMIZED:
+            if app_stat != barkspider.AppStat.FULLY_ROBUSTIFIED:
                 if self.bAutoFix:
-                    needOptimizeList.append(app_name)
+                    needRobustifyList.append(app_name)
                 else:
-                    self.infoPrinter.printError("Application %s is not fully optimized by barkspider." % (app_name))
+                    self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
 
-        if len(needOptimizeList) > 0:
+        if len(needRobustifyList) > 0:
             # auto-fix
-            ctx.optimize_app_config(needOptimizeList)
+            ctx.robustify_app_config(needRobustifyList)
 
             # re-check after auto-fix
-            for app_name in needOptimizeList:
+            for app_name in needRobustifyList:
                 app_stat, msg, last_update_time = ctx.get_app_info(app_name)
-                if app_stat != barkspider.AppStat.FULLY_OPTIMIZED:
-                    self.infoPrinter.printError("Application %s is not fully optimized by barkspider." % (app_name))
+                if app_stat != barkspider.AppStat.FULLY_ROBUSTIFIED:
+                    self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
