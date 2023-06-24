@@ -15,7 +15,6 @@
 */*                                                        aio
 */*                                                        cairo
 */*                                                        glade qml
-*/*                                                        gnutls
 */*                                                        gudev introspection
 */*                                                        opencl
 */*                                                        opencv
