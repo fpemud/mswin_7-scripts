@@ -133,10 +133,6 @@ class InstallCdBuilder:
                 self._cp.host_ccache_dir = c.get_ccache_dir()
 
         cfg = windown.simple_cfg.Config()
-        cfg.fetch_command = r'/usr/libexec/robust_layer/wget -O \"${FILE}\" \"${URI}\"'
-        cfg.resume_command = r'/usr/libexec/robust_layer/wget -c -O \"${FILE}\" \"${URI}\"'
-        cfg.fetch_command_quiet = r'/usr/libexec/robust_layer/wget -q -O \"${FILE}\" \"${URI}\"'
-        cfg.resume_command_quiet = r'/usr/libexec/robust_layer/wget -q -c -O \"${FILE}\" \"${URI}\"'
         cfg.checksum_failure_max_tries = 1
         self._winCache = windown.WindowsDownloader(cfg)
 
