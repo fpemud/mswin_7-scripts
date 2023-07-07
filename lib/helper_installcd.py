@@ -240,10 +240,10 @@ class InstallCdBuilder:
         print("        - Installing overlays...")
         builder.action_create_overlays([
             gstage4.repositories.RegisteredOverlay("guru"),
-            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
             gstage4.repositories.RegisteredOverlay("junkdrawer"),                                                                    # dev-python/pycdlib
-            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),
         ])
 
         # step
@@ -424,9 +424,9 @@ class InstallCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays([
-            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-installcd-meta
+            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-installcd-meta
         ])
 
         # step

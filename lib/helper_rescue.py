@@ -200,9 +200,9 @@ class RescueCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays(overlay_list=[
-            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-rescuecd-meta
+            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-rescuecd-meta
         ])
 
         # step
