@@ -298,7 +298,7 @@ class FmSysChecker:
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
-        self.ftPreferBlockDeviceUAccess = gstage4.target_features.BlockDeviceEnableUAccess()
+        self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
