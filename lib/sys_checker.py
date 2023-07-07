@@ -301,6 +301,7 @@ class FmSysChecker:
         self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
+        self.ftBlockDeviceUAccess = gstage4.target_features.BlockDeviceEnableUAccess()
         self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
             gstage4.target_features.SupportAllAudioFormat(),
@@ -315,7 +316,6 @@ class FmSysChecker:
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
-        self.ftNoUdisks = gstage4.target_features.NotUseUdisks()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
         self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
@@ -812,6 +812,7 @@ class FmSysChecker:
         self.ftPreferPipewire.update_target_settings(ts)
         self.ftNoVt.update_target_settings(cp, ts)
         self.ftDisableFstab.update_target_settings(cp, ts)
+        self.ftBlockDeviceUAccess.update_target_settings(cp, ts)
         for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
@@ -820,7 +821,6 @@ class FmSysChecker:
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoLogrotate.update_target_settings(ts)
-        self.ftNoUdisks.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorBaselayout.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(cp, ts)

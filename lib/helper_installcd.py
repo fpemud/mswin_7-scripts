@@ -773,7 +773,6 @@ www-plugins/nspluginwrapper
 sys-apps/pmount
 sys-apps/uam
 sys-apps/udevil
-sys-fs/udisks-glue
 
 # use the nscd in glibc
 sys-apps/unscd
