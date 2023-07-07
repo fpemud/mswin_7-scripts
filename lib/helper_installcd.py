@@ -21,7 +21,6 @@ from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
 from fm_util import CloudCacheGentooReleng
 from fm_util import CcacheLocalService
-from fm_util import Stage4Overlay
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
 from fm_param import FmConst
@@ -240,11 +239,11 @@ class InstallCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays([
-            Stage4Overlay("guru", "https://github.com/gentoo/guru"),
-            Stage4Overlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
-            Stage4Overlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
-            Stage4Overlay("junkdrawer", "https://github.com/doctaweeks/junkdrawer-overlay"),        # dev-python/pycdlib
-            Stage4Overlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),
+            gstage4.repositories.RegisteredOverlay("guru"),
+            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
+            gstage4.repositories.RegisteredOverlay("junkdrawer"),                                                                    # dev-python/pycdlib
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),
         ])
 
         # step
@@ -425,9 +424,9 @@ class InstallCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays([
-            Stage4Overlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
-            Stage4Overlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
-            Stage4Overlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-installcd-meta
+            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-installcd-meta
         ])
 
         # step

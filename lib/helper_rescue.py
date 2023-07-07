@@ -19,7 +19,6 @@ from fm_util import CloudCacheGentoo
 from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import CcacheLocalService
-from fm_util import Stage4Overlay
 from fm_param import FmConst
 
 
@@ -201,9 +200,9 @@ class RescueCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays(overlay_list=[
-            Stage4Overlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
-            Stage4Overlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
-            Stage4Overlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-rescuecd-meta
+            gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "https://gitee.com/mirrorshq/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "https://gitee.com/your-own-os/gentoo-overlay"),
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-rescuecd-meta
         ])
 
         # step

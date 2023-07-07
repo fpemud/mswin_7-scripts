@@ -25,7 +25,6 @@ import pyudev
 import random
 import filecmp
 import fnmatch
-import gstage4
 import termios
 import hashlib
 import blessed
@@ -2759,21 +2758,3 @@ class CcacheLocalService:
     def get_ccache_dir(self):
         assert self._ccacheDir is not None
         return self._ccacheDir
-
-
-class Stage4Overlay(gstage4.ManualSyncRepository):
-
-    """download overlay files using robust_layer.git in host system, "emerge --sync" is not robust enough"""
-
-    def __init__(self, name, url):
-        self._name = name
-        self._url = url
-
-    def get_name(self):
-        return self._name
-
-    def get_datadir_path(self):
-        return "/var/db/overlays/%s" % (self._name)
-
-    def sync(self, datadir_hostpath):
-        FmUtil.cmdCall("/usr/libexec/robust_layer/git", "clone", "--depth", "1", self._url, datadir_hostpath)
