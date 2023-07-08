@@ -1,0 +1,3 @@
+[main]
+name = dev1990-overlay
+package = dev-embedded/fdt-viewer
