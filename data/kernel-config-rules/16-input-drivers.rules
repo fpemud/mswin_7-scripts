@@ -10,4 +10,4 @@ INPUT_UINPUT=y                                          # /dev/uinput is a very 
 [symbols:INPUT_MISC]=n
 
 [symbols:/Device Drivers/Input device support]=m,y
-[symbols:/Device Drivers/HID support]=m,y
+[symbols:/Device Drivers/HID bus support]=m,y
