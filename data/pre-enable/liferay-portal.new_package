@@ -1,4 +1,0 @@
-[main]
-name = cvut
-url = mirror://github/cvut/gentoo-overlay
-package = www-apps/liferay-portal
