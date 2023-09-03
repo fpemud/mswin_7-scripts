@@ -28,12 +28,11 @@ bbkiObj = BbkiWrapper(layout)
 print("        - Fetching...")
 kernelAtom = bbkiObj.get_kernel_atom()
 kernelAddonAtoms = bbkiObj.get_kernel_addon_atoms()
-initramfsAtom = bbkiObj.get_initramfs_atom()
-for atom in [kernelAtom] + kernelAddonAtoms + [initramfsAtom]:
+for atom in [kernelAtom] + kernelAddonAtoms:
     bbkiObj.fetch(atom)
 
 print("        - Extracting...")
-kernelBuilder = bbkiObj.get_kernel_installer(kernelAtom, kernelAddonAtoms, initramfsAtom)
+kernelBuilder = bbkiObj.get_kernel_installer(kernelAtom, kernelAddonAtoms)
 kernelBuilder.unpack()
 
 print("        - Patching...")

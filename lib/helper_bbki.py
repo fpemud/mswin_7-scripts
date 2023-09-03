@@ -49,7 +49,7 @@ class BbkiWrapper:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        self._bbkiObj.install_initramfs(self._bbkiObj.get_initramfs_atom(), beList[0])
+        self._bbkiObj.install_initramfs(beList[0])
 
     def updateBootloader(self):
         beList = self._bbkiObj.get_boot_entries()
@@ -82,9 +82,6 @@ class BbkiWrapper:
 
     def get_kernel_addon_atoms(self):
         return self._bbkiObj.get_kernel_addon_atoms()
-
-    def get_initramfs_atom(self):
-        return self._bbkiObj.get_initramfs_atom()
 
     def fetch(self, atom):
         return self._bbkiObj.fetch(atom)
