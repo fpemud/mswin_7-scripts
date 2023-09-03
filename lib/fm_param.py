@@ -46,6 +46,10 @@ class FmConst:
     bbkiMaskDir = os.path.join(portageCfgDir, "bbki.mask")
     bbkiOptionsFile = os.path.join(portageCfgDir, "bbki.options")
 
+    bbkiDataDir = "/var/lib/bbki"
+    bbkiCacheDir = "/var/cache/bbki"
+    bbkiTmpDir = "/var/tmp/bbki"
+
     cfgDispatchConf = "/etc/dispatch-conf.conf"
     machineInfoFile = "/etc/machine-info"
 
