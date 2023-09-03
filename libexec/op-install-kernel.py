@@ -32,7 +32,7 @@ for atom in [kernelAtom] + kernelAddonAtoms:
     bbkiObj.fetch(atom)
 
 print("        - Extracting...")
-kernelBuilder = bbkiObj.get_kernel_installer(kernelAtom, kernelAddonAtoms)
+kernelBuilder = bbkiObj.get_kernel_installer(kernelAddonAtoms)
 kernelBuilder.unpack()
 
 print("        - Patching...")
