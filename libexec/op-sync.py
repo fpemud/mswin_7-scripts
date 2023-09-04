@@ -2,9 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import sys
-import strict_hdds
 sys.path.append('/usr/lib64/fpemud-os-sysman')
-from helper_bbki import BbkiWrapper
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
@@ -12,17 +10,6 @@ from helper_pkg_merger import PkgMerger
 
 runMode = sys.argv[1]
 item = sys.argv[2]
-
-if item == "sync-bbki-repo":
-    repoName = sys.argv[3]
-    assert repoName == "main"
-    if runMode in ["normal", "setup"]:
-        layout = strict_hdds.get_storage_layout()
-    else:
-        layout = None
-    repo = BbkiWrapper(layout).repositories[0]
-    repo.sync()
-    sys.exit(0)
 
 if item == "sync-repo":
     repoName = sys.argv[3]

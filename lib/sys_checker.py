@@ -422,8 +422,6 @@ class FmSysChecker:
                 bbkiObj = BbkiWrapper(layout)
                 with self.infoPrinter.printInfoAndIndent("- Check config..."):
                     bbkiObj.check_config(self.bAutoFix, self.infoPrinter.printError)
-                with self.infoPrinter.printInfoAndIndent("- Check repositories..."):
-                    bbkiObj.check_repositories(self.bAutoFix, self.infoPrinter.printError)
                 with self.infoPrinter.printInfoAndIndent("- Check boot entries..."):
                     if self.bAutoFix:
                         with BootDirWriter(layout):

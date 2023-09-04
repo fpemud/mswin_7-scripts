@@ -67,12 +67,6 @@ class FmSysUpdater:
 
         # do sync
         if bSync:
-            # sync bbki repositories
-            for repo in bbkiObj.repositories:
-                self.infoPrinter.printInfo(">> Synchronizing BBKI repository \"%s\"..." % (repo.name))
-                self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-bbki-repo", repo.name, directory=repo.get_dir())
-                print("")
-
             # sync repository directories
             for repoName in pkgwh.repoman.getRepositoryList():
                 repoDir = pkgwh.repoman.getRepoDir(repoName)
@@ -157,7 +151,7 @@ class FmSysUpdater:
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
-                self.infoPrinter.printInfo(">> Installing %s-%s..." % (bbkiObj.get_kernel_atom().fullname, bbkiObj.get_kernel_atom().ver))
+                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.get_kernel_version()))
                 if True:
                     self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelCfgRules, resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
