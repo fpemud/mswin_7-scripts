@@ -1205,8 +1205,6 @@ class FmSysChecker:
                         self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
 
     def _checkBbkiCfg(self, bFullCheck=True):
-        commonDir = os.path.join(FmConst.dataDir, "etc-common")
-
         # check /etc/bbki
         if not os.path.isdir(FmConst.bbkiCfgDir):
             if self.bAutoFix:
@@ -1224,10 +1222,10 @@ class FmSysChecker:
 
             # /etc/bbki/bbki.kernel_addon/10-base
             standardBuf = ""
-            standardBuf += "noatime-default\n"
-            standardBuf += "linux-firmware\n"
-            standardBuf += "wireless-regdb\n"
-            standardBuf += "set-swappiness-to-1\n"
+            standardBuf += "noatime_default\n"
+            standardBuf += "linux_firmware\n"
+            standardBuf += "wireless_regdb\n"
+            standardBuf += "set_swappiness_to_1\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/20-cpu
@@ -1235,16 +1233,16 @@ class FmSysChecker:
             if self.param.runMode in ["normal", "setup"]:
                 hwInfo = self.param.machineInfoGetter.hwInfo()
                 if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
-                    standardBuf += "x86-intel\n"
+                    standardBuf += "x86_intel\n"
                 elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
-                    standardBuf += "x86-amd\n"
+                    standardBuf += "x86_amd\n"
                     if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
                         standardBuf += "zenpower3\n"
                 else:
                     assert False
             else:
-                standardBuf += "x86-intel\n"
-                standardBuf += "x86-amd\n"
+                standardBuf += "x86_intel\n"
+                standardBuf += "x86_amd\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/20-bluetooth
@@ -1255,16 +1253,16 @@ class FmSysChecker:
             # /etc/bbki/bbki.kernel_addon/30-can-be-virtual-machine
             standardBuf = ""
             if True:
-                standardBuf += "vm-as-guest\n"
+                standardBuf += "vm_as_guest\n"
                 # standardBuf += "virtualbox-modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/30-desktop
             standardBuf = ""
             if True:
-                standardBuf += "vhba-module\n"
-                standardBuf += "vm-as-host\n"
-                standardBuf += "desktop-functions\n"
+                standardBuf += "vhba_module\n"
+                standardBuf += "vm_as_host\n"
+                standardBuf += "desktop_functions\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
 
             # remove redundant files
@@ -1276,8 +1274,8 @@ class FmSysChecker:
             self.__initCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
 
             # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiMaskDir, "?-not_adapted",            # /etc/portage/bbki.mask/01-not_adapted
-                                                   os.path.join(commonDir, "bbki.mask.not_adapted"))
+            standardBuf = ""
+            self.__checkAndFixDirContentFile(FmConst.bbkiMaskDir, "10-not_adapted", standardBuf)
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
