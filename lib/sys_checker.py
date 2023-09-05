@@ -844,6 +844,13 @@ class FmSysChecker:
             "/etc/kernel",
         ]
 
+        # check /etc/portage
+        if not os.path.isdir(FmConst.portageCfgDir):
+            if self.bAutoFix:
+                os.makedirs(FmConst.portageCfgDir, exist_ok=True)
+            else:
+                raise FmCheckException("\"%s\" is not a directory" % (FmConst.portageCfgDir))
+
         # check /var/lib/portage
         if not os.path.isdir(FmConst.portageDataDir):
             if self.bAutoFix:
@@ -1199,6 +1206,13 @@ class FmSysChecker:
 
     def _checkBbkiCfg(self, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
+
+        # check /etc/bbki
+        if not os.path.isdir(FmConst.bbkiCfgDir):
+            if self.bAutoFix:
+                os.makedirs(FmConst.bbkiCfgDir, exist_ok=True)
+            else:
+                raise FmCheckException("\"%s\" is not a directory" % (FmConst.bbkiCfgDir))
 
         # check /etc/bbki/bbki.kernel
         self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
