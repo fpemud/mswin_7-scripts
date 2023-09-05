@@ -41,14 +41,14 @@ class FmConst:
     gentooRelengCacheDir = os.path.join(portageCacheDir, "gentoo-releng")
     mswinCacheDir = os.path.join(portageCacheDir, "ms-win")
 
-    bbkiKernelFile = os.path.join(portageCfgDir, "bbki.kernel")
-    bbkiKernelAddonDir = os.path.join(portageCfgDir, "bbki.kernel_addon")
-    bbkiMaskDir = os.path.join(portageCfgDir, "bbki.mask")
-    bbkiOptionsFile = os.path.join(portageCfgDir, "bbki.options")
-
+    bbkiCfgDir = "/etc/bbki"
     bbkiDataDir = "/var/lib/bbki"
     bbkiCacheDir = "/var/cache/bbki"
     bbkiTmpDir = "/var/tmp/bbki"
+
+    bbkiKernelFile = os.path.join(bbkiCfgDir, "bbki.kernel")
+    bbkiKernelAddonDir = os.path.join(bbkiCfgDir, "bbki.kernel_addon")
+    bbkiMaskDir = os.path.join(bbkiCfgDir, "bbki.mask")
 
     cfgDispatchConf = "/etc/dispatch-conf.conf"
     machineInfoFile = "/etc/machine-info"

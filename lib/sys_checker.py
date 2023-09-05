@@ -381,11 +381,13 @@ class FmSysChecker:
 
     def basicCheck(self):
         self._checkPortageCfg(bFullCheck=False)
+        self._checkBbkiCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
         self._checkOverlays(False, bFullCheck=False)
 
     def basicCheckWithOverlayContent(self):
         self._checkPortageCfg(bFullCheck=False)
+        self._checkBbkiCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
         self._checkOverlays(True, bFullCheck=False)
 
@@ -443,6 +445,7 @@ class FmSysChecker:
                     self._checkCcacheFilesAndDirectories()
                     self._checkServiceFiles()
                     self._checkPortageCfg()
+                    self._checkBbkiCfg()
                     self._checkSystemServices()
                     self._checkSystemTime()                 # dynamic system status
                     self._checkUserLinger()
@@ -1154,66 +1157,6 @@ class FmSysChecker:
                     else:
                         shutil.rmtree(FmConst.portageCfgRepoPostsyncDir)
 
-        # check /etc/portage/bbki.kernel
-        self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
-
-        # check /etc/portage/bbki.kernel_addon directory
-        self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
-
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiKernelAddonDir, "?-base",            # /etc/portage/bbki.kernel_addon/01-base
-                                                   os.path.join(commonDir, "bbki.kernel_addon.base"))
-
-            # /etc/portage/bbki.kernel_addon/10-cpu
-            standardBuf = ""
-            if self.param.runMode in ["normal", "setup"]:
-                hwInfo = self.param.machineInfoGetter.hwInfo()
-                if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
-                    standardBuf += "linux-addon/x86-intel\n"
-                elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
-                    standardBuf += "linux-addon/x86-amd\n"
-                    if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
-                        standardBuf += "linux-addon/zenpower3\n"
-                else:
-                    assert False
-            else:
-                standardBuf += "linux-addon/x86-intel\n"
-                standardBuf += "linux-addon/x86-amd\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-cpu", standardBuf)
-
-            # /etc/portage/bbki.kernel_addon/20-can-be-virtual-machine
-            standardBuf = ""
-            if True:
-                standardBuf += "linux-addon/vm-as-guest\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-can-be-virtual-machine", standardBuf)
-
-            # /etc/portage/bbki.kernel_addon/50-desktop
-            standardBuf = ""
-            if True:
-                standardBuf += "linux-addon/vm-as-host\n"
-                standardBuf += "linux-addon/desktop-functions\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "50-desktop", standardBuf)
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
-
-        # check /etc/portage/bbki.mask directory
-        self.__checkAndFixEtcDir(FmConst.bbkiMaskDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
-
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiMaskDir, "?-not_adapted",            # /etc/portage/bbki.mask/01-not_adapted
-                                                   os.path.join(commonDir, "bbki.mask.not_adapted"))
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
-
-        # check /etc/portage/bbki.options
-        pass
-
         # check dispatch-conf.conf
         if True:
             buf = ""
@@ -1246,6 +1189,77 @@ class FmSysChecker:
         # check /etc/portage/*-
         if bFullCheck:
             flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
+            if len(flist) > 0:
+                if self.bAutoFix:
+                    for fn in flist:
+                        FmUtil.forceDelete(fn)
+                else:
+                    for fn in flist:
+                        self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
+
+    def _checkBbkiCfg(self, bFullCheck=True):
+        commonDir = os.path.join(FmConst.dataDir, "etc-common")
+
+        # check /etc/bbki/bbki.kernel
+        self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
+
+        # check /etc/bbki/bbki.kernel_addon directory
+        self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
+        if True:
+            self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
+
+            # standard files
+            self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiKernelAddonDir, "?-base",            # /etc/portage/bbki.kernel_addon/01-base
+                                                   os.path.join(commonDir, "bbki.kernel_addon.base"))
+
+            # /etc/bbki/bbki.kernel_addon/10-cpu
+            standardBuf = ""
+            if self.param.runMode in ["normal", "setup"]:
+                hwInfo = self.param.machineInfoGetter.hwInfo()
+                if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
+                    standardBuf += "linux-addon/x86-intel\n"
+                elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
+                    standardBuf += "linux-addon/x86-amd\n"
+                    if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
+                        standardBuf += "linux-addon/zenpower3\n"
+                else:
+                    assert False
+            else:
+                standardBuf += "linux-addon/x86-intel\n"
+                standardBuf += "linux-addon/x86-amd\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-cpu", standardBuf)
+
+            # /etc/bbki/bbki.kernel_addon/20-can-be-virtual-machine
+            standardBuf = ""
+            if True:
+                standardBuf += "linux-addon/vm-as-guest\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-can-be-virtual-machine", standardBuf)
+
+            # /etc/bbki/bbki.kernel_addon/50-desktop
+            standardBuf = ""
+            if True:
+                standardBuf += "linux-addon/vm-as-host\n"
+                standardBuf += "linux-addon/desktop-functions\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "50-desktop", standardBuf)
+
+            # remove redundant files
+            self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
+
+        # check /etc/bbki/bbki.mask directory
+        self.__checkAndFixEtcDir(FmConst.bbkiMaskDir)
+        if True:
+            self.__initCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
+
+            # standard files
+            self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiMaskDir, "?-not_adapted",            # /etc/portage/bbki.mask/01-not_adapted
+                                                   os.path.join(commonDir, "bbki.mask.not_adapted"))
+
+            # remove redundant files
+            self.__endCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
+
+        # check /etc/bbki/*-
+        if bFullCheck:
+            flist = glob.glob(os.path.join(FmConst.bbkiCfgDir, "*-"))
             if len(flist) > 0:
                 if self.bAutoFix:
                     for fn in flist:

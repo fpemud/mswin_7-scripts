@@ -174,12 +174,7 @@ Cluster:
 
 
 Directory structure:
-  fpemud-os maintains directory /var/lib/portage:
-     /var/lib/bbki
-       |-- repo
-             |-- ...
-     /var/cache/bbki
-       |-- ...
+  fpemud-os maintains the following directories:
      /var/lib/portage
        |-- repo-XXX
        |     |-- ... (symlinks to ebuilds in repofiles directory)
@@ -196,7 +191,9 @@ Directory structure:
        |     |-- OVERLAY-NAME
        |           |-- ... (overlay files)
        |-- distfiles
-             |-- ...
+       |     |-- ...
+     /var/cache/bbki
+       |-- ...
 
   "make.conf" must contain the following content:
      /etc/portage/make.conf
