@@ -1222,39 +1222,50 @@ class FmSysChecker:
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.bbkiKernelAddonDir, "?-base",            # /etc/portage/bbki.kernel_addon/01-base
-                                                   os.path.join(commonDir, "bbki.kernel_addon.base"))
+            # /etc/bbki/bbki.kernel_addon/10-base
+            standardBuf = ""
+            standardBuf += "noatime-default\n"
+            standardBuf += "linux-firmware\n"
+            standardBuf += "wireless-regdb\n"
+            standardBuf += "set-swappiness-to-1\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/10-cpu
+            # /etc/bbki/bbki.kernel_addon/20-cpu
             standardBuf = ""
             if self.param.runMode in ["normal", "setup"]:
                 hwInfo = self.param.machineInfoGetter.hwInfo()
                 if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
-                    standardBuf += "linux-addon/x86-intel\n"
+                    standardBuf += "x86-intel\n"
                 elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
-                    standardBuf += "linux-addon/x86-amd\n"
+                    standardBuf += "x86-amd\n"
                     if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
-                        standardBuf += "linux-addon/zenpower3\n"
+                        standardBuf += "zenpower3\n"
                 else:
                     assert False
             else:
-                standardBuf += "linux-addon/x86-intel\n"
-                standardBuf += "linux-addon/x86-amd\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-cpu", standardBuf)
+                standardBuf += "x86-intel\n"
+                standardBuf += "x86-amd\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/20-can-be-virtual-machine
+            # /etc/bbki/bbki.kernel_addon/20-bluetooth
+            standardBuf = ""
+            standardBuf += "rtl8761\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
+
+            # /etc/bbki/bbki.kernel_addon/30-can-be-virtual-machine
             standardBuf = ""
             if True:
-                standardBuf += "linux-addon/vm-as-guest\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-can-be-virtual-machine", standardBuf)
+                standardBuf += "vm-as-guest\n"
+                # standardBuf += "virtualbox-modules\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/50-desktop
+            # /etc/bbki/bbki.kernel_addon/30-desktop
             standardBuf = ""
             if True:
-                standardBuf += "linux-addon/vm-as-host\n"
-                standardBuf += "linux-addon/desktop-functions\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "50-desktop", standardBuf)
+                standardBuf += "vhba-module\n"
+                standardBuf += "vm-as-host\n"
+                standardBuf += "desktop-functions\n"
+            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
 
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
