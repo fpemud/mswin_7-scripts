@@ -1215,7 +1215,7 @@ class FmSysChecker:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.bbkiCfgDir))
 
         # check /etc/bbki/bbki.kernel
-        self.__checkAndFixEtcSymlink(FmConst.bbkiKernelFile, os.path.join(commonDir, "bbki.kernel"))
+        self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
 
         # check /etc/bbki/bbki.kernel_addon directory
         self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
