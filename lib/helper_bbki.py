@@ -4,6 +4,7 @@
 import os
 import re
 import bbki
+import bbki.etcdir_cfg
 import strict_hdds
 from fm_param import FmConst
 from fm_util import FmUtil
