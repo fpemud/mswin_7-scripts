@@ -1,21 +1,21 @@
 # core functions
-linux-addon/noatime-default
+noatime-default
 
 # extra kernel modules
-linux-addon/vhba-module
-#linux-addon/virtualbox-modules
+vhba-module
+#virtualbox-modules
 
 # firmware
-linux-addon/linux-firmware
-#linux-addon/alsa-firmware
-#linux-addon/bluez-firmware
-#linux-addon/amdgpu-unofficial-firmware
-#linux-addon/ipw2100-firmware
-#linux-addon/ipw2200-firmware
-linux-addon/rtl8761
+linux-firmware
+#alsa-firmware
+#bluez-firmware
+#amdgpu-unofficial-firmware
+#ipw2100-firmware
+#ipw2200-firmware
+rtl8761
 
 # wireless
-linux-addon/wireless-regdb
+wireless-regdb
 
 # sysctl values
-linux-addon/set-swappiness-to-1
+set-swappiness-to-1
