@@ -151,7 +151,7 @@ class FmSysUpdater:
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
-                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.get_kernel_version()))
+                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.arch, bbkiObj.get_kernel_version()))
                 if True:
                     self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelCfgRules, resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
