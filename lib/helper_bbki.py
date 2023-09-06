@@ -30,14 +30,32 @@ class BbkiWrapper:
     def rescue_os_spec(self):
         return self._bbkiObj.rescue_os_spec
 
+    def isRescueOsInstalled(self):
+        return os.path.exists(self._bbkiObj.rescue_os_spec.root_dir)
+
     def isStable(self):
         return self._bbkiObj.get_stable_flag()
 
-    def setStable(self, value):
-        self._bbkiObj.set_stable_flag(value)
-
     def get_pending_boot_entry(self):
         return self._bbkiObj.get_pending_boot_entry()
+
+    def get_kernel_addon_list(self):
+        return self._bbkiObj.get_kernel_addon_list()
+
+    def get_kernel_version(self):
+        return self._bbkiObj.get_kernel_version()
+
+    def fetch_kernel(self):
+        return self._bbkiObj.fetch_kernel()
+
+    def fetch_kernel_addon(self, name):
+        return self._bbkiObj.fetch_kernel_addon(name)
+
+    def fetch_initramfs(self):
+        return self._bbkiObj.fetch_initramfs()
+
+    def get_kernel_installer(self):
+        return self._bbkiObj.get_kernel_installer()
 
     def installInitramfs(self):
         beList = self._bbkiObj.get_boot_entries()
@@ -55,8 +73,8 @@ class BbkiWrapper:
             raise Exception("multiple boot entries")
         self._bbkiObj.install_bootloader(self._bootMode, beList[0], self.getAuxOsInfo(), "")
 
-    def isRescueOsInstalled(self):
-        return os.path.exists(self._bbkiObj.rescue_os_spec.root_dir)
+    def setStable(self, value):
+        self._bbkiObj.set_stable_flag(value)
 
     def updateBootloaderAfterRescueOsChange(self):
         self._bbkiObj.update_bootloader()
@@ -69,21 +87,6 @@ class BbkiWrapper:
 
     def check_boot_entry_files(self, autofix=False, error_callback=None):
         return self._bbkiObj.check_boot_entry_files(autofix, error_callback)
-
-    def get_kernel_addon_list(self):
-        return self._bbkiObj.config.get_kernel_addon_list()
-
-    def fetch_kernel(self):
-        return self._bbkiObj.fetch_kernel()
-
-    def fetch_kernel_addon(self, name):
-        return self._bbkiObj.fetch_kernel_addon(name)
-
-    def fetch_initramfs(self):
-        return self._bbkiObj.fetch_initramfs()
-
-    def get_kernel_installer(self):
-        return self._bbkiObj.get_kernel_installer()
 
     def clean_boot_entry_files(self, pretend=False):
         return self._bbkiObj.clean_boot_entry_files(pretend)
