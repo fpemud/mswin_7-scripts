@@ -27,6 +27,14 @@ class BbkiWrapper:
             self._bbkiObj = bbki.Bbki(bbki.etcdir_cfg.Config(), [])
 
     @property
+    def arch(self):
+        return self._bbkiObj.arch
+
+    @property
+    def kernel_type(self):
+        return self._bbkiObj.kernel_type
+
+    @property
     def rescue_os_spec(self):
         return self._bbkiObj.rescue_os_spec
 
