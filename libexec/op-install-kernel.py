@@ -26,13 +26,13 @@ else:
 bbkiObj = BbkiWrapper(layout)
 
 print("        - Fetching...")
-bbkiObj.fetch_kernel()
-for name in bbkiObj.get_kernel_addon_list():
-    bbkiObj.fetch_kernel_addon(name)
-bbkiObj.fetch_initramfs()
+bbkiObj.fetchKernel()
+for name in bbkiObj.getKernelAddonList():
+    bbkiObj.fetchKernelAddon(name)
+bbkiObj.fetchInitramfs()
 
 print("        - Extracting...")
-kernelBuilder = bbkiObj.get_kernel_installer()
+kernelBuilder = bbkiObj.getKernelInstaller()
 kernelBuilder.unpack()
 
 print("        - Patching...")

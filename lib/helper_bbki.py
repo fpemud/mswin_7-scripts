@@ -39,22 +39,22 @@ class BbkiWrapper:
     def get_pending_boot_entry(self):
         return self._bbkiObj.get_pending_boot_entry()
 
-    def get_kernel_addon_list(self):
+    def getKernelAddonList(self):
         return self._bbkiObj.get_kernel_addon_list()
 
     def get_kernel_version(self):
         return self._bbkiObj.get_kernel_version()
 
-    def fetch_kernel(self):
+    def fetchKernel(self):
         return self._bbkiObj.fetch_kernel()
 
-    def fetch_kernel_addon(self, name):
+    def fetchKernelAddon(self, name):
         return self._bbkiObj.fetch_kernel_addon(name)
 
-    def fetch_initramfs(self):
+    def fetchInitramfs(self):
         return self._bbkiObj.fetch_initramfs()
 
-    def get_kernel_installer(self):
+    def getKernelInstaller(self):
         return self._bbkiObj.get_kernel_installer()
 
     def installInitramfs(self):
