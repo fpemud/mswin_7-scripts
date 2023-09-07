@@ -1246,10 +1246,10 @@ class FmSysChecker:
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/20-bluetooth
-            standardBuf = ""
-            if True:
-                standardBuf += "rtl8761\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
+            # standardBuf = ""
+            # if True:
+            #     standardBuf += "rtl8761\n"
+            # self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/30-can-be-virtual-machine
             standardBuf = ""
