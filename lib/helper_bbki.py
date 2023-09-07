@@ -59,9 +59,6 @@ class BbkiWrapper:
     def fetchKernelAddon(self, name):
         return self._bbkiObj.fetch_kernel_addon(name)
 
-    def fetchInitramfs(self):
-        return self._bbkiObj.fetch_initramfs()
-
     def getKernelInstaller(self):
         return self._bbkiObj.get_kernel_installer()
 
