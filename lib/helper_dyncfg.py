@@ -38,78 +38,110 @@ class DynCfgModifier:
         memSize = hwInfo.hwDict["memory"]["size"]
         bFanless = ("fan" not in hwInfo.hwDict)
 
-        # determine parallelism parameters
-        if bFanless:
-            jobcountMake = 1
-            jobcountEmerge = 1
-            loadavg = 1
-        else:
-            jobcountMake = int(memSize / 1.6)               # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
-            jobcountMake = min(jobcountMake, cpuNum + 2)
-            assert jobcountMake >= 1
+        # for BBKI
+        if True:
+            # determine parallelism parameters
+            if bFanless:
+                jobcountMake = 1
+                loadavg = 1
+            else:
+                jobcountMake = cpuNum + 2
+                loadavg = max(1, cpuNum)
 
-            jobcountEmerge = min(10, cpuNum)
+            # check/fix MAKEOPTS variable
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is None:
+                    value += " --jobs=%d" % (jobcountMake)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                elif m.group(2) is None or int(m.group(2)) != jobcountMake:
+                    value = value.replace(m.group(0), "--jobs=%d" % (jobcountMake))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is None:
+                    value += " --load-average=%d" % (loadavg)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                elif m.group(2) is None or int(m.group(2)) != loadavg:
+                    value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
 
-            loadavg = max(1, cpuNum)
+        # for portage
+        if True:
+            # determine parallelism parameters
+            if bFanless:
+                jobcountMake = 1
+                jobcountEmerge = 1
+                loadavg = 1
+            else:
+                jobcountMake = int(memSize / 1.6)               # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
+                jobcountMake = min(jobcountMake, cpuNum + 2)
+                assert jobcountMake >= 1
 
-        # check/fix MAKEOPTS variable
-        # for bug 559064 and 592660, we need to add -j and -l, it sucks
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
-        if True:
-            m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
-            if m is None:
-                value += " --jobs=%d" % (jobcountMake)
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-            elif m.group(2) is None or int(m.group(2)) != jobcountMake:
-                value = value.replace(m.group(0), "--jobs=%d" % (jobcountMake))
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
-        if True:
-            m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
-            if m is None:
-                value += " --load-average=%d" % (loadavg)
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-            elif m.group(2) is None or int(m.group(2)) != loadavg:
-                value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
-        if True:
-            m = re.search("\\B-j([0-9]+)?\\b", value)
-            if m is None:
-                value += " -j%d" % (jobcountMake)
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-            elif m.group(1) is None or int(m.group(1)) != jobcountMake:
-                value = value.replace(m.group(0), "-j%d" % (jobcountMake))
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
-        if True:
-            m = re.search("\\B-l([0-9]+)?\\b", value)
-            if m is None:
-                value += " -l%d" % (loadavg)
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-            elif m.group(1) is None or int(m.group(1)) != loadavg:
-                value = value.replace(m.group(0), "-l%d" % (loadavg))
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                jobcountEmerge = min(10, cpuNum)
 
-        # check/fix EMERGE_DEFAULT_OPTS variable
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-        if True:
-            m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
-            if m is None:
-                value += " --jobs=%d" % (jobcountEmerge)
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-            elif m.group(2) is None or int(m.group(2)) != jobcountEmerge:
-                value = value.replace(m.group(0), "--jobs=%d" % (jobcountEmerge))
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-        if True:
-            m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
-            if m is None:
-                value += " --load-average=%d" % (loadavg)
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-            elif m.group(2) is None or int(m.group(2)) != loadavg:
-                value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                loadavg = max(1, cpuNum)
+
+            # check/fix MAKEOPTS variable
+            # for bug 559064 and 592660, we need to add -j and -l, it sucks
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is None:
+                    value += " --jobs=%d" % (jobcountMake)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                elif m.group(2) is None or int(m.group(2)) != jobcountMake:
+                    value = value.replace(m.group(0), "--jobs=%d" % (jobcountMake))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is None:
+                    value += " --load-average=%d" % (loadavg)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                elif m.group(2) is None or int(m.group(2)) != loadavg:
+                    value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            if True:
+                m = re.search("\\B-j([0-9]+)?\\b", value)
+                if m is None:
+                    value += " -j%d" % (jobcountMake)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                elif m.group(1) is None or int(m.group(1)) != jobcountMake:
+                    value = value.replace(m.group(0), "-j%d" % (jobcountMake))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            if True:
+                m = re.search("\\B-l([0-9]+)?\\b", value)
+                if m is None:
+                    value += " -l%d" % (loadavg)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                elif m.group(1) is None or int(m.group(1)) != loadavg:
+                    value = value.replace(m.group(0), "-l%d" % (loadavg))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+
+            # check/fix EMERGE_DEFAULT_OPTS variable
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is None:
+                    value += " --jobs=%d" % (jobcountEmerge)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                elif m.group(2) is None or int(m.group(2)) != jobcountEmerge:
+                    value = value.replace(m.group(0), "--jobs=%d" % (jobcountEmerge))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is None:
+                    value += " --load-average=%d" % (loadavg)
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                elif m.group(2) is None or int(m.group(2)) != loadavg:
+                    value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
 
     def updateCcache(self):
         value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES")
