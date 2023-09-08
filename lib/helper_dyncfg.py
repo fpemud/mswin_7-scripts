@@ -2,6 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import re
+import json
 import mrget
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
@@ -49,24 +50,29 @@ class DynCfgModifier:
                 loadavg = max(1, cpuNum)
 
             # check/fix MAKEOPTS variable
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            data = None
+            with open(FmConst.bbkiOptionsFile) as f:
+                data = json.load(f)
+                if "make" not in data:
+                    data["make"] = {}
+                if "MAKEOPTS" not in data["make"]:
+                    data["make"]["MAKEOPTS"] = ""
             if True:
-                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", data["make"]["MAKEOPTS"])
                 if m is None:
-                    value += " --jobs=%d" % (jobcountMake)
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                    data["make"]["MAKEOPTS"] += " --jobs=%d" % (jobcountMake)
                 elif m.group(2) is None or int(m.group(2)) != jobcountMake:
-                    value = value.replace(m.group(0), "--jobs=%d" % (jobcountMake))
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+                    data["make"]["MAKEOPTS"] = data["make"]["MAKEOPTS"].replace(m.group(0), "--jobs=%d" % (jobcountMake))
             if True:
-                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", data["make"]["MAKEOPTS"])
                 if m is None:
-                    value += " --load-average=%d" % (loadavg)
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                    data["make"]["MAKEOPTS"] += " --load-average=%d" % (loadavg)
                 elif m.group(2) is None or int(m.group(2)) != loadavg:
-                    value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                    data["make"]["MAKEOPTS"] = data["make"]["MAKEOPTS"].replace(m.group(0), "--load-average=%d" % (loadavg))
+            if True:
+                data["make"]["MAKEOPTS"] = data["make"]["MAKEOPTS"].lstrip()
+                with open(FmConst.bbkiOptionsFile, "w") as f:
+                    json.dump(data, f)
 
         # for portage
         if True:
