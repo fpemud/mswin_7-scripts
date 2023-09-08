@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
+import os
 import re
 import json
 import mrget
@@ -50,9 +51,11 @@ class DynCfgModifier:
                 loadavg = max(1, cpuNum)
 
             # check/fix MAKEOPTS variable
-            data = None
-            with open(FmConst.bbkiOptionsFile) as f:
-                data = json.load(f)
+            data = {}
+            if True:
+                if os.path.exists(FmConst.bbkiOptionsFile):
+                    with open(FmConst.bbkiOptionsFile) as f:
+                        data = json.load(f)
                 if "make" not in data:
                     data["make"] = {}
                 if "MAKEOPTS" not in data["make"]:
