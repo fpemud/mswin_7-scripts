@@ -16,7 +16,7 @@ from helper_bbki import BootDirWriter
 
 
 runMode = sys.argv[1]
-kernelVersionInfo = sys.argv[2]
+kernelVersionInfo = json.loads(sys.argv[2])
 kernelCfgRules = json.loads(sys.argv[3])
 resultFile = sys.argv[4]
 

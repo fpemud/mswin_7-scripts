@@ -152,6 +152,7 @@ class FmSysUpdater:
         if True:
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
             kernelCfgRules = json.dumps(self.param.machineInfoGetter.hwInfo().kernelCfgRules)
+            kernelVersionInfo = json.dumps(kernelVersionInfo)
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
