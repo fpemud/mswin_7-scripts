@@ -22,8 +22,7 @@ class BbkiWrapper:
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
-            self._bbkiObj = bbki.Bbki(BbkiConfig(),
-                                      [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            self._bbkiObj = bbki.Bbki(BbkiConfig(), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
             self._bootMode = None
             self._bbkiObj = bbki.Bbki(BbkiConfig(), [])
