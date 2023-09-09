@@ -35,6 +35,9 @@ class BbkiWrapper:
     def kernel_type(self):
         return self._bbkiObj.kernel_type
 
+    def kernel_addons(self):
+        return self._bbkiObj.kernel_addons
+
     @property
     def rescue_os_spec(self):
         return self._bbkiObj.rescue_os_spec
@@ -47,9 +50,6 @@ class BbkiWrapper:
 
     def get_pending_boot_entry(self):
         return self._bbkiObj.get_pending_boot_entry()
-
-    def getKernelAddonList(self):
-        return self._bbkiObj.get_kernel_addon_list()
 
     def get_kernel_version(self):
         return self._bbkiObj.get_kernel_version()

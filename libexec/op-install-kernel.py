@@ -27,7 +27,7 @@ bbkiObj = BbkiWrapper(layout)
 
 print("        - Fetching...")
 bbkiObj.fetchKernel()
-for name in bbkiObj.getKernelAddonList():
+for name in bbkiObj.kernel_addons:
     bbkiObj.fetchKernelAddon(name)
 
 print("        - Extracting...")
