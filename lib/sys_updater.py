@@ -33,6 +33,8 @@ class FmSysUpdater:
             layout = None
         if not bSync:
             kernelVersionInfo = BbkiWrapper.getKernelVersionInfo(layout)
+            if kernelVersionInfo is None:
+                raise Exception("can not get kernel version information from local boot entries")
         else:
             kernelVersionInfo = None
         bbkiObj = BbkiWrapper(layout, kernelVersionInfo)
