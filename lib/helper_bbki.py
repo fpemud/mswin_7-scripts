@@ -4,7 +4,9 @@
 import os
 import re
 import bbki
-import bbki.etcdir_cfg
+import json
+import pathlib
+import platform
 import strict_hdds
 from fm_param import FmConst
 from fm_util import FmUtil
@@ -20,11 +22,11 @@ class BbkiWrapper:
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
-            self._bbkiObj = bbki.Bbki(bbki.etcdir_cfg.Config(),
+            self._bbkiObj = bbki.Bbki(BbkiConfig(),
                                       [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
             self._bootMode = None
-            self._bbkiObj = bbki.Bbki(bbki.etcdir_cfg.Config(), [])
+            self._bbkiObj = bbki.Bbki(BbkiConfig(), [])
 
     @property
     def arch(self):
@@ -118,6 +120,275 @@ class BbkiWrapper:
             if True:
                 ret.append(bbki.HostAuxOs(itemList[1], itemList[0], 1))
                 continue
+        return ret
+
+
+class BbkiConfig(bbki.ConfigBase):
+
+    def __init__(self):
+        cfgdir = "/etc/bbki"
+
+        self._profileDir = os.path.join(cfgdir, "profile")
+        self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
+        self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
+        self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
+        self._profileMaskDir = os.path.join(self._profileDir, "bbki.mask")
+
+        self._cfgKernelFile = os.path.join(cfgdir, "bbki.kernel")
+        self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
+        self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
+        self._cfgMaskDir = os.path.join(cfgdir, "bbki.mask")
+
+        self._tKernelType = None
+        self._tKernelParams = None
+        self._tKernelAddonDict = None       # dict<addon-name,addon-params>
+        self._tOptions = None
+        self._tMaskBufList = None
+
+    @property
+    def cache_dir(self):
+        return "/var/cache/bbki"
+
+    @property
+    def cache_distfiles_dir(self):
+        return os.path.join(self.cache_dir, "distfiles")
+
+    @property
+    def cache_distfiles_ro_dir_list(self):
+        return []
+
+    @property
+    def tmp_dir(self):
+        return "/var/tmp/bbki"
+
+    @property
+    def arch(self):
+        return platform.machine()
+
+    @property
+    def kernel_type(self):
+        self._filltKernel()
+        return self._tKernelType
+
+    @property
+    def kernel_addons(self):
+        self._filltKernelAddon()
+        return sorted(self._tKernelAddonDict.keys())
+
+    def get_build_variable(self, var_name):
+        self._filltOptions()
+        return self._tOptions["make"].get(var_name, "")
+
+    def get_kernel_params(self):
+        self._filltKernel()
+        return self._tKernelParams
+
+    def get_kernel_addon_params(self, name):
+        self._filltKernelAddon()
+        return self._tKernelAddonDict[name]
+
+    def get_initramfs_params(self):
+        return {}
+
+    def get_system_init(self):
+        self._filltOptions()
+
+        if self._tOptions["system"]["init"] == "auto-detect":
+            if os.path.exists("/sbin/openrc-init"):
+                return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC, "/sbin/openrc-init")
+            if os.path.exists("/usr/lib/systemd/systemd"):
+                return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD, "/usr/lib/systemd/systemd")
+            else:
+                raise Exception("auto detect system init failed")
+
+        if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_SYSVINIT:
+            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSVINIT, "")
+
+        if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_OPENRC:
+            return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC, "/sbin/openrc-init")
+
+        if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_SYSTEMD:
+            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD, "/usr/lib/systemd/systemd")
+
+        if self._tOptions["system"]["init"].startswith("/"):
+            return bbki.SystemInit(bbki.SystemInit.TYPE_CUSTOM, self._tOptions["system"]["init"])
+
+        assert False
+
+    def get_remount_boot_rw(self):
+        self._filltOptions()
+        return self._tOptions["system"]["remount-boot-rw"]
+
+    def get_bootloader_extra_time(self):
+        self._filltOptions()
+        return self._tOptions["bootloader"]["wait-time"]
+
+    def get_kernel_extra_init_cmdline(self):
+        self._filltOptions()
+        return self._tOptions["kernel"]["init-cmdline"]
+
+    # def test_version_mask(self, item_fullname, item_verstr):
+    #     for buf in self._tMaskBufList:
+    #         m = re.search("^>%s-(.*)$" % (item_fullname), buf, re.M)
+    #         if m is not None:
+    #             if Util.compareVerstr(item_verstr, m.group(1)) > 0:
+    #                 return False
+    #     return True
+
+    def _filltKernel(self):
+        if self._tKernelType is not None:
+            return
+
+        def __parseFromFile(filepath):
+            ret = None
+
+            for i, line in enumerate(pathlib.Path(filepath).read_text().split("\n")):
+                line = line.strip()
+                if line == "" or line.startswith("#"):
+                    continue
+
+                if ret is not None:
+                    raise Exception("redundant line %d in %s" % (i + 1, filepath))
+
+                m = re.fullmatch("(\\S+)( +(.*))?", line)
+                if m is None:
+                    raise Exception("invalid line %d in %s" % (i + 1, filepath))
+
+                if m.group(2) is None:
+                    ret = (bbki.KernelType(m.group(1)), {})
+                else:
+                    ret = (bbki.KernelType(m.group(1)), self._parseParameters("kernel", m.group(3)))
+
+            if ret is None:
+                raise Exception("no valid content in %s" % (filepath))
+
+            return ret
+
+        fullfnList = [
+            self._profileKernelFile,   # step1: use /etc/bbki/profile/bbki.*
+            self._cfgKernelFile,       # step2: use /etc/bbki/bbki.*
+        ]
+        for fullfn in fullfnList:
+            if os.path.exists(fullfn):
+                self._tKernelType, self._tKernelParams = __parseFromFile(fullfn)
+
+    def _filltKernelAddon(self):
+        if self._tKernelAddonDict is not None:
+            return
+
+        def __parseFromFile(filepath):
+            ret = []
+
+            for i, line in enumerate(pathlib.Path(filepath).read_text().split("\n")):
+                line = line.strip()
+                if line == "" or line.startswith("#"):
+                    continue
+
+                if line.startswith("-"):
+                    line = line[1:]
+                    if " " in line:
+                        raise Exception("invalid line %d in %s" % (i + 1, filepath))
+                    ret.append((line, False))
+                    continue
+
+                m = re.fullmatch("(\\S+)( +(.*))?", line)
+                if m is None:
+                    raise Exception("invalid line %d in %s" % (i + 1, filepath))
+
+                if m.group(2) is None:
+                    ret.append((m.group(1), {}, True))
+                else:
+                    ret.append((m.group(1), self._parseParameters("kernel addon", m.group(3)), True))
+
+            return ret
+
+        dirList = [
+            self._profileKernelAddonDir,   # step1: use /etc/bbki/profile/bbki.*
+            self._cfgKernelAddonDir,       # step2: use /etc/bbki/bbki.*
+        ]
+        self._tKernelAddonDict = {}
+        for dirPath in dirList:
+            if not os.path.exists(dirPath):
+                continue
+            for fn in os.listdir(dirPath):
+                for addonName, addonParams, bAdd in __parseFromFile(os.path.join(dirPath, fn)):
+                    if bAdd:
+                        self._tKernelAddonDict[addonName] = addonParams
+                    else:
+                        self._tKernelAddonDict.pop(addonName)
+
+    def _filltOptions(self):
+        if self._tOptions is not None:
+            return
+
+        # default value
+        self._tOptions = {
+            "bootloader": {
+                "wait-time": 0,
+            },
+            "kernel": {
+                "init-cmdline": "",
+            },
+            "system": {
+                "init": "auto-detect",
+                "remount-boot-rw": True,
+            },
+            "make": {
+            },
+        }
+
+        # read from config file
+        fileList = [
+            self._profileOptionsFile,   # step1: use /etc/bbki/profile/bbki.*
+            self._cfgOptionsFile,       # step2: use /etc/bbki/bbki.*
+        ]
+        for filePath in fileList:
+            if not os.path.exists(filePath):
+                continue
+            with open(filePath) as f:
+                data = json.load(f)
+                self._tOptions["bootloader"].update(data.get("bootloader", {}))
+                self._tOptions["kernel"].update(data.get("kernel", {}))
+                self._tOptions["system"].update(data.get("system", {}))
+                self._tOptions["make"].update(data.get("make", {}))
+
+        # check
+        try:
+            v = int(self._tOptions["bootloader"]["wait-time"])
+            if not (0 <= v <= 3600):
+                raise Exception("invalid value of BBKI option bootloader/wait-time")
+        except ValueError:
+            raise Exception("invalid value of BBKI option bootloader/wait-time")
+
+        # check
+        v = self._tOptions["system"]["init"]
+        if v != "auto-detect" and v not in [bbki.SystemInit.TYPE_SYSVINIT, bbki.SystemInit.TYPE_OPENRC, bbki.SystemInit.TYPE_SYSTEMD] and not v.startswith("/"):
+            raise Exception("invalid value of BBKI option system/init")
+
+    def _filltMaskBufList(self):
+        if self._tMaskBufList is not None:
+            return
+
+        self._tMaskBufList = []
+
+        dirList = [
+            self._profileMaskDir,   # step1: use /etc/bbki/profile/bbki.*
+            self._cfgMaskDir,       # step2: use /etc/bbki/bbki.*
+        ]
+        for dirPath in dirList:
+            if not os.path.exists(dirPath):
+                continue
+            for fn in os.listdir(dirPath):
+                with open(os.path.join(dirPath, fn), "r") as f:
+                    self._tMaskBufList.append(f.read())
+
+    def _parseParameters(self, myName, s):
+        ret = {}
+        for item in s.split(" "):
+            tlist = item.split("=")
+            if len(tlist) != 2:
+                raise Exception("invalid %s parameter" % (myName))
+            ret[tlist[0]] = tlist[1]
         return ret
 
 
