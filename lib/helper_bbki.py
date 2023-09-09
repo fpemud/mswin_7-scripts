@@ -16,7 +16,7 @@ class BbkiWrapper:
 
     @staticmethod
     def getKernelVersionInfo():
-        obj = bbki.Bbki(BbkiConfig())
+        obj = bbki.Bbki(BbkiConfig(None))
         be = obj.get_newest_boot_entry()
         try:
             if be is not None:
