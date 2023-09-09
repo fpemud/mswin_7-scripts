@@ -32,7 +32,7 @@ class FmSysUpdater:
         else:
             layout = None
         if not bSync:
-            kernelVersionInfo = BbkiWrapper.getKernelVersionInfo()
+            kernelVersionInfo = BbkiWrapper.getKernelVersionInfo(layout)
         else:
             kernelVersionInfo = None
         bbkiObj = BbkiWrapper(layout, kernelVersionInfo)

@@ -15,8 +15,11 @@ from fm_util import FmUtil
 class BbkiWrapper:
 
     @staticmethod
-    def getKernelVersionInfo():
-        obj = bbki.Bbki(BbkiConfig(None), [])
+    def getKernelVersionInfo(layout):
+        if layout is not None:
+            obj = bbki.Bbki(BbkiConfig(layout), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+        else:
+            obj = bbki.Bbki(BbkiConfig(None), [])
         be = obj.get_newest_boot_entry()
         try:
             if be is not None:
