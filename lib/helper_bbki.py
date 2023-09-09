@@ -35,6 +35,7 @@ class BbkiWrapper:
     def kernel_type(self):
         return self._bbkiObj.kernel_type
 
+    @property
     def kernel_addons(self):
         return self._bbkiObj.kernel_addons
 
