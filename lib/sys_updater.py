@@ -33,8 +33,6 @@ class FmSysUpdater:
             layout = None
         if not bSync:
             kernelVersionInfo = BbkiWrapper.getKernelVersionInfo(layout)
-            if kernelVersionInfo is None:
-                raise Exception("can not get kernel version information from local boot entries")
         else:
             kernelVersionInfo = None
         bbkiObj = BbkiWrapper(layout, kernelVersionInfo)
@@ -71,84 +69,85 @@ class FmSysUpdater:
             buildServer.startWorking()
             print("")
 
-        # do sync
-        if bSync:
-            # sync repository directories
-            for repoName in pkgwh.repoman.getRepositoryList():
+        # sync repository directories
+        for repoName in pkgwh.repoman.getRepositoryList():
+            if bSync or not pkgwh.repoman.isRepoExist(repoName):
                 repoDir = pkgwh.repoman.getRepoDir(repoName)
                 self.infoPrinter.printInfo(">> Synchronizing repository \"%s\"..." % (repoName))
                 self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-repo", repoName, directory=repoDir)
                 print("")
 
-            # update cloud overlay db
+        # update cloud overlay db
+        if bSync or not overlayDb.isUpdateComplete():
             self.infoPrinter.printInfo(">> Synchronizing cloud overlay database...")
             overlayDb.update()
             print("")
 
-            # sync overlay directories
-            for overlayName in pkgwh.layman.getOverlayList():
-                if pkgwh.layman.getOverlayType(overlayName) == "static":
-                    continue
+        # sync overlay directories
+        for overlayName in pkgwh.layman.getOverlayList():
+            if pkgwh.layman.getOverlayType(overlayName) == "static":
+                continue
+            if bSync or not pkgwh.layman.isOverlayExist(overlayName):
                 self.infoPrinter.printInfo(">> Synchronizing overlay \"%s\"..." % (overlayName))
                 self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-overlay", overlayName, directory=pkgwh.layman.getOverlayDir(overlayName))
                 print("")
 
-            # add pre-enabled overlays
-            for repo, ourl in pkgwh.getPreEnableOverlays().items():
-                if not pkgwh.layman.isOverlayExist(repo):
-                    self.infoPrinter.printInfo(">> Installing overlay \"%s\"..." % repo)
-                    vcsType = "git"
-                    if overlayDb.hasOverlay(repo):
-                        vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
-                    if ourl is None:
-                        raise Exception("no URL for overlay %s" % repo)
-                    if buildServer is None:
-                        FmUtil.cmdExec(self.opSync, self.param.runMode, "add-trusted-overlay", repo, vcsType, ourl)
-                    else:
-                        buildServer.sshExec(self.opSync, "add-trusted-overlay", repo, vcsType, ourl)
-                        buildServer.syncDownWildcardList([
-                            os.path.join(pkgwh.layman.getOverlayFilesDir(repo), "***"),
-                            pkgwh.layman.getOverlayDir(repo),
-                            pkgwh.layman.getOverlayCfgReposFile(repo),
-                        ], quiet=True)
-                    print("")
+        # add pre-enabled overlays
+        for repo, ourl in pkgwh.getPreEnableOverlays().items():
+            if not pkgwh.layman.isOverlayExist(repo):
+                self.infoPrinter.printInfo(">> Installing overlay \"%s\"..." % repo)
+                vcsType = "git"
+                if overlayDb.hasOverlay(repo):
+                    vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
+                if ourl is None:
+                    raise Exception("no URL for overlay %s" % repo)
+                if buildServer is None:
+                    FmUtil.cmdExec(self.opSync, self.param.runMode, "add-trusted-overlay", repo, vcsType, ourl)
+                else:
+                    buildServer.sshExec(self.opSync, "add-trusted-overlay", repo, vcsType, ourl)
+                    buildServer.syncDownWildcardList([
+                        os.path.join(pkgwh.layman.getOverlayFilesDir(repo), "***"),
+                        pkgwh.layman.getOverlayDir(repo),
+                        pkgwh.layman.getOverlayCfgReposFile(repo),
+                    ], quiet=True)
+                print("")
 
-            # add pre-enabled overlays by pre-enabled package
-            for repo, data in pkgwh.getPreEnablePackages().items():
-                ourl = data[0]
-                if not pkgwh.layman.isOverlayExist(repo):
-                    self.infoPrinter.printInfo(">> Installing overlay \"%s\"..." % repo)
-                    vcsType = "git"
-                    if overlayDb.hasOverlay(repo):
-                        vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
-                    if ourl is None:
-                        raise Exception("no URL for overlay %s" % repo)
-                    if buildServer is None:
-                        FmUtil.cmdExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
-                    else:
-                        buildServer.sshExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
-                        buildServer.syncDownWildcardList([
-                            os.path.join(pkgwh.layman.getOverlayFilesDir(repo), "***"),
-                            pkgwh.layman.getOverlayDir(repo),
-                            pkgwh.layman.getOverlayCfgReposFile(repo),
-                        ], quiet=True)
-                    print("")
+        # add pre-enabled overlays by pre-enabled package
+        for repo, data in pkgwh.getPreEnablePackages().items():
+            ourl = data[0]
+            if not pkgwh.layman.isOverlayExist(repo):
+                self.infoPrinter.printInfo(">> Installing overlay \"%s\"..." % repo)
+                vcsType = "git"
+                if overlayDb.hasOverlay(repo):
+                    vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
+                if ourl is None:
+                    raise Exception("no URL for overlay %s" % repo)
+                if buildServer is None:
+                    FmUtil.cmdExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
+                else:
+                    buildServer.sshExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
+                    buildServer.syncDownWildcardList([
+                        os.path.join(pkgwh.layman.getOverlayFilesDir(repo), "***"),
+                        pkgwh.layman.getOverlayDir(repo),
+                        pkgwh.layman.getOverlayCfgReposFile(repo),
+                    ], quiet=True)
+                print("")
 
-            # add pre-enabled packages
-            for repo, data in pkgwh.getPreEnablePackages().items():
-                tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
-                if tlist != []:
-                    self.infoPrinter.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
-                    self._exec(buildServer, self.opSync, self.param.runMode, "enable-overlay-package", repo, *tlist)
-                    print("")
-            if buildServer is not None:
-                buildServer.syncDownDirectory(os.path.join(FmConst.portageDataDir, "overlay-*"), quiet=True)
+        # add pre-enabled packages
+        for repo, data in pkgwh.getPreEnablePackages().items():
+            tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
+            if tlist != []:
+                self.infoPrinter.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
+                self._exec(buildServer, self.opSync, self.param.runMode, "enable-overlay-package", repo, *tlist)
+                print("")
+        if buildServer is not None:
+            buildServer.syncDownDirectory(os.path.join(FmConst.portageDataDir, "overlay-*"), quiet=True)
 
-            # refresh package related stuff
-            self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "refresh-package-related-stuff", directory=FmConst.portageCfgDir)
+        # refresh package related stuff
+        self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "refresh-package-related-stuff", directory=FmConst.portageCfgDir)
 
-            # eliminate "Performing Global Updates"
-            self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
+        # eliminate "Performing Global Updates"
+        self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
 
         # do fetch and build
         if True:
