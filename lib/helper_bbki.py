@@ -14,18 +14,34 @@ from fm_util import FmUtil
 
 class BbkiWrapper:
 
-    def __init__(self, layout):
+    def __init__(self, layout, bBuildKernelAndInitramfs, bSync):
         if layout is not None:
+            if bBuildKernelAndInitramfs and bSync:
+                obj = bbki.Bbki(BbkiConfig())
+                kernelVer = obj.get_kernel_version()
+                addonVerDict = {}
+                for name in obj.kernel_addons:
+                    addonVerDict[name] = obj.get_kernel_addon_version(name)
+                obj.dispose()
+                cfg = BbkiConfig(kernelVer, addonVerDict)
+            else:
+                cfg = BbkiConfig()
+
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
                 self._bootMode = bbki.BootMode.EFI
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
-            self._bbkiObj = bbki.Bbki(BbkiConfig(), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+
+            self._bbkiObj = bbki.Bbki(cfg, [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
+            assert not bBuildKernelAndInitramfs
             self._bootMode = None
             self._bbkiObj = bbki.Bbki(BbkiConfig(), [])
+
+    def dispose(self):
+        return self._bbkiObj.dispose()
 
     @property
     def arch(self):
@@ -125,7 +141,7 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self):
+    def __init__(self, kernelVer=None, kernelAddonVerDict={}):
         cfgdir = "/etc/bbki"
 
         self._profileDir = os.path.join(cfgdir, "profile")
@@ -138,6 +154,9 @@ class BbkiConfig(bbki.ConfigBase):
         self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
         self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
         self._cfgMaskDir = os.path.join(cfgdir, "bbki.mask")
+
+        self._kernelVer = kernelVer
+        self._kernelAddonVerDict = kernelAddonVerDict
 
         self._tKernelType = None
         self._tKernelParams = None
@@ -272,6 +291,9 @@ class BbkiConfig(bbki.ConfigBase):
             if os.path.exists(fullfn):
                 self._tKernelType, self._tKernelParams = __parseFromFile(fullfn)
 
+        if "version" not in self._tKernelParams:
+            self._tKernelParams["version"] = self._kernelVer
+
     def _filltKernelAddon(self):
         if self._tKernelAddonDict is not None:
             return
@@ -314,6 +336,8 @@ class BbkiConfig(bbki.ConfigBase):
                 for addonName, addonParams, bAdd in __parseFromFile(os.path.join(dirPath, fn)):
                     if bAdd:
                         self._tKernelAddonDict[addonName] = addonParams
+                        if "version" not in self._tKernelAddonDict[addonName]:
+                            self._tKernelAddonDict[addonName]["version"] = self._kernelAddonVerDict.get(addonName, None)
                     else:
                         self._tKernelAddonDict.pop(addonName)
 
