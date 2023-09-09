@@ -16,7 +16,7 @@ class BbkiWrapper:
 
     @staticmethod
     def getKernelVersionInfo():
-        obj = bbki.Bbki(BbkiConfig(None))
+        obj = bbki.Bbki(BbkiConfig(None), [])
         be = obj.get_newest_boot_entry()
         try:
             if be is not None:
@@ -38,7 +38,7 @@ class BbkiWrapper:
         else:
             assert kernelVerInfo is None
             self._bootMode = None
-            self._bbkiObj = bbki.Bbki(BbkiConfig(kernelVerInfo), [])
+            self._bbkiObj = bbki.Bbki(BbkiConfig(None), [])
 
     def dispose(self):
         return self._bbkiObj.dispose()
