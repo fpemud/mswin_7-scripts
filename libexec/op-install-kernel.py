@@ -16,14 +16,15 @@ from helper_bbki import BootDirWriter
 
 
 runMode = sys.argv[1]
-kernelCfgRules = json.loads(sys.argv[2])
-resultFile = sys.argv[3]
+kernelVersionInfo = sys.argv[2]
+kernelCfgRules = json.loads(sys.argv[3])
+resultFile = sys.argv[4]
 
 if runMode in ["normal", "setup"]:
     layout = strict_hdds.get_storage_layout()
 else:
     layout = None
-bbkiObj = BbkiWrapper(layout)
+bbkiObj = BbkiWrapper(layout, kernelVersionInfo)
 
 print("        - Fetching...")
 bbkiObj.fetchKernel()

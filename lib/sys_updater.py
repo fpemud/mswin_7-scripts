@@ -31,7 +31,11 @@ class FmSysUpdater:
             layout = strict_hdds.get_storage_layout()
         else:
             layout = None
-        bbkiObj = BbkiWrapper(layout)
+        if not bSync:
+            kernelVersionInfo = BbkiWrapper.getKernelVersionInfo()
+        else:
+            kernelVersionInfo = None
+        bbkiObj = BbkiWrapper(layout, kernelVersionInfo)
         pkgwh = PkgWarehouse()
         overlayDb = CloudOverlayDb()
 
@@ -153,7 +157,7 @@ class FmSysUpdater:
             with BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.arch, bbkiObj.get_kernel_version()))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelCfgRules, resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelVersionInfo, kernelCfgRules, resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 

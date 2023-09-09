@@ -14,31 +14,31 @@ from fm_util import FmUtil
 
 class BbkiWrapper:
 
-    def __init__(self, layout, bBuildKernelAndInitramfs, bSync):
-        if layout is not None:
-            if bBuildKernelAndInitramfs and bSync:
-                obj = bbki.Bbki(BbkiConfig())
-                kernelVer = obj.get_kernel_version()
-                addonVerDict = {}
-                for name in obj.kernel_addons:
-                    addonVerDict[name] = obj.get_kernel_addon_version(name)
-                obj.dispose()
-                cfg = BbkiConfig(kernelVer, addonVerDict)
+    @staticmethod
+    def getKernelVersionInfo():
+        obj = bbki.Bbki(BbkiConfig())
+        be = obj.get_newest_boot_entry()
+        try:
+            if be is not None:
+                return (be.ver, {x: be.get_kernel_addon_version(x) for x in be.get_kernel_addons()})
             else:
-                cfg = BbkiConfig()
+                return None
+        finally:
+            obj.dispose()
 
+    def __init__(self, layout, kernelVerInfo=None):
+        if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
                 self._bootMode = bbki.BootMode.EFI
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
-
-            self._bbkiObj = bbki.Bbki(cfg, [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            self._bbkiObj = bbki.Bbki(BbkiConfig(kernelVerInfo), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
-            assert not bBuildKernelAndInitramfs
+            assert kernelVerInfo is None
             self._bootMode = None
-            self._bbkiObj = bbki.Bbki(BbkiConfig(), [])
+            self._bbkiObj = bbki.Bbki(BbkiConfig(kernelVerInfo), [])
 
     def dispose(self):
         return self._bbkiObj.dispose()
@@ -141,7 +141,7 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, kernelVer=None, kernelAddonVerDict={}):
+    def __init__(self, kernelVerInfo):
         cfgdir = "/etc/bbki"
 
         self._profileDir = os.path.join(cfgdir, "profile")
@@ -155,8 +155,10 @@ class BbkiConfig(bbki.ConfigBase):
         self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
         self._cfgMaskDir = os.path.join(cfgdir, "bbki.mask")
 
-        self._kernelVer = kernelVer
-        self._kernelAddonVerDict = kernelAddonVerDict
+        if kernelVerInfo is None:
+            self._kernelVer, self._kernelAddonVerDict = (None, {})
+        else:
+            self._kernelVer, self._kernelAddonVerDict = kernelVerInfo
 
         self._tKernelType = None
         self._tKernelParams = None
