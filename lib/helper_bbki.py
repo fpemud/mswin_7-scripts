@@ -17,9 +17,9 @@ class BbkiWrapper:
     @staticmethod
     def getKernelVersionInfo(layout):
         if layout is not None:
-            obj = bbki.Bbki(BbkiConfig(layout), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            obj = bbki.Bbki(BbkiConfig(), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
-            obj = bbki.Bbki(BbkiConfig(None), [])
+            obj = bbki.Bbki(BbkiConfig(), [])
         try:
             be = obj.get_newest_boot_entry()
             if be is not None:
@@ -32,16 +32,15 @@ class BbkiWrapper:
     def __init__(self, layout, kernelVerInfo=None):
         if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                self._bootMode = bbki.BootMode.EFI
+                cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.EFI)
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                self._bootMode = bbki.BootMode.BIOS
+                cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.BIOS)
             else:
                 assert False
-            self._bbkiObj = bbki.Bbki(BbkiConfig(kernelVerInfo), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            self._bbkiObj = bbki.Bbki(cfg, [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
             assert kernelVerInfo is None
-            self._bootMode = None
-            self._bbkiObj = bbki.Bbki(BbkiConfig(None), [])
+            self._bbkiObj = bbki.Bbki(BbkiConfig(), [])
 
     def dispose(self):
         return self._bbkiObj.dispose()
@@ -97,7 +96,7 @@ class BbkiWrapper:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        self._bbkiObj.install_bootloader(self._bootMode, beList[0], self.getAuxOsInfo(), "")
+        self._bbkiObj.install_bootloader(beList[0], self.getAuxOsInfo(), "")
 
     def setStable(self, value):
         self._bbkiObj.set_stable_flag(value)
@@ -144,7 +143,7 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, kernelVerInfo):
+    def __init__(self, kernelVerInfo=None, bootMode=None):
         cfgdir = "/etc/bbki"
 
         self._profileDir = os.path.join(cfgdir, "profile")
@@ -162,6 +161,8 @@ class BbkiConfig(bbki.ConfigBase):
             self._kernelVer, self._kernelAddonVerDict = (None, {})
         else:
             self._kernelVer, self._kernelAddonVerDict = kernelVerInfo
+
+        self._bootMode = bootMode
 
         self._tKernelType = None
         self._tKernelParams = None
@@ -193,6 +194,10 @@ class BbkiConfig(bbki.ConfigBase):
     def kernel_type(self):
         self._filltKernel()
         return self._tKernelType
+
+    @property
+    def boot_mode(self):
+        return self._bootMode
 
     @property
     def kernel_addons(self):
