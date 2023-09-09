@@ -20,8 +20,8 @@ class BbkiWrapper:
             obj = bbki.Bbki(BbkiConfig(layout), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
             obj = bbki.Bbki(BbkiConfig(None), [])
-        be = obj.get_newest_boot_entry()
         try:
+            be = obj.get_newest_boot_entry()
             if be is not None:
                 return (be.ver, {x: be.get_kernel_addon_version(x) for x in be.get_kernel_addons()})
             else:
