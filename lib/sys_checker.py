@@ -1264,7 +1264,7 @@ class FmSysChecker:
                 standardBuf += "vhba_module\n"
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
-                standardBuf += "xone\n"
+                #standardBuf += "xone\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
 
             # remove redundant files
