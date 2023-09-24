@@ -377,6 +377,7 @@ class FmSysChecker:
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
+        self.ftStandaloneService = gstage4.target_features.AddStandaloneServiceUseFlag()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
@@ -833,6 +834,7 @@ class FmSysChecker:
         self.ftTailorRsync.update_target_settings(cp, ts)
         self.ftUseGogMirror.update_target_settings(cp, ts)
         self.ftUseHbMirror.update_target_settings(cp, ts)
+        self.ftStandaloneService.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
