@@ -62,12 +62,6 @@ gui-libs/greetd                                                                 
 */*                                                                                                       -systemd
 sys-auth/pambase                                                                                          systemd          # for systemd-logind
 sys-auth/polkit                                                                                           systemd          # or it will depend on elogind
-sys-auth/seatd                                                                                            systemd          # so that libseat can communicate with systemd
-sys-apps/dbus                                                                                             systemd          # I'm not sure, but I think it'd better to enable it
-sys-apps/util-linux                                                                                       systemd          # I'm not sure, but I think it'd better to enable it
-sys-libs/glibc                                                                                            systemd          # I'm not sure, but I think it'd better to enable it
-media-video/wireplumber                                                                                   systemd          # to enable standalone usage
-media-video/pipewire                                                                                      systemd          # so that it uses systemd service instead of xdg autostart
 sys-apps/accountsservice                                                                                  systemd          # it requires this, faint
 
 # we only use pam in login related scenario
@@ -105,6 +99,10 @@ net-wireless/bluez                                                              
 # use simpler priviledge model
 sys-auth/pambase                                                                                           -passwdqc
 
+# don't build service files by default
+*/*                                                                                                        -system-service
+media-video/wireplumber                                                                                    systemd          # to enable standalone usage
+media-video/pipewire                                                                                       systemd          # so that it uses systemd service instead of xdg autostart
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
