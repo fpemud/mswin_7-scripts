@@ -50,14 +50,6 @@ class BbkiWrapper:
         return self._bbkiObj.arch
 
     @property
-    def kernel_type(self):
-        return self._bbkiObj.kernel_type
-
-    @property
-    def kernel_addons(self):
-        return self._bbkiObj.kernel_addons
-
-    @property
     def rescue_os_spec(self):
         return self._bbkiObj.rescue_os_spec
 
