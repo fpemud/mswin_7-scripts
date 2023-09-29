@@ -437,11 +437,14 @@ class BbkiKernelInfo(bbki.KernelInfoBase):
     def kernel_addons(self):
         return self._kernelAddonVerDict.keys()
 
-    def get_kernel_param(self):
+    def get_kernel_params(self):
         return self._kernelParams
 
     def get_kernel_addon_param(self, name):
         return self._kernelAddonParamsDict[name]
+
+    def get_initramfs_params(self):
+        return {}
 
     def get_kernel_version(self):
         return self._kernelVer
