@@ -152,14 +152,13 @@ class FmSysUpdater:
         # do fetch and build
         if True:
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
-            kernelCfgRules = json.dumps(self.param.machineInfoGetter.hwInfo().kernelCfgRules)
             kernelVersionInfo = json.dumps(kernelVersionInfo)
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.arch, bbkiObj.get_kernel_version()))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelVersionInfo, kernelCfgRules, resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelVersionInfo, resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 
