@@ -133,38 +133,6 @@ class BbkiWrapper:
         return ret
 
 
-class BbkiKernelInfo(bbki.KernelInfoBase):
-
-    def __init__(self, kernelParams, kernelAddonParamsDict, kernelVer, kernelAddonVerDict):
-        assert kernelAddonParamsDict.keys() == kernelAddonVerDict.keys()
-
-        self._kernelParams = kernelParams
-        self._kernelAddonParamsDict = kernelAddonParamsDict
-
-        self._kernelVer = kernelVer
-        self._kernelAddonVerDict = kernelAddonVerDict
-
-    @property
-    def kernel_type(self):
-        return bbki.KenrelType.LINUX
-
-    @property
-    def kernel_addons(self):
-        return self._kernelAddonVerDict.keys()
-
-    def get_kernel_param(self):
-        return self._kernelParams
-
-    def get_kernel_addon_param(self, name):
-        return self._kernelAddonParamsDict[name]
-
-    def get_kernel_version(self):
-        return self._kernelVer
-
-    def get_kernel_addon_version(self, name):
-        return self._kernelAddonVerDict[name]
-
-
 class BbkiConfig(bbki.ConfigBase):
 
     def __init__(self, kernelVerInfo=None, bootMode=None):
@@ -448,6 +416,38 @@ class BbkiConfig(bbki.ConfigBase):
                 raise Exception("invalid %s parameter" % (myName))
             ret[tlist[0]] = tlist[1]
         return ret
+
+
+class BbkiKernelInfo(bbki.KernelInfoBase):
+
+    def __init__(self, kernelParams, kernelAddonParamsDict, kernelVer, kernelAddonVerDict):
+        assert kernelAddonParamsDict.keys() == kernelAddonVerDict.keys()
+
+        self._kernelParams = kernelParams
+        self._kernelAddonParamsDict = kernelAddonParamsDict
+
+        self._kernelVer = kernelVer
+        self._kernelAddonVerDict = kernelAddonVerDict
+
+    @property
+    def kernel_type(self):
+        return bbki.KenrelType.LINUX
+
+    @property
+    def kernel_addons(self):
+        return self._kernelAddonVerDict.keys()
+
+    def get_kernel_param(self):
+        return self._kernelParams
+
+    def get_kernel_addon_param(self, name):
+        return self._kernelAddonParamsDict[name]
+
+    def get_kernel_version(self):
+        return self._kernelVer
+
+    def get_kernel_addon_version(self, name):
+        return self._kernelAddonVerDict[name]
 
 
 class BootDirWriter:
