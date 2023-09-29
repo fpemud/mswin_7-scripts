@@ -171,7 +171,7 @@ class FmSysUpdater:
                 self.infoPrinter.printInfo(">> Creating initramfs...")
                 if True:
                     if self.param.runMode in ["normal", "setup"]:
-                        bbkiObj.installInitramfs()
+                        bbkiObj.updateInitramfs()
                     else:
                         print("WARNING: Running in \"%s\" mode, do NOT create initramfs!!!" % (self.param.runMode))
                     print("")
@@ -247,7 +247,7 @@ class FmSysUpdater:
         # re-create initramfs
         with BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Recreating initramfs...")
-            bbkiObj.installInitramfs()
+            bbkiObj.updateInitramfs()
             print("")
 
             self.infoPrinter.printInfo(">> Updating boot-loader...")

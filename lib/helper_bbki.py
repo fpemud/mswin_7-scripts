@@ -74,13 +74,13 @@ class BbkiWrapper:
     def getKernelInstaller(self):
         return self._bbkiObj.get_kernel_installer()
 
-    def installInitramfs(self):
+    def updateInitramfs(self):
         beList = self._bbkiObj.get_boot_entries()
         if len(beList) == 0:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        self._bbkiObj.install_initramfs(beList[0])
+        self._bbkiObj.update_initramfs(beList[0])
 
     def updateBootloader(self):
         beList = self._bbkiObj.get_boot_entries()
