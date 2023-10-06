@@ -125,10 +125,10 @@ class BbkiWrapper:
                 osDesc = itemList[1].replace("(loader)", "").strip()
                 osPart = "%s%d" % (m.group(1), int(m.group(2)) + 1)
                 chain = 4
-                ret.append(bbki.HostAuxOs(osDesc, osPart, chain))
+                ret.append(bbki.HostAuxOs(osDesc, bbki.HostAuxOs.OS_TYPE_MICROSOFT_WINDOWS, osPart, chain))
                 continue
             if True:
-                ret.append(bbki.HostAuxOs(itemList[1], itemList[0], 1))
+                ret.append(bbki.HostAuxOs(itemList[1], bbki.HostAuxOs.OS_TYPE_MICROSOFT_WINDOWS, itemList[0], 1))
                 continue
         return ret
 
