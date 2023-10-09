@@ -129,10 +129,10 @@ class BbkiWrapper:
                 osDesc = itemList[1].replace("(loader)", "").strip()
                 osPart = "%s%d" % (m.group(1), int(m.group(2)) + 1)
                 chain = 4
-                ret.append(bbki.HostAuxOs(osDesc, bbki.HostAuxOs.OsType.MICROSOFT_WINDOWS, osPart, chain))
+                ret.append(bbki.AuxOs(osDesc, bbki.AuxOs.Type.MICROSOFT_WINDOWS, osPart, chain))
                 continue
             if True:
-                ret.append(bbki.HostAuxOs(itemList[1], bbki.HostAuxOs.OsType.MICROSOFT_WINDOWS, itemList[0], 1))
+                ret.append(bbki.AuxOs(itemList[1], bbki.AuxOs.Type.MICROSOFT_WINDOWS, itemList[0], 1))
                 continue
         return ret
 
@@ -220,23 +220,23 @@ class BbkiConfig(bbki.ConfigBase):
 
         if self._tOptions["system"]["init"] == "auto-detect":
             if os.path.exists("/sbin/openrc-init"):
-                return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC)
+                return bbki.SystemInit(bbki.SystemInit.Type.OPENRC)
             if os.path.exists("/usr/lib/systemd/systemd"):
-                return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD)
+                return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
             else:
                 raise Exception("auto detect system init failed")
 
-        if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_SYSVINIT:
-            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSVINIT)
+        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSVINIT:
+            return bbki.SystemInit(bbki.SystemInit.Type.SYSVINIT)
 
-        if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_OPENRC:
-            return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC)
+        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.OPENRC:
+            return bbki.SystemInit(bbki.SystemInit.Type.OPENRC)
 
-        if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_SYSTEMD:
-            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD)
+        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSTEMD:
+            return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
 
         if self._tOptions["system"]["init"].startswith("/"):
-            return bbki.SystemInit(bbki.SystemInit.TYPE_CUSTOM, self._tOptions["system"]["init"])
+            return bbki.SystemInit(bbki.SystemInit.Type.CUSTOM, self._tOptions["system"]["init"])
 
         assert False
 
@@ -392,7 +392,7 @@ class BbkiConfig(bbki.ConfigBase):
 
         # check
         v = self._tOptions["system"]["init"]
-        if v != "auto-detect" and v not in [bbki.SystemInit.TYPE_SYSVINIT, bbki.SystemInit.TYPE_OPENRC, bbki.SystemInit.TYPE_SYSTEMD] and not v.startswith("/"):
+        if v != "auto-detect" and v not in [bbki.SystemInit.Type.SYSVINIT, bbki.SystemInit.Type.OPENRC, bbki.SystemInit.Type.SYSTEMD] and not v.startswith("/"):
             raise Exception("invalid value of BBKI option system/init")
 
     def _filltMaskBufList(self):
