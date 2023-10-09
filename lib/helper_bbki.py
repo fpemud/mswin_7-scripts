@@ -80,7 +80,11 @@ class BbkiWrapper:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        self._bbkiObj.update_initramfs(beList[0])
+        updater = self._bbkiObj.get_kernel_updater(beList[0])
+        try:
+            updater.update_initramfs()
+        finally:
+            updater.dispose()
 
     def updateBootloader(self):
         beList = self._bbkiObj.get_boot_entries()
