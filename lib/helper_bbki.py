@@ -16,11 +16,11 @@ class BbkiWrapper:
 
     @staticmethod
     def getKernelVersionInfo(layout):
-        cfg = BbkiConfig()
+        cfg = BbkiConfig(layout)
         if layout is not None:
-            obj = bbki.Bbki(cfg, [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            obj = bbki.Bbki(cfg)
         else:
-            obj = bbki.Bbki(cfg, [])
+            obj = bbki.Bbki(cfg)
         try:
             be = obj.get_newest_boot_entry()
             if be is not None:
@@ -33,16 +33,16 @@ class BbkiWrapper:
     def __init__(self, layout, kernelVerInfo=None):
         if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.EFI)
+                cfg = BbkiConfig(layout, kernelVerInfo, bbki.BootMode.EFI)
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.BIOS)
+                cfg = BbkiConfig(layout, kernelVerInfo, bbki.BootMode.BIOS)
             else:
                 assert False
-            self._bbkiObj = bbki.Bbki(cfg, [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            self._bbkiObj = bbki.Bbki(cfg)
         else:
             assert kernelVerInfo is None
-            cfg = BbkiConfig()
-            self._bbkiObj = bbki.Bbki(cfg, [])
+            cfg = BbkiConfig(layout)
+            self._bbkiObj = bbki.Bbki(cfg)
 
     def dispose(self):
         return self._bbkiObj.dispose()
@@ -141,8 +141,13 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, kernelVerInfo=None, bootMode=None):
+    def __init__(self, layout, kernelVerInfo=None, bootMode=None):
         cfgdir = "/etc/bbki"
+
+        if layout is not None:
+            self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()]
+        else:
+            self._mpList = None
 
         self._profileDir = os.path.join(cfgdir, "profile")
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
@@ -241,6 +246,9 @@ class BbkiConfig(bbki.ConfigBase):
             return bbki.SystemInit(bbki.SystemInit.Type.CUSTOM, self._tOptions["system"]["init"])
 
         assert False
+
+    def get_mount_points(self):
+        return self._mpList
 
     def get_remount_boot_rw(self):
         self._filltOptions()
