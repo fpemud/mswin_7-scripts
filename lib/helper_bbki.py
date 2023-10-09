@@ -226,13 +226,13 @@ class BbkiConfig(bbki.ConfigBase):
             else:
                 raise Exception("auto detect system init failed")
 
-        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSVINIT:
+        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSVINIT.value:
             return bbki.SystemInit(bbki.SystemInit.Type.SYSVINIT)
 
-        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.OPENRC:
+        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.OPENRC.value:
             return bbki.SystemInit(bbki.SystemInit.Type.OPENRC)
 
-        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSTEMD:
+        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSTEMD.value:
             return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
 
         if self._tOptions["system"]["init"].startswith("/"):
@@ -392,7 +392,7 @@ class BbkiConfig(bbki.ConfigBase):
 
         # check
         v = self._tOptions["system"]["init"]
-        if v != "auto-detect" and v not in [bbki.SystemInit.Type.SYSVINIT, bbki.SystemInit.Type.OPENRC, bbki.SystemInit.Type.SYSTEMD] and not v.startswith("/"):
+        if v != "auto-detect" and v not in [bbki.SystemInit.Type.SYSVINIT.value, bbki.SystemInit.Type.OPENRC.value, bbki.SystemInit.Type.SYSTEMD.value] and not v.startswith("/"):
             raise Exception("invalid value of BBKI option system/init")
 
     def _filltMaskBufList(self):
