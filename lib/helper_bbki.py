@@ -16,10 +16,11 @@ class BbkiWrapper:
 
     @staticmethod
     def getKernelVersionInfo(layout):
+        cfg = BbkiConfig()
         if layout is not None:
-            obj = bbki.Bbki(BbkiConfig(), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            obj = bbki.Bbki(cfg, cfg.get_system_init(), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
-            obj = bbki.Bbki(BbkiConfig(), [])
+            obj = bbki.Bbki(cfg, cfg.get_system_init(), [])
         try:
             be = obj.get_newest_boot_entry()
             if be is not None:
@@ -32,15 +33,16 @@ class BbkiWrapper:
     def __init__(self, layout, kernelVerInfo=None):
         if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.EFI)
+                self._cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.EFI)
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.BIOS)
+                self._cfg = BbkiConfig(kernelVerInfo, bbki.BootMode.BIOS)
             else:
                 assert False
-            self._bbkiObj = bbki.Bbki(cfg, [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
+            self._bbkiObj = bbki.Bbki(self._cfg, self._cfg.get_system_init(), [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()])
         else:
             assert kernelVerInfo is None
-            self._bbkiObj = bbki.Bbki(BbkiConfig(), [])
+            self._cfg = BbkiConfig()
+            self._bbkiObj = bbki.Bbki(self._cfg, self._cfg.get_system_init(), [])
 
     def dispose(self):
         return self._bbkiObj.dispose()
@@ -92,7 +94,7 @@ class BbkiWrapper:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        self._bbkiObj.install_bootloader(beList[0], self.getAuxOsInfo(), "")
+        self._bbkiObj.install_bootloader(self._cfg.boot_mode, beList[0], self.getAuxOsInfo(), "")
 
     def setStable(self, value):
         self._bbkiObj.set_stable_flag(value)
