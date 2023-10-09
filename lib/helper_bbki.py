@@ -216,20 +216,20 @@ class BbkiConfig(bbki.ConfigBase):
 
         if self._tOptions["system"]["init"] == "auto-detect":
             if os.path.exists("/sbin/openrc-init"):
-                return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC, "/sbin/openrc-init")
+                return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC)
             if os.path.exists("/usr/lib/systemd/systemd"):
-                return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD, "/usr/lib/systemd/systemd")
+                return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD)
             else:
                 raise Exception("auto detect system init failed")
 
         if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_SYSVINIT:
-            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSVINIT, "")
+            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSVINIT)
 
         if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_OPENRC:
-            return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC, "/sbin/openrc-init")
+            return bbki.SystemInit(bbki.SystemInit.TYPE_OPENRC)
 
         if self._tOptions["system"]["init"] == bbki.SystemInit.TYPE_SYSTEMD:
-            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD, "/usr/lib/systemd/systemd")
+            return bbki.SystemInit(bbki.SystemInit.TYPE_SYSTEMD)
 
         if self._tOptions["system"]["init"].startswith("/"):
             return bbki.SystemInit(bbki.SystemInit.TYPE_CUSTOM, self._tOptions["system"]["init"])
