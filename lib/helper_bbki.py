@@ -59,7 +59,7 @@ class BbkiWrapper:
         return os.path.exists(self._bbkiObj.rescue_os_spec.root_dir)
 
     def isStable(self):
-        return self._bbkiObj.get_stable_flag()
+        return False
 
     def get_pending_boot_entry(self):
         return self._bbkiObj.get_pending_boot_entry()
@@ -97,7 +97,7 @@ class BbkiWrapper:
         self._bbkiObj.install_bootloader(beList[0], self.getAuxOsInfo(), "")
 
     def setStable(self, value):
-        self._bbkiObj.set_stable_flag(value)
+        pass
 
     def updateBootloaderAfterRescueOsChange(self):
         self._bbkiObj.update_bootloader()
