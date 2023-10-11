@@ -23,9 +23,9 @@ install:
 	install -d -m 0755 "$(DESTDIR)/lib/udev/rules.d"
 	cp udev/*.rules "$(DESTDIR)/lib/udev/rules.d"
 
-	install -d -m 0755 "$(DESTDIR)/lib/systemd/system"
-	install -d -m 0755 "$(DESTDIR)/lib/systemd/system/basic.target.wants"
-	cp systemd/bless-boot.service "$(DESTDIR)/lib/systemd/system"
-	ln -sf "../bless-boot.service" "$(DESTDIR)/lib/systemd/system/basic.target.wants"
+	# install -d -m 0755 "$(DESTDIR)/lib/systemd/system"
+	# install -d -m 0755 "$(DESTDIR)/lib/systemd/system/basic.target.wants"
+	# cp systemd/bless-boot.service "$(DESTDIR)/lib/systemd/system"
+	# ln -sf "../bless-boot.service" "$(DESTDIR)/lib/systemd/system/basic.target.wants"
 
 .PHONY: all install
