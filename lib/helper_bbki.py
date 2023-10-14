@@ -432,7 +432,7 @@ class BbkiConfig(bbki.ConfigBase):
         return ret
 
 
-class BbkiKernelInfo(bbki.KernelInfoBase):
+class BbkiBootEntry(bbki.BootEntrySpecBase):
 
     def __init__(self, kernelParams, kernelAddonParamsDict, kernelVer, kernelAddonVerDict):
         assert kernelAddonParamsDict.keys() == kernelAddonVerDict.keys()
@@ -442,6 +442,10 @@ class BbkiKernelInfo(bbki.KernelInfoBase):
 
         self._kernelVer = kernelVer
         self._kernelAddonVerDict = kernelAddonVerDict
+
+    @property
+    def arch(self):
+        return platform.machine()
 
     @property
     def kernel_type(self):
@@ -465,6 +469,8 @@ class BbkiKernelInfo(bbki.KernelInfoBase):
 
     def get_kernel_addon_version(self, name):
         return self._kernelAddonVerDict[name]
+
+
 
 
 class BootDirWriter:
