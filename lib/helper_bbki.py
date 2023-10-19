@@ -194,33 +194,12 @@ class BbkiConfig(bbki.ConfigBase):
         return platform.machine()
 
     @property
-    def kernel_type(self):
-        self._filltKernel()
-        return self._tKernelType
-
-    @property
     def boot_mode(self):
         return self._bootMode
-
-    @property
-    def kernel_addons(self):
-        self._filltKernelAddon()
-        return sorted(self._tKernelAddonDict.keys())
 
     def get_build_variable(self, var_name):
         self._filltOptions()
         return self._tOptions["make"].get(var_name, "")
-
-    def get_kernel_params(self):
-        self._filltKernel()
-        return self._tKernelParams
-
-    def get_kernel_addon_params(self, name):
-        self._filltKernelAddon()
-        return self._tKernelAddonDict[name]
-
-    def get_initramfs_params(self):
-        return {}
 
     def get_system_init(self):
         self._filltOptions()
@@ -269,6 +248,18 @@ class BbkiConfig(bbki.ConfigBase):
     #             if Util.compareVerstr(item_verstr, m.group(1)) > 0:
     #                 return False
     #     return True
+
+    def get_spec(self):
+        self._filltKernel()
+        self._filltKernelAddon()
+
+        return bbki.BootEntrySpec({
+            "arch": platform.machine(),
+            "kernel_type": KernelType(self._tKernelType),
+            "kernel_params": self._tKernelParams,
+            "kernel_addon_params": sorted(self._tKernelAddonDict.keys()),
+            "initramfs_params": {},
+        })
 
     def _filltKernel(self):
         if self._tKernelType is not None:
@@ -430,47 +421,6 @@ class BbkiConfig(bbki.ConfigBase):
                 raise Exception("invalid %s parameter" % (myName))
             ret[tlist[0]] = tlist[1]
         return ret
-
-
-class BbkiBootEntry(bbki.BootEntrySpecBase):
-
-    def __init__(self, kernelParams, kernelAddonParamsDict, kernelVer, kernelAddonVerDict):
-        assert kernelAddonParamsDict.keys() == kernelAddonVerDict.keys()
-
-        self._kernelParams = kernelParams
-        self._kernelAddonParamsDict = kernelAddonParamsDict
-
-        self._kernelVer = kernelVer
-        self._kernelAddonVerDict = kernelAddonVerDict
-
-    @property
-    def arch(self):
-        return platform.machine()
-
-    @property
-    def kernel_type(self):
-        return bbki.KenrelType.LINUX
-
-    @property
-    def kernel_addons(self):
-        return self._kernelAddonVerDict.keys()
-
-    def get_kernel_params(self):
-        return self._kernelParams
-
-    def get_kernel_addon_param(self, name):
-        return self._kernelAddonParamsDict[name]
-
-    def get_initramfs_params(self):
-        return {}
-
-    def get_kernel_version(self):
-        return self._kernelVer
-
-    def get_kernel_addon_version(self, name):
-        return self._kernelAddonVerDict[name]
-
-
 
 
 class BootDirWriter:

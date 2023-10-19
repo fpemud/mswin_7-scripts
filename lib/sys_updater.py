@@ -31,11 +31,16 @@ class FmSysUpdater:
             layout = strict_hdds.get_storage_layout()
         else:
             layout = None
-        if not bSync:
+
+        bbkiObj = BbkiWrapper(layout)
+        if not bSync or bbkiObj.get_pending_boot_entry() is None:
+            cfg = BbkiConfig(layout)
+            bootEntrySpec = cfg.get_spec()
+
             kernelVersionInfo = BbkiWrapper.getKernelVersionInfo(layout)
         else:
             kernelVersionInfo = None
-        bbkiObj = BbkiWrapper(layout, kernelVersionInfo)
+
         pkgwh = PkgWarehouse()
         overlayDb = CloudOverlayDb()
 
@@ -152,13 +157,12 @@ class FmSysUpdater:
         # do fetch and build
         if True:
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
-            kernelVersionInfo = json.dumps(kernelVersionInfo)
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.arch, bbkiObj.get_kernel_version()))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, kernelVersionInfo, resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(kernelVersionInfo), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 
