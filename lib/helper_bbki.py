@@ -14,22 +14,6 @@ from fm_util import FmUtil
 
 class BbkiWrapper:
 
-    @staticmethod
-    def getKernelVersionInfo(layout):
-        cfg = BbkiConfig(layout)
-        if layout is not None:
-            obj = bbki.Bbki(cfg)
-        else:
-            obj = bbki.Bbki(cfg)
-        try:
-            be = obj.get_newest_boot_entry()
-            if be is not None:
-                return (be.ver, {x: be.get_kernel_addon_version(x) for x in be.get_kernel_addons()})
-            else:
-                return None
-        finally:
-            obj.dispose()
-
     def __init__(self, layout, kernelVerInfo=None):
         if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
@@ -48,10 +32,6 @@ class BbkiWrapper:
         return self._bbkiObj.dispose()
 
     @property
-    def arch(self):
-        return self._bbkiObj.arch
-
-    @property
     def rescue_os_spec(self):
         return self._bbkiObj.rescue_os_spec
 
@@ -61,20 +41,11 @@ class BbkiWrapper:
     def isStable(self):
         return self._bbkiObj.get_stable_flag()
 
-    def get_pending_boot_entry(self):
+    def getPendingBootEntry(self):
         return self._bbkiObj.get_pending_boot_entry()
 
-    def get_kernel_version(self):
-        return self._bbkiObj.get_kernel_version()
-
-    def fetchKernel(self):
-        return self._bbkiObj.fetch_kernel()
-
-    def fetchKernelAddon(self, name):
-        return self._bbkiObj.fetch_kernel_addon(name)
-
-    def getKernelInstaller(self):
-        return self._bbkiObj.get_kernel_installer()
+    def getKernelInstaller(self, bootEntrySpec):
+        return self._bbkiObj.get_kernel_installer(bootEntrySpec)
 
     def updateInitramfs(self):
         beList = self._bbkiObj.get_boot_entries()

@@ -16,20 +16,20 @@ from helper_bbki import BootDirWriter
 
 
 runMode = sys.argv[1]
-kernelVersionInfo = json.loads(sys.argv[2])
+bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[2]))
 resultFile = sys.argv[3]
 
 if runMode in ["normal", "setup"]:
     layout = strict_hdds.get_storage_layout()
 else:
     layout = None
-bbkiObj = BbkiWrapper(layout, kernelVersionInfo)
-bbkiKernelBuilder = bbkiObj.getKernelInstaller()
+bbkiObj = BbkiWrapper(layout)
+bbkiKernelBuilder = bbkiObj.getKernelInstaller(bootEntrySpec)
 
 print("        - Fetching...")
-bbkiObj.fetchKernel()
-for name in bbkiKernelBuilder.spec.kernel_addons:
-    bbkiObj.fetchKernelAddon(name)
+bbkiKernelBuilder.fetch_kernel()
+for name in bbkiKernelBuilder.get_spec().kernel_addons:
+    bbkiKernelBuilder.fetch_kernel_addon(name)
 
 print("        - Extracting...")
 bbkiKernelBuilder.unpack()
@@ -44,7 +44,7 @@ print("        - Generating source signature file...")
 bbkiKernelBuilder.generate_source_signature_file()
 
 # is build needed?
-bootEntry = bbkiObj.get_pending_boot_entry()
+bootEntry = bbkiObj.getPendingBootEntry()
 kernelBuildNeeded = False
 if not kernelBuildNeeded:
     if bootEntry is None:

@@ -33,13 +33,14 @@ class FmSysUpdater:
             layout = None
 
         bbkiObj = BbkiWrapper(layout)
-        if not bSync or bbkiObj.get_pending_boot_entry() is None:
-            cfg = BbkiConfig(layout)
-            bootEntrySpec = cfg.get_spec()
-
-            kernelVersionInfo = BbkiWrapper.getKernelVersionInfo(layout)
+        if bSync:
+            be = bbkiObj.getPendingBootEntry()
+            if be is not None:
+                bootEntrySpec = be.spec
+            else:
+                bootEntrySpec = BbkiConfig(layout).get_spec()
         else:
-            kernelVersionInfo = None
+            bootEntrySpec = BbkiConfig(layout).get_spec()
 
         pkgwh = PkgWarehouse()
         overlayDb = CloudOverlayDb()
@@ -156,13 +157,14 @@ class FmSysUpdater:
 
         # do fetch and build
         if True:
+            kernelInstaller = bbkiObj.getKernelInstaller(bootEntrySpec)
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
-                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bbkiObj.arch, bbkiObj.get_kernel_version()))
+                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch, kernelInstaller.get_kernel_version()))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(kernelVersionInfo), resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(bootEntrySpec), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 
@@ -243,7 +245,7 @@ class FmSysUpdater:
                 print("")
 
     def updateAfterHddAddOrRemove(self, hwInfo, layout, bbkiObj):
-        pendingBe = bbkiObj.get_pending_boot_entry()
+        pendingBe = bbkiObj.getPendingBootEntry()
         if pendingBe is None:
             raise Exception("No boot entry found!")
 

@@ -108,7 +108,7 @@ class FmMain:
 
             if True:
                 print("Main OS:")
-                be = bbkiObj.get_pending_boot_entry()
+                be = bbkiObj.getPendingBootEntry()
                 if be is None:
                     be = "None"
                 else:
