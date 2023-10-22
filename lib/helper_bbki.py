@@ -14,12 +14,12 @@ from fm_util import FmUtil
 
 class BbkiWrapper:
 
-    def __init__(self, layout, kernelVerInfo=None):
+    def __init__(self, layout):
         if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                cfg = BbkiConfig(layout, kernelVerInfo, bbki.BootMode.EFI)
+                cfg = BbkiConfig(layout, bbki.BootMode.EFI)
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                cfg = BbkiConfig(layout, kernelVerInfo, bbki.BootMode.BIOS)
+                cfg = BbkiConfig(layout, bbki.BootMode.BIOS)
             else:
                 assert False
             self._bbkiObj = bbki.Bbki(cfg)
@@ -112,7 +112,7 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, layout, kernelVerInfo=None, bootMode=None):
+    def __init__(self, layout, bootMode=None):
         cfgdir = "/etc/bbki"
 
         if layout is not None:
@@ -130,11 +130,6 @@ class BbkiConfig(bbki.ConfigBase):
         self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
         self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
         self._cfgMaskDir = os.path.join(cfgdir, "bbki.mask")
-
-        if kernelVerInfo is None:
-            self._kernelVer, self._kernelAddonVerDict = (None, {})
-        else:
-            self._kernelVer, self._kernelAddonVerDict = kernelVerInfo
 
         self._bootMode = bootMode
 
@@ -159,10 +154,6 @@ class BbkiConfig(bbki.ConfigBase):
     @property
     def tmp_dir(self):
         return "/var/tmp/bbki"
-
-    @property
-    def arch(self):
-        return platform.machine()
 
     @property
     def boot_mode(self):
@@ -226,7 +217,7 @@ class BbkiConfig(bbki.ConfigBase):
 
         return bbki.BootEntrySpec({
             "arch": platform.machine(),
-            "kernel_type": KernelType(self._tKernelType),
+            "kernel_type": bbki.KernelType(self._tKernelType),
             "kernel_params": self._tKernelParams,
             "kernel_addon_params": sorted(self._tKernelAddonDict.keys()),
             "initramfs_params": {},
@@ -268,9 +259,6 @@ class BbkiConfig(bbki.ConfigBase):
         for fullfn in fullfnList:
             if os.path.exists(fullfn):
                 self._tKernelType, self._tKernelParams = __parseFromFile(fullfn)
-
-        if "version" not in self._tKernelParams:
-            self._tKernelParams["version"] = self._kernelVer
 
     def _filltKernelAddon(self):
         if self._tKernelAddonDict is not None:
@@ -314,8 +302,6 @@ class BbkiConfig(bbki.ConfigBase):
                 for addonName, addonParams, bAdd in __parseFromFile(os.path.join(dirPath, fn)):
                     if bAdd:
                         self._tKernelAddonDict[addonName] = addonParams
-                        if "version" not in self._tKernelAddonDict[addonName]:
-                            self._tKernelAddonDict[addonName]["version"] = self._kernelAddonVerDict.get(addonName, None)
                     else:
                         self._tKernelAddonDict.pop(addonName)
 
