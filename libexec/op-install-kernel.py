@@ -28,7 +28,7 @@ bbkiKernelBuilder = bbkiObj.getKernelInstaller(bootEntrySpec)
 
 print("        - Fetching...")
 bbkiKernelBuilder.fetch_kernel()
-for name in bbkiKernelBuilder.get_spec().kernel_addons:
+for name in bbkiKernelBuilder.spec.kernel_addons:
     bbkiKernelBuilder.fetch_kernel_addon(name)
 
 print("        - Extracting...")
