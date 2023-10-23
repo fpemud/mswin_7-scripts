@@ -17,15 +17,14 @@ class BbkiWrapper:
     def __init__(self, layout):
         if layout is not None:
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                cfg = BbkiConfig(layout, bbki.BootMode.EFI)
+                cfg = bbki.BbkiConfig(layout, bbki.BootMode.EFI)
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                cfg = BbkiConfig(layout, bbki.BootMode.BIOS)
+                cfg = bbki.BbkiConfig(layout, bbki.BootMode.BIOS)
             else:
                 assert False
             self._bbkiObj = bbki.Bbki(cfg)
         else:
-            assert kernelVerInfo is None
-            cfg = BbkiConfig(layout)
+            cfg = bbki.BbkiConfig(None, None)
             self._bbkiObj = bbki.Bbki(cfg)
 
     def dispose(self):
@@ -112,7 +111,7 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, layout, bootMode=None):
+    def __init__(self, layout, bootMode):
         cfgdir = "/etc/bbki"
 
         if layout is not None:
@@ -138,6 +137,13 @@ class BbkiConfig(bbki.ConfigBase):
         self._tKernelAddonDict = None       # dict<addon-name,addon-params>
         self._tOptions = None
         self._tMaskBufList = None
+
+    @property
+    def flags(self):
+        if self._mpList is not None and self._bootMode is not None:
+            return bbki.Flags.BIOS | bbki.Flags.BOOTLOADER | bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
+        else:
+            return bbki.Flags.KERNEL
 
     @property
     def cache_dir(self):
