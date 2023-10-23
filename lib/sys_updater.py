@@ -152,7 +152,7 @@ class FmSysUpdater:
             if True:
                 be = None if bSync else bbkiObj.getPendingBootEntry()
                 if be is None:
-                    bootEntrySpec = bbki.BbkiConfig(layout, None).get_spec()
+                    bootEntrySpec = bbki.BbkiConfig(layout).get_spec()
                     data = bootEntrySpec.to_dict_data()
                     with bbkiObj.getKernelInstaller(bootEntrySpec) as tki:
                         data["kernel_params"]["version"] = tki.get_kernel_version()

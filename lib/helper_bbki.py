@@ -15,17 +15,7 @@ from fm_util import FmUtil
 class BbkiWrapper:
 
     def __init__(self, layout):
-        if layout is not None:
-            if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                cfg = bbki.BbkiConfig(layout, bbki.BootMode.EFI)
-            elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                cfg = bbki.BbkiConfig(layout, bbki.BootMode.BIOS)
-            else:
-                assert False
-            self._bbkiObj = bbki.Bbki(cfg)
-        else:
-            cfg = bbki.BbkiConfig(None, None)
-            self._bbkiObj = bbki.Bbki(cfg)
+        self._bbkiObj = bbki.Bbki(bbki.BbkiConfig(layout))
 
     def dispose(self):
         return self._bbkiObj.dispose()
@@ -111,13 +101,20 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, layout, bootMode):
+    def __init__(self, layout):
         cfgdir = "/etc/bbki"
 
         if layout is not None:
             self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()]
+            if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+                self._bootMode = bbki.BootMode.EFI
+            elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+                self._bootMode = bbki.BootMode.BIOS
+            else:
+                assert False
         else:
             self._mpList = None
+            self._bootMode = None
 
         self._profileDir = os.path.join(cfgdir, "profile")
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
@@ -129,8 +126,6 @@ class BbkiConfig(bbki.ConfigBase):
         self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
         self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
         self._cfgMaskDir = os.path.join(cfgdir, "bbki.mask")
-
-        self._bootMode = bootMode
 
         self._tKernelType = None
         self._tKernelParams = None
