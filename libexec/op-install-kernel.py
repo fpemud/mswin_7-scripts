@@ -50,19 +50,19 @@ if not kernelBuildNeeded:
     if not bootEntry.has_kernel_files():
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if bootEntry != bbkiKernelBuilder.get_progress().target_boot_entry:
+    if bootEntry != bbkiKernelBuilder.get_target_boot_entry():
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if not bbki.util.compare_kernel_config_files(bootEntry.kernel_config_filepath, bbkiKernelBuilder.get_progress().kernel_config_filepath):
+    if not bbki.util.compare_kernel_config_files(bootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if not filecmp.cmp(bootEntry.kernel_src_signature_filepath, bbkiKernelBuilder.get_progress().kernel_src_signature_filepath, shallow=False):
+    if bootEntry.spec != bbkiKernelBuilder.spec:
         kernelBuildNeeded = True
 
 if kernelBuildNeeded:
     with PrintLoadAvgThread("        - Building and installing..."):
         with BootDirWriter(layout):
-            bbkiKernelBuilder.install()
+            bbkiKernelBuilder.install_kernel()
 else:
     print("        - Same kernel and initramfs, no need for building and installing...")
 
@@ -72,4 +72,4 @@ if kernelBuildNeeded:
 os.makedirs(os.path.dirname(resultFile), exist_ok=True)
 with open(resultFile, "w", encoding="iso8859-1") as f:
     f.write("%d\n" % (kernelBuildNeeded))
-    f.write("%s\n" % (bbkiKernelBuilder.get_progress().target_boot_entry.postfix))
+    f.write("%s\n" % (bbkiKernelBuilder.get_target_boot_entry().postfix))
