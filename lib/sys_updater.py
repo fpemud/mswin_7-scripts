@@ -8,6 +8,7 @@ import strict_hdds
 from fm_util import FmUtil
 from fm_param import FmConst
 from client_build_server import BuildServerSelector
+from helper_bbki import BbkiConfig
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import PkgWarehouse
@@ -152,7 +153,7 @@ class FmSysUpdater:
             if True:
                 be = None if bSync else bbkiObj.getPendingBootEntry()
                 if be is None:
-                    bootEntrySpec = bbki.BbkiConfig(layout).get_spec()
+                    bootEntrySpec = BbkiConfig(layout).get_spec()
                     data = bootEntrySpec.to_dict_data()
                     with bbkiObj.getKernelInstaller(bootEntrySpec) as tki:
                         data["kernel_params"]["version"] = tki.get_kernel_version()

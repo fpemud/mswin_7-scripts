@@ -15,7 +15,7 @@ from fm_util import FmUtil
 class BbkiWrapper:
 
     def __init__(self, layout):
-        self._bbkiObj = bbki.Bbki(bbki.BbkiConfig(layout))
+        self._bbkiObj = bbki.Bbki(BbkiConfig(layout))
 
     def dispose(self):
         return self._bbkiObj.dispose()
