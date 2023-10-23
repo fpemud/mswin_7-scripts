@@ -135,7 +135,7 @@ class BbkiConfig(bbki.ConfigBase):
 
     @property
     def flags(self):
-        if self._mpList is not None and self._bootMode is not None:
+        if self._mpList is not None:
             return bbki.Flags.BIOS | bbki.Flags.BOOTLOADER | bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
         else:
             return bbki.Flags.KERNEL
