@@ -217,7 +217,7 @@ class BbkiConfig(bbki.ConfigBase):
 
         return bbki.BootEntrySpec({
             "arch": platform.machine(),
-            "kernel_type": bbki.KernelType(self._tKernelType),
+            "kernel_type": self._tKernelType,
             "kernel_params": self._tKernelParams,
             "kernel_addon_params": sorted(self._tKernelAddonDict.keys()),
             "initramfs_params": {},
