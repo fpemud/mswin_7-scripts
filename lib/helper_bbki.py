@@ -173,7 +173,7 @@ class BbkiConfig(bbki.ConfigBase):
         assert False
 
     def get_fs_layout(self):
-        return bbki.Fslayout()
+        return bbki.FsLayout()
 
     def get_mount_points(self):
         return self._mpList
