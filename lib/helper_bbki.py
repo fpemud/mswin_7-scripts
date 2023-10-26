@@ -230,9 +230,9 @@ class BbkiConfig(bbki.ConfigBase):
                     raise Exception("invalid line %d in %s" % (i + 1, filepath))
 
                 if m.group(2) is None:
-                    ret = (bbki.KernelType(m.group(1)), {})
+                    ret = (m.group(1), {})
                 else:
-                    ret = (bbki.KernelType(m.group(1)), self._parseParameters("kernel", m.group(3)))
+                    ret = (m.group(1), self._parseParameters("kernel", m.group(3)))
 
             if ret is None:
                 raise Exception("no valid content in %s" % (filepath))
