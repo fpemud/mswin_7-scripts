@@ -169,7 +169,7 @@ class FmSysUpdater:
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
-                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (kernelInstaller.spec.arch, kernelInstaller.get_kernel_version()))
+                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (kernelInstaller.spec.arch.value, kernelInstaller.get_kernel_version()))
                 if True:
                     self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(kernelInstaller.spec.to_dict_data()), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
