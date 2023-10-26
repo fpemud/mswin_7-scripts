@@ -156,13 +156,12 @@ class BbkiConfig(bbki.ConfigBase):
     def tmp_dir(self):
         return "/var/tmp/bbki"
 
-    @property
-    def boot_mode(self):
-        return self._bootMode
-
     def get_build_variable(self, var_name):
         self._filltOptions()
         return self._tOptions["make"].get(var_name, "")
+
+    def get_boot_mode(self):
+        return self._bootMode
 
     def get_system_init(self):
         self._filltOptions()
