@@ -140,22 +140,6 @@ class BbkiConfig(bbki.ConfigBase):
         else:
             return bbki.Flags.KERNEL
 
-    @property
-    def cache_dir(self):
-        return "/var/cache/bbki"
-
-    @property
-    def cache_distfiles_dir(self):
-        return os.path.join(self.cache_dir, "distfiles")
-
-    @property
-    def cache_distfiles_ro_dir_list(self):
-        return []
-
-    @property
-    def tmp_dir(self):
-        return "/var/tmp/bbki"
-
     def get_build_variable(self, var_name):
         self._filltOptions()
         return self._tOptions["make"].get(var_name, "")
@@ -187,6 +171,9 @@ class BbkiConfig(bbki.ConfigBase):
             return bbki.SystemInit(bbki.SystemInit.Type.CUSTOM, self._tOptions["system"]["init"])
 
         assert False
+
+    def get_fs_layout(self):
+        return bbki.Fslayout()
 
     def get_mount_points(self):
         return self._mpList
