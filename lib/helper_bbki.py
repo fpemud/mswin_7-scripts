@@ -206,7 +206,7 @@ class BbkiConfig(bbki.ConfigBase):
             "arch": platform.machine(),
             "kernel_type": self._tKernelType,
             "kernel_params": self._tKernelParams,
-            "kernel_addon_params": sorted(self._tKernelAddonDict.keys()),
+            "kernel_addon_params": self._tKernelAddonDict,
             "initramfs_params": {},
         })
 
