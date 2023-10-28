@@ -3,7 +3,6 @@
 
 import os
 import json
-import bbki
 import strict_hdds
 from fm_util import FmUtil
 from fm_param import FmConst
@@ -33,6 +32,7 @@ class FmSysUpdater:
             layout = strict_hdds.get_storage_layout()
         else:
             layout = None
+
         bbkiObj = BbkiWrapper(layout)
         pkgwh = PkgWarehouse()
         overlayDb = CloudOverlayDb()
@@ -66,6 +66,12 @@ class FmSysUpdater:
             buildServer.syncUp()
             buildServer.startWorking()
             print("")
+
+        # sync BBKI information
+        if bSync:
+            self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
+            with bbkiObj.getKernelInstaller(BbkiConfig(layout).get_spec()) as kernelInstaller:
+                kernelInstaller.sync()
 
         # sync repository directories
         for repoName in pkgwh.repoman.getRepositoryList():
@@ -149,29 +155,27 @@ class FmSysUpdater:
 
         # do fetch and build
         if True:
-            kernelInstaller = None
-            if True:
-                be = None if bSync else bbkiObj.getPendingBootEntry()
+            resultFile = os.path.join(self.param.tmpDir, "result.txt")
+
+            bootEntrySpec = None
+            if bSync:
+                bootEntrySpec = BbkiConfig(layout).get_spec()
+            else:
+                be = bbkiObj.getPendingBootEntry()
                 if be is None:
                     bootEntrySpec = BbkiConfig(layout).get_spec()
-                    data = bootEntrySpec.to_dict_data()
-                    with bbkiObj.getKernelInstaller(bootEntrySpec) as tki:
-                        data["kernel_params"]["version"] = tki.get_kernel_version()
-                        for addonName in data["kernel_addon_params"].keys():
-                            data["kernel_addon_params"][addonName]["version"] = tki.get_kernel_addon_version(addonName)
                 else:
-                    data = be.spec.to_dict_data()
-                    data["kernel_params"]["version"] = be.get_kernel_version()
-                    for addonName in data["kernel_addon_params"].keys():
-                        data["kernel_addon_params"][addonName]["version"] = be.get_kernel_addon_version(addonName)
-                kernelInstaller = bbkiObj.getKernelInstaller(bbki.BootEntrySpec(data))
-            resultFile = os.path.join(self.param.tmpDir, "result.txt")
+                    bootEntrySpec = be.spec
+
+            kernelVersion = None
+            with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
+                kernelVersion = kernelInstaller.get_kernel_version()
 
             # install kernel, initramfs and bootloader
             with BootDirWriter(layout):
-                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (kernelInstaller.spec.arch.value, kernelInstaller.get_kernel_version()))
+                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(kernelInstaller.spec.to_dict_data()), resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(bootEntrySpec.to_dict_data()), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 
