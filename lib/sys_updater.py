@@ -72,6 +72,7 @@ class FmSysUpdater:
             self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
             with bbkiObj.getKernelInstaller(BbkiConfig(layout).get_spec()) as kernelInstaller:
                 kernelInstaller.sync()
+            print("")
 
         # sync repository directories
         for repoName in pkgwh.repoman.getRepositoryList():
