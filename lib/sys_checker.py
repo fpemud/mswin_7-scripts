@@ -1224,6 +1224,7 @@ class FmSysChecker:
 
             # /etc/bbki/bbki.kernel_addon/10-base
             standardBuf = ""
+            standardBuf += "pnp\n"
             standardBuf += "noatime_default\n"
             standardBuf += "linux_firmware\n"
             standardBuf += "wireless_regdb\n"
@@ -1234,14 +1235,17 @@ class FmSysChecker:
             if self.param.runMode in ["normal", "setup"]:
                 hwInfo = self.param.machineInfoGetter.hwInfo()
                 if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
+                    standardBuf += "x86_32\n"
                     standardBuf += "x86_intel\n"
                 elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
+                    standardBuf += "x86_32\n"
                     standardBuf += "x86_amd\n"
                     if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
                         standardBuf += "zenpower3\n"
                 else:
                     assert False
             else:
+                standardBuf += "x86_32\n"
                 standardBuf += "x86_intel\n"
                 standardBuf += "x86_amd\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
