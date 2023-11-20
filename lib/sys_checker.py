@@ -1227,7 +1227,6 @@ class FmSysChecker:
             standardBuf += "noatime_default\n"
             standardBuf += "linux_firmware\n"
             standardBuf += "wireless_regdb\n"
-            standardBuf += "set_swappiness_to_1\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/20-cpu
