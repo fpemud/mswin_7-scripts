@@ -67,14 +67,14 @@ class FmSysUpdater:
             buildServer.startWorking()
             print("")
 
-        # sync BBKI information
-        if bSync:
-            self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
-            with bbkiObj.getKernelInstaller(BbkiConfig(layout).get_spec()) as kernelInstaller:
-                kernelInstaller.sync()
-            print("")
-
         if False:
+            # sync BBKI information
+            if bSync:
+                self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
+                with bbkiObj.getKernelInstaller(BbkiConfig(layout).get_spec()) as kernelInstaller:
+                    kernelInstaller.sync()
+                print("")
+
             # sync repository directories
             for repoName in pkgwh.repoman.getRepositoryList():
                 if bSync or not pkgwh.repoman.isRepoExist(repoName):
@@ -139,21 +139,21 @@ class FmSysUpdater:
                         ], quiet=True)
                     print("")
 
-        # add pre-enabled packages
-        for repo, data in pkgwh.getPreEnablePackages().items():
-            tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
-            if tlist != []:
-                self.infoPrinter.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
-                self._exec(buildServer, self.opSync, self.param.runMode, "enable-overlay-package", repo, *tlist)
-                print("")
-        if buildServer is not None:
-            buildServer.syncDownDirectory(os.path.join(FmConst.portageDataDir, "overlay-*"), quiet=True)
+            # add pre-enabled packages
+            for repo, data in pkgwh.getPreEnablePackages().items():
+                tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
+                if tlist != []:
+                    self.infoPrinter.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
+                    self._exec(buildServer, self.opSync, self.param.runMode, "enable-overlay-package", repo, *tlist)
+                    print("")
+            if buildServer is not None:
+                buildServer.syncDownDirectory(os.path.join(FmConst.portageDataDir, "overlay-*"), quiet=True)
 
-        # refresh package related stuff
-        self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "refresh-package-related-stuff", directory=FmConst.portageCfgDir)
+            # refresh package related stuff
+            self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "refresh-package-related-stuff", directory=FmConst.portageCfgDir)
 
-        # eliminate "Performing Global Updates"
-        self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
+            # eliminate "Performing Global Updates"
+            self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
 
         # do fetch and build
         if True:
