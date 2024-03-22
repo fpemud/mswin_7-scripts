@@ -1266,6 +1266,7 @@ class FmSysChecker:
             # /etc/bbki/bbki.kernel_addon/30-desktop
             standardBuf = ""
             if True:
+                standardBuf += "iwd\n"
                 standardBuf += "vhba_module\n"
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
