@@ -211,6 +211,9 @@ class FmSysUpdater:
                             layout.sync_esp(dst)
                     print("")
 
+            # FIXME
+            assert False
+
             # emerge @world
             self.infoPrinter.printInfo(">> Updating @world...")
             if buildServer is not None:
