@@ -39,7 +39,6 @@ bbkiKernelBuilder.patch_kernel()
 
 print("        - Generating .config file...")
 bbkiKernelBuilder.generate_kernel_config_file()
-assert False
 
 # is build needed?
 bootEntry = bbkiObj.getPendingBootEntry()

@@ -45,7 +45,7 @@ class FmSysUpdater:
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
-        if False:
+        if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
             dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
