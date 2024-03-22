@@ -67,7 +67,7 @@ class FmSysUpdater:
             buildServer.startWorking()
             print("")
 
-        if False:
+        if True:
             # sync BBKI information
             if bSync:
                 self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
@@ -75,6 +75,7 @@ class FmSysUpdater:
                     kernelInstaller.sync()
                 print("")
 
+        if False:
             # sync repository directories
             for repoName in pkgwh.repoman.getRepositoryList():
                 if bSync or not pkgwh.repoman.isRepoExist(repoName):
