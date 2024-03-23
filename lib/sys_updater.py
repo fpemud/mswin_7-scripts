@@ -75,7 +75,6 @@ class FmSysUpdater:
                     kernelInstaller.sync()
                 print("")
 
-        if False:
             # sync repository directories
             for repoName in pkgwh.repoman.getRepositoryList():
                 if bSync or not pkgwh.repoman.isRepoExist(repoName):
@@ -211,9 +210,6 @@ class FmSysUpdater:
                             self.infoPrinter.printInfo("        - %s to %s..." % (layout.get_esp(), dst))
                             layout.sync_esp(dst)
                     print("")
-
-            # FIXME
-            assert False
 
             # emerge @world
             self.infoPrinter.printInfo(">> Updating @world...")
