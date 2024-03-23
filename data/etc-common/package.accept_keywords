@@ -54,6 +54,7 @@ dev-lang/ruby              -~x86 -~amd64
 dev-lang/rust              -~x86 -~amd64
 dev-lang/rust-bin          -~x86 -~amd64
 virtual/rust               -~x86 -~amd64
+sys-devel/rust-std         -~x86 -~amd64
 
 # vala
 dev-lang/vala              -~x86 -~amd64
