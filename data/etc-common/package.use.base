@@ -106,7 +106,6 @@ media-video/pipewire                                                            
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
-net-wireless/iwd                                                    -crda
 sys-apps/systemd                                                    -gcrypt -resolvconf
 app-emulation/qemu                                                  usb
 gnome-base/gvfs                                                     afp archive fuse gphoto2 mtp samba
