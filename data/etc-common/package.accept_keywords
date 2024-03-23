@@ -18,6 +18,8 @@ sys-devel/llvm                      -~x86 -~amd64
 sys-devel/llvmgold                  -~x86 -~amd64
 sys-devel/llvm-toolchain-symlinks   -~x86 -~amd64
 sys-devel/clang                     -~x86 -~amd64
+sys-devel/lld                       -~x86 -~amd64
+sys-devel/lld-toolchain-symlinks    -~x86 -~amd64
 
 # system utilities
 sys-apps/sandbox           -~x86 -~amd64
