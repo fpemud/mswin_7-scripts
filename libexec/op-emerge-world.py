@@ -7,8 +7,7 @@ from fm_util import FmUtil
 from helper_pkg_merger import PkgMerger
 
 
-PkgMerger().emergePkg("-uDN --with-bdeps=y @world")
-PkgMerger().emergePkg("@preserved-rebuild")
+PkgMerger().emergePkg("-uDN --with-bdeps=y @world @preserved-rebuild")
 
 # sometimes emerge leaves /var/tmp/portage behind
 FmUtil.forceDelete("/var/tmp/portage")
