@@ -759,7 +759,7 @@ games-strategy/command-and-conquer-redalert                                     
 games-strategy/total-annihilation                                                                          core-contingency battle-tactics
 
 # we don't use "XDG user dir", for example ~/Desktop or ~/Downloads
-*/*                                                                                                        xdg
+dev-perl/File-HomeDir                                                                                      -xdg
 """
 
     _maskFileContent = """
