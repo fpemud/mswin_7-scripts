@@ -757,9 +757,6 @@ sys-apps/systemd                                                                
 # enable game expansion pack
 games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
 games-strategy/total-annihilation                                                                          core-contingency battle-tactics
-
-# we don't use "XDG user dir", for example ~/Desktop or ~/Downloads
-dev-perl/File-HomeDir                                                                                      -xdg
 """
 
     _maskFileContent = """
@@ -795,9 +792,6 @@ dev-cpp/gmock
 
 # tcp-wrappers is not a full-fledged firewall
 net-misc/tcp-wrappers
-
-# we don't use "XDG user dir", for example ~/Desktop or ~/Downloads
-x11-misc/xdg-user-dirs
 
 # /usr/bin/dotlock has SGID bit set, why?
 net-mail/mailutils
