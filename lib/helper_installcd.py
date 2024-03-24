@@ -757,6 +757,9 @@ sys-apps/systemd                                                                
 # enable game expansion pack
 games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
 games-strategy/total-annihilation                                                                          core-contingency battle-tactics
+
+# we don't use "XDG user dir", for example ~/Desktop or ~/Downloads
+*/*                                                                                                        xdg
 """
 
     _maskFileContent = """
