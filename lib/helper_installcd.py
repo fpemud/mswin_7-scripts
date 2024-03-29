@@ -43,7 +43,7 @@ class InstallCdBuilder:
                 "amd64": {
                     "subarch": "amd64",
                     "variant": "systemd",
-                    "profile": "default/linux/amd64/17.1",
+                    "profile": "default/linux/amd64/23.0",
                     "stage3-file": None,
                     "work-dir": os.path.join(tmpDir, "stage4-gentoo-amd64"),
                     "completed": False
