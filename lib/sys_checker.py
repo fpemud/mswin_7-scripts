@@ -328,6 +328,7 @@ class FmSysChecker:
                 "systemd-battery-check",
                 "systemd-boot",
                 "systemd-coredump",                         # diagnosing things are beyound us
+                "systemd-dissect",
                 "systemd-hostnamed",                        # we don't change hostname dynamically
                 "systemd-firstboot",
                 "systemd-kexec",
