@@ -325,6 +325,7 @@ class FmSysChecker:
                 "kmod-static-nodes",
             ],
             remove_items=[
+                "systemd-battery-check",
                 "systemd-boot",
                 "systemd-coredump",                         # diagnosing things are beyound us
                 "systemd-hostnamed",                        # we don't change hostname dynamically
@@ -344,7 +345,6 @@ class FmSysChecker:
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
-                "systemd-battery-check",
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
