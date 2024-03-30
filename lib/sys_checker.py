@@ -339,6 +339,7 @@ class FmSysChecker:
                 "systemd-portabled",
                 "systemd-pstore",
                 "systemd-resolvd",
+                "systemd-storagetm",
                 "systemd-sysext",
                 "systemd-sysupdate",
                 "systemd-sysusers",
