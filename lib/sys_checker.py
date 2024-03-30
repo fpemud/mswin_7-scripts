@@ -13,7 +13,6 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
-import barkspider
 import strict_pgs
 import strict_fsh
 import strict_hdds
@@ -1715,27 +1714,33 @@ class FmSysChecker:
                 self.infoPrinter.printError("Invalid build dependency for pkg-config package %s." % (item))
 
     def _checkBarkspider(self):
-        needRobustifyList = []
+        try:
+            import barkspider
 
-        # check, record if we will do auto-fix
-        ctx = barkspider.SystemContext()
-        for app_name in ctx.get_app_names(installed_only=True):
-            app_stat, msg, last_update_time = ctx.get_app_info(app_name)
-            if app_stat != barkspider.AppStat.FULLY_ROBUSTIFIED:
-                if self.bAutoFix:
-                    needRobustifyList.append(app_name)
-                else:
-                    self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
+            needRobustifyList = []
 
-        if len(needRobustifyList) > 0:
-            # auto-fix
-            ctx.robustify_app_config(needRobustifyList)
-
-            # re-check after auto-fix
-            for app_name in needRobustifyList:
+            # check, record if we will do auto-fix
+            ctx = barkspider.SystemContext()
+            for app_name in ctx.get_app_names(installed_only=True):
                 app_stat, msg, last_update_time = ctx.get_app_info(app_name)
                 if app_stat != barkspider.AppStat.FULLY_ROBUSTIFIED:
-                    self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
+                    if self.bAutoFix:
+                        needRobustifyList.append(app_name)
+                    else:
+                        self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
+
+            if len(needRobustifyList) > 0:
+                # auto-fix
+                ctx.robustify_app_config(needRobustifyList)
+
+                # re-check after auto-fix
+                for app_name in needRobustifyList:
+                    app_stat, msg, last_update_time = ctx.get_app_info(app_name)
+                    if app_stat != barkspider.AppStat.FULLY_ROBUSTIFIED:
+                        self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
+        except ModuleNotFoundError:
+            # no barkspider installed? emm, barkspider is only needed for bad network
+            pass
 
     def _checkPackageContentFile(self, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
@@ -1748,7 +1753,7 @@ class FmSysChecker:
                 self.infoPrinter.printError("Content file %s is missing." % (contf))
 
     def _checkPackageFileScope(self, pkgNameVer):
-        # There're some directories and files I think should not belong to any package, but others don't think so...
+        # there're some directories and files I think should not belong to any package, but others don't think so...
         wildcards = []
         if True:
             obj = strict_fsh.RootFs()
