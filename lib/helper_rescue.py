@@ -121,6 +121,9 @@ class RescueCdBuilder:
         # get releng spec
         for arch, v in self._archInfoDict.items():
             self._relengSpecDict[arch] = cache2.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
+            if arch == "amd64":
+                # "default/linux/amd64/17.1/no-multilib" update world error, sucks, change it to "default/linux/amd64/23.0/no-multilib"
+                self._relengSpecDict[arch].profile = self._relengSpecDict[arch].profile.replace("/17.1/", "/23.0/")
 
     def buildTargetSystem(self, arch):
         ftFixbug = gstage4.target_features.FixBugs()
