@@ -774,7 +774,7 @@ class EbuildOverlays:
                 masters = set(FmUtil.repoGetMasters(overlayDir))
                 masters -= set(self._repoman.getRepositoryList())
                 if len(masters) > 0:
-                    raise OverlayCheckError("overlay \"%s\" needs the following extra master(s): %s" % (", ".join(masters)))
+                    raise OverlayCheckError("overlay \"%s\" needs the following extra master(s): %s" % (overlayName, ", ".join(masters)))
             elif overlayType == "transient":
                 # all packages must be the same as overlay files directory
                 for d in FmUtil.repoGetEbuildDirList(overlayDir):
