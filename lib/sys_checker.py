@@ -453,6 +453,7 @@ class FmSysChecker:
                     self._checkNoKmodStaticNodes()
                     self._checkTmpFiles()
                     self._checkEnvironmentVariables()       # dynamic system status
+                    self._checkPkgConfig()
                     self._checkBarkspider()
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
@@ -1703,6 +1704,15 @@ class FmSysChecker:
             else:
                 __checkExist("PATH")
                 __checkExist("LANG")
+
+    def _checkPkgConfig(self):
+        # we don't need pkg-config?
+        if not FmUtil.cmdCallTestSuccess("pkg-config", "--version"):
+            return
+
+        for item in FmUtil.shellCall("pkg-config --list-package-names").split("\n"):
+            if not FmUtil.cmdCallTestSuccess("pkg-config", "--cflags", "--libs", item):
+                self.infoPrinter.printError("Invalid build dependency for pkg-config package %s." % (item))
 
     def _checkBarkspider(self):
         needRobustifyList = []
