@@ -771,7 +771,7 @@ class EbuildOverlays:
             if overlayType == "static":
                 pass
             elif overlayType == "trusted":
-                masters = set(FmUtil.repoGetRepoMasters(overlayDir))
+                masters = set(FmUtil.repoGetMasters(overlayDir))
                 masters -= set(self._repoman.getRepositoryList())
                 if len(masters) > 0:
                     raise OverlayCheckError("overlay \"%s\" needs the following extra master(s): %s" % (", ".join(masters)))
