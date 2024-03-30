@@ -1199,6 +1199,17 @@ class FmUtil:
             os.rmdir(categoryDir)
 
     @staticmethod
+    def repoGetMasters(repoDir):
+        buf = pathlib.Path(os.path.join(repoDir, "metadata", "layout.conf")).read_text()
+        m = re.search(r"^\s*masters\s*=\s*(.*)\s*$", buf, re.M)
+        if m is None:
+            return []
+        else:
+            ret = m.split(" ")
+            ret = [x for x in ret if x != ""]
+            return ret
+
+    @staticmethod
     def repoGetRepoName(repoDir):
         layoutFn = os.path.join(repoDir, "metadata", "layout.conf")
         if os.path.exists(layoutFn):

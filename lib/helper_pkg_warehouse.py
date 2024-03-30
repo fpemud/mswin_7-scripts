@@ -771,10 +771,10 @@ class EbuildOverlays:
             if overlayType == "static":
                 pass
             elif overlayType == "trusted":
-                # invalid layout.conf content
-                with open(os.path.join(overlayDir, "metadata", "layout.conf"), "r") as f:
-                    if re.search("^\\s*masters\\s*=\\s*gentoo\\s*$", f.read(), re.M) is None:
-                        raise OverlayCheckError("overlay \"%s\" has illegal layout.conf" % (overlayName))
+                masters = set(FmUtil.repoGetRepoMasters(overlayDir))
+                masters -= set(self._repoman.getRepositoryList())
+                if len(masters) > 0:
+                    raise OverlayCheckError("overlay \"%s\" needs the following extra master(s): %s" % (", ".join(masters)))
             elif overlayType == "transient":
                 # all packages must be the same as overlay files directory
                 for d in FmUtil.repoGetEbuildDirList(overlayDir):
