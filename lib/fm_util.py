@@ -1205,7 +1205,7 @@ class FmUtil:
         if m is None:
             return []
         else:
-            ret = m.group(0)
+            ret = m.group(1)
             ret = ret.split(" ")
             ret = [x for x in ret if x != ""]
             return ret
