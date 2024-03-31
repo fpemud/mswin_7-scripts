@@ -205,7 +205,7 @@ class InstallCdBuilder:
             ts = gstage4.TargetSettings()
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
             ftFixbug.update_target_settings(self._cp, ts)
-            ftUsrMerge.update_target_settings(ts)
+            ftUsrMerge.update_target_settings(self._cp, ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
