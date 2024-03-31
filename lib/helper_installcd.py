@@ -241,10 +241,10 @@ class InstallCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays([
-            gstage4.repositories.RegisteredOverlay("guru", repositories_data=self._cloudOverlayDb.getData()),
+            gstage4.repositories.RegisteredOverlay("guru", local_data=self._cloudOverlayDb.getData()),
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.RegisteredOverlay("junkdrawer", repositories_data=self._cloudOverlayDb.getData()),                            # dev-python/pycdlib
+            gstage4.repositories.RegisteredOverlay("junkdrawer", local_data=self._cloudOverlayDb.getData()),                            # dev-python/pycdlib
             gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),
         ])
 
