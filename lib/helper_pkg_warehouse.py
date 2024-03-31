@@ -1119,7 +1119,7 @@ class CloudOverlayDb:
     """We expand overlay name "bgo" to ["bgo", "bgo-overlay", "bgo_overlay"]"""
 
     def __init__(self):
-        self.itemDict = {
+        self._itemDict = {
             "gentoo-overlays": [
                 "Gentoo Overlay Database",                              # elem0: display name
                 "https://api.gentoo.org/overlays/repositories.xml",     # elem1: url
@@ -1128,7 +1128,7 @@ class CloudOverlayDb:
         }
 
         # try parse all items
-        for itemName, val in self.itemDict.items():
+        for itemName, val in self._itemDict.items():
             fullfn = os.path.join(FmConst.cloudOverlayDbDir, itemName)
             try:
                 val[2] = self.__parse(fullfn)
@@ -1136,7 +1136,7 @@ class CloudOverlayDb:
                 pass
 
     def update(self):
-        for itemName, val in self.itemDict.items():
+        for itemName, val in self._itemDict.items():
             fullfn = os.path.join(FmConst.cloudOverlayDbDir, itemName)
             tm = None
             while True:
@@ -1154,7 +1154,7 @@ class CloudOverlayDb:
             print("%s: %s" % (val[0], tm.strftime("%Y%m%d%H%M%S")))
 
     def isUpdateComplete(self):
-        return all([val[2] is not None for val in self.itemDict.values()])
+        return all([val[2] is not None for val in self._itemDict.values()])
 
     def hasOverlay(self, overlayName):
         assert self.isUpdateComplete()
@@ -1166,6 +1166,11 @@ class CloudOverlayDb:
         assert ret is not None
         return ret
 
+    def getData(self):
+        assert len(self._itemDict) == 1
+        for val in self._itemDict.values():
+            return val[2]
+
     def _getOverlayVcsTypeAndUrl(self, overlayName):
         # expand overlay name
         if overlayName.endswith("-overlay") or overlayName.endswith("_overlay"):
@@ -1175,7 +1180,7 @@ class CloudOverlayDb:
 
         # find overlay
         for overlayName in overlayNameList:
-            for val in self.itemDict.values():
+            for val in self._itemDict.values():
                 if overlayName in val[2]:
                     return val[2][overlayName]
         return None

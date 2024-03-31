@@ -32,7 +32,9 @@ class InstallCdBuilder:
     DEV_TYPE_CDROM = "cdrom"
     DEV_TYPE_USB_STICK = "usb-stick"
 
-    def __init__(self, devType, tmpDir, hwInfo, **kwargs):
+    def __init__(self, cloudOverlayDb, devType, tmpDir, hwInfo, **kwargs):
+        self._cloudOverlayDb = cloudOverlayDb
+
         self._archDirDict = {
             "amd64": "x86_64",
             "arm64": "arm64",
@@ -239,10 +241,10 @@ class InstallCdBuilder:
         # step
         print("        - Installing overlays...")
         builder.action_create_overlays([
-            gstage4.repositories.RegisteredOverlay("guru"),
+            gstage4.repositories.RegisteredOverlay("guru", repositories_data=self._cloudOverlayDb.getData()),
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.RegisteredOverlay("junkdrawer"),                                                                    # dev-python/pycdlib
+            gstage4.repositories.RegisteredOverlay("junkdrawer", repositories_data=self._cloudOverlayDb.getData()),                            # dev-python/pycdlib
             gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),
         ])
 
