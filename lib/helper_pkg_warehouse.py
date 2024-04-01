@@ -1226,8 +1226,8 @@ class CloudOverlayDb:
                                 break
                 if overlayName in ret:
                     if self._allowMirror:
+                        # for github mirror
                         if ret[overlayName][1].startswith("https://github.com/"):
-                            # for github mirror
                             url = ret[overlayName][1]
                             url = url.replace("https://github.com/", "mirror://github/")
                             if url.endswith(".git"):
