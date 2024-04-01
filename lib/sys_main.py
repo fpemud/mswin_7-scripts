@@ -698,7 +698,7 @@ class FmMain:
 
         # update overlay database
         self.infoPrinter.printInfo(">> Updating overlay database...")
-        cloudDb = CloudOverlayDb()
+        cloudDb = CloudOverlayDb(allowMirror=False)
         cloudDb.update()
         print("")
 

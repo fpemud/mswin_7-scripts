@@ -1118,7 +1118,7 @@ class CloudOverlayDb:
 
     """We expand overlay name "bgo" to ["bgo", "bgo-overlay", "bgo_overlay"]"""
 
-    def __init__(self):
+    def __init__(self, allowMirror=True):
         self._itemDict = {
             "gentoo-overlays": [
                 "Gentoo Overlay Database",                              # elem0: display name
@@ -1126,12 +1126,13 @@ class CloudOverlayDb:
                 None,                                                   # elem2: parsed data
             ],
         }
+        self._allowMirror = allowMirror
 
         # try parse all items
         for itemName, val in self._itemDict.items():
             fullfn = os.path.join(FmConst.cloudOverlayDbDir, itemName)
             try:
-                val[2] = self.__parse(fullfn)
+                val[2] = self._parse(fullfn)
             except BaseException:
                 pass
 
@@ -1142,7 +1143,7 @@ class CloudOverlayDb:
             while True:
                 try:
                     tm = FmUtil.downloadIfNewer(val[1], fullfn)
-                    val[2] = self.__parse(fullfn)
+                    val[2] = self._parse(fullfn)
                     break
                 except lxml.etree.XMLSyntaxError as e:
                     print("Failed to parse %s, %s" % (fullfn, e))
@@ -1185,7 +1186,7 @@ class CloudOverlayDb:
                     return val[2][overlayName]
         return None
 
-    def __parse(self, fullfn):
+    def _parse(self, fullfn):
         cList = [
             ("git", "https", "github.com"),
             ("git", "https", "gitlab.com"),
@@ -1224,15 +1225,19 @@ class CloudOverlayDb:
                                 ret[overlayName] = (tVcsType, tUrl)
                                 break
                 if overlayName in ret:
-                    if ret[overlayName][1].startswith("https://github.com/"):
-                        # for github mirror
-                        url = ret[overlayName][1]
-                        url = url.replace("https://github.com/", "mirror://github/")
-                        if url.endswith(".git"):
-                            url = url[:-4]              # some github mirrors don't accept .git postfix?
-                        if url.endswith(".git/"):
-                            url = url[:-5]              # some github mirrors don't accept .git postfix?
-                        ret[overlayName] = (ret[overlayName][0], url)
+                    if self._allowMirror:
+                        if ret[overlayName][1].startswith("https://github.com/"):
+                            # for github mirror
+                            url = ret[overlayName][1]
+                            url = url.replace("https://github.com/", "mirror://github/")
+                            if url.endswith(".git"):
+                                url = url[:-4]              # some github mirrors don't accept .git postfix?
+                            if url.endswith(".git/"):
+                                url = url[:-5]              # some github mirrors don't accept .git postfix?
+                            ret[overlayName] = (ret[overlayName][0], url)
+                    else:
+                        if ret[overlayName][1].startswith("mirror://"):
+                            raise Exception("invalid source for overlay \"%s\"" % (overlayName))
                     break
 
             if overlayName not in ret:
