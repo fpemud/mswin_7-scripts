@@ -4,7 +4,6 @@
 import os
 import sys
 import argparse
-import strict_hwcfg
 
 if os.getuid() != 0:
     print("You must run this command as root!")

@@ -3,13 +3,13 @@
 
 import os
 import strict_hdds
+import strict_hwcfg
 from fm_util import FmUtil
 from fm_param import FmConst
 from client_build_server import BuildServerSelector
 from helper_dyncfg import DynCfgModifier
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
-from helper_hw import HwInfo
 
 
 class FmSysCleaner:
@@ -27,7 +27,7 @@ class FmSysCleaner:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(HwInfo())
+            dcm.updateParallelism(strict_hwcfg.probe())
             dcm.updateCcache()
         print("")
 

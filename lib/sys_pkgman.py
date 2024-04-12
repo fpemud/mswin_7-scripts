@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
+import strict_hwcfg
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
-from helper_hw import HwInfo
 from helper_pkg_merger import PkgMerger
 from helper_dyncfg import DynCfgModifier
 
@@ -20,7 +20,7 @@ class FmPkgman:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(HwInfo())
+            dcm.updateParallelism(strict_hwcfg.probe())
             dcm.updateCcache()
         print("")
 

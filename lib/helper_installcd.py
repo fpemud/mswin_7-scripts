@@ -17,6 +17,7 @@ import gstage4.target_features
 import wstage4
 import wstage4.sources
 import grub_install
+import multiprocessing
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
 from fm_util import CloudCacheGentooReleng
@@ -32,7 +33,7 @@ class InstallCdBuilder:
     DEV_TYPE_CDROM = "cdrom"
     DEV_TYPE_USB_STICK = "usb-stick"
 
-    def __init__(self, cloudOverlayDb, devType, tmpDir, hwInfo, **kwargs):
+    def __init__(self, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
         self._cloudOverlayDb = cloudOverlayDb
 
         self._archDirDict = {
@@ -125,9 +126,9 @@ class InstallCdBuilder:
 
         self._cp = gstage4.HostInfo()
         if True:
-            self._cp.cpu_core_count = hwInfo.get_cpu_count()
-            self._cp.memory_size = hwInfo.get_memory_size_in_gb() * 1024 * 1024 * 1024
-            self._cp.cooling_level = hwInfo.get_cooling_level()
+            self._cp.cpu_core_count = multiprocessing.cpu_count()
+            self._cp.memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            self._cp.cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
             self._cp.distfiles_dir = FmConst.distDir
             c = CcacheLocalService()
             if c.is_enabled():

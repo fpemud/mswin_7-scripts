@@ -5,6 +5,7 @@ import os
 import re
 import json
 import mrget
+import multiprocessing
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst
@@ -34,16 +35,16 @@ class DynCfgModifier:
         else:
             FmUtil.forceDelete(FmConst.portageMirrorsFile)
 
-    def updateParallelism(self, hwInfo):
+    def updateParallelism(self, machine):
         # for BBKI
         if True:
             # determine parallelism parameters
-            if hwInfo.get_cooling_level() == 1:
+            if machine.hwcfgGetFanComponent() is None:
                 jobcountMake = 1
                 loadavg = 1
             else:
-                jobcountMake = hwInfo.get_cpu_count() + 2
-                loadavg = max(1, hwInfo.get_cpu_count())
+                jobcountMake = multiprocessing.cpu_count() + 2
+                loadavg = max(1, multiprocessing.cpu_count())
 
             # check/fix MAKEOPTS variable
             data = {}
@@ -75,18 +76,18 @@ class DynCfgModifier:
         # for portage
         if True:
             # determine parallelism parameters
-            if hwInfo.get_cooling_level() == 1:
+            if machine.hwcfgGetFanComponent() is None:
                 jobcountMake = 1
                 jobcountEmerge = 1
                 loadavg = 1
             else:
-                jobcountMake = int(hwInfo.get_mem_size_in_gb() / 1.6)           # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
-                jobcountMake = min(jobcountMake, hwInfo.get_cpu_count() + 2)
+                jobcountMake = int(FmUtil.getPhysicalMemorySize() / 1.6)           # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
+                jobcountMake = min(jobcountMake, multiprocessing.cpu_count() + 2)
                 assert jobcountMake >= 1
 
-                jobcountEmerge = min(10, hwInfo.get_cpu_count())
+                jobcountEmerge = min(10, multiprocessing.cpu_count())
 
-                loadavg = max(1, hwInfo.get_cpu_count())
+                loadavg = max(1, multiprocessing.cpu_count())
 
             # check/fix MAKEOPTS variable
             # for bug 559064 and 592660, we need to add -j and -l, it sucks

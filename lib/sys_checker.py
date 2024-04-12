@@ -16,6 +16,7 @@ import gstage4
 import strict_pgs
 import strict_fsh
 import strict_hdds
+import strict_hwcfg
 import configparser
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
@@ -23,7 +24,6 @@ from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
-from helper_hw import HwInfo
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
@@ -282,7 +282,7 @@ class FmSysChecker:
 
     def __init__(self, param):
         self.param = param
-        self.hwInfo = HwInfo()
+        self.machine = strict_hwcfg.probe()
         self.pkgwh = PkgWarehouse()
         self.infoPrinter = None
         self.bAutoFix = False
@@ -1239,13 +1239,14 @@ class FmSysChecker:
             # /etc/bbki/bbki.kernel_addon/20-cpu
             standardBuf = ""
             if self.param.runMode in ["normal", "setup"]:
-                if self.hwInfo.get_cpu_vendor() == "intel":
+                cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
+                if cpu.get_vendor() == "intel":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_intel\n"
-                elif self.hwInfo.get_cpu_vendor() == "amd":
+                elif cpu.get_vendor() == "amd":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_amd\n"
-                    if "ryzen" in self.hwInfo.get_cpu_model():
+                    if "ryzen" in cpu.get_model():
                         standardBuf += "zenpower3\n"
                 else:
                     assert False
@@ -1481,10 +1482,10 @@ class FmSysChecker:
         # /etc/portage/package.use/90-python-targets
         # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
-            self.pkgwh.refreshHardwareUseFlags(self.hwInfo)
+            self.pkgwh.refreshHardwareUseFlags(self.machine)
             self.pkgwh.refreshTargetUseFlags()
         else:
-            self.pkgwh.checkHardwareUseFlags(self.hwInfo)
+            self.pkgwh.checkHardwareUseFlags(self.machine)
             self.pkgwh.checkTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas

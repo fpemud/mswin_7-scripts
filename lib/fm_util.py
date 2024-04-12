@@ -34,6 +34,7 @@ import tempfile
 import platform
 import threading
 import subprocess
+import strict_hwcfg
 import robust_layer
 import lxml.html
 import passlib.hosts
@@ -1926,6 +1927,20 @@ class FmUtil:
     def geoGetCountry():
         """Returns (country-code, country-name)"""
         return ("CN", "China")
+
+    @staticmethod
+    def hwcfgGetCpuComponent(machine):
+        for c in machine.get_components():
+            if c.get_type() == strict_hwcfg.ComponentType.CPU:
+                return c
+        assert False
+
+    @staticmethod
+    def hwcfgGetFanComponent(machine):
+        for c in machine.get_components():
+            if c.get_type() == strict_hwcfg.ComponentType.FAN:
+                return c
+        return None
 
 
 class AvahiServiceBrowser:

@@ -5,14 +5,15 @@ import os
 import io
 import shutil
 import pycdlib
-import strict_hdds
-import grub_install
 import gstage4
 import gstage4.scripts
 import gstage4.seed_stages
 import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
+import strict_hdds
+import grub_install
+import multiprocessing
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_util import CloudCacheGentoo
@@ -29,7 +30,7 @@ class RescueCdBuilder:
     DEV_TYPE_USB_STICK = "usb-stick"
     DEV_TYPE_RESCUE_OS = "rescue-os"
 
-    def __init__(self, devType, tmpDir, hwInfo, **kwargs):
+    def __init__(self, devType, tmpDir, machine, **kwargs):
         self._tmpDir = tmpDir
 
         self._archInfoDict = {
@@ -80,9 +81,9 @@ class RescueCdBuilder:
 
         self._cp = gstage4.HostInfo()
         if True:
-            self._cp.cpu_core_count = hwInfo.get_cpu_count()
-            self._cp.memory_size = hwInfo.get_mem_size_in_gb() * 1024 * 1024 * 1024
-            self._cp.cooling_level = hwInfo.get_cooling_level()
+            self._cp.cpu_core_count = multiprocessing.cpu_count()
+            self._cp.memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            self._cp.cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
             self._cp.distfiles_dir = FmConst.distDir
             c = CcacheLocalService()
             if c.is_enabled():
