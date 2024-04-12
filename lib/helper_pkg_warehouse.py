@@ -111,20 +111,30 @@ class PkgWarehouse:
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
 
         # FIXME
-        buf = ""
-        buf += "# ACPI must be used for x86 series architecture\n"
-        buf += "*/* acpi\n"
-        buf += "\n"
-        buf += "# Position-Independent-Code is used for x86 series architecture\n"
-        buf += "*/* pic\n"
-        buf += "\n"
-        buf += "# abi_x86_64 -> global support, abi_x86_32 -> per-package support, abi_x86_x32 -> disable\n"
-        buf += "*/* ABI_X86: -* 64\n"
-        buf += "\n"
-        buf += "# support all the common x86 cpu flags\n"
-        buf += "*/* CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
         ret = {}
-        ret["general"] = buf
+        if True:
+            buf = ""
+            buf += "# ACPI must be used for x86 series architecture\n"
+            buf += "*/* acpi\n"
+            buf += "\n"
+            buf += "# Position-Independent-Code is used for x86 series architecture\n"
+            buf += "*/* pic\n"
+            buf += "\n"
+            buf += "# abi_x86_64 -> global support, abi_x86_32 -> per-package support, abi_x86_x32 -> disable\n"
+            buf += "*/* ABI_X86: -* 64\n"
+            buf += "\n"
+            buf += "# support all the common x86 cpu flags\n"
+            buf += "*/* CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
+            ret["general"] = buf
+        if True:
+            buf = ""
+            buf += "*/* bluetooth\n"
+            ret["bluetooth"] = buf
+        if True:
+            buf = ""
+            buf += "# support all the common video cards\n"
+            buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware\n"            # FIXME: amdgpu disappeared?
+            ret["graphics"] = buf
 
         fnContent = self.__generateUseFlagsFileContent(ret)
 
