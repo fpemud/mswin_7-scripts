@@ -9,6 +9,7 @@ from client_build_server import BuildServerSelector
 from helper_dyncfg import DynCfgModifier
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
+from helper_hw import HwInfo
 
 
 class FmSysCleaner:
@@ -26,7 +27,7 @@ class FmSysCleaner:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
+            dcm.updateParallelism(HwInfo())
             dcm.updateCcache()
         print("")
 

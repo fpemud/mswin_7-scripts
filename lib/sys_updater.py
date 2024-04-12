@@ -10,6 +10,7 @@ from client_build_server import BuildServerSelector
 from helper_bbki import BbkiConfig
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
+from helper_hw import HwInfo
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_dyncfg import DynCfgModifier
@@ -48,7 +49,7 @@ class FmSysUpdater:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
+            dcm.updateParallelism(HwInfo())
             dcm.updateCcache()
         print("")
 

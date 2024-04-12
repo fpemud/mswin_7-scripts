@@ -125,9 +125,9 @@ class InstallCdBuilder:
 
         self._cp = gstage4.HostInfo()
         if True:
-            self._cp.cpu_core_count = hwInfo.hwDict["cpu"]["cores"]
-            self._cp.memory_size = hwInfo.hwDict["memory"]["size"] * 1024 * 1024 * 1024
-            self._cp.cooling_level = (10 if "fan" in hwInfo.hwDict else 1)
+            self._cp.cpu_core_count = hwInfo.get_cpu_count()
+            self._cp.memory_size = hwInfo.get_memory_size_in_gb() * 1024 * 1024 * 1024
+            self._cp.cooling_level = hwInfo.get_cooling_level()
             self._cp.distfiles_dir = FmConst.distDir
             c = CcacheLocalService()
             if c.is_enabled():

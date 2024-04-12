@@ -3,6 +3,7 @@
 
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
+from helper_hw import HwInfo
 from helper_pkg_merger import PkgMerger
 from helper_dyncfg import DynCfgModifier
 
@@ -19,7 +20,7 @@ class FmPkgman:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
+            dcm.updateParallelism(HwInfo())
             dcm.updateCcache()
         print("")
 

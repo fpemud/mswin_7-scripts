@@ -77,54 +77,6 @@ class HwInfoPcBranded(HwInfo):
         self.changeList = []
 
 
-class HwInfoPcAssembled(HwInfo):
-
-    def __init__(self):
-        super().__init__()
-
-        self.hwInfoFile = None
-        self.lastUpdateTime = None
-
-
-class FmMachineInfoGetter:
-
-    def __init__(self, param):
-        self._param = param
-        self._obj = None
-
-    def hwInfo(self):
-        ret = None
-
-        if ret is None:
-            ret = _PcHp().info()
-        if ret is None:
-            ret = _PcAsus().info()
-        if ret is None:
-            ret = _PcAliyun().info()
-        if ret is None:
-            ret = _PcDiy().info()
-        if ret is None:
-            return ret
-
-        r = FmUtil.getMachineInfoWithCache("CHASSIS")
-        if r is not None:
-            if r == "computer":
-                ret.chassis_type = ChassisType.COMPUTER
-            elif r == "laptop":
-                ret.chassis_type = ChassisType.LAPTOP
-            elif r == "tablet":
-                ret.chassis_type = ChassisType.TABLET
-            elif r == "handset":
-                ret.chassis_type = ChassisType.HANDSET
-            elif r == "headless":
-                ret.chassis_type = ChassisType.HEADLESS
-            else:
-                assert False
-
-        return ret
-
-
-
 class _PcAliyun:
 
     _MODELS = [

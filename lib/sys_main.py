@@ -18,6 +18,7 @@ from helper_rescue import RescueCdBuilder
 from helper_installcd import InstallCdBuilder
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
+from helper_hw import HwInfo
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import CloudOverlayDb
@@ -87,6 +88,7 @@ class FmMain:
         if self.param.runMode in ["normal", "setup"]:
             layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(layout)
+            hwInfo = HwInfo()
 
             s = "System status: "
             if bbkiObj.isStable():
@@ -97,13 +99,10 @@ class FmMain:
             print("")
 
             print("Hardware:")
-            hwInfo = self.param.machineInfoGetter.hwInfo()
-            if isinstance(hwInfo, HwInfoPcBranded):
-                print("    %s %s" % (hwInfo.vendor, hwInfo.model))
-            elif isinstance(hwInfo, HwInfoPcAssembled):
-                print("    DIY PC")
+            if hwInfo.machine.get_vendor() is not None:
+                print("    %s %s" % (hwInfo.machine.get_vendor(), hwInfo.machine.get_model()))
             else:
-                assert False
+                print("    DIY PC")
             print("")
 
             if True:
@@ -379,7 +378,7 @@ class FmMain:
         layout.add_disk(devpath)
         print("")
 
-        self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper(layout))
+        self.param.sysUpdater.updateAfterHddAddOrRemove(HwInfo(), layout, BbkiWrapper(layout))
 
         return 0
 
@@ -401,7 +400,7 @@ class FmMain:
         layout.remove_disk(devpath)
         print("")
 
-        self.param.sysUpdater.updateAfterHddAddOrRemove(self.param.machineInfoGetter.hwInfo(), layout, BbkiWrapper(layout))
+        self.param.sysUpdater.updateAfterHddAddOrRemove(HwInfo(), layout, BbkiWrapper(layout))
 
         return 0
 
@@ -564,10 +563,11 @@ class FmMain:
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
+        hwInfo = HwInfo()
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
+            dcm.updateParallelism(hwInfo)
             dcm.updateCcache()
         print("")
 
@@ -576,7 +576,7 @@ class FmMain:
         bbkiObj = BbkiWrapper(layout)
         builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_RESCUE_OS,
                                   self.param.tmpDirOnHdd,
-                                  self.param.machineInfoGetter.hwInfo(),
+                                  hwInfo,
                                   storage_layout=layout,
                                   rescue_os_spec=bbkiObj.rescue_os_spec)
 
@@ -633,25 +633,26 @@ class FmMain:
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
+        hwInfo = HwInfo()
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
+            dcm.updateParallelism(hwInfo)
             dcm.updateCcache()
         print("")
 
         # build
         if devPath.endswith(".iso"):
             builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_ISO,
-                                      self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                      self.param.tmpDirOnHdd, hwInfo,
                                       file_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_USB_STICK,
-                                      self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                      self.param.tmpDirOnHdd, hwInfo,
                                       dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_CDROM,
-                                      self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                      self.param.tmpDirOnHdd, hwInfo,
                                       dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
         else:
             raise Exception("target is not supported")
@@ -689,10 +690,11 @@ class FmMain:
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
+        hwInfo = HwInfo()
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(self.param.machineInfoGetter.hwInfo())
+            dcm.updateParallelism(hwInfo)
             dcm.updateCcache()
         print("")
 
@@ -706,17 +708,17 @@ class FmMain:
         if devPath.endswith(".iso"):
             builder = InstallCdBuilder(cloudDb,
                                        InstallCdBuilder.DEV_TYPE_ISO,
-                                       self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                       self.param.tmpDirOnHdd, hwInfo,
                                        file_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             builder = InstallCdBuilder(cloudDb,
                                        InstallCdBuilder.DEV_TYPE_USB_STICK,
-                                       self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                       self.param.tmpDirOnHdd, hwInfo,
                                        dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             builder = InstallCdBuilder(cloudDb,
                                        InstallCdBuilder.DEV_TYPE_CDROM,
-                                       self.param.tmpDirOnHdd, self.param.machineInfoGetter.hwInfo(),
+                                       self.param.tmpDirOnHdd, hwInfo,
                                        dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         else:
             raise Exception("target is not supported")

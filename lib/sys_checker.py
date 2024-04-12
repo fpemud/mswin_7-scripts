@@ -23,6 +23,7 @@ from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
+from helper_hw import HwInfo
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
@@ -281,6 +282,7 @@ class FmSysChecker:
 
     def __init__(self, param):
         self.param = param
+        self.hwInfo = HwInfo()
         self.pkgwh = PkgWarehouse()
         self.infoPrinter = None
         self.bAutoFix = False
@@ -1237,14 +1239,13 @@ class FmSysChecker:
             # /etc/bbki/bbki.kernel_addon/20-cpu
             standardBuf = ""
             if self.param.runMode in ["normal", "setup"]:
-                hwInfo = self.param.machineInfoGetter.hwInfo()
-                if hwInfo.hwDict["cpu"]["vendor"] == "Intel":
+                if self.hwInfo.get_cpu_vendor() == "intel":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_intel\n"
-                elif hwInfo.hwDict["cpu"]["vendor"] == "AMD":
+                elif self.hwInfo.get_cpu_vendor() == "amd":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_amd\n"
-                    if "Ryzen" in hwInfo.hwDict["cpu"]["model"]:
+                    if "ryzen" in self.hwInfo.get_cpu_model():
                         standardBuf += "zenpower3\n"
                 else:
                     assert False
@@ -1480,10 +1481,10 @@ class FmSysChecker:
         # /etc/portage/package.use/90-python-targets
         # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
-            self.pkgwh.refreshHardwareUseFlags(self.param.machineInfoGetter.hwInfo())
+            self.pkgwh.refreshHardwareUseFlags(self.hwInfo)
             self.pkgwh.refreshTargetUseFlags()
         else:
-            self.pkgwh.checkHardwareUseFlags(self.param.machineInfoGetter.hwInfo())
+            self.pkgwh.checkHardwareUseFlags(self.hwInfo)
             self.pkgwh.checkTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas

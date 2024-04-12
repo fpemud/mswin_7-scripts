@@ -35,20 +35,15 @@ class DynCfgModifier:
             FmUtil.forceDelete(FmConst.portageMirrorsFile)
 
     def updateParallelism(self, hwInfo):
-        # gather system information
-        cpuNum = hwInfo.hwDict["cpu"]["cores"]
-        memSize = hwInfo.hwDict["memory"]["size"]
-        bFanless = ("fan" not in hwInfo.hwDict)
-
         # for BBKI
         if True:
             # determine parallelism parameters
-            if bFanless:
+            if hwInfo.get_cooling_level() == 1:
                 jobcountMake = 1
                 loadavg = 1
             else:
-                jobcountMake = cpuNum + 2
-                loadavg = max(1, cpuNum)
+                jobcountMake = hwInfo.get_cpu_count() + 2
+                loadavg = max(1, hwInfo.get_cpu_count())
 
             # check/fix MAKEOPTS variable
             data = {}
@@ -80,18 +75,18 @@ class DynCfgModifier:
         # for portage
         if True:
             # determine parallelism parameters
-            if bFanless:
+            if hwInfo.get_cooling_level() == 1:
                 jobcountMake = 1
                 jobcountEmerge = 1
                 loadavg = 1
             else:
-                jobcountMake = int(memSize / 1.6)               # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
-                jobcountMake = min(jobcountMake, cpuNum + 2)
+                jobcountMake = int(hwInfo.get_mem_size_in_gb() / 1.6)           # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
+                jobcountMake = min(jobcountMake, hwInfo.get_cpu_count() + 2)
                 assert jobcountMake >= 1
 
-                jobcountEmerge = min(10, cpuNum)
+                jobcountEmerge = min(10, hwInfo.get_cpu_count())
 
-                loadavg = max(1, cpuNum)
+                loadavg = max(1, hwInfo.get_cpu_count())
 
             # check/fix MAKEOPTS variable
             # for bug 559064 and 592660, we need to add -j and -l, it sucks
