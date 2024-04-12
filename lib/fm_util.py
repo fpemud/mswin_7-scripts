@@ -237,25 +237,6 @@ class FmUtil:
         FmUtil._dmiDecodeCache[key] = ret
         return ret
 
-    _getMachineInfoCache = dict()
-
-    @staticmethod
-    def getMachineInfoWithCache(key):
-        if FmUtil._getMachineInfoCache is not None:
-            return FmUtil._getMachineInfoCache.get(key, None)
-
-        FmUtil._getMachineInfoCache = dict()
-        if os.path.exists("/etc/machine-info"):
-            with open("/etc/machine-info", "r") as f:
-                for line in f.read().split("\n"):
-                    if line.startswith("#"):
-                        continue
-                    m = re.fullmatch("(.*?)=(.*)", line)
-                    if m is None:
-                        continue
-                    FmUtil._getMachineInfoCache[m.group(1)] = m.group(2).strip("\"")
-        return FmUtil._getMachineInfoCache.get(key, None)
-
     @staticmethod
     def githubGetFileContent(user, repo, filepath):
         with TempCreateFile() as tmpFile:

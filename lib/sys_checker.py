@@ -440,7 +440,6 @@ class FmSysChecker:
             with self.infoPrinter.printInfoAndIndent(">> Checking operating system..."):
                 with self.infoPrinter.printInfoAndIndent("- Check system configuration..."):
                     self._checkCpuFreqDriver()              # config in /sys
-                    # self._checkMachineInfo()
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
@@ -617,18 +616,6 @@ class FmSysChecker:
                                             mounted_home=any([m.mountpoint == "/root" for m in layout.get_mount_entries()]),
                                             mounted_var=any([m.mountpoint.startswith("/var/") for m in layout.get_mount_entries()]))
             obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
-
-    def _checkMachineInfo(self):
-        """Check /etc/machine-info"""
-
-        ret = FmUtil.getMachineInfoWithCache("CHASSIS")
-
-        # check CHASSIS
-        if ret is not None:
-            if ret in ["computer", "laptop", "tablet", "handset", "headless"]:
-                pass
-            else:
-                raise FmCheckException("invalid CHASSIS in \"/etc/machine-info\"")
 
     def _checkCpuFreqDriver(self):
         # hwInfo = self.param.machineInfoGetter.hwInfo()
