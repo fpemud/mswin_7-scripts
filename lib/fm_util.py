@@ -1853,10 +1853,6 @@ class FmUtil:
         return True
 
     @staticmethod
-    def efiSetVariable():
-        pass
-
-    @staticmethod
     def libUsed(binFile):
         """Return a list of the paths of the shared libraries used by binFile"""
 
