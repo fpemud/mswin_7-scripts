@@ -63,6 +63,7 @@ from helper_installcd import TargetFeatureFpemudOs
 # *. btrfs-scrub
 # *. btrfs find duplicate blocks
 # *. btrfs check fragmentation status
+# *. disable copy-on-write for single files/directories
 
 # FIXME:
 # *. for Sony 1000-MX3 headset: only use A2DP + AVCRP profile. don't use HSP/HFP profile.
