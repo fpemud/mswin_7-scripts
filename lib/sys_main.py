@@ -798,4 +798,10 @@ class FmMain:
         assert False
 
     def logToDisk(self, bRealtime):
+        assert not bRealtime
+
+    def tmpToMemory(self):
         assert False
+
+    def tmpToDisk(self, bRealtime):
+        assert not bRealtime

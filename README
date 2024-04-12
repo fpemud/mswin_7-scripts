@@ -72,12 +72,23 @@ Storage Management:
      * Disable all swap mount unit
      * Remove swap partitions or swap files
 
-  sysman enable-log-persistence
-     * Record logging information to harddisk (/var/log)
-
-  sysman disable-log-persistence
+  sysman make-var-log-transient
      * Record logging information to memory (default)
-     * Directory /var/log should be empty
+     * On disk directory /var/log should be empty
+     * Reboot to take effect
+
+  sysman make-var-log-persistent
+     * Record logging information to harddisk (/var/log)
+     * Reboot to take effect
+
+  sysman make-var-tmp-transient
+     * /var/tmp mounted to memory (default)
+     * On disk directory /var/tmp should be empty
+     * Reboot to take effect
+
+  sysman make-var-tmp-persistent
+     * /var/tmp mounted to harddisk
+     * Reboot to take effect
 
 
 User and Group Management:

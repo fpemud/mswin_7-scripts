@@ -69,11 +69,17 @@ def getArgParser():
     parser2 = subparsers.add_parser("disable-swap", help="Disable swap system-widely")
     parser2.set_defaults(op="disable-swap")
 
-    parser2 = subparsers.add_parser("enable-log-psersistence", help="Record logging information to harddisk")
+    parser2 = subparsers.add_parser("make-var-log-transient", help="Record logging information in memory")
+    parser2.set_defaults(op="log-to-memory")
+
+    parser2 = subparsers.add_parser("make-var-log-psersistent", help="Record logging information on harddisk")
     parser2.set_defaults(op="log-to-harddisk")
 
-    parser2 = subparsers.add_parser("disable-log-psersistence", help="Record logging information to memory only")
-    parser2.set_defaults(op="log-to-memory")
+    parser2 = subparsers.add_parser("make-var-tmp-transient", help="Put /var/tmp in memory")
+    parser2.set_defaults(op="tmp-to-memory")
+
+    parser2 = subparsers.add_parser("make-var-tmp-psersistent", help="Put /var/tmp on harddisk")
+    parser2.set_defaults(op="tmp-to-harddisk")
 
     ###########################################################################
 
@@ -147,15 +153,6 @@ def getArgParser():
     parser2.set_defaults(op="restore")
     parser2.add_argument("devpath")
 
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("log-to-memory", help="Log to memory")
-    parser2.set_defaults(op="log-to-memory")
-
-    parser2 = subparsers.add_parser("log-to-harddisk", help="Log to harddisk")
-    parser2.set_defaults(op="log-to-harddisk")
-    parser2.add_argument("--realtime", action="store_true")
-
     return parser
 
 
@@ -222,6 +219,12 @@ try:
             elif args.op == "log-to-memory":
                 # FIXME
                 ret = FmMain(param).logToMemory()
+            elif args.op == "tmp-to-harddisk":
+                # FIXME
+                ret = FmMain(param).tmpToDisk(True)
+            elif args.op == "tmp-to-memory":
+                # FIXME
+                ret = FmMain(param).tmpToMemory()
             elif args.op == "add_user":
                 ret = FmMain(param).doAddUser(args.username)
             elif args.op == "remove_user":
