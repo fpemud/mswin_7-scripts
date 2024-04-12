@@ -123,8 +123,10 @@ class PkgWarehouse:
         buf += "\n"
         buf += "# support all the common x86 cpu flags\n"
         buf += "*/* CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
+        ret = {}
+        ret["general"] = buf
 
-        fnContent = self.__generateUseFlagsFileContent(buf)
+        fnContent = self.__generateUseFlagsFileContent(ret)
 
         if checkOrRefresh:
             if not os.path.exists(usefn):
