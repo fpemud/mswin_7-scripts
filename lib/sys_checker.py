@@ -414,7 +414,7 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
                     self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
                     self._checkCooling()
-                    self.machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+                    self._checkHwcfg()
 
             if self.param.runMode in ["normal", "setup"]:
                 with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
@@ -547,12 +547,16 @@ class FmSysChecker:
                 if count != 0:
                     self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
+    def _checkHwcfg(self):
+        with self.infoPrinter.printInfoAndIndent("- Checking hardware configuration..."):
+            self.machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+
     def _checkStorageLayout(self, layout):
         with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
             def __errCb(checkCode, message):
                 self.infoPrinter.printError(message)
 
-            layout.check(self.bAutoFix, __errCb)
+            layout.check(auto_fix=self.bAutoFix, error_callback=__errCb)
             if layout.name in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
                 layout.opt_check("swap", auto_fix=self.bAutoFix, error_callback=__errCb)
             if layout.name == "efi-bcache-btrfs":
