@@ -793,15 +793,3 @@ class FmMain:
 
     def restore(self, devPath):
         assert False
-
-    def logToMemory(self):
-        assert False
-
-    def logToDisk(self, bRealtime):
-        assert not bRealtime
-
-    def tmpToMemory(self):
-        assert False
-
-    def tmpToDisk(self, bRealtime):
-        assert not bRealtime

@@ -69,18 +69,6 @@ def getArgParser():
     parser2 = subparsers.add_parser("disable-swap", help="Disable swap system-widely")
     parser2.set_defaults(op="disable-swap")
 
-    parser2 = subparsers.add_parser("make-var-log-transient", help="Record logging information in memory")
-    parser2.set_defaults(op="log-to-memory")
-
-    parser2 = subparsers.add_parser("make-var-log-psersistent", help="Record logging information on harddisk")
-    parser2.set_defaults(op="log-to-harddisk")
-
-    parser2 = subparsers.add_parser("make-var-tmp-transient", help="Put /var/tmp in memory")
-    parser2.set_defaults(op="tmp-to-memory")
-
-    parser2 = subparsers.add_parser("make-var-tmp-psersistent", help="Put /var/tmp on harddisk")
-    parser2.set_defaults(op="tmp-to-harddisk")
-
     ###########################################################################
 
     parser2 = subparsers.add_parser("add-user")
@@ -213,18 +201,6 @@ try:
                 ret = FmMain(param).doEnableSwap()
             elif args.op == "disable-swap":
                 ret = FmMain(param).doDisableSwap()
-            elif args.op == "log-to-harddisk":
-                # FIXME
-                ret = FmMain(param).logToDisk(True)
-            elif args.op == "log-to-memory":
-                # FIXME
-                ret = FmMain(param).logToMemory()
-            elif args.op == "tmp-to-harddisk":
-                # FIXME
-                ret = FmMain(param).tmpToDisk(True)
-            elif args.op == "tmp-to-memory":
-                # FIXME
-                ret = FmMain(param).tmpToMemory()
             elif args.op == "add_user":
                 ret = FmMain(param).doAddUser(args.username)
             elif args.op == "remove_user":
