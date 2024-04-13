@@ -1,0 +1,4 @@
+[main]
+name = nrndda
+url = mirror://github/nrndda/nrndda-overlay
+package = gui-apps/waynergy
