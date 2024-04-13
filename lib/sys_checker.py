@@ -548,6 +548,7 @@ class FmSysChecker:
                     self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
     def _checkHwcfg(self):
+        # FIXME: should move all hardware check into self.machine and self.machine.get_components()
         with self.infoPrinter.printInfoAndIndent("- Checking hardware configuration..."):
             self.machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 

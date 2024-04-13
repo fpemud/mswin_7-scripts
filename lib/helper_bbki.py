@@ -65,11 +65,11 @@ class BbkiWrapper:
     def updateBootloaderAfterCleaning(self):
         self._bbkiObj.update_bootloader()
 
-    def check_config(self, autofix=False, error_callback=None):
-        return self._bbkiObj.check_config(autofix, error_callback)
+    def check_config(self, auto_fix=False, error_callback=None):
+        return self._bbkiObj.check_config(auto_fix, error_callback)
 
-    def check_boot_entry_files(self, autofix=False, error_callback=None):
-        return self._bbkiObj.check_boot_entry_files(autofix, error_callback)
+    def check_boot_entry_files(self, auto_fix=False, error_callback=None):
+        return self._bbkiObj.check_boot_entry_files(auto_fix, error_callback)
 
     def clean_boot_entry_files(self, pretend=False):
         return self._bbkiObj.clean_boot_entry_files(pretend)
