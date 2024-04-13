@@ -414,6 +414,7 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
                     self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
                     self._checkCooling()
+                    self.machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
             if self.param.runMode in ["normal", "setup"]:
                 with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
@@ -429,13 +430,13 @@ class FmSysChecker:
             with self.infoPrinter.printInfoAndIndent(">> Checking BIOS, bootloader, kernel and initramfs..."):
                 bbkiObj = BbkiWrapper(layout)
                 with self.infoPrinter.printInfoAndIndent("- Check config..."):
-                    bbkiObj.check_config(self.bAutoFix, self.infoPrinter.printError)
+                    bbkiObj.check_config(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                 with self.infoPrinter.printInfoAndIndent("- Check boot entries..."):
                     if self.bAutoFix:
                         with BootDirWriter(layout):
-                            bbkiObj.check_boot_entry_files(self.bAutoFix, self.infoPrinter.printError)
+                            bbkiObj.check_boot_entry_files(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                     else:
-                        bbkiObj.check_boot_entry_files(self.bAutoFix, self.infoPrinter.printError)
+                        bbkiObj.check_boot_entry_files(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking operating system..."):
                 with self.infoPrinter.printInfoAndIndent("- Check system configuration..."):
