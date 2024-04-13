@@ -39,7 +39,7 @@ class DynCfgModifier:
         # for BBKI
         if True:
             # determine parallelism parameters
-            if Fmutil.hwcfgGetFanComponent(machine) is None:
+            if FmUtil.hwcfgGetFanComponent(machine) is None:
                 jobcountMake = 1
                 loadavg = 1
             else:
