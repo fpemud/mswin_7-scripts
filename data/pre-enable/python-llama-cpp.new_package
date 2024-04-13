@@ -1,0 +1,3 @@
+[main]
+name = r7l
+package = dev-python/llama-cpp
