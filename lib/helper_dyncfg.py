@@ -24,8 +24,6 @@ class DynCfgModifier:
         # FIXME: portage's solution is not good
         buf = ""
         for name in ["gog", "hb", "hf-co"]:
-            if not mrget.MemoryCache().has_mirror(name):
-                continue
             mlist = mrget.target_urls("mirror://%s" % (name), filter_key=lambda x: "url" in x and x["protocol"] in ["http", "https", "ftp"], max_count=3)
             if len(mlist) > 0:
                 buf += name + "\t" + " ".join(mlist) + "\n"
