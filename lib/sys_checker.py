@@ -382,6 +382,7 @@ class FmSysChecker:
         ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
+        self.ftUseHuggingFaceMirror = gstage4.target_features.UseHuggingFaceMirror()
         self.ftSystemService = gstage4.target_features.AddSystemServiceUseFlag()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
@@ -833,6 +834,7 @@ class FmSysChecker:
         self.ftTailorRsync.update_target_settings(cp, ts)
         self.ftUseGogMirror.update_target_settings(cp, ts)
         self.ftUseHbMirror.update_target_settings(cp, ts)
+        self.ftUseHuggingFaceMirror.update_target_settings(cp, ts)
         self.ftSystemService.update_target_settings(cp, ts)
         self.ftFpemudOs.update_target_settings(ts)
 
