@@ -709,11 +709,6 @@ class FmUtil:
         f.close()
 
     @staticmethod
-    def compareFile(filename, buf):
-        with open(filename, "r") as f:
-            return buf == f.read()
-
-    @staticmethod
     def compareVersion(verstr1, verstr2):
         """eg: 3.9.11-gentoo-r1 or 3.10.7-gentoo"""
 
