@@ -703,16 +703,6 @@ class FmUtil:
         return FmUtil.cmdCallWithRetCode("diff", "-r", dir1, dir2)[0] == 0
 
     @staticmethod
-    def fileHasSameContent(filename1, filename2):
-        buf1 = b''
-        with open(filename1, "rb") as f:
-            buf1 = f.read()
-        buf2 = b''
-        with open(filename2, "rb") as f:
-            buf2 = f.read()
-        return buf1 == buf2
-
-    @staticmethod
     def touchFile(filename):
         assert not os.path.exists(filename)
         f = open(filename, 'w')
