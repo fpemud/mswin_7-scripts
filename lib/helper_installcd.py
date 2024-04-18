@@ -179,6 +179,7 @@ class InstallCdBuilder:
 
     def buildGentooLinuxStage4(self, arch):
         ftFixbug = gstage4.target_features.FixBugs()
+        ftKernel = gstage4.target_features.UseBbki()
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -208,6 +209,7 @@ class InstallCdBuilder:
             ts = gstage4.TargetSettings()
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
             ftFixbug.update_target_settings(self._cp, ts)
+            ftKernel.update_target_settings(self._cp, ts)
             ftUsrMerge.update_target_settings(self._cp, ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
@@ -732,8 +734,6 @@ class TargetFeatureFpemudOs:
         buf = ""
         buf += self._maskFileContent.strip("\n") + "\n"
         buf += "\n"
-        buf += self._maskKernelManagerFileContent.strip("\n") + "\n"
-        buf += "\n"
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
@@ -827,20 +827,6 @@ net-analyzer/snort
 
 # we prefer net-libs/libtorrent-rasterbar
 net-libs/libtorrent
-"""
-
-    _maskKernelManagerFileContent = """
-# we don't use any kernel & firmware related package
-virtual/linux-sources
-sys-kernel/*-sources
-sys-kernel/*-kernel
-sys-kernel/*-kernel-bin
-net-wireless/wireless-regdb
-app-emulation/virtualbox-modules
-sys-fs/vhba
-
-# we manage kernel ourself
-sys-kernel/installkernel-*
 """
 
     _maskDeprecatedFileContent = """

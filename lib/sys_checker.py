@@ -288,6 +288,7 @@ class FmSysChecker:
         self.bAutoFix = False
 
         self.ftFixbug = gstage4.target_features.FixBugs()
+        self.ftKernel = gstage4.target_features.UseBbki()
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd()
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
@@ -800,6 +801,7 @@ class FmSysChecker:
 
         ts = gstage4.TargetSettings()
         self.ftFixbug.update_target_settings(cp, ts)
+        self.ftKernel.update_target_settings(cp, ts)
         self.ftPackageManager.update_target_settings(ts)
         self.ftServiceManager.update_target_settings(ts)
         self.ftAcceptAllLicenses.update_target_settings(ts)
