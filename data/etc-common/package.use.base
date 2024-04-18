@@ -93,9 +93,6 @@ x11-misc/lightdm                                                                
 # don't use rtkit
 app-emulation/wine-vanilla                                                                                 -realtime
 
-# enable system service stuff
-net-wireless/bluez                                                                                         systemd
-
 # use simpler priviledge model
 sys-auth/pambase                                                                                           -passwdqc
 
