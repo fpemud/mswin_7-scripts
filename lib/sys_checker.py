@@ -381,9 +381,6 @@ class FmSysChecker:
         self.ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        self.ftTailorChrony = gstage4.target_features.TailorChrony(add_items=[
-            "ntp-units",
-        ])
         self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
         self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
         self.ftUseHuggingFaceMirror = gstage4.target_features.UseHuggingFaceMirror()
@@ -837,7 +834,6 @@ class FmSysChecker:
         self.ftTailorGit.update_target_settings(cp, ts)
         self.ftTailorWget.update_target_settings(cp, ts)
         self.ftTailorRsync.update_target_settings(cp, ts)
-        self.ftTailorChrony.update_target_settings(cp, ts)
         self.ftUseGogMirror.update_target_settings(cp, ts)
         self.ftUseHbMirror.update_target_settings(cp, ts)
         self.ftUseHuggingFaceMirror.update_target_settings(cp, ts)
