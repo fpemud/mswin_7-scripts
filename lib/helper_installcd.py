@@ -751,6 +751,9 @@ class TargetFeatureFpemudOs:
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
+# don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
+*/*                                                                                                        -system-service
+
 # lzo and lz4 is mutile exclusive for openvpn
 net-vpn/openvpn                                                                                            -lz4
 
