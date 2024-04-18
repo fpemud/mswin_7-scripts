@@ -99,10 +99,6 @@ net-wireless/bluez                                                              
 # use simpler priviledge model
 sys-auth/pambase                                                                                           -passwdqc
 
-# enable standalone use
-media-video/wireplumber                                                                                    systemd          # to enable standalone usage
-media-video/pipewire                                                                                       systemd          # so that it uses systemd service instead of xdg autostart
-
 # package specified flags
 sys-apps/debianutils                                                -installkernel
 sys-apps/systemd                                                    -gcrypt -resolvconf
