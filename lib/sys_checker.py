@@ -314,7 +314,11 @@ class FmSysChecker:
             self.bAutoFix = False
 
     def _checkNotSystemdFirstBoot(self):
-        # systemd really suck, it does extra work which is more of a hindrance than a help when it thinks this is the first boot
+        # systemd does extra work which is more of a hindrance than a help when it thinks this is the first boot
+        # systemd definitely will be replaced
+
+        if not os.path.exists("/etc/machine-id"):
+            raise Exception("FATAL: systemd first boot detected! /etc/machine-id does not exist.")
 
         if FmUtil.isMountPoint("/etc/machine-id"):
             raise Exception("FATAL: systemd first boot detected! /etc/machine-id is a mount point.")
