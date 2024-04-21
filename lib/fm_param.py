@@ -54,6 +54,8 @@ class FmConst:
     cfgDispatchConf = "/etc/dispatch-conf.conf"
     machineInfoFile = "/etc/machine-info"
 
+    userUsrmanCfgDir = ".config/usrman"
+    userUsrmanCacheDir = ".cache/usrman"
     userDefaultPassword = "123456"
 
     rescueDiskName = "FpemudRescueSystem"

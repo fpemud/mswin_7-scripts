@@ -455,6 +455,14 @@ class FmSysChecker:
         if pathlib.Path("/proc/sys/kernel/core_pattern").read_text() != "|/bin/false\n":
             self.infoPrinter.printError("Kernel coredump should not be enabled.")
 
+        fullfn = "/proc/sys/fs/suid_dumpable"
+        if pathlib.Path(fullfn).read_text() != "0":
+            # no auto-fix should be done, it may be changed for debugging purpose
+            self.infoPrinter.printError("%s should be 0." % (fullfn))
+
+        # kernel.core_pattern = |/usr/sbin/minicoredumper %P %u %g %s %t %h %e
+        # kernel.core_pipe_limit = 0x7fffffff
+
     def _checkCpuFreqDriver(self):
         # hwInfo = self.param.machineInfoGetter.hwInfo()
 

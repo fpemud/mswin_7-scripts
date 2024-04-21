@@ -165,6 +165,10 @@ Rescue Facility:
      * Build a rescue disk
      * Support cd-rw, usb-stick, iso-file
 
+  sysman backup
+     * Create a full backup using the configured backup facility
+     * How to restore
+
 
 Storage layout:
   there're 4 storage layouts:
