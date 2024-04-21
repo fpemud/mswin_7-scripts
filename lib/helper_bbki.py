@@ -289,7 +289,6 @@ class BbkiConfig(bbki.ConfigBase):
                 "init-cmdline": "",
             },
             "system": {
-                "init": "auto-detect",
                 "remount-boot-rw": True,
             },
             "make": {
@@ -318,11 +317,6 @@ class BbkiConfig(bbki.ConfigBase):
                 raise Exception("invalid value of BBKI option bootloader/wait-time")
         except ValueError:
             raise Exception("invalid value of BBKI option bootloader/wait-time")
-
-        # check
-        v = self._tOptions["system"]["init"]
-        if v != "auto-detect" and v not in [bbki.SystemInit.Type.SYSVINIT.value, bbki.SystemInit.Type.OPENRC.value, bbki.SystemInit.Type.SYSTEMD.value] and not v.startswith("/"):
-            raise Exception("invalid value of BBKI option system/init")
 
     def _filltMaskBufList(self):
         if self._tMaskBufList is not None:
