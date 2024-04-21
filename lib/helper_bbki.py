@@ -15,10 +15,15 @@ from fm_util import FmUtil
 class BbkiWrapper:
 
     def __init__(self, layout):
-        self._bbkiObj = bbki.Bbki(BbkiConfig(layout))
+        self._cfg = BbkiConfig(layout)
+        self._bbkiObj = bbki.Bbki(self._cfg)
 
     def dispose(self):
         return self._bbkiObj.dispose()
+
+    @property
+    def cfg(self):
+        return self._cfg
 
     @property
     def rescue_os_spec(self):

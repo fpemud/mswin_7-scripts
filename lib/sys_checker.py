@@ -232,6 +232,7 @@ class FmSysChecker:
 
         try:
             layout = None
+            bbkiObj = None
 
             with self.infoPrinter.printInfoAndIndent(">> Preparing..."):
                 self.basicCheck()
@@ -267,7 +268,7 @@ class FmSysChecker:
 
             with self.infoPrinter.printInfoAndIndent(">> Checking operating system..."):
                 with self.infoPrinter.printInfoAndIndent("- Check system configuration..."):
-                    self._checkCoredumpCfg()                # config in /proc
+                    self._checkCoredumpCfg(bbkiObj)         # config in /proc
                     self._checkCpuFreqDriver()              # config in /sys
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
@@ -451,17 +452,21 @@ class FmSysChecker:
                                             mounted_var=any([m.mountpoint.startswith("/var/") for m in layout.get_mount_entries()]))
             obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
-    def _checkCoredumpCfg(self):
-        if pathlib.Path("/proc/sys/kernel/core_pattern").read_text() != "|/bin/false\n":
-            self.infoPrinter.printError("Kernel coredump should not be enabled.")
+    def _checkCoredumpCfg(self, bbkiObj):
+        fullfn = "/proc/sys/kernel/core_pattern"
+        if pathlib.Path().read_text(fullfn) != bbkiObj.cfg.get_core_dump_handler().core_pattern + "\n":
+            # no auto-fix should be done, need reboot
+            self.infoPrinter.printError("Invalid content in %s." % (fullfn))
+
+        fullfn = "/proc/sys/kernel/core_pipe_limit"
+        if pathlib.Path().read_text(fullfn) != bbkiObj.cfg.get_core_dump_handler().core_pipe_limit + "\n":
+            # no auto-fix should be done, need reboot
+            self.infoPrinter.printError("Invalid content in %s." % (fullfn))
 
         fullfn = "/proc/sys/fs/suid_dumpable"
         if pathlib.Path(fullfn).read_text() != "0":
             # no auto-fix should be done, it may be changed for debugging purpose
             self.infoPrinter.printError("%s should be 0." % (fullfn))
-
-        # kernel.core_pattern = |/usr/sbin/minicoredumper %P %u %g %s %t %h %e
-        # kernel.core_pipe_limit = 0x7fffffff
 
     def _checkCpuFreqDriver(self):
         # hwInfo = self.param.machineInfoGetter.hwInfo()
