@@ -34,7 +34,7 @@ def saveCoreDumpFile(args, pwEntry):
         # FIXME: block by block
         core_contents = bytearray(sys.stdin.read())
         f.write(core_contents)
-    # FIXME: change file owner, grpup, mode
+    os.chown(coreDumpFile, args.uid, args.gid)
 
 
 if __name__ == "__main__":
