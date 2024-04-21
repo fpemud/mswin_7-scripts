@@ -454,12 +454,12 @@ class FmSysChecker:
 
     def _checkCoredumpCfg(self, bbkiObj):
         fullfn = "/proc/sys/kernel/core_pattern"
-        if pathlib.Path().read_text(fullfn) != bbkiObj.cfg.get_core_dump_handler().core_pattern:
+        if pathlib.Path(fullfn).read_text() != bbkiObj.cfg.get_core_dump_handler().core_pattern:
             # no auto-fix should be done, need reboot
             self.infoPrinter.printError("Invalid content in %s." % (fullfn))
 
         fullfn = "/proc/sys/kernel/core_pipe_limit"
-        if pathlib.Path().read_text(fullfn) != bbkiObj.cfg.get_core_dump_handler().core_pipe_limit:
+        if pathlib.Path(fullfn).read_text() != bbkiObj.cfg.get_core_dump_handler().core_pipe_limit:
             # no auto-fix should be done, need reboot
             self.infoPrinter.printError("Invalid content in %s." % (fullfn))
 
