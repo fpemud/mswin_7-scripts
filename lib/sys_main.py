@@ -38,8 +38,6 @@ class FmMain:
 
         Hardware:
             Unknown hardware
-        Boot mode:
-            UEFI
         Main OS:
             Linux (kernel-x86_64-4.4.6)
         Rescue OS:
