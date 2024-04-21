@@ -31,9 +31,11 @@ def saveCoreDumpFile(args, pwEntry):
     cacheDir = os.path.join(pwEntry.pw_dir, FmConst.userUsrmanCacheDir)
     coreDumpFile = os.path.join(cacheDir, "core.dump")                      # FIXME
     with open(coreDumpFile, "wb") as f:
-        # FIXME: block by block
-        core_contents = bytearray(sys.stdin.read())
-        f.write(core_contents)
+        while True:
+            data = sys.stdin.buffer.read(1024)
+            if not data:
+                break
+            f.write(data)
     os.chown(coreDumpFile, args.uid, args.gid)
 
 
