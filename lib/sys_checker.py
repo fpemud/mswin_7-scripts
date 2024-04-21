@@ -213,12 +213,14 @@ class FmSysChecker:
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
+        self._checkNotSystemdFirstBoot()
         self._checkPortageCfg(bFullCheck=False)
         self._checkBbkiCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
         self._checkOverlays(False, bFullCheck=False)
 
     def basicCheckWithOverlayContent(self):
+        self._checkNotSystemdFirstBoot()
         self._checkPortageCfg(bFullCheck=False)
         self._checkBbkiCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
@@ -310,6 +312,16 @@ class FmSysChecker:
         finally:
             self.infoPrinter = None
             self.bAutoFix = False
+
+    def _checkNotSystemdFirstBoot(self):
+        # systemd really suck, it does extra work which is more of a hindrance than a help when it thinks this is the first boot
+
+        if FmUtil.isMountPoint("/etc/machine-id"):
+            raise Exception("FATAL: systemd first boot detected! /etc/machine-id is a mount point.")
+
+        buf = pathlib.Path("/etc/machine-id").read_text().rstrip("\n")
+        if re.fullmatch("[0-9a-f]+", buf) is None:
+            raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
 
     def _checkHarddisks(self, diskList, deepCheck):
         # hardware check
