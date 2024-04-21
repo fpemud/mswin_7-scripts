@@ -148,29 +148,13 @@ class BbkiConfig(bbki.ConfigBase):
         return self._bootMode
 
     def get_system_init(self):
-        self._filltOptions()
+        return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
 
-        if self._tOptions["system"]["init"] == "auto-detect":
-            if os.path.exists("/sbin/openrc-init"):
-                return bbki.SystemInit(bbki.SystemInit.Type.OPENRC)
-            if os.path.exists("/usr/lib/systemd/systemd"):
-                return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
-            else:
-                raise Exception("auto detect system init failed")
-
-        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSVINIT.value:
-            return bbki.SystemInit(bbki.SystemInit.Type.SYSVINIT)
-
-        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.OPENRC.value:
-            return bbki.SystemInit(bbki.SystemInit.Type.OPENRC)
-
-        if self._tOptions["system"]["init"] == bbki.SystemInit.Type.SYSTEMD.value:
-            return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
-
-        if self._tOptions["system"]["init"].startswith("/"):
-            return bbki.SystemInit(bbki.SystemInit.Type.CUSTOM, self._tOptions["system"]["init"])
-
-        assert False
+    def get_core_dump_handler(self):
+        coreDumpHandlerFullfn = os.path.join(FmConst.libexecDir, "coredump-handler.py")
+        return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.CUSTOM,
+                                    core_pattern="|%s %%P %%u %%g %%s %%t %%h %%e" % (coreDumpHandlerFullfn),
+                                    core_pipe_limit="0x7fffffff")
 
     def get_fs_layout(self):
         return bbki.FsLayout()
