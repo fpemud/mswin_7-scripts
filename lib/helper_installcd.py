@@ -842,19 +842,10 @@ sys-power/cpufreqd
 sys-power/cpufrequtils
 sys-power/ncpufreqd
 
-# dev-db/mariadb deprecates dev-db/mysql
-dev-db/mysql
-
-# modern laptop uses SSD, so it is deprecated ?
-app-laptop/laptop-mode-tools
-
 # xorg is replaced by wayland
 #x11-base/xorg-server
 #x11-base/xorg-proto
 #x11-libs/libX11
-
-# replaced by games-emulation/dosbox-staging
-games-emulation/dosbox
 
 # don't redirect alsa to sound servers, so that overall architecture can be simpler
 # media-plugins/alsa-plugins
