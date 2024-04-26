@@ -702,8 +702,8 @@ class FmSysChecker:
         # FIXME
         ts.install_mask = [
             "/etc/default",                                         # they are not used since we use pkg-fpemud/fpemud-refsystem
-            "/etc/cron.*",
-            "/etc/xinetd.d",
+            # "/etc/cron.*",                                        # FIXME: move to gstage4 NoCron
+            # "/etc/xinetd.d",                                      # FIXME: move to gstage4 NoXinetd
             "/etc/grub.d",
             "/etc/kernel",
         ]
