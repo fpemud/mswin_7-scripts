@@ -15,8 +15,8 @@ class DynCfgModifier:
 
     def updateMirrors(self):
         # update /etc/portage/make.conf
-        gentooMirrors = mrget.target_urls("mirror://gentoo", filter_key=lambda x: x["protocol"] in ["http", "https", "ftp"], max_count=3)
-        rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", filter_key=lambda x: x["protocol"] == "rsync", max_count=3)
+        gentooMirrors = mrget.target_urls("mirror://gentoo", protocols=["http", "https", "ftp"], max_count=3)
+        rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"], max_count=3)
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "GENTOO_MIRRORS", gentooMirrors)
         FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS", rsyncMirrors)
 
@@ -24,7 +24,7 @@ class DynCfgModifier:
         # FIXME: portage's solution is not good
         buf = ""
         for name in ["gog", "hb", "hf-co"]:
-            mlist = mrget.target_urls("mirror://%s" % (name), filter_key=lambda x: "url" in x and x["protocol"] in ["http", "https", "ftp"], max_count=3)
+            mlist = mrget.target_urls("mirror://%s" % (name), protocols=["http", "https", "ftp"], max_count=3)
             if len(mlist) > 0:
                 buf += name + "\t" + " ".join(mlist) + "\n"
         if buf != "":

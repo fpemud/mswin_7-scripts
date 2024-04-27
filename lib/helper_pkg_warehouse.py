@@ -496,7 +496,7 @@ class EbuildRepositories:
         self._repoGentooSync(repoDir)
 
     def _repoGentooSync(self, repoDir):
-        mr = mrget.target_urls("mirror://gentoo-portage", filter_key=lambda x: x["protocol"] == "rsync")[0]
+        mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
         subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
     def __generateReposConfContent(self, repoName):
