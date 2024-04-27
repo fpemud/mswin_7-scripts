@@ -7,8 +7,6 @@ import bz2
 import shutil
 import tarfile
 import pycdlib
-import windown
-import windown.simple_cfg
 import gstage4
 import gstage4.scripts
 import gstage4.repositories
@@ -63,6 +61,7 @@ class InstallCdBuilder:
                     "edition": wstage4.Edition.WINDOWS_XP_PROFESSIONAL,
                     "lang": wstage4.Lang.en_US,
                     "product-id": "windows-xp-professional.x86_64.en-US",
+                    "iso": os.path.join(tmpDir, "windows-xp-professional.x86_64.en-us.iso"),
                     "work-dir": wstage4.WorkDir(os.path.join(tmpDir, "stage4-winxp-amd64")),
                     "completed": False,
                 },
@@ -73,7 +72,8 @@ class InstallCdBuilder:
                     "version": wstage4.Version.WINDOWS_7,
                     "edition": wstage4.Edition.WINDOWS_7_ULTIMATE,
                     "lang": wstage4.Lang.en_US,
-                    "product-id": "windows-7-ultimate.x86_64.en-US",
+                    "product-id": "windows-7-ultimate.x86_64.en-us",
+                    "iso": os.path.join(tmpDir, "windows-7-ultimate.x86_64.en-US.iso"),
                     "work-dir": wstage4.WorkDir(os.path.join(tmpDir, "stage4-win7-amd64")),
                     "completed": False,
                 },
@@ -133,10 +133,6 @@ class InstallCdBuilder:
             c = CcacheLocalService()
             if c.is_enabled():
                 self._cp.host_ccache_dir = c.get_ccache_dir()
-
-        cfg = windown.simple_cfg.Config()
-        cfg.checksum_failure_max_tries = 1
-        self._winCache = windown.WindowsDownloader(cfg)
 
     def getDevType(self):
         return self._devType
@@ -307,8 +303,7 @@ class InstallCdBuilder:
         ts.edition = self._stage4Info["windows-xp"][arch]["edition"]
         ts.lang = self._stage4Info["windows-xp"][arch]["lang"]
 
-        installIsoFile = self._winCache.get_install_iso_filepath(FmConst.mswinCacheDir, self._stage4Info["windows-xp"][arch]["product-id"])
-        installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, installIsoFile)
+        installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-xp"][arch]["iso"])
 
         builder = wstage4.Builder(s, ts, wdir)
         builder.action_prepare_custom_install_media(installIsoFile)
@@ -351,8 +346,7 @@ class InstallCdBuilder:
         ts.edition = self._stage4Info["windows-7"][arch]["edition"]
         ts.lang = self._stage4Info["windows-7"][arch]["lang"]
 
-        installIsoFile = self._winCache.get_install_iso_filepath(FmConst.mswinCacheDir, self._stage4Info["windows-7"][arch]["product-id"])
-        installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, installIsoFile)
+        installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-7"][arch]["iso"])
 
         builder = wstage4.Builder(s, ts, wdir)
         builder.action_prepare_custom_install_media(installIsoFile)
