@@ -20,6 +20,7 @@ import strict_hwcfg
 import configparser
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
+from fm_util import PhysicalDiskMounts
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
@@ -255,7 +256,7 @@ class FmSysChecker:
                     self._checkRootfsLayout(deepFileSystemCheck)
                 if self.param.runMode in ["normal", "setup"]:
                     with self.infoPrinter.printInfoAndIndent("- Check premount rootfs..."):
-                        self._checkPreMountRootfsLayout(layout)
+                        self._checkPreMountRootfsLayout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking BIOS, bootloader, kernel and initramfs..."):
                 bbkiObj = BbkiWrapper(layout)
@@ -411,7 +412,7 @@ class FmSysChecker:
                 layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
 
             disallowedMntOpts = ["atime", "relatime", "nodiratime"]
-            for mntEntry in layout.get_mount_entries():
+            for mntEntry in PhysicalDiskMounts.get_entries():
                 for mo in disallowedMntOpts:
                     if mo in mntEntry.mnt_opt_list:
                         self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
@@ -458,14 +459,14 @@ class FmSysChecker:
         if os.path.exists("/usr/local"):
             self.infoPrinter.printError("/usr/local should not exist.")
 
-    def _checkPreMountRootfsLayout(self, layout):
-        mRootfs = [m for m in layout.get_mount_entries() if m.mountpoint == "/"][0]
-        with TmpMount(mRootfs.device, options=mRootfs.opts) as mp:
+    def _checkPreMountRootfsLayout(self):
+        mRootfs = PhysicalDiskMounts.find_root_entry()
+        with TmpMount(mRootfs.device, options=mRootfs.mnt_opt_list) as mp:
             obj = strict_fsh.PreMountRootFs(mp.mountpoint,
-                                            mounted_boot=(layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI),
+                                            mounted_boot=(PhysicalDiskMounts.find_entry_by_mount_point("/boot") is not None),
                                             mounted_etc=False,
-                                            mounted_home=any([m.mountpoint == "/root" for m in layout.get_mount_entries()]),
-                                            mounted_var=any([m.mountpoint.startswith("/var/") for m in layout.get_mount_entries()]))
+                                            mounted_home=(PhysicalDiskMounts.find_entry_by_mount_point("/root") is not None),
+                                            mounted_var=(len(PhysicalDiskMounts.find_entries_by_filter(lambda p: p.mountpoint.startswith("/var/"))) > 0))
             obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
     def _checkCoredumpCfg(self, bbkiObj):
