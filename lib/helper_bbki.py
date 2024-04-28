@@ -110,7 +110,7 @@ class BbkiConfig(bbki.ConfigBase):
         cfgdir = "/etc/bbki"
 
         if layout is not None:
-            self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_params()]
+            self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_commands()]
             if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
                 self._bootMode = bbki.BootMode.EFI
             elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
