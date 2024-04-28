@@ -501,7 +501,7 @@ class RescueCdBuilder:
             assert markerFile.startswith("/boot")
             kcmdSqfsFile = sqfsFile[len("/boot"):]
             kcmdMarkerFile = markerFile[len("/boot"):]
-            # devPath = self._storageLayout.dev_bootdev_boot
+            # devPath = self._storageLayout.dev_boot
         elif self._storageLayout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
             kcmdSqfsFile = sqfsFile
             kcmdMarkerFile = markerFile
