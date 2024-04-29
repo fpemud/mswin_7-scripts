@@ -461,7 +461,7 @@ class FmSysChecker:
 
     def _checkPreMountRootfsLayout(self):
         mRootfs = PhysicalDiskMounts.find_root_entry()
-        with TmpMount(mRootfs.device, options=mRootfs.mnt_opt_list) as mp:
+        with TmpMount(mRootfs.device, options=mRootfs.opts) as mp:
             obj = strict_fsh.PreMountRootFs(mp.mountpoint,
                                             mounted_boot=(PhysicalDiskMounts.find_entry_by_mount_point("/boot") is not None),
                                             mounted_etc=False,
