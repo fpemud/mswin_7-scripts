@@ -466,7 +466,7 @@ class FmSysChecker:
                                             mounted_boot=(PhysicalDiskMounts.find_entry_by_mount_point("/boot") is not None),
                                             mounted_etc=False,
                                             mounted_home=(PhysicalDiskMounts.find_entry_by_mount_point("/root") is not None),
-                                            mounted_var=(len(PhysicalDiskMounts.find_entries_by_filter(lambda p: p.mountpoint.startswith("/var/"))) > 0))
+                                            mounted_var=(len(PhysicalDiskMounts.find_entries_by_filter(lambda x: x.mountpoint.startswith("/var/"))) > 0))
             obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
     def _checkCoredumpCfg(self, bbkiObj):
