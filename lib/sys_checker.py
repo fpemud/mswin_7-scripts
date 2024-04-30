@@ -34,6 +34,7 @@ from helper_installcd import TargetFeatureFpemudOs
 
 
 # TODO:
+# 1. no .config/osinfo should exist
 # 3. ssd io scheduler check
 # 7. systemd unit files reference not-exist service or target file
 # 8. check mount option for boot device
