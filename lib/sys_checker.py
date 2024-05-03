@@ -1124,7 +1124,6 @@ class FmSysChecker:
             standardBuf = ""
             if True:
                 standardBuf += "vm_as_guest\n"
-                # standardBuf += "virtualbox-modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/30-desktop
@@ -1135,6 +1134,7 @@ class FmSysChecker:
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
                 standardBuf += "xone\n"
+                standardBuf += "virtualbox-modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
 
             # remove redundant files
