@@ -1131,10 +1131,10 @@ class FmSysChecker:
             if True:
                 standardBuf += "iwd\n"
                 standardBuf += "vhba_module\n"
+                standardBuf += "virtualbox-modules\n"
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
                 standardBuf += "xone\n"
-                standardBuf += "virtualbox-modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
 
             # remove redundant files
