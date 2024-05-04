@@ -1079,7 +1079,8 @@ class FmSysChecker:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.bbkiCfgDir))
 
         # check /etc/bbki/bbki.kernel
-        self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
+        # FIXME: version constraint is because "virtualbox_modules"
+        self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux version=\"<6.7.0\"\n")
 
         # check /etc/bbki/bbki.kernel_addon directory
         self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
