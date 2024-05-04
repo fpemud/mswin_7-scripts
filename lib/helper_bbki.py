@@ -314,11 +314,25 @@ class BbkiConfig(bbki.ConfigBase):
 
     def _parseParameters(self, myName, s):
         ret = {}
+
         for item in s.split(" "):
             tlist = item.split("=")
             if len(tlist) != 2:
                 raise Exception("invalid %s parameter" % (myName))
+
+            if tlist[1].startswith("\"") or tlist[1].endswith("\""):
+                if not (tlist[1].startswith("\"") and tlist[1].endswith("\"")):
+                    raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
+                tlist[1] = tlist[1][1:-1]
+            elif tlist[1].startswith("\'") and tlist[1].endswith("\'"):
+                if not (tlist[1].startswith("\'") and tlist[1].endswith("\'")):
+                    raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
+                tlist[1] = tlist[1][1:-1]
+            else:
+                pass
+
             ret[tlist[0]] = tlist[1]
+
         return ret
 
 
