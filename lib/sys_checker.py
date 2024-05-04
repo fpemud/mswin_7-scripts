@@ -1124,6 +1124,7 @@ class FmSysChecker:
             standardBuf = ""
             if True:
                 standardBuf += "vm_as_guest\n"
+                standardBuf += "virtualbox_modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/30-desktop
@@ -1131,7 +1132,6 @@ class FmSysChecker:
             if True:
                 standardBuf += "iwd\n"
                 standardBuf += "vhba_module\n"
-                standardBuf += "virtualbox_modules\n"
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
                 standardBuf += "xone\n"
