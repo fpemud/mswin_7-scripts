@@ -1140,18 +1140,6 @@ class FmSysChecker:
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-        # check /etc/bbki/bbki.mask directory
-        self.__checkAndFixEtcDir(FmConst.bbkiMaskDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
-
-            # standard files
-            standardBuf = ""
-            self.__checkAndFixDirContentFile(FmConst.bbkiMaskDir, "10-not_adapted", standardBuf)
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.bbkiMaskDir)
-
         # check /etc/bbki/*-
         if bFullCheck:
             flist = glob.glob(os.path.join(FmConst.bbkiCfgDir, "*-"))

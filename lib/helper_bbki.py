@@ -125,18 +125,15 @@ class BbkiConfig(bbki.ConfigBase):
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
         self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
         self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
-        self._profileMaskDir = os.path.join(self._profileDir, "bbki.mask")
 
         self._cfgKernelFile = os.path.join(cfgdir, "bbki.kernel")
         self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
         self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
-        self._cfgMaskDir = os.path.join(cfgdir, "bbki.mask")
 
         self._tKernelType = None
         self._tKernelParams = None
         self._tKernelAddonDict = None       # dict<addon-name,addon-params>
         self._tOptions = None
-        self._tMaskBufList = None
 
     @property
     def flags(self):
@@ -178,14 +175,6 @@ class BbkiConfig(bbki.ConfigBase):
     def get_kernel_extra_init_cmdline(self):
         self._filltOptions()
         return self._tOptions["kernel"]["init-cmdline"]
-
-    # def test_version_mask(self, item_fullname, item_verstr):
-    #     for buf in self._tMaskBufList:
-    #         m = re.search("^>%s-(.*)$" % (item_fullname), buf, re.M)
-    #         if m is not None:
-    #             if Util.compareVerstr(item_verstr, m.group(1)) > 0:
-    #                 return False
-    #     return True
 
     def get_spec(self):
         self._filltKernel()
@@ -322,23 +311,6 @@ class BbkiConfig(bbki.ConfigBase):
                 raise Exception("invalid value of BBKI option bootloader/wait-time")
         except ValueError:
             raise Exception("invalid value of BBKI option bootloader/wait-time")
-
-    def _filltMaskBufList(self):
-        if self._tMaskBufList is not None:
-            return
-
-        self._tMaskBufList = []
-
-        dirList = [
-            self._profileMaskDir,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgMaskDir,       # step2: use /etc/bbki/bbki.*
-        ]
-        for dirPath in dirList:
-            if not os.path.exists(dirPath):
-                continue
-            for fn in os.listdir(dirPath):
-                with open(os.path.join(dirPath, fn), "r") as f:
-                    self._tMaskBufList.append(f.read())
 
     def _parseParameters(self, myName, s):
         ret = {}

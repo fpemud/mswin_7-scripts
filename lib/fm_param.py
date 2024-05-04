@@ -43,7 +43,6 @@ class FmConst:
     bbkiCfgDir = "/etc/bbki"
     bbkiKernelFile = os.path.join(bbkiCfgDir, "bbki.kernel")
     bbkiKernelAddonDir = os.path.join(bbkiCfgDir, "bbki.kernel_addon")
-    bbkiMaskDir = os.path.join(bbkiCfgDir, "bbki.mask")
     bbkiOptionsFile = os.path.join(bbkiCfgDir, "bbki.options")
 
     cfgDispatchConf = "/etc/dispatch-conf.conf"
