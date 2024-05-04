@@ -1080,7 +1080,7 @@ class FmSysChecker:
 
         # check /etc/bbki/bbki.kernel
         # FIXME: version constraint is because "virtualbox_modules"
-        self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux version=\"<6.2.0\"\n")
+        self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
 
         # check /etc/bbki/bbki.kernel_addon directory
         self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
