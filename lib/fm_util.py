@@ -2064,7 +2064,7 @@ class PhysicalDiskMounts:
             r = cls.Entry(p)
             if filter(r):
                 ret.append(r)
-        return None
+        return ret
 
 
 class TmpMount:
