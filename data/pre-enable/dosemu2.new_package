@@ -1,0 +1,3 @@
+[main]
+name = linuxunderground-overlay
+package = app-emulation/dosemu2
