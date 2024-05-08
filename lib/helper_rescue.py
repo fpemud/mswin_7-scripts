@@ -160,6 +160,7 @@ class RescueCdBuilder:
             wdir = gstage4.WorkDir(self.__tmpRootfsDir(arch))
 
             ts = gstage4.TargetSettings()
+            ts.arch = arch
             ts.profile = self._relengSpecDict[arch].profile
             ftFixbug.update_target_settings(self._cp, ts)
             ftKernel.update_target_settings(ts)

@@ -203,6 +203,7 @@ class InstallCdBuilder:
             wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])
 
             ts = gstage4.TargetSettings()
+            ts.arch = arch
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
             ftFixbug.update_target_settings(self._cp, ts)
             ftKernel.update_target_settings(self._cp, ts)
@@ -395,6 +396,7 @@ class InstallCdBuilder:
             wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory
 
             ts = gstage4.TargetSettings()
+            ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
