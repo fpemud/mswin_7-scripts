@@ -307,11 +307,11 @@ class InstallCdBuilder:
         installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-xp"][arch]["iso"])
 
         builder = wstage4.Builder(s, ts, wdir)
-        builder.action_prepare_custom_install_media(installIsoFile)
+        builder.action_prepare(installIsoFile)
 
         # step
         print("        - Installing windows...")
-        builder.action_install_windows()
+        builder.action_install_os()
 
         # step
         print("        - Installing core applications...")
@@ -350,11 +350,11 @@ class InstallCdBuilder:
         installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-7"][arch]["iso"])
 
         builder = wstage4.Builder(s, ts, wdir)
-        builder.action_prepare_custom_install_media(installIsoFile)
+        builder.action_prepare(installIsoFile)
 
         # step
         print("        - Installing windows...")
-        builder.action_install_windows()
+        builder.action_install_os()
 
         # step
         print("        - Installing core applications...")
