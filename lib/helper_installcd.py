@@ -13,7 +13,8 @@ import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
 import wstage4
-import wstage4.sources
+import wstage4.os_winxp
+import wstage4.os_win7
 import grub_install
 import multiprocessing
 from fm_util import FmUtil
@@ -298,16 +299,14 @@ class InstallCdBuilder:
         s.program_name = FmConst.programName
         s.verbose_level = 0
 
-        ts = wstage4.TargetSettings()
+        ts = wstage4.os_winxp.TargetSettings()
         ts.arch = self._stage4Info["windows-xp"][arch]["arch"]
         ts.version = self._stage4Info["windows-xp"][arch]["version"]
         ts.edition = self._stage4Info["windows-xp"][arch]["edition"]
         ts.lang = self._stage4Info["windows-xp"][arch]["lang"]
 
-        installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-xp"][arch]["iso"])
-
         builder = wstage4.Builder(s, ts, wdir)
-        builder.action_prepare(installIsoFile)
+        builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-xp"][arch]["iso"]))
 
         # step
         print("        - Installing windows...")
@@ -341,16 +340,14 @@ class InstallCdBuilder:
         s.program_name = FmConst.programName
         s.verbose_level = 0
 
-        ts = wstage4.TargetSettings()
+        ts = wstage4.os_win7.TargetSettings()
         ts.arch = self._stage4Info["windows-7"][arch]["arch"]
         ts.version = self._stage4Info["windows-7"][arch]["version"]
         ts.edition = self._stage4Info["windows-7"][arch]["edition"]
         ts.lang = self._stage4Info["windows-7"][arch]["lang"]
 
-        installIsoFile = wstage4.sources.CustomWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-7"][arch]["iso"])
-
         builder = wstage4.Builder(s, ts, wdir)
-        builder.action_prepare(installIsoFile)
+        builder.action_prepare(wstage4.os_win7.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["windows-7"][arch]["iso"]))
 
         # step
         print("        - Installing windows...")
