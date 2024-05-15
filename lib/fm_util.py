@@ -227,24 +227,6 @@ class FmUtil:
 
         return ", ".join(("%%.%df" % (digits)) % x for x in avg)
 
-    _dmiDecodeCache = dict()
-
-    @staticmethod
-    def dmiDecodeWithCache(key):
-        if key in FmUtil._dmiDecodeCache:
-            return FmUtil._dmiDecodeCache[key]
-
-        ret = FmUtil.cmdCall("dmidecode", "-s", key)
-        FmUtil._dmiDecodeCache[key] = ret
-        return ret
-
-    @staticmethod
-    def githubGetFileContent(user, repo, filepath):
-        with TempCreateFile() as tmpFile:
-            url = "https://github.com/%s/%s/trunk/%s" % (user, repo, filepath)
-            FmUtil.cmdCall("svn", "export", "-q", "--force", url, tmpFile)
-            return pathlib.Path(tmpFile).read_text()
-
     @staticmethod
     def pamParseCfgFile(filename):
         # PAM configuration file consists of directives having the following syntax:

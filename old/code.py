@@ -1,4 +1,11 @@
 
+    @staticmethod
+    def githubGetFileContent(user, repo, filepath):
+        with TempCreateFile() as tmpFile:
+            url = "https://github.com/%s/%s/trunk/%s" % (user, repo, filepath)
+            FmUtil.cmdCall("svn", "export", "-q", "--force", url, tmpFile)
+            return pathlib.Path(tmpFile).read_text()
+
 
     @staticmethod
     def isInChroot():
