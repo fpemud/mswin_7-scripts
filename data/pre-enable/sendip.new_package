@@ -1,4 +1,0 @@
-[main]
-name = yshurik
-url = mirror://github/yshurik/overlay
-package = net-misc/sendip
