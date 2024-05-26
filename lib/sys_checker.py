@@ -129,6 +129,7 @@ class FmSysChecker:
         self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
         self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
+        self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
         self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
@@ -676,6 +677,7 @@ class FmSysChecker:
         self.ftPreferWayland.update_target_settings(cp, ts)
         self.ftPreferPipewire.update_target_settings(ts)
         self.ftPreferBlockDeviceUAccess.update_target_settings(cp, ts)
+        self.ftPreferLibtorrentRasterbar.update_target_settings(ts)
         self.ftNoVt.update_target_settings(cp, ts)
         self.ftDisableFstab.update_target_settings(cp, ts)
         for x in self.ftSupportAll:

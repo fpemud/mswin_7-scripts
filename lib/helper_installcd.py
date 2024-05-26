@@ -821,9 +821,6 @@ acct-group/rtkit
 # snort is old, and it manipulates /usr/src, use net-analyzer/suricata instead
 net-analyzer/snort
 
-# we prefer net-libs/libtorrent-rasterbar
-net-libs/libtorrent
-
 # of course we should not use rpm
 app-arch/rpm
 """
