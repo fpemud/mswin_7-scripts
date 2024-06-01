@@ -119,6 +119,7 @@ media-video/mpv                                                     archive
 dev-db/postgresql                                                   llvm
 gui-apps/kanshi                                                     varlink
 www-client/chromium                                                 X -hangouts screencast
+sys-fs/ntfs3g                                                       suid                                                            # so that ntfs-3g can mount block device, I think it is strange
 
 # why colord needs polkit
 #*/*                                                                colord
