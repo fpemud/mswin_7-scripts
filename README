@@ -178,6 +178,17 @@ Storage layout:
     4. efi-bcache-btrfs:
 
 
+Priviledge module:
+  * all files in a user home directory should use the user (and its sub user) as owner/group (using sticky bit?)
+  * all files in a service should user the service user (and its sub user) as owner/group (using sticky bit?)
+  * for fuse mounts, their allow_* should not conflict with mode (755 etc.) of the mountpoint, specfically, they should all use at least allow_root
+  * there's only one admin (root) for the whole system, it's simple
+  * only users in wheel group can su to root, they can su to root without authentication
+  * any user can su to other user (except root), with authentication
+  * all kinds of keyrings are unlocked using authentication info when a user logins (or being su), re-locked after logout (or exit su)
+  * root has no keyring
+
+
 Kernel flag:
   1. anbox
   2. tbs
