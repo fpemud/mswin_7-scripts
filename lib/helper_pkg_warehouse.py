@@ -1149,32 +1149,30 @@ class CloudOverlayDb:
     def __init__(self, allowMirror=True):
         self._name = "gentoo-overlays"
         self._fullfn = os.path.join(FmConst.cloudOverlayDbDir, self._name + ".json")
-        self._data = None
         self._allowMirror = allowMirror
 
         # parse local cache
         if os.path.exists(self._fullfn):
-            with open(self._fullfn) as f:
-                self._data = json.load(f)       # FIXME: load fail then ignore local
+            self._data = FmUtil.file2json(self._fullfn)      # FIXME: load fail then ignore local
+        else:
+            self._data = None
 
     def update(self):
-        db = gstage4.cloud.CloudOverlayDb()
+        db = gstage4.cloud.CloudOverlayDb(prefer_mirror=self._allowMirror)
 
         localTm = None
         if os.path.exists(self._fullfn):
             tm = datetime.utcfromtimestamp(os.path.getmtime(self._fullfn))
             if db.get_last_modified_time() <= tm:
                 if self._data is None:
-                    with open(self._fullfn) as f:
-                        self._data = json.load(f)       # FIXME: load fail then don't local
+                    self._data = FmUtil.file2json(self._fullfn)      # FIXME: load fail then don't local
                 localTm = tm
                 return
 
         if localTm is None:
             self._data = self._modifyData(db.export_data())
-            with open(self._fullfn, "w") as f:
-                json.dump(f, self._data)
             localTm = db.get_last_modified_time()
+            FmUtil.json2file(self._data, self._fullfn)
             os.utime(self._fullfn, (localTm.timestamp(), localTm.timestamp()))
 
         print("%s: %s" % (self._name, localTm.strftime("%Y%m%d%H%M%S")))
@@ -1207,23 +1205,21 @@ class CloudOverlayDb:
 
     def _modifyData(self, data):
         for overlayName in data.keys():
+            if not self._allowMirror and data[overlayName][1].startswith("mirror://"):
+                raise Exception("invalid source for overlay \"%s\"" % (overlayName))
+
             # FIXME: sucks that I can't access this domain name
             if "repo.or.cz" in data[overlayName][1]:
                 data[overlayName] = (data[overlayName][0], "https://github.com/gentoo-mirror/%s" % (overlayName))
 
-            if self._allowMirror:
-                # for github mirror
-                if data[overlayName][1].startswith("https://github.com/"):
-                    url = data[overlayName][1]
-                    url = url.replace("https://github.com/", "mirror://github/")
-                    if url.endswith(".git"):
-                        url = url[:-4]              # some github mirrors don't accept .git postfix?
-                    if url.endswith(".git/"):
-                        url = url[:-5]              # some github mirrors don't accept .git postfix?
-                    data[overlayName] = (data[overlayName][0], url)
-            else:
-                if data[overlayName][1].startswith("mirror://"):
-                    raise Exception("invalid source for overlay \"%s\"" % (overlayName))
+            # some github mirrors don't accept .git postfix?
+            if data[overlayName][1].startswith("mirror://github/"):
+                url = data[overlayName][1]
+                if url.endswith(".git"):
+                    url = url[:-4]
+                elif url.endswith(".git/"):
+                    url = url[:-5]
+                data[overlayName] = (data[overlayName][0], url)
 
         return data
 

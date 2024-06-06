@@ -11,6 +11,7 @@ import spwd
 import glob
 import stat
 import time
+import json
 import errno
 import mrget
 import fcntl
@@ -48,6 +49,16 @@ from gi.repository import GLib
 
 
 class FmUtil:
+
+    @staticmethod
+    def json2file(data, filepath):
+        with open(filepath, "w") as f:
+            json.dump(f, data)
+
+    @staticmethod
+    def file2json(filepath):
+        with open(filepath) as f:
+            return json.load(f)
 
     @staticmethod
     def forceDelete(path):
