@@ -4,20 +4,21 @@
 import os
 import re
 import glob
-import time
+import json
 import stat
 import mrget
 import shutil
+import gstage4
 import portage
 import pathlib
 import fileinput
 import subprocess
 import configparser
-import lxml.etree
 import robust_layer.git
 import robust_layer.simple_git
 import robust_layer.subversion
 import robust_layer.simple_subversion
+from datetime import datetime
 from fm_util import FmUtil
 from fm_param import FmConst
 
@@ -1146,43 +1147,40 @@ class CloudOverlayDb:
     """We expand overlay name "bgo" to ["bgo", "bgo-overlay", "bgo_overlay"]"""
 
     def __init__(self, allowMirror=True):
-        self._itemDict = {
-            "gentoo-overlays": [
-                "Gentoo Overlay Database",                              # elem0: display name
-                "https://api.gentoo.org/overlays/repositories.xml",     # elem1: url
-                None,                                                   # elem2: parsed data
-            ],
-        }
+        self._name = "gentoo-overlays"
+        self._fullfn = os.path.join(FmConst.cloudOverlayDbDir, self._name + ".json")
+        self._data = None
         self._allowMirror = allowMirror
 
-        # try parse all items
-        for itemName, val in self._itemDict.items():
-            fullfn = os.path.join(FmConst.cloudOverlayDbDir, itemName)
-            try:
-                val[2] = self._parse(fullfn)
-            except BaseException:
-                pass
+        # parse local cache
+        if os.path.exists(self._fullfn):
+            with open(self._fullfn) as f:
+                self._data = json.load(f)       # FIXME: load fail then ignore local
 
     def update(self):
-        for itemName, val in self._itemDict.items():
-            fullfn = os.path.join(FmConst.cloudOverlayDbDir, itemName)
-            tm = None
-            while True:
-                try:
-                    tm = FmUtil.downloadIfNewer(val[1], fullfn)
-                    val[2] = self._parse(fullfn)
-                    break
-                except lxml.etree.XMLSyntaxError as e:
-                    print("Failed to parse %s, %s" % (fullfn, e))
-                    FmUtil.forceDelete(fullfn)
-                    time.sleep(1.0)
-                except BaseException as e:
-                    print("Failed to acces %s, %s" % (val[1], e))
-                    time.sleep(1.0)
-            print("%s: %s" % (val[0], tm.strftime("%Y%m%d%H%M%S")))
+        db = gstage4.cloud.CloudOverlayDb()
+
+        localTm = None
+        if os.path.exists(self._fullfn):
+            tm = datetime.utcfromtimestamp(os.path.getmtime(self._fullfn))
+            if db.get_last_modified_time() <= tm:
+                if self._data is None:
+                    with open(self._fullfn) as f:
+                        self._data = json.load(f)       # FIXME: load fail then don't local
+                localTm = tm
+                return
+
+        if localTm is None:
+            self._data = self._modifyData(db.export_data())
+            with open(self._fullfn, "w") as f:
+                json.dump(f, self._data)
+            localTm = db.get_last_modified_time()
+            os.utime(self._fullfn, (localTm.timestamp(), localTm.timestamp()))
+
+        print("%s: %s" % (self._name, localTm.strftime("%Y%m%d%H%M%S")))
 
     def isUpdateComplete(self):
-        return all([val[2] is not None for val in self._itemDict.values()])
+        return self._data is not None
 
     def hasOverlay(self, overlayName):
         assert self.isUpdateComplete()
@@ -1194,11 +1192,6 @@ class CloudOverlayDb:
         assert ret is not None
         return ret
 
-    def getData(self):
-        assert len(self._itemDict) == 1
-        for val in self._itemDict.values():
-            return val[2]
-
     def _getOverlayVcsTypeAndUrl(self, overlayName):
         # expand overlay name
         if overlayName.endswith("-overlay") or overlayName.endswith("_overlay"):
@@ -1208,69 +1201,31 @@ class CloudOverlayDb:
 
         # find overlay
         for overlayName in overlayNameList:
-            for val in self._itemDict.values():
-                if overlayName in val[2]:
-                    return val[2][overlayName]
+            if overlayName in self._data:
+                return self._data[overlayName]
         return None
 
-    def _parse(self, fullfn):
-        cList = [
-            ("git", "https", "github.com"),
-            ("git", "https", "gitlab.com"),
-            ("git", "https", None),
-            ("git", "http", None),
-            ("git", "git", None),
-            ("svn", "https", None),
-            ("svn", "http", None),
-            ("mercurial", "https", None),
-            ("mercurial", "http", None),
-            ("rsync", "rsync", None),
-        ]
+    def _modifyData(self, data):
+        for overlayName in data.keys():
+            # FIXME: sucks that I can't access this domain name
+            if "repo.or.cz" in data[overlayName][1]:
+                data[overlayName] = (data[overlayName][0], "https://github.com/gentoo-mirror/%s" % (overlayName))
 
-        ret = dict()
-        rootElem = lxml.etree.parse(fullfn).getroot()
-        for nameTag in rootElem.xpath(".//repo/name"):
-            overlayName = nameTag.text
-            if overlayName in ret:
-                raise Exception("duplicate overlay \"%s\"" % (overlayName))
+            if self._allowMirror:
+                # for github mirror
+                if data[overlayName][1].startswith("https://github.com/"):
+                    url = data[overlayName][1]
+                    url = url.replace("https://github.com/", "mirror://github/")
+                    if url.endswith(".git"):
+                        url = url[:-4]              # some github mirrors don't accept .git postfix?
+                    if url.endswith(".git/"):
+                        url = url[:-5]              # some github mirrors don't accept .git postfix?
+                    data[overlayName] = (data[overlayName][0], url)
+            else:
+                if data[overlayName][1].startswith("mirror://"):
+                    raise Exception("invalid source for overlay \"%s\"" % (overlayName))
 
-            for vcsType, urlProto, urlDomain in cList:
-                for sourceTag in nameTag.xpath("../source"):
-                    tVcsType = sourceTag.get("type")
-                    tUrl = sourceTag.text
-                    if tUrl.startswith("git://github.com/"):                            # FIXME: github does not support git:// anymore
-                        tUrl = tUrl.replace("git://", "https://")
-                    if "repo.or.cz" in tUrl:                                            # FIXME: sucks that I can't access this domain name
-                        tUrl = "https://github.com/gentoo-mirror/%s" % (overlayName)
-                    if tVcsType == vcsType:
-                        if urlDomain is not None:
-                            if tUrl.startswith(urlProto + "://" + urlDomain + "/"):
-                                ret[overlayName] = (tVcsType, tUrl)
-                                break
-                        else:
-                            if tUrl.startswith(urlProto + "://"):
-                                ret[overlayName] = (tVcsType, tUrl)
-                                break
-                if overlayName in ret:
-                    if self._allowMirror:
-                        # for github mirror
-                        if ret[overlayName][1].startswith("https://github.com/"):
-                            url = ret[overlayName][1]
-                            url = url.replace("https://github.com/", "mirror://github/")
-                            if url.endswith(".git"):
-                                url = url[:-4]              # some github mirrors don't accept .git postfix?
-                            if url.endswith(".git/"):
-                                url = url[:-5]              # some github mirrors don't accept .git postfix?
-                            ret[overlayName] = (ret[overlayName][0], url)
-                    else:
-                        if ret[overlayName][1].startswith("mirror://"):
-                            raise Exception("invalid source for overlay \"%s\"" % (overlayName))
-                    break
-
-            if overlayName not in ret:
-                raise Exception("no appropriate source for overlay \"%s\"" % (overlayName))
-
-        return ret
+        return data
 
 
 class _PatchesForGentoo:
