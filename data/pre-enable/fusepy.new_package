@@ -1,0 +1,3 @@
+[main]
+name = benzene-overlay
+package = dev-python/fusepy
