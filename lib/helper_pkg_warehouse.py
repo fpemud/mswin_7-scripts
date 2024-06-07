@@ -1157,7 +1157,7 @@ class CloudOverlayDb:
             self._data = None
 
     def update(self):
-        db = gstage4.cloud.CloudOverlayDb(prefer_mirror=self._allowMirror)
+        db = gstage4.cloud_data.OverlayDb(prefer_mirror=self._allowMirror)
 
         localTm = None
         if os.path.exists(self._fullfn):
