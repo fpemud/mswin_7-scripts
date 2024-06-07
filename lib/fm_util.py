@@ -2437,7 +2437,8 @@ class SysfsHwMon:
 class CloudCacheGentoo:
 
     def __init__(self, cacheDir):
-        self._cloud = gstage4.cloud_data.Gentoo()
+        self._cloudReleases = gstage4.cloud_data.GentooReleases()
+        self._cloudSnapshots = gstage4.cloud_data.GentooSnapshots()
 
         self._dir = cacheDir
         self._releasesDir = os.path.join(self._dir, "releases")
@@ -2450,18 +2451,18 @@ class CloudCacheGentoo:
         os.makedirs(self._snapshotsDir, exist_ok=True)
 
         # fill arch directories
-        FmUtil.syncDirs(self._cloud.get_arch_list(), self._releasesDir)
+        FmUtil.syncDirs(self._cloudReleases.get_arch_list(), self._releasesDir)
 
         # fill stage3 variant and release directories
-        for arch in self._cloud.get_arch_list():
+        for arch in self._cloudReleases.get_arch_list():
             archDir = os.path.join(self._releasesDir, arch)
-            stage3ReleaseVariantList = [x for x in self._cloud.get_release_variant_list(arch) if x.startswith("stage3-")]
+            stage3ReleaseVariantList = [x for x in self._cloudReleases.get_release_variant_list(arch) if x.startswith("stage3-")]
             FmUtil.syncDirs(stage3ReleaseVariantList, archDir)
-            for variant in self._cloud.get_release_variant_list(arch):
-                FmUtil.syncDirs(self._cloud.get_release_version_list(arch), os.path.join(archDir, variant))
+            for variant in self._cloudReleases.get_release_variant_list(arch):
+                FmUtil.syncDirs(self._cloudReleases.get_release_version_list(arch), os.path.join(archDir, variant))
 
         # fill snapshots directory
-        FmUtil.syncDirs(self._cloud.get_snapshot_version_list(), self._snapshotsDir)
+        FmUtil.syncDirs(self._cloudSnapshots.get_snapshot_version_list(), self._snapshotsDir)
 
         self._bSynced = True
 
@@ -2494,7 +2495,7 @@ class CloudCacheGentoo:
         fullReleaseVariant = self._stage3FullReleaseVariant(subarch, release_variant)
 
         myDir = os.path.join(self._releasesDir, arch, fullReleaseVariant, release_version)
-        fn, fnDigest = self._cloud.gen_stage3_fn(arch, fullReleaseVariant, release_version)
+        fn, fnDigest = self._cloudReleases.gen_stage3_fn(arch, fullReleaseVariant, release_version)
         fullfn = os.path.join(myDir, fn)
         fullfnDigest = os.path.join(myDir, fnDigest)
 
@@ -2504,7 +2505,7 @@ class CloudCacheGentoo:
         if cached_only:
             raise FileNotFoundError("the specified stage3 does not exist")
 
-        url, urlDigest = self._cloud.gen_stage3_url(arch, fullReleaseVariant, release_version)
+        url, urlDigest = self._cloudReleases.gen_stage3_url(arch, fullReleaseVariant, release_version)
         FmUtil.wgetDownload(url, fullfn)
         FmUtil.wgetDownload(urlDigest, fullfnDigest)
 
@@ -2518,7 +2519,7 @@ class CloudCacheGentoo:
         variantDir = os.path.join(self._releasesDir, arch, fullReleaseVariant)
         for ver in sorted(os.listdir(variantDir), reverse=True):
             myDir = os.path.join(variantDir, ver)
-            fn, fnDigest = self._cloud.gen_stage3_fn(arch, fullReleaseVariant, ver)
+            fn, fnDigest = self._cloudReleases.gen_stage3_fn(arch, fullReleaseVariant, ver)
             fullfn = os.path.join(myDir, fn)
             fullfnDigest = os.path.join(myDir, fnDigest)
 
@@ -2527,7 +2528,7 @@ class CloudCacheGentoo:
                 return (fullfn, fullfnDigest)
 
             if not cached_only:
-                url, urlDigest = self._cloud.gen_stage3_url(arch, fullReleaseVariant, ver)
+                url, urlDigest = self._cloudReleases.gen_stage3_url(arch, fullReleaseVariant, ver)
                 if FmUtil.wgetSpider(url):
                     FmUtil.wgetDownload(url, fullfn)
                     FmUtil.wgetDownload(urlDigest, fullfnDigest)
@@ -2539,7 +2540,7 @@ class CloudCacheGentoo:
         assert self._bSynced
 
         myDir = os.path.join(self._snapshotsDir, snapshot_version)
-        fullfn = os.path.join(myDir, self._cloud.gen_snapshot_fn(snapshot_version))
+        fullfn = os.path.join(myDir, self._cloudSnapshots.gen_snapshot_fn(snapshot_version))
 
         if os.path.exists(fullfn):
             print("Files already downloaded.")
@@ -2547,7 +2548,7 @@ class CloudCacheGentoo:
         if cached_only:
             raise FileNotFoundError("the specified snapshot does not exist")
 
-        url = self._cloud.gen_snapshot_url(snapshot_version)
+        url = self._cloudSnapshots.gen_snapshot_url(snapshot_version)
         FmUtil.wgetDownload(url, fullfn)
         return fullfn
 
@@ -2556,14 +2557,14 @@ class CloudCacheGentoo:
 
         for ver in sorted(os.listdir(self._snapshotsDir), reverse=True):
             myDir = os.path.join(self._snapshotsDir, ver)
-            fullfn = os.path.join(myDir, self._cloud.gen_snapshot_fn(ver))
+            fullfn = os.path.join(myDir, self._cloudSnapshots.gen_snapshot_fn(ver))
 
             if os.path.exists(fullfn):
                 print("Files already downloaded.")
                 return fullfn
 
             if not cached_only:
-                url = self._cloud.gen_snapshot_url(ver)
+                url = self._cloudSnapshots.gen_snapshot_url(ver)
                 if FmUtil.wgetSpider(url):
                     FmUtil.wgetDownload(url, fullfn)
                     return fullfn
