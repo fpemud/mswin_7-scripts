@@ -4,7 +4,6 @@
 import os
 import re
 import glob
-import json
 import stat
 import mrget
 import shutil
