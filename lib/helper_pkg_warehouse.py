@@ -4,6 +4,7 @@
 import os
 import re
 import glob
+import json
 import stat
 import mrget
 import shutil
@@ -1151,9 +1152,9 @@ class CloudOverlayDb:
         self._allowMirror = allowMirror
 
         # parse local cache
-        if os.path.exists(self._fullfn):
-            self._data = FmUtil.file2json(self._fullfn)      # FIXME: load fail then ignore local
-        else:
+        try:
+            self._data = FmUtil.file2json(self._fullfn)
+        except (FileNotFoundError, json.decoder.JSONDecodeError):
             self._data = None
 
     def update(self):
@@ -1163,10 +1164,14 @@ class CloudOverlayDb:
         if os.path.exists(self._fullfn):
             tm = datetime.utcfromtimestamp(os.path.getmtime(self._fullfn))
             if db.get_last_modified_time() <= tm:
-                if self._data is None:
-                    self._data = FmUtil.file2json(self._fullfn)      # FIXME: load fail then don't local
-                localTm = tm
-                return
+                if self._data is not None:
+                    return
+                try:
+                    self._data = FmUtil.file2json(self._fullfn)
+                    localTm = tm
+                    return
+                except json.decoder.JSONDecodeError:
+                    pass
 
         if localTm is None:
             self._data = self._modifyData(db.export_data())
