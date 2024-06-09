@@ -53,7 +53,7 @@ class FmUtil:
     @staticmethod
     def json2file(data, filepath):
         with open(filepath, "w") as f:
-            json.dump(f, data)
+            json.dump(data, f)
 
     @staticmethod
     def file2json(filepath):
