@@ -2452,12 +2452,12 @@ class CloudCacheGentoo:
         # fill arch directories
         FmUtil.syncDirs(self._cloudReleases.get_arch_list(), self._releasesDir)
 
-        # fill stage3 variant and release directories
+        # fill variant and release directories, we only accept stage3 variant
         for arch in self._cloudReleases.get_arch_list():
             archDir = os.path.join(self._releasesDir, arch)
             stage3ReleaseVariantList = [x for x in self._cloudReleases.get_release_variant_list(arch) if x.startswith("stage3-")]
             FmUtil.syncDirs(stage3ReleaseVariantList, archDir)
-            for variant in self._cloudReleases.get_release_variant_list(arch):
+            for variant in stage3ReleaseVariantList:
                 FmUtil.syncDirs(self._cloudReleases.get_release_version_list(arch), os.path.join(archDir, variant))
 
         # fill snapshots directory
