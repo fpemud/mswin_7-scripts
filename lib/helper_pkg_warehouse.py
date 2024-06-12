@@ -110,7 +110,7 @@ class PkgWarehouse:
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
-        cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
+        cpu = FmUtil.hwcfgGetCpuComponent(machine)
         ret = {}
 
         buf = ""
