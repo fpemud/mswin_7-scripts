@@ -132,8 +132,8 @@ class PkgWarehouse:
             # we enable all cpu flags for x86, applications will find out what is really supported by themselves
             buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
             if cpu.get_vendor() == "amd" and cpu.get_model() == "ryzen-2990wx":
-                # this CPU model's avx2 is faulty, applications should know that, but the following packages do not
-                buf += "media-libs/opencv CPU_FLAGS_X86: -avx2 -avx512f\n"
+                # opecv does not detect? or it only fails on this cpu model?
+                buf += "media-libs/opencv CPU_FLAGS_X86: -avx512f\n"
         ret["cpu flags"] = buf
 
         buf = ""
