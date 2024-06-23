@@ -144,7 +144,7 @@ class PkgWarehouse:
         buf = ""
         if True:
             buf += "# support all the common video cards\n"
-            buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware\n"            # FIXME: amdgpu disappeared?
+            buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"            # FIXME: amdgpu disappeared?
         ret["graphics"] = buf
 
         fnContent = self.__generateUseFlagsFileContent(ret)
