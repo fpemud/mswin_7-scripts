@@ -866,3 +866,74 @@ class FakeChroot:
             if i != "":
                 ret.append(i)
         return ret
+
+
+class UsrMerge:
+
+    """
+    UsrMerge is started by Fedora (https://fedoraproject.org/wiki/Features/UsrMove), which merges the following directories:
+    /bin   -> /usr/bin
+    /sbin  -> /usr/sbin
+    /lib   -> /usr/lib
+    /lib64 -> /usr/lib64
+
+    This scheme is what Gentoo is following, but not officially supported yet.
+
+    And Arch Linux has an addtional optimization based on it, which I think is a good one:
+    /usr/sbin -> /usr/bin
+
+    This patchset is for whom are willing to make that happen on his/her own system.
+
+    Reference:
+    [1] https://leo3418.github.io/2021/01/16/gentoo-merge-usr.html
+    [2] https://fedoraproject.org/wiki/Features/UsrMove
+    [3] https://bugs.gentoo.org/690294
+    """
+
+    def __init__(self, merge_sbin=False):
+        self._mergeSbin = merge_sbin
+
+    def update_target_settings(self, host_info, target_settings):
+        if "split-usr" not in target_settings.use_mask:
+            target_settings.use_mask.append("split-usr")
+
+        if self._mergeSbin:
+            target_settings.repo_postsync_patch_directories.append(os.path.join(host_info.repo_postsync_patch_source_dir, "merge-sbin"))
+
+    def get_custom_action(self):
+        buf = self._scriptFileContent
+        if self._mergeSbin:
+            buf += self._scriptMergeSbin
+        return SimpleCustomAction(ScriptFromBuffer(buf),
+                                  after=["init_confdir", "create_overlays"],
+                                  before=["update_world"])
+
+        # UNINSTALL_IGNORE="/bin /lib /lib64 /sbin /usr/sbin"
+
+    _scriptFileContent = """
+#!/usr/bin/python
+
+import os
+import glob
+import shutil
+import subprocess
+
+# fix /bin/awk
+os.unlink("/bin/awk")
+
+# copy root directories to /usr counterparts and create
+# the /usr merge compatibility symlinks
+for dir in ["/bin", "/sbin"] + glob.glob("/lib*"):
+    subprocess.run("cp -a --remove-destination %s/* /usr/%s" % (dir, dir[1:]), shell=True)
+    shutil.rmtree(dir)
+    os.symlink("usr/%s" % (dir[1:]), dir)
+"""
+
+    _scriptMergeSbin = """
+# merge /usr/sbin into /usr/bin
+if True:
+    subprocess.run("cp -a --remove-destination /usr/sbin/* /usr/bin", shell=True)
+    shutil.rmtree("/usr/sbin")
+    os.symlink("bin", "/usr/sbin")
+"""
+
