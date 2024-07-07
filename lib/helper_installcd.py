@@ -264,6 +264,9 @@ class InstallCdBuilder:
             builder.action_update_world(worldSet)
 
         # step
+        builder.remove_action("install_kernel")
+
+        # step
         print("        - Enabling services...")
         if True:
             serviceList = []
