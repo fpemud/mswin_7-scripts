@@ -261,6 +261,7 @@ class InstallCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
             worldSet.add("dev-vcs/git")
+            worldSet.add("dev-vcs/subversion")
 
             builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
             builder.action_update_world(worldSet)
