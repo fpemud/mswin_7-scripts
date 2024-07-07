@@ -180,7 +180,6 @@ class InstallCdBuilder:
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
-        ftUsrMerge = gstage4.target_features.UsrMerge(merge_sbin=True)
         ftPerferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
@@ -208,7 +207,6 @@ class InstallCdBuilder:
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
             ftFixbug.update_target_settings(self._cp, ts)
             ftKernel.update_target_settings(self._cp, ts)
-            ftUsrMerge.update_target_settings(self._cp, ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
@@ -263,7 +261,6 @@ class InstallCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("usr_merge", ftUsrMerge.get_custom_action())
             builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
             builder.action_update_world(worldSet)
 
