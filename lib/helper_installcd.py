@@ -221,6 +221,7 @@ class InstallCdBuilder:
                 ts.build_opts.ccache = True
 
             builder = gstage4.Builder(FmConst.programName, self._cp, wdir, ts, verbose_level=2)
+            ftKernel.remove_actions(builder)
 
         # step
         print("        - Extracting seed stage...")
@@ -262,9 +263,6 @@ class InstallCdBuilder:
 
             builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
             builder.action_update_world(worldSet)
-
-        # step
-        builder.remove_action("install_kernel")
 
         # step
         print("        - Enabling services...")
