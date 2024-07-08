@@ -32,6 +32,7 @@ class RescueCdBuilder:
 
     def __init__(self, devType, tmpDir, machine, **kwargs):
         self._tmpDir = tmpDir
+        self._machine = machine
 
         self._archInfoDict = {
             "amd64": {
@@ -156,7 +157,7 @@ class RescueCdBuilder:
             s.verbose_level = 0
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
+            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
             s.host_distfiles_dir = FmConst.distDir
             if c.is_enabled():
                 s.host_ccache_dir = c.get_ccache_dir()
