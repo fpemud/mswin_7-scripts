@@ -2699,7 +2699,7 @@ class CcacheLocalService:
     """
     We think ccache can be used as a local service if the following conditions are met:
        1. /etc/ccache.conf exists
-       2. ccache_dir is specified in /etc/ccache.conf
+       2. ccache_dir is specified in /etc/ccache.conf and exists
        3. no user specific configuration for root
     """
 
@@ -2723,8 +2723,8 @@ class CcacheLocalService:
             self._ccacheDir = m.group(1)
 
     def is_enabled(self):
-        return (self._ccacheDir is not None)
+        return (self._ccacheDir is not None and os.path.isdir(self._ccacheDir))
 
     def get_ccache_dir(self):
-        assert self._ccacheDir is not None
+        assert self.is_enabled()
         return self._ccacheDir

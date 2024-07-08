@@ -254,6 +254,8 @@ class InstallCdBuilder:
         # step
         with PrintLoadAvgThread("        - Updating world..."):
             worldSet = set()
+            worldSet.add("dev-vcs/git")
+            worldSet.add("dev-vcs/subversion")
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftPortage.update_world_set(worldSet)
@@ -261,8 +263,6 @@ class InstallCdBuilder:
             ftSshServer.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
-            worldSet.add("dev-vcs/git")
-            worldSet.add("dev-vcs/subversion")
 
             builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
             builder.action_update_world(worldSet)
