@@ -735,9 +735,9 @@ class TargetFeatureFpemudOs:
 
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
-        custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-sysman", "emerge app-admin/fpemud-os-sysman"))
-        custom_script_list.append(gstage4.scripts.OneLinerScript("Install app-admin/fpemud-os-in-focus-db", "emerge app-admin/fpemud-os-in-focus-db"))
-        custom_script_list.append(gstage4.scripts.OneLinerScript("Update system", "sysman update"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-in-focus-db"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("sysman update"))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
