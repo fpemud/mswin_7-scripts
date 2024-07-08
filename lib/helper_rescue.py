@@ -185,7 +185,8 @@ class RescueCdBuilder:
                 pass
             else:
                 assert False
-            if s.ccache_dir is not None:
+            if c.is_enabled():
+                # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
 
             builder = gstage4.Builder(FmConst.programName, s, wdir, ts, verbose_level=0)

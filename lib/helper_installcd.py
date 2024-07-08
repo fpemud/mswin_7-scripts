@@ -219,6 +219,7 @@ class InstallCdBuilder:
             ftTailorRsync.update_target_settings(s, ts)
             ftFpemudOs.update_target_settings(ts)
             if c.is_enabled():
+                # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
 
             wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])
@@ -372,8 +373,6 @@ class InstallCdBuilder:
         self._stage4Info["windows-7"][arch]["completed"] = True
 
     def buildTargetSystem(self, arch):
-        c = CcacheLocalService()
-
         ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
                                                         kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
                                                         check_kernel_config_version=True)
@@ -388,10 +387,9 @@ class InstallCdBuilder:
 
         # step
         print("        - Initializing...")
+        c = CcacheLocalService()
         builder = None
         if True:
-            c = CcacheLocalService()
-
             s = gstage4.Settings()
             s.program_name = FmConst.programName
             s.log_dir = None
@@ -414,6 +412,7 @@ class InstallCdBuilder:
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
             if c.is_enabled():
+                # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
 
             wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory

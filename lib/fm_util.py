@@ -2698,33 +2698,37 @@ class CcacheLocalService:
 
     """
     We think ccache can be used as a local service if the following conditions are met:
-       1. /etc/ccache.conf exists
-       2. ccache_dir is specified in /etc/ccache.conf and exists
+       1. /usr/bin/ccache exists
+       2. ccache_dir exists (use value specified in /etc/ccache.conf or use default /root/.cache/ccache)
        3. no user specific configuration for root
     """
 
     def __init__(self):
-        self._binFile = "/usr/bin/ccache"
-        self._cfgFile = "/etc/ccache.conf"
-        self._rootCfgDir = "/root/.config/ccache"
+        self._ccacheDir = None
 
-        if not os.path.exists(self._cfgFile):
-            self._ccacheDir = None
-        else:
-            if not os.path.exists(self._binFile):
-                raise Exception("%s does not exist while you have a %s" % (self._binFile, self._cfgFile))
-            if os.path.exists(self._rootCfgDir):
-                raise Exception("%s should not exist" % (self._rootCfgDir))
+        if not os.path.exists("/usr/bin/ccache"):
+            return
 
-            buf = pathlib.Path(self._cfgFile).read_text()
+        tdir = None
+        try:
+            buf = pathlib.Path("/etc/ccache.conf").read_text()
             m = re.search("^cache_dir = (.*)$", buf, re.M)
             if m is None:
                 raise Exception("no \"cache_dir\" specified in %s" % (self._cfgFile))
-            self._ccacheDir = m.group(1)
+            tdir = m.group(1)
+        except FileNotFoundError:
+            tdir = "/root/.cache/ccache"
+        if not os.path.isdir(tdir):
+            return
+
+        if os.path.exists("/root/.config/ccache"):
+            raise Exception("%s should not exist" % (self._rootCfgDir))
+
+        self._ccacheDir = tdir
 
     def is_enabled(self):
-        return (self._ccacheDir is not None and os.path.isdir(self._ccacheDir))
+        return self._ccacheDir is not None
 
     def get_ccache_dir(self):
-        assert self.is_enabled()
+        assert self._ccacheDir is not None
         return self._ccacheDir
