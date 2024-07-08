@@ -125,16 +125,6 @@ class InstallCdBuilder:
         else:
             assert False
 
-        self._cp = gstage4.HostInfo()
-        if True:
-            self._cp.cpu_core_count = multiprocessing.cpu_count()
-            self._cp.memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            self._cp.cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
-            self._cp.distfiles_dir = FmConst.distDir
-            c = CcacheLocalService()
-            if c.is_enabled():
-                self._cp.host_ccache_dir = c.get_ccache_dir()
-
     def getDevType(self):
         return self._devType
 
@@ -198,29 +188,41 @@ class InstallCdBuilder:
 
         # step
         print("        - Initializing...")
+        c = CcacheLocalService()
         builder = None
         if True:
-            wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])
+            s = gstage4.Settings()
+            s.program_name = FmConst.programName
+            s.log_dir = None
+            s.verbose_level = 2
+            s.host_cpu_core_count = multiprocessing.cpu_count()
+            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
+            s.host_distfiles_dir = FmConst.distDir
+            if c.is_enabled():
+                s.host_ccache_dir = c.get_ccache_dir()
 
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
-            ftFixbug.update_target_settings(self._cp, ts)
-            ftKernel.update_target_settings(self._cp, ts)
+            ftFixbug.update_target_settings(s, ts)
+            ftKernel.update_target_settings(s, ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPerferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
-            ftTailorGit.update_target_settings(self._cp, ts)
-            ftTailorWget.update_target_settings(self._cp, ts)
-            ftTailorRsync.update_target_settings(self._cp, ts)
+            ftTailorGit.update_target_settings(s, ts)
+            ftTailorWget.update_target_settings(s, ts)
+            ftTailorRsync.update_target_settings(s, ts)
             ftFpemudOs.update_target_settings(ts)
-            if self._cp.ccache_dir is not None:
+            if c.is_enabled():
                 ts.build_opts.ccache = True
 
-            builder = gstage4.Builder(FmConst.programName, self._cp, wdir, ts, verbose_level=2)
+            wdir = self._stage4Info["gentoo-linux"][arch]["work-dir"] = gstage4.WorkDir(self._stage4Info["gentoo-linux"][arch]["work-dir"])
+
+            builder = gstage4.Builder(s, ts, wdir)
             ftKernel.remove_actions(builder)
 
         # step
@@ -251,7 +253,7 @@ class InstallCdBuilder:
         # step
         with PrintLoadAvgThread("        - Updating world..."):
             worldSet = set()
-            if self._cp.ccache_dir is not None:
+            if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftPortage.update_world_set(worldSet)
             ftSystemd.update_world_set(worldSet)
@@ -387,7 +389,18 @@ class InstallCdBuilder:
         print("        - Initializing...")
         builder = None
         if True:
-            wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory
+            c = CcacheLocalService()
+
+            s = gstage4.Settings()
+            s.program_name = FmConst.programName
+            s.log_dir = None
+            s.verbose_level = 0
+            s.host_cpu_core_count = multiprocessing.cpu_count()
+            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
+            s.host_distfiles_dir = FmConst.distDir
+            if c.is_enabled():
+                s.host_ccache_dir = c.get_ccache_dir()
 
             ts = gstage4.TargetSettings()
             ts.arch = arch
@@ -399,10 +412,12 @@ class InstallCdBuilder:
             ftPerferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
-            if self._cp.ccache_dir is not None:
+            if c.is_enabled():
                 ts.build_opts.ccache = True
 
-            builder = gstage4.Builder(FmConst.programName, self._cp, wdir, ts, verbose_level=0)
+            wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory
+
+            builder = gstage4.Builder(s, ts, wdir)
 
         # step
         print("        - Extracting seed stage...")

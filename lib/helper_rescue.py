@@ -79,16 +79,6 @@ class RescueCdBuilder:
         else:
             assert False
 
-        self._cp = gstage4.HostInfo()
-        if True:
-            self._cp.cpu_core_count = multiprocessing.cpu_count()
-            self._cp.memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            self._cp.cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
-            self._cp.distfiles_dir = FmConst.distDir
-            c = CcacheLocalService()
-            if c.is_enabled():
-                self._cp.host_ccache_dir = c.get_ccache_dir()
-
         self._stage3FilesDict = dict()
         self._snapshotFile = None
         self._relengSpecDict = dict()
@@ -155,14 +145,26 @@ class RescueCdBuilder:
 
         # step
         print("        - Initializing...")
+        c = CcacheLocalService()
         builder = None
         if True:
             wdir = gstage4.WorkDir(self.__tmpRootfsDir(arch))
 
+            s = gstage4.Settings()
+            s.program_name = FmConst.programName
+            s.log_dir = None
+            s.verbose_level = 0
+            s.host_cpu_core_count = multiprocessing.cpu_count()
+            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(machine) is not None else 1
+            s.host_distfiles_dir = FmConst.distDir
+            if c.is_enabled():
+                s.host_ccache_dir = c.get_ccache_dir()
+
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._relengSpecDict[arch].profile
-            ftFixbug.update_target_settings(self._cp, ts)
+            ftFixbug.update_target_settings(s, ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
@@ -172,9 +174,9 @@ class RescueCdBuilder:
             ftPreferSystemComponent.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
-            ftTailorGit.update_target_settings(self._cp, ts)
-            ftTailorWget.update_target_settings(self._cp, ts)
-            ftTailorRsync.update_target_settings(self._cp, ts)
+            ftTailorGit.update_target_settings(s, ts)
+            ftTailorWget.update_target_settings(s, ts)
+            ftTailorRsync.update_target_settings(s, ts)
             if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
                 ftMemTest.update_target_settings(ts)
             elif self._devType == self.DEV_TYPE_RESCUE_OS:
@@ -182,10 +184,10 @@ class RescueCdBuilder:
                 pass
             else:
                 assert False
-            if self._cp.ccache_dir is not None:
+            if s.ccache_dir is not None:
                 ts.build_opts.ccache = True
 
-            builder = gstage4.Builder(FmConst.programName, self._cp, wdir, ts, verbose_level=0)
+            builder = gstage4.Builder(FmConst.programName, s, wdir, ts, verbose_level=0)
 
         # step
         print("        - Extracting seed stage...")
@@ -263,7 +265,7 @@ class RescueCdBuilder:
                 pass
             else:
                 assert False
-            if self._cp.ccache_dir is not None:
+            if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftKernel.update_world_set(worldSet)
             ftPackageManager.update_world_set(worldSet)
