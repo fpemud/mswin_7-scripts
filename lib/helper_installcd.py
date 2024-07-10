@@ -211,7 +211,7 @@ class InstallCdBuilder:
             ftKernel.update_target_settings(s, ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
-            ftNreeprecate.update_target_settings(ts)
+            ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
