@@ -140,6 +140,7 @@ class FmSysChecker:
             gstage4.target_features.SupportAllCompressFormat(),
             gstage4.target_features.SupportAllGraphicsApi(),
         ]
+        self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
         self.ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
@@ -1352,6 +1353,7 @@ class FmSysChecker:
         worldSet = set()
         self.ftPackageManager.update_world_set(worldSet)
         self.ftServiceManager.update_world_set(worldSet)
+        self.ftSupportAllTermType.update_world_set(worldSet)
         self.ftChrony.update_world_set(worldSet)
         self.ftNetworkManager.update_world_set(worldSet)
 
