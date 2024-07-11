@@ -341,10 +341,6 @@ class FmMain:
         return 0
 
     def doCheck(self, bAutoFix, bMoreHardware, bMoreFs):
-        if self.param.runMode != "normal":
-            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
-            return 1
-
         self.param.sysChecker.fullCheck(bAutoFix, bMoreHardware, bMoreFs)
         return 0
 

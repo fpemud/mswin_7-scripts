@@ -219,7 +219,8 @@ class FmSysChecker:
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
     def basicCheck(self):
-        self._checkNotSystemdFirstBoot()
+        if self.param.runMode in ["normal", "setup"]:
+            self._checkNotSystemdFirstBoot()
         self._checkPortageCfg(bFullCheck=False)
         self._checkBbkiCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
@@ -228,15 +229,13 @@ class FmSysChecker:
     def fullCheck(self, bAutoFix, deepHardwareCheck, deepFileSystemCheck):
         self.bAutoFix = bAutoFix
         self.infoPrinter = self.param.infoPrinter
-
-        self._checkEnvironmentVariables()       # dynamic system status
-
         try:
             layout = None
             bbkiObj = None
 
             with self.infoPrinter.printInfoAndIndent(">> Preparing..."):
-                self._checkNotSystemdFirstBoot()
+                if self.param.runMode in ["normal", "setup"]:
+                    self._checkNotSystemdFirstBoot()
                 layout = strict_hdds.get_storage_layout()
 
             if self.param.runMode in ["normal", "setup"]:
@@ -309,8 +308,8 @@ class FmSysChecker:
                         self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
         finally:
-            self.infoPrinter = None
-            self.bAutoFix = False
+            del self.infoPrinter
+            del self.bAutoFix
 
     def _checkNotSystemdFirstBoot(self):
         # systemd does extra work which is more of a hindrance than a help when it thinks this is the first boot
