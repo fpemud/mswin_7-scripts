@@ -332,6 +332,10 @@ class FmMain:
 
         return 0
 
+    def doInitialize(self):
+        self.param.sysChecker.basicCheck(True)
+        return 0
+
     def doUpdate(self, bSync):
         self.param.sysUpdater.update(bSync)
         return 0
@@ -341,6 +345,10 @@ class FmMain:
         return 0
 
     def doCheck(self, bAutoFix, bMoreHardware, bMoreFs):
+        if self.param.runMode not in ["normal", "setup"]:
+            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
+            return 1
+
         self.param.sysChecker.fullCheck(bAutoFix, bMoreHardware, bMoreFs)
         return 0
 

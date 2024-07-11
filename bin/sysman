@@ -4,6 +4,7 @@
 import os
 import sys
 import argparse
+import functools
 
 if os.getuid() != 0:
     print("You must run this command as root!")
@@ -32,11 +33,8 @@ def getArgParser():
     parser2 = subparsers.add_parser("show", help="Show system information")
     parser2.set_defaults(op="show")
 
-    parser2 = subparsers.add_parser("check", help="Check the system")
-    parser2.set_defaults(op="check")
-    parser2.add_argument("--more-hardware-check", action="store_true")
-    parser2.add_argument("--more-filesystem-check", action="store_true")
-    parser2.add_argument("--auto-fix", action="store_true")
+    parser2 = subparsers.add_parser("init", help="Initialize the system")
+    parser2.set_defaults(op="init")
 
     parser2 = subparsers.add_parser("update", help="Update the system")
     parser2.set_defaults(op="update")
@@ -45,6 +43,12 @@ def getArgParser():
     parser2 = subparsers.add_parser("clean", help="Clean the system")
     parser2.set_defaults(op="clean")
     parser2.add_argument("--pretend", action="store_true")
+
+    parser2 = subparsers.add_parser("check", help="Check the system")
+    parser2.set_defaults(op="check")
+    parser2.add_argument("--more-hardware-check", action="store_true")
+    parser2.add_argument("--more-filesystem-check", action="store_true")
+    parser2.add_argument("--auto-fix", action="store_true")
 
     parser2 = subparsers.add_parser("stablize", help="Stablize the system")
     parser2.set_defaults(op="stablize")
@@ -181,10 +185,12 @@ try:
         param.sysUpdater = FmSysUpdater(param)
         param.sysCleaner = FmSysCleaner(param)
 
-        param.basicCheck = param.sysChecker.basicCheck
+        param.basicCheck = functools.partial(param.sysChecker.basicCheck, False)
 
         if args.op == "show":
             ret = FmMain(param).doShow()
+        elif args.op == "init":
+            ret = FmMain(param).doInitialize()
         elif args.op == "update":
             ret = FmMain(param).doUpdate(not args.no_sync)
         elif args.op == "clean":

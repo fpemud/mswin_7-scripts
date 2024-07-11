@@ -7,6 +7,9 @@ Basic Usage:
   sysman show
      * Show system information
 
+  sysman init
+     * initialize package warehouse
+
   sysman update [--no-sync]
      * Synchronize repoisotries and overlays
      * Update kernel, initramfs and bootloader

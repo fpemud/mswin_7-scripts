@@ -218,13 +218,16 @@ class FmSysChecker:
         self.ftSystemService = gstage4.target_features.AddSystemServiceUseFlag()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
-    def basicCheck(self):
-        if self.param.runMode in ["normal", "setup"]:
+    def basicCheck(self, bAutoFix):
+        self.bAutoFix = bAutoFix
+        try:
             self._checkNotSystemdFirstBoot()
-        self._checkPortageCfg(bFullCheck=False)
-        self._checkBbkiCfg(bFullCheck=False)
-        self._checkRepositories(bFullCheck=False)
-        self._checkOverlays(True, bFullCheck=False)
+            self._checkPortageCfg(bFullCheck=False)
+            self._checkBbkiCfg(bFullCheck=False)
+            self._checkRepositories(bFullCheck=False)
+            self._checkOverlays(True, bFullCheck=False)
+        finally:
+            del self.bAutoFix
 
     def fullCheck(self, bAutoFix, deepHardwareCheck, deepFileSystemCheck):
         self.bAutoFix = bAutoFix
@@ -234,8 +237,7 @@ class FmSysChecker:
             bbkiObj = None
 
             with self.infoPrinter.printInfoAndIndent(">> Preparing..."):
-                if self.param.runMode in ["normal", "setup"]:
-                    self._checkNotSystemdFirstBoot()
+                self._checkNotSystemdFirstBoot()
                 layout = strict_hdds.get_storage_layout()
 
             if self.param.runMode in ["normal", "setup"]:
