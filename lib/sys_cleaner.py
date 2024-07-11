@@ -22,8 +22,11 @@ class FmSysCleaner:
         self.opCleanPkgAndUse = os.path.join(FmConst.libexecDir, "op-clean-packages-useflags.py")
 
     def clean(self, bPretend):
-        # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
+
+        self.param.basicCheck()
+
+        # modify dynamic config
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()

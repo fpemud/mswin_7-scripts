@@ -29,6 +29,10 @@ class FmSysUpdater:
         self.opEmerge9999 = os.path.join(FmConst.libexecDir, "op-emerge-9999.py")
 
     def update(self, bSync):
+        self.infoPrinter.printInfo(">> Preparing...")
+
+        self.param.basicCheck()
+
         if self.param.runMode in ["normal", "setup"]:
             layout = strict_hdds.get_storage_layout()
         else:
@@ -45,7 +49,6 @@ class FmSysUpdater:
                     bbkiObj.setStable(False)
 
         # modify dynamic config
-        self.infoPrinter.printInfo(">> Preparing...")
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()

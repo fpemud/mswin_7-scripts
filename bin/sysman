@@ -181,6 +181,8 @@ try:
         param.sysUpdater = FmSysUpdater(param)
         param.sysCleaner = FmSysCleaner(param)
 
+        param.basicCheck = param.sysChecker.basicCheck
+
         if args.op == "show":
             ret = FmMain(param).doShow()
         elif args.op == "update":
