@@ -78,7 +78,7 @@ class FmMain:
             print("WARNING: Running in \"%s\" mode!!!" % (self.param.runMode))
             print("")
 
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         if self.param.runMode in ["normal", "setup"]:
             layout = strict_hdds.get_storage_layout()
@@ -333,13 +333,13 @@ class FmMain:
         return 0
 
     def doUpdate(self, bSync):
-        # self.param.sysChecker.basicCheck()
+        self.param.sysChecker.basicCheck()
 
         self.param.sysUpdater.update(bSync)
         return 0
 
     def doClean(self, bPretend):
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         self.param.sysCleaner.clean(bPretend)
         return 0
@@ -349,7 +349,7 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         self.param.sysUpdater.stablize()
 
@@ -459,7 +459,7 @@ class FmMain:
         return 0
 
     def doAddOverlay(self, overlayName, vcsType, url):
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         layman = EbuildOverlays()
 
@@ -508,7 +508,7 @@ class FmMain:
         return 0
 
     def doEnableOverlayPkg(self, overlayName, pkgName):
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         layman = EbuildOverlays()
 
@@ -523,7 +523,7 @@ class FmMain:
         return 0
 
     def doDisableOverlayPkg(self, overlayName, pkgName):
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         layman = EbuildOverlays()
 
@@ -538,13 +538,13 @@ class FmMain:
         return 0
 
     def installPackage(self, packageName, bTest):
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         self.param.pkgManager.installPackage(packageName, bTest)
         return 0
 
     def uninstallPackage(self, packageName):
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         self.param.pkgManager.uninstallPackage(packageName)
         return 0
@@ -554,7 +554,7 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
@@ -600,7 +600,7 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         layout = strict_hdds.get_storage_layout()
         bbkiObj = BbkiWrapper(layout)
@@ -624,7 +624,7 @@ class FmMain:
         if self.param.runMode not in ["normal"]:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
@@ -681,7 +681,7 @@ class FmMain:
         if self.param.runMode not in ["normal"]:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
-        self.param.sysChecker.basicCheckWithOverlayContent()
+        self.param.sysChecker.basicCheck()
 
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")

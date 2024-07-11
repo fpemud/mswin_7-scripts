@@ -223,13 +223,6 @@ class FmSysChecker:
         self._checkPortageCfg(bFullCheck=False)
         self._checkBbkiCfg(bFullCheck=False)
         self._checkRepositories(bFullCheck=False)
-        self._checkOverlays(False, bFullCheck=False)
-
-    def basicCheckWithOverlayContent(self):
-        self._checkNotSystemdFirstBoot()
-        self._checkPortageCfg(bFullCheck=False)
-        self._checkBbkiCfg(bFullCheck=False)
-        self._checkRepositories(bFullCheck=False)
         self._checkOverlays(True, bFullCheck=False)
 
     def fullCheck(self, bAutoFix, deepHardwareCheck, deepFileSystemCheck):
@@ -243,7 +236,7 @@ class FmSysChecker:
             bbkiObj = None
 
             with self.infoPrinter.printInfoAndIndent(">> Preparing..."):
-                self.basicCheck()
+                self._checkNotSystemdFirstBoot()
                 layout = strict_hdds.get_storage_layout()
 
             if self.param.runMode in ["normal", "setup"]:
