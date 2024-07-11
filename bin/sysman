@@ -188,7 +188,7 @@ try:
         elif args.op == "clean":
             ret = FmMain(param).doClean(args.pretend)
         elif args.op == "check":
-            ret = FmMain(param).doClean(args.auto_fix, args.more_hardware_check, args.more_filesystem_check)
+            ret = FmMain(param).doCheck(args.auto_fix, args.more_hardware_check, args.more_filesystem_check)
         elif args.op == "stablize":
             ret = FmMain(param).doStablize()
         elif args.op == "hdd_add":
