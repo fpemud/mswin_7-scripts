@@ -181,62 +181,60 @@ try:
         param.sysUpdater = FmSysUpdater(param)
         param.sysCleaner = FmSysCleaner(param)
 
-        if args.op == "check":
-            param.sysChecker.fullCheck(args.auto_fix, args.more_hardware_check, args.more_filesystem_check)
-            ret = 0
+        if args.op == "show":
+            ret = FmMain(param).doShow()
+        elif args.op == "update":
+            ret = FmMain(param).doUpdate(not args.no_sync)
+        elif args.op == "clean":
+            ret = FmMain(param).doClean(args.pretend)
+        elif args.op == "check":
+            ret = FmMain(param).doClean(args.auto_fix, args.more_hardware_check, args.more_filesystem_check)
+        elif args.op == "stablize":
+            ret = FmMain(param).doStablize()
+        elif args.op == "hdd_add":
+            ret = FmMain(param).doHddAdd(args.devpath)
+        elif args.op == "hdd_remove":
+            ret = FmMain(param).doHddRemove(args.devpath)
+        elif args.op == "enable-swap":
+            ret = FmMain(param).doEnableSwap()
+        elif args.op == "disable-swap":
+            ret = FmMain(param).doDisableSwap()
+        elif args.op == "add_user":
+            ret = FmMain(param).doAddUser(args.username)
+        elif args.op == "remove_user":
+            ret = FmMain(param).doRemoveUser(args.username)
+        elif args.op == "reset_user_password":
+            ret = FmMain(param).doResetUserPassword(args.username)
+        elif args.op == "modify_user":
+            ret = FmMain(param).doModifyUser(args.username)
+        elif args.op == "flush_user":
+            ret = FmMain(param).doFlushUser(args.username)
+        elif args.op == "install-overlay":
+            ret = FmMain(param).doAddOverlay(args.overlay_name, args.vcs_type, args.url)
+        elif args.op == "uninstall-overlay":
+            ret = FmMain(param).doRemoveOverlay(args.overlay_name)
+        elif args.op == "enable-overlay-package":
+            ret = FmMain(param).doEnableOverlayPkg(args.overlay_name, args.package_name)
+        elif args.op == "disable-overlay-package":
+            ret = FmMain(param).doDisableOverlayPkg(args.overlay_name, args.package_name)
+        elif args.op == "install-package":
+            ret = FmMain(param).installPackage(args.package_name, args.test)
+        elif args.op == "uninstall-package":
+            ret = FmMain(param).uninstallPackage(args.package_name)
+        elif args.op == "install-rescue-os":
+            ret = FmMain(param).installRescueOs()
+        elif args.op == "uninstall-rescue-os":
+            ret = FmMain(param).uninstallRescueOs()
+        elif args.op == "build-rescue-disk":
+            ret = FmMain(param).buildRescueDisk(args.devpath)
+        elif args.op == "build-install-disk":
+            ret = FmMain(param).buildInstallDisk(args.devpath)
+        elif args.op == "backup":
+            ret = FmMain(param).backup(args.devpath)
+        elif args.op == "restore":
+            ret = FmMain(param).restore(args.devpath)
         else:
-            if args.op == "show":
-                ret = FmMain(param).doShow()
-            elif args.op == "update":
-                ret = FmMain(param).doUpdate(not args.no_sync)
-            elif args.op == "clean":
-                ret = FmMain(param).doClean(args.pretend)
-            elif args.op == "stablize":
-                ret = FmMain(param).doStablize()
-            elif args.op == "hdd_add":
-                ret = FmMain(param).doHddAdd(args.devpath)
-            elif args.op == "hdd_remove":
-                ret = FmMain(param).doHddRemove(args.devpath)
-            elif args.op == "enable-swap":
-                ret = FmMain(param).doEnableSwap()
-            elif args.op == "disable-swap":
-                ret = FmMain(param).doDisableSwap()
-            elif args.op == "add_user":
-                ret = FmMain(param).doAddUser(args.username)
-            elif args.op == "remove_user":
-                ret = FmMain(param).doRemoveUser(args.username)
-            elif args.op == "reset_user_password":
-                ret = FmMain(param).doResetUserPassword(args.username)
-            elif args.op == "modify_user":
-                ret = FmMain(param).doModifyUser(args.username)
-            elif args.op == "flush_user":
-                ret = FmMain(param).doFlushUser(args.username)
-            elif args.op == "install-overlay":
-                ret = FmMain(param).doAddOverlay(args.overlay_name, args.vcs_type, args.url)
-            elif args.op == "uninstall-overlay":
-                ret = FmMain(param).doRemoveOverlay(args.overlay_name)
-            elif args.op == "enable-overlay-package":
-                ret = FmMain(param).doEnableOverlayPkg(args.overlay_name, args.package_name)
-            elif args.op == "disable-overlay-package":
-                ret = FmMain(param).doDisableOverlayPkg(args.overlay_name, args.package_name)
-            elif args.op == "install-package":
-                ret = FmMain(param).installPackage(args.package_name, args.test)
-            elif args.op == "uninstall-package":
-                ret = FmMain(param).uninstallPackage(args.package_name)
-            elif args.op == "install-rescue-os":
-                ret = FmMain(param).installRescueOs()
-            elif args.op == "uninstall-rescue-os":
-                ret = FmMain(param).uninstallRescueOs()
-            elif args.op == "build-rescue-disk":
-                ret = FmMain(param).buildRescueDisk(args.devpath)
-            elif args.op == "build-install-disk":
-                ret = FmMain(param).buildInstallDisk(args.devpath)
-            elif args.op == "backup":
-                ret = FmMain(param).backup(args.devpath)
-            elif args.op == "restore":
-                ret = FmMain(param).restore(args.devpath)
-            else:
-                assert False
+            assert False
 
         FmUtil.forceDelete(param.tmpDirOnHdd)
         FmUtil.forceDelete(param.tmpDir)
