@@ -324,7 +324,7 @@ class FmSysChecker:
         if FmUtil.isMountPoint("/etc/machine-id"):
             raise Exception("FATAL: systemd first boot detected! /etc/machine-id is a mount point.")
 
-        if FmUtil.checkMachineId(pathlib.Path("/etc/machine-id").read_text().rstrip("\n")):
+        if not FmUtil.checkMachineId(pathlib.Path("/etc/machine-id").read_text().rstrip("\n")):
             if self.bAutoFix:
                 with open("/etc/machine-id", "w") as f:
                     f.write(FmUtil.generateMachineId() + "\n")
