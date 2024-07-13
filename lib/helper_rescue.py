@@ -158,6 +158,7 @@ class RescueCdBuilder:
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
             s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_repo_postsync_patch_source_dir = gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR
             s.host_distfiles_dir = FmConst.distDir
             if c.is_enabled():
                 s.host_ccache_dir = c.get_ccache_dir()
@@ -165,7 +166,7 @@ class RescueCdBuilder:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._relengSpecDict[arch].profile
-            ftFixbug.update_target_settings(s, ts)
+            ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
@@ -175,9 +176,9 @@ class RescueCdBuilder:
             ftPreferSystemComponent.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
-            ftTailorGit.update_target_settings(s, ts)
-            ftTailorWget.update_target_settings(s, ts)
-            ftTailorRsync.update_target_settings(s, ts)
+            ftTailorGit.update_target_settings(ts)
+            ftTailorWget.update_target_settings(ts)
+            ftTailorRsync.update_target_settings(ts)
             if self._devType in [self.DEV_TYPE_ISO, self.DEV_TYPE_CDROM, self.DEV_TYPE_USB_STICK]:
                 ftMemTest.update_target_settings(ts)
             elif self._devType == self.DEV_TYPE_RESCUE_OS:
@@ -523,9 +524,9 @@ class RescueCdBuilder:
                 "cdroot",
                 "cdroot_marker=%s" % (kcmdMarkerFile),
                 "dokeymap",
-            #    "docache",
                 "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
             ]))
+            # "docache",
             # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
 
     def __tmpRootfsDir(self, arch):

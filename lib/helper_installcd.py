@@ -200,6 +200,7 @@ class InstallCdBuilder:
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
             s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_repo_postsync_patch_source_dir = gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR
             s.host_distfiles_dir = FmConst.distDir
             if c.is_enabled():
                 s.host_ccache_dir = c.get_ccache_dir()
@@ -207,17 +208,17 @@ class InstallCdBuilder:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._stage4Info["gentoo-linux"][arch]["profile"]
-            ftFixbug.update_target_settings(s, ts)
-            ftKernel.update_target_settings(s, ts)
+            ftFixbug.update_target_settings(ts)
+            ftKernel.update_target_settings(ts)
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
-            ftTailorGit.update_target_settings(s, ts)
-            ftTailorWget.update_target_settings(s, ts)
-            ftTailorRsync.update_target_settings(s, ts)
+            ftTailorGit.update_target_settings(ts)
+            ftTailorWget.update_target_settings(ts)
+            ftTailorRsync.update_target_settings(ts)
             ftFpemudOs.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
@@ -399,6 +400,7 @@ class InstallCdBuilder:
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
             s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_repo_postsync_patch_source_dir = gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR
             s.host_distfiles_dir = FmConst.distDir
             if c.is_enabled():
                 s.host_ccache_dir = c.get_ccache_dir()

@@ -660,11 +660,9 @@ class FmSysChecker:
     def _checkPortageCfg(self, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
 
-        s = gstage4.Settings()
         ts = gstage4.TargetSettings()
-
-        self.ftFixbug.update_target_settings(s, ts)
-        self.ftKernel.update_target_settings(s, ts)
+        self.ftFixbug.update_target_settings(ts)
+        self.ftKernel.update_target_settings(ts)
         self.ftPackageManager.update_target_settings(ts)
         self.ftServiceManager.update_target_settings(ts)
         self.ftAcceptAllLicenses.update_target_settings(ts)
@@ -674,12 +672,12 @@ class FmSysChecker:
         self.ftUseGnomeKeyring.update_target_settings(ts)
         self.ftPreferGnu.update_target_settings(ts)
         self.ftPreferSystemComponent.update_target_settings(ts)
-        self.ftPreferWayland.update_target_settings(s, ts)
+        self.ftPreferWayland.update_target_settings(ts)
         self.ftPreferPipewire.update_target_settings(ts)
-        self.ftPreferBlockDeviceUAccess.update_target_settings(s, ts)
+        self.ftPreferBlockDeviceUAccess.update_target_settings(ts)
         self.ftPreferLibtorrentRasterbar.update_target_settings(ts)
-        self.ftNoVt.update_target_settings(s, ts)
-        self.ftDisableFstab.update_target_settings(s, ts)
+        self.ftNoVt.update_target_settings(ts)
+        self.ftDisableFstab.update_target_settings(ts)
         for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
@@ -690,18 +688,18 @@ class FmSysChecker:
         self.ftNoLogrotate.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorBaselayout.update_target_settings(ts)
-        self.ftTailorSystemd.update_target_settings(s, ts)
+        self.ftTailorSystemd.update_target_settings(ts)
         self.ftTailorShadow.update_target_settings(ts)
-        self.ftTailorAvahi.update_target_settings(s, ts)
+        self.ftTailorAvahi.update_target_settings(ts)
         self.ftTailorEselect.update_target_settings(ts)
-        self.ftTailorGit.update_target_settings(s, ts)
-        self.ftTailorWget.update_target_settings(s, ts)
-        self.ftTailorRsync.update_target_settings(s, ts)
-        # self.ftTailorQemu.update_target_settings(s, ts)
-        self.ftUseGogMirror.update_target_settings(s, ts)
-        self.ftUseHbMirror.update_target_settings(s, ts)
-        self.ftUseHuggingFaceMirror.update_target_settings(s, ts)
-        self.ftSystemService.update_target_settings(s, ts)
+        self.ftTailorGit.update_target_settings(ts)
+        self.ftTailorWget.update_target_settings(ts)
+        self.ftTailorRsync.update_target_settings(ts)
+        # self.ftTailorQemu.update_target_settings(ts)
+        self.ftUseGogMirror.update_target_settings(ts)
+        self.ftUseHbMirror.update_target_settings(ts)
+        self.ftUseHuggingFaceMirror.update_target_settings(ts)
+        self.ftSystemService.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
 
         # FIXME
@@ -1012,19 +1010,19 @@ class FmSysChecker:
         # check /etc/portage/repo.postsync.d directory
         if True:
             if len(ts.repo_postsync_patch_directories) > 0:
-                scriptFn = "10-" + os.path.basename(s.host_repo_postsync_patch_script)
+                scriptFn = "10-" + os.path.basename(gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
                 scriptDirFn = scriptFn + ".d"
 
                 os.makedirs(FmConst.portageCfgRepoPostsyncDir, exist_ok=True)
                 self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
-                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, scriptFn, s.host_repo_postsync_patch_script)
+                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, scriptFn, gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
                 self.__checkAndFixEtcDirContentDir(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
                 self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
 
                 scriptDirFullfn = os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
                 self.__initCheckAndFixEtcDirContent(scriptDirFullfn)
                 for fn in ts.repo_postsync_patch_directories:
-                    self.__checkAndFixEtcDirContentSymlink(scriptDirFullfn, os.path.basename(fn), fn)
+                    self.__checkAndFixEtcDirContentSymlink(scriptDirFullfn, fn, os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn))
                 self.__endCheckAndFixEtcDirContent(scriptDirFullfn)
             else:
                 if os.path.exists(FmConst.portageCfgRepoPostsyncDir):
