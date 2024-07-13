@@ -240,22 +240,19 @@ class FmSysChecker:
                 self._checkNotSystemdFirstBoot()
                 layout = strict_hdds.get_storage_layout()
 
-            if self.param.runMode in ["normal", "setup"]:
-                with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
-                    self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
-                    self._checkCooling()
-                    self._checkHwcfg()
+            with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
+                self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
+                self._checkCooling()
+                self._checkHwcfg()
 
-            if self.param.runMode in ["normal", "setup"]:
-                with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
-                    self._checkStorageLayout(layout)
+            with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
+                self._checkStorageLayout(layout)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking file system layout..."):
                 with self.infoPrinter.printInfoAndIndent("- Check rootfs..."):
                     self._checkRootfsLayout(deepFileSystemCheck)
-                if self.param.runMode in ["normal", "setup"]:
-                    with self.infoPrinter.printInfoAndIndent("- Check premount rootfs..."):
-                        self._checkPreMountRootfsLayout()
+                with self.infoPrinter.printInfoAndIndent("- Check premount rootfs..."):
+                    self._checkPreMountRootfsLayout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking BIOS, bootloader, kernel and initramfs..."):
                 bbkiObj = BbkiWrapper(layout)
@@ -318,14 +315,21 @@ class FmSysChecker:
         # systemd definitely will be replaced
 
         if not os.path.exists("/etc/machine-id"):
-            raise Exception("FATAL: systemd first boot detected! /etc/machine-id does not exist.")
+            if self.bAutoFix:
+                with open("/etc/machine-id", "w") as f:
+                    f.write(FmUtil.generateMachineId() + "\n")
+            else:
+                raise Exception("FATAL: systemd first boot detected! /etc/machine-id does not exist.")
 
         if FmUtil.isMountPoint("/etc/machine-id"):
             raise Exception("FATAL: systemd first boot detected! /etc/machine-id is a mount point.")
 
-        buf = pathlib.Path("/etc/machine-id").read_text().rstrip("\n")
-        if re.fullmatch("[0-9a-f]+", buf) is None:
-            raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
+        if FmUtil.checkMachineId(pathlib.Path("/etc/machine-id").read_text().rstrip("\n")):
+            if self.bAutoFix:
+                with open("/etc/machine-id", "w") as f:
+                    f.write(FmUtil.generateMachineId() + "\n")
+            else:
+                raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
 
     def _checkHarddisks(self, diskList, deepCheck):
         # hardware check
@@ -1096,7 +1100,11 @@ class FmSysChecker:
 
             # /etc/bbki/bbki.kernel_addon/20-cpu
             standardBuf = ""
-            if self.param.runMode in ["normal", "setup"]:
+            if self.param.runMode == "prepare":
+                standardBuf += "x86_32\n"
+                standardBuf += "x86_intel\n"
+                standardBuf += "x86_amd\n"
+            elif self.param.runMode in ["normal", "setup"]:
                 cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
                 if cpu.get_vendor() == "intel":
                     standardBuf += "x86_32\n"
@@ -1109,9 +1117,7 @@ class FmSysChecker:
                 else:
                     assert False
             else:
-                standardBuf += "x86_32\n"
-                standardBuf += "x86_intel\n"
-                standardBuf += "x86_amd\n"
+                assert False
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
             # /etc/bbki/bbki.kernel_addon/20-bluetooth

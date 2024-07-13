@@ -50,6 +50,18 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def generateMachineId():
+        return ''.join(random.choice('0123456789abcdef') for _ in range(32))
+
+    @staticmethod
+    def checkMachineId(machine_id):
+        if len(machine_id) != 32:
+            return False
+        if any([c not in '0123456789abcdef' for c in machine_id]):
+            return False
+        return True
+
+    @staticmethod
     def json2file(data, filepath):
         with open(filepath, "w") as f:
             json.dump(data, f)
