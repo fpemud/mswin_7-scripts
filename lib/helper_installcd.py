@@ -386,6 +386,16 @@ class InstallCdBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftTailorGit = gstage4.target_features.TailorGit(add_items=[
+            "http-connection-timeout-extension",
+            "robust-extension",
+        ])
+        ftTailorWget = gstage4.target_features.TailorWget(add_items=[
+            "robust-extension",
+        ])
+        ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
+            "robust-extension",
+        ])
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
         # step
@@ -415,6 +425,9 @@ class InstallCdBuilder:
             ftPreferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            ftTailorGit.update_target_settings(ts)
+            ftTailorWget.update_target_settings(ts)
+            ftTailorRsync.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
