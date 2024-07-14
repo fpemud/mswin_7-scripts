@@ -24,9 +24,12 @@ class DynCfgModifier:
         # FIXME: portage's solution is not good
         buf = ""
         for name in ["gog", "hb", "hf-co"]:
-            mlist = mrget.target_urls("mirror://%s" % (name), protocols=["http", "https", "ftp"], max_count=3)
-            if len(mlist) > 0:
-                buf += name + "\t" + " ".join(mlist) + "\n"
+            try:
+                mlist = mrget.target_urls("mirror://%s" % (name), protocols=["http", "https", "ftp"], max_count=3)
+                if len(mlist) > 0:
+                    buf += name + "\t" + " ".join(mlist) + "\n"
+            except ValueError:
+                pass
         if buf != "":
             with open(FmConst.portageMirrorsFile, "w") as f:
                 f.write(buf)
