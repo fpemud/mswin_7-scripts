@@ -268,7 +268,7 @@ class InstallCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))
+            builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))     # FIXME: these 2 modification is from patches-for-gentoo-repository-and-overlays, we should combine them into gstage4 target features
             builder.action_update_world(worldSet)
 
         # step
