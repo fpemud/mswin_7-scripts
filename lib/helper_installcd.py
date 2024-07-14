@@ -770,6 +770,10 @@ class TargetFeatureFpemudOs:
         custom_script_list = []
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
 
+        s = gstage4.PlacingFilesScript()
+        s.append_host_file("/etc/mrget/mrget.conf")
+        custom_script_list.append(s)
+
         # FIXME: maybe theses should be moved into "sysman init"?
         custom_script_list.append(gstage4.scripts.OneLinerScript("ls -l /etc/portage/package.use/*"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("rm -rf /etc/portage/repos.conf/*"))                                       # previous repositories and overlays are not usable anymore
