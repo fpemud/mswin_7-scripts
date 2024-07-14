@@ -771,6 +771,8 @@ class TargetFeatureFpemudOs:
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
 
         s = gstage4.scripts.PlacingFilesScript()
+        s.append_dir("/etc")                                # FIXME: should specify file directly?
+        s.append_dir("/etc/mrget")                          # FIXME: should specify file directly?
         s.append_host_file("/etc/mrget/mrget.conf")
         custom_script_list.append(s)
 
