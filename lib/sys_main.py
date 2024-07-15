@@ -501,8 +501,6 @@ class FmMain:
         return 0
 
     def doRemoveOverlay(self, overlayName):
-        self.infoPrinter.printInfo(">> Preparing...")
-
         self.param.basicCheck()
 
         layman = EbuildOverlays()
