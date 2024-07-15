@@ -392,7 +392,7 @@ class EbuildRepositories:
             "your-own-os": 4800,
         }
         self._repoGitUrlDict = {
-            "guru": "https://github.com/gentoo/guru",
+            "guru": "https://github.com/gentoo/guru",                                   # FIXME: should get from overlay-db
             "mirrorshq": "https://gitee.com/mirrorshq/gentoo-overlay",
             "bombyx-netutils": "https://gitee.com/bombyx-netutils/gentoo-overlay",
             "your-own-os": "https://gitee.com/your-own-os/gentoo-overlay",

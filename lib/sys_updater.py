@@ -37,10 +37,7 @@ class FmSysUpdater:
             layout = strict_hdds.get_storage_layout()
         else:
             layout = None
-
         bbkiObj = BbkiWrapper(layout)
-        pkgwh = PkgWarehouse()
-        overlayDb = CloudOverlayDb()
 
         # set system to unstable status
         if self.param.runMode in ["normal", "setup"]:
@@ -79,19 +76,21 @@ class FmSysUpdater:
                     kernelInstaller.sync()
                 print("")
 
+            # update cloud overlay db
+            overlayDb = CloudOverlayDb()
+            if bSync or not overlayDb.isUpdateComplete():
+                self.infoPrinter.printInfo(">> Synchronizing cloud overlay database...")
+                overlayDb.update()
+                print("")
+
             # sync repository directories
+            pkgwh = PkgWarehouse()
             for repoName in pkgwh.repoman.getRepositoryList():
                 if bSync or not pkgwh.repoman.isRepoExist(repoName):
                     repoDir = pkgwh.repoman.getRepoDir(repoName)
                     self.infoPrinter.printInfo(">> Synchronizing repository \"%s\"..." % (repoName))
                     self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-repo", repoName, directory=repoDir)
                     print("")
-
-            # update cloud overlay db
-            if bSync or not overlayDb.isUpdateComplete():
-                self.infoPrinter.printInfo(">> Synchronizing cloud overlay database...")
-                overlayDb.update()
-                print("")
 
             # sync overlay directories
             for overlayName in pkgwh.layman.getOverlayList():

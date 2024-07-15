@@ -26,6 +26,8 @@ from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import PkgWarehouse
+from helper_pkg_warehouse import EbuildRepositories
+from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
 from helper_pkg_warehouse import CloudOverlayDb
@@ -110,7 +112,6 @@ class FmSysChecker:
     def __init__(self, param):
         self.param = param
         self.machine = strict_hwcfg.probe()
-        self.pkgwh = PkgWarehouse()
         self.infoPrinter = None
         self.bAutoFix = False
 
@@ -782,7 +783,8 @@ class FmSysChecker:
                     raise FmCheckException("invalid value of variable DISTDIR in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix ACCEPT_KEYWORDS variable
-            keywordList = ["~%s" % (x) for x in self.pkgwh.getKeywordList()]
+            pkgwh = PkgWarehouse()
+            keywordList = ["~%s" % (x) for x in pkgwh.getKeywordList()]
             tlist = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_KEYWORDS").split(" ")
             if set(tlist) != set(keywordList):
                 if self.bAutoFix:
@@ -1158,27 +1160,29 @@ class FmSysChecker:
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
 
+        repoman = EbuildRepositories()
+
         # all repositories should exist
-        for repoName in self.pkgwh.repoman.getRepositoryList():
-            if not self.pkgwh.repoman.isRepoExist(repoName):
+        for repoName in repoman.getRepositoryList():
+            if not repoman.isRepoExist(repoName):
                 if self.bAutoFix:
-                    self.pkgwh.repoman.createRepository(repoName)
+                    repoman.createRepository(repoName)
                 else:
                     raise FmCheckException("repository \"%s\" does not exist" % (repoName))
 
         # check all repositories
-        for repoName in self.pkgwh.repoman.getRepositoryList():
+        for repoName in repoman.getRepositoryList():
             # FIXME: this function throws exception directly, there should be a way to auto fix it
             try:
-                self.pkgwh.repoman.checkRepository(repoName, self.bAutoFix)
+                repoman.checkRepository(repoName, self.bAutoFix)
             except RepositoryCheckError as e:
                 raise FmCheckException(e.message)
 
         # there should be no same ebuild directory between repositories
         if bFullCheck:
             infoDict = dict()
-            for repoName in self.pkgwh.repoman.getRepositoryList():
-                repoDir = self.pkgwh.repoman.getRepoDir(repoName)
+            for repoName in repoman.getRepositoryList():
+                repoDir = repoman.getRepoDir(repoName)
                 infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
 
             tlist = list(infoDict.items())
@@ -1192,10 +1196,13 @@ class FmSysChecker:
     def _checkOverlays(self, bCheckContent, bFullCheck=True):
         """Check overlays"""
 
+        repoman = EbuildRepositories()
+        layman = EbuildOverlays()
+
         # check all overlays
-        for overlayName in self.pkgwh.layman.getOverlayList():
+        for overlayName in layman.getOverlayList():
             try:
-                self.pkgwh.layman.checkOverlay(overlayName, bCheckContent, self.bAutoFix)
+                layman.checkOverlay(overlayName, bCheckContent, self.bAutoFix)
             except OverlayCheckError as e:
                 raise FmCheckException(e.message)
 
@@ -1210,62 +1217,62 @@ class FmSysChecker:
             else:
                 raise FmCheckException("overlay database is not updated")
 
-        for overlayName in self.pkgwh.layman.getOverlayList():
-            oDir = self.pkgwh.layman.getOverlayDir(overlayName)
+        for overlayName in layman.getOverlayList():
+            oDir = layman.getOverlayDir(overlayName)
 
             # 1. compare overlay vcs-type and name with cloud database, use cache only
             if overlayDb.hasOverlay(overlayName):
                 ret = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
-                if ret != self.pkgwh.layman.getOverlayVcsTypeAndUrl(overlayName):
+                if ret != layman.getOverlayVcsTypeAndUrl(overlayName):
                     if self.bAutoFix:
-                        self.pkgwh.layman.modifyOverlayVcsTypeAndUrl(overlayName, ret[0], ret[1])
+                        layman.modifyOverlayVcsTypeAndUrl(overlayName, ret[0], ret[1])
                     else:
                         self.infoPrinter.printError("Overlay \"%s\" should have VCS type \"%s\" and URL \"%s\", same with the cloud overlay database." % (overlayName, ret[0], ret[1]))
 
             # 2. there should be no same ebuild directory between repository and overlay
             if True:
                 infoDict = dict()
-                for repoName in self.pkgwh.repoman.getRepositoryList():
-                    repoDir = self.pkgwh.repoman.getRepoDir(repoName)
+                for repoName in repoman.getRepositoryList():
+                    repoDir = repoman.getRepoDir(repoName)
                     infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
 
                 oDirInfo = set(FmUtil.repoGetEbuildDirList(oDir))
                 for k, v in infoDict.items():
                     for vi in list(v & oDirInfo):
-                        if self.bAutoFix and self.pkgwh.layman.getOverlayType(overlayName) in ["trusted", "transient"]:
+                        if self.bAutoFix and layman.getOverlayType(overlayName) in ["trusted", "transient"]:
                             FmUtil.repoRemovePackageAndCategory(oDir, vi)
                         else:
                             self.infoPrinter.printError("Repository \"%s\" and overlay \"%s\" has same package \"%s\"." % (k, overlayName, vi))
 
             # 3. transient overlay must has at least one enabled package
             #    this should be after check 2 since check 2 may auto remove package from overlay
-            if self.pkgwh.layman.getOverlayType(overlayName) == "transient":
+            if layman.getOverlayType(overlayName) == "transient":
                 if len(FmUtil.repoGetEbuildDirList(oDir)) == 0:
                     if self.bAutoFix:
-                        self.pkgwh.layman.removeOverlay(overlayName)
+                        layman.removeOverlay(overlayName)
                         continue
                     else:
                         self.infoPrinter.printError("Overlay \"%s\" has no enabled package." % (overlayName))
 
             # 4. overlays should not have same repo_name
             if True:
-                overlayRepoName = self.pkgwh.layman.getOverlayMetadata(overlayName, "repo-name")
-                for repoName in self.pkgwh.repoman.getRepositoryList():
-                    if self.pkgwh.repoman.getRepoMetadata(repoName, "repo-name") == overlayRepoName:
+                overlayRepoName = layman.getOverlayMetadata(overlayName, "repo-name")
+                for repoName in repoman.getRepositoryList():
+                    if repoman.getRepoMetadata(repoName, "repo-name") == overlayRepoName:
                         self.infoPrinter.printError("Repository \"%s\" and overlay \"%s\" has same repo_name." % (repoName, overlayName))
-                for oname2 in self.pkgwh.layman.getOverlayList():
+                for oname2 in layman.getOverlayList():
                     if overlayName == oname2:
                         continue
-                    if self.pkgwh.layman.getOverlayMetadata(oname2, "repo-name") == overlayRepoName:
+                    if layman.getOverlayMetadata(oname2, "repo-name") == overlayRepoName:
                         self.infoPrinter.printError("Overlay \"%s\" and \"%s\" has same repo_name." % (oname2, overlayName))
 
 #            # there should be no same set files between overlays
 #            if True:
 #                infoDict = dict()
-#                for oname2 in self.pkgwh.layman.getOverlayList():
-#                    oSetDir = os.path.join(self.pkgwh.layman.getOverlayFilesDir(oname2), "set")
+#                for oname2 in layman.getOverlayList():
+#                    oSetDir = os.path.join(layman.getOverlayFilesDir(oname2), "set")
 #                    infoDict[oname2] = set(os.listdir(oSetDir)) if os.path.exists(oSetDir) else set()
-#                for oname2 in self.pkgwh.layman.getOverlayList():
+#                for oname2 in layman.getOverlayList():
 #                    if overlayName == oname2:
 #                        continue
 #                    vi = list(infoDict[overlayName] & infoDict[oname2])
@@ -1274,22 +1281,25 @@ class FmSysChecker:
 #                    for f in vi:
 #                        self.infoPrinter.printError("Overlay \"%s\" and \"%s\" has same set file \"%s\"" % (overlayName, oname2, f))
 #                    for f in vi:
-#                        fname1 = os.path.join(self.pkgwh.layman.getOverlayFilesDir(k), "set", f)
-#                        fname2 = os.path.join(self.pkgwh.layman.getOverlayFilesDir(k2), "set", f)
+#                        fname1 = os.path.join(layman.getOverlayFilesDir(k), "set", f)
+#                        fname2 = os.path.join(layman.getOverlayFilesDir(k2), "set", f)
 #                        if not FmUtil.fileHasSameContent(fname1, fname2):
 #                            raise FmCheckException("overlay \"%s\" and \"%s\" has same set file \"%s\"" % (k, k2, f))
 
     def _checkRedundantRepositoryAndOverlay(self):
+        repoman = EbuildRepositories()
+        layman = EbuildOverlays()
+
         tlist = []
         tlist += glob.glob(os.path.join(FmConst.portageDataDir, "repo-*"))
         tlist += glob.glob(os.path.join(FmConst.portageDataDir, "overlay-*"))
 
         # check /etc/portage/repos.conf directory
         fileList = []
-        for repoName in self.pkgwh.repoman.getRepositoryList():
-            fileList.append(self.pkgwh.repoman.getRepoCfgReposFile(repoName))
-        for overlayName in self.pkgwh.layman.getOverlayList():
-            fileList.append(self.pkgwh.layman.getOverlayCfgReposFile(overlayName))
+        for repoName in repoman.getRepositoryList():
+            fileList.append(repoman.getRepoCfgReposFile(repoName))
+        for overlayName in layman.getOverlayList():
+            fileList.append(layman.getOverlayCfgReposFile(overlayName))
         for fn in os.listdir(FmConst.portageCfgReposDir):
             fullfn = os.path.join(FmConst.portageCfgReposDir, fn)
             if fullfn not in fileList:
@@ -1328,22 +1338,24 @@ class FmSysChecker:
                 self.infoPrinter.printError("There are unread portage news items, please use \"eselect news read all\".")
 
     def _checkPortagePkgwhCfg(self):
+        pkgwh = PkgWarehouse()
+
         # /etc/portage/package.use/30-hardware
         # /etc/portage/package.use/90-python-targets
         # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
-            self.pkgwh.refreshHardwareUseFlags(self.machine)
-            self.pkgwh.refreshTargetUseFlags()
+            pkgwh.refreshHardwareUseFlags(self.machine)
+            pkgwh.refreshTargetUseFlags()
         else:
-            self.pkgwh.checkHardwareUseFlags(self.machine)
-            self.pkgwh.checkTargetUseFlags()
+            pkgwh.checkHardwareUseFlags(self.machine)
+            pkgwh.checkTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas
         # FIXME: support syncupd
         if self.bAutoFix:
-            self.pkgwh.refreshLinguasUseFlags()
+            pkgwh.refreshLinguasUseFlags()
         else:
-            self.pkgwh.checkLinguasUseFlags()
+            pkgwh.checkLinguasUseFlags()
 
     def _checkWorldFile(self):
         realWorldFile = os.path.join(FmConst.portageDataDir, "world")
