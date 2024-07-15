@@ -1,4 +1,0 @@
-[main]
-name = sorah
-url = mirror://github/sorah/sorah-overlay
-package = net-analyzer/cadvisor-bin
