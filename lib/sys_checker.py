@@ -621,19 +621,19 @@ class FmSysChecker:
         if not c.is_enabled():
             return
 
-        ccacheDir = "/var/cache/ccache"
-        if c.get_ccache_dir() != ccacheDir:
+        if c.get_ccache_dir() != FmConst.ccacheDir:
             self.infoPrinter.printError("invalid ccache directory")
+            return
 
-        s = os.stat(ccacheDir)
+        s = os.stat(c.get_ccache_dir())
         if not stat.S_ISDIR(s.st_mode):
-            self.infoPrinter.printError("\"%s\" is not a directory" % (ccacheDir))
+            self.infoPrinter.printError("\"%s\" is not a directory" % (c.get_ccache_dir()))
         if s.st_mode != 0o40700:
-            self.infoPrinter.printError("invalid mode for \"%s\"" % (ccacheDir))
+            self.infoPrinter.printError("invalid mode for \"%s\"" % (c.get_ccache_dir()))
         if s.st_uid != os.getuid():
-            self.infoPrinter.printError("invalid owner for \"%s\"" % (ccacheDir))
+            self.infoPrinter.printError("invalid owner for \"%s\"" % (c.get_ccache_dir()))
         if s.st_gid != os.getgid():
-            self.infoPrinter.printError("invalid group for \"%s\"" % (ccacheDir))
+            self.infoPrinter.printError("invalid group for \"%s\"" % (c.get_ccache_dir()))
 
     def _checkServiceFiles(self):
         mustEnableServiceList = [

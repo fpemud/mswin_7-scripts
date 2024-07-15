@@ -45,6 +45,8 @@ class FmConst:
     bbkiKernelAddonDir = os.path.join(bbkiCfgDir, "bbki.kernel_addon")
     bbkiOptionsFile = os.path.join(bbkiCfgDir, "bbki.options")
 
+    ccacheDir = "/var/cache/ccache"
+
     cfgDispatchConf = "/etc/dispatch-conf.conf"
     machineInfoFile = "/etc/machine-info"
 
