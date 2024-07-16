@@ -18,6 +18,7 @@ import strict_fsh
 import strict_hdds
 import strict_hwcfg
 import configparser
+import subprocess
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_util import PhysicalDiskMounts
@@ -221,13 +222,26 @@ class FmSysChecker:
 
     def basicCheck(self, bInit):
         self.bInit = bInit
-        self.bAutoFix = True if self.bInit else False
+        self.bAutoFix = bInit
         try:
             self._checkNotSystemdFirstBoot()
-            self._checkPortageCfg(bFullCheck=False)
+
+            try:
+                self._checkPortageCfg(bFullCheck=False)
+            except FmCheckException:
+                if self.bInit:
+                    # auto fix aggressively
+                    subprocess.check_call("rm -rf /etc/portage/repos.conf/*", shell=True)
+                    subprocess.check_call("rm -f /etc/portage/package.use/99-autouse", shell=True)
+                    self._checkPortageCfg(bFullCheck=False)
+                else:
+                    raise
+
             self._checkBbkiCfg(bFullCheck=False)
+
             self._checkRepositories(bFullCheck=False)
-            self._checkOverlays(True, bFullCheck=False)
+
+            self._checkOverlays(bFullCheck=False)
         finally:
             del self.bAutoFix
             del self.bInit
@@ -295,7 +309,7 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkPortagePkgwhCfg()
                     self._checkRepositories()
-                    self._checkOverlays(True)
+                    self._checkOverlays()
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
@@ -1197,7 +1211,7 @@ class FmSysChecker:
                     for vi in list(v & v2):
                         self.infoPrinter.printError("Repository \"%s\" and \"%s\" has same package \"%s\"" % (k, k2, vi))
 
-    def _checkOverlays(self, bCheckContent, bFullCheck=True):
+    def _checkOverlays(self, bFullCheck=True):
         """Check overlays"""
 
         repoman = EbuildRepositories()
@@ -1206,7 +1220,7 @@ class FmSysChecker:
         # check all overlays
         for overlayName in layman.getOverlayList():
             try:
-                layman.checkOverlay(overlayName, bCheckContent, self.bAutoFix)
+                layman.checkOverlay(overlayName, True, self.bAutoFix)
             except OverlayCheckError as e:
                 raise FmCheckException(e.message)
 
