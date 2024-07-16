@@ -7,7 +7,6 @@ import glob
 import gzip
 import shutil
 import pathlib
-import subprocess
 from fm_util import FmUtil
 from fm_param import FmConst
 
@@ -28,19 +27,6 @@ class PkgMerger:
             FmUtil.cmdExec("emerge", "--fetchonly", pkgName)
             FmUtil.forceDelete(self.fnBreakCycle)
 
-    def installPkg(self, pkgName):
-        with _FakeUsrSrcLinuxDirectory():
-            while self._updateUseFlag("emerge -p %s" % (pkgName)):
-                pass
-            FmUtil.cmdExec("emerge", pkgName)
-            if os.path.exists(self.fnBreakCycle):
-                FmUtil.forceDelete(self.fnBreakCycle)
-                FmUtil.cmdExec("emerge", pkgName)
-
-    def reInstallPkg(self, pkgNameVer):
-        with _FakeUsrSrcLinuxDirectory():
-            FmUtil.cmdCallIgnoreResult("emerge", "-1", "=%s" % (pkgNameVer))
-
     def emergePkg(self, cmd, autouse=True):
         with _FakeUsrSrcLinuxDirectory():
             while autouse and self._updateUseFlag("emerge -p %s" % (cmd)):
@@ -49,124 +35,14 @@ class PkgMerger:
             if os.path.exists(self.fnBreakCycle):
                 FmUtil.forceDelete(self.fnBreakCycle)
                 FmUtil.shellExec("emerge %s" % (cmd))
+            FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
 
-    # this function is not used
-    def smartEmergePkg(self, pretendCmd, realCmd, cfgProtect=True, quietFail=False, pkgName=None):
-        # features:
-        # 1. auto resolve circular dependencies
-        # 2. (one-by-one + try-version) mode
+    def reInstallPkg(self, pkgNameVer):
+        with _FakeUsrSrcLinuxDirectory():
+            FmUtil.cmdCallIgnoreResult("emerge", "-1", "=%s" % (pkgNameVer))
+            FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
 
-        if not cfgProtect:
-            cpStr = "CONFIG_PROTECT=\"-* /.fpemud-refsystem\""          # FIXME
-        else:
-            cpStr = ""
-        pretendCmd2 = "emerge -p %s" % (pretendCmd)
-        realCmd2 = "%s /usr/bin/emerge %s" % (cpStr, realCmd)
-
-        rc, out = FmUtil.shellCallWithRetCode(pretendCmd2)
-        if rc != 0:
-            smartEmergeUseFile = os.path.join(FmConst.portageCfgUseDir, "smart-emerge")
-
-            if quietFail:
-                return
-
-            if "possible to break this cycle" in out:
-                # change use flag temporaryly according to the suggestion
-                if not os.path.exists(smartEmergeUseFile):
-                    info = None     # (pkg-atom, change-use)
-                    for m in re.finditer(r"- (\S+/\S+) \(Change USE: (\S+)\)(\n \(.*?\))?", out):
-                        if m.group(3) is None:
-                            info = (m.group(1), m.group(2))
-                            break
-                    if info is not None:
-                        try:
-                            with open(smartEmergeUseFile, "w") as f:
-                                f.write("=%s %s" % (info[0], info[1]))
-                            self.smartEmergePkg(pretendCmd, realCmd, cfgProtect=cfgProtect, pkgName=pkgName)
-                        finally:
-                            FmUtil.forceDelete(smartEmergeUseFile)
-                        self.smartEmergePkg(pretendCmd, realCmd, cfgProtect=cfgProtect, pkgName=pkgName)
-            elif "Multiple package instances within a single package slot" in out:
-                # use (strict one-by-one) mode when slot conflict occured
-                for line in out.split("\n"):
-                    m = re.search("^\\[ebuild(.*?)\\] (\\S+)", line)
-                    if m is not None:
-                        pkgAtom = m.group(2)
-                        if pkgName is not None and pkgName == FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom):
-                            # this is the target package
-                            FmUtil.shellExec(realCmd2)
-                        else:
-                            rc2, out2 = FmUtil.shellCallWithRetCode("emerge -p -uN -1 =%s" % (pkgAtom))
-                            if rc2 != 0:
-                                if "Multiple package instances within a single package slot" in out2:
-                                    # ignore slot conflict package currently
-                                    continue
-                            FmUtil.shellExec("emerge -uN -1 =%s" % (pkgAtom))
-            else:
-                # we need user intervention
-                FmUtil.shellExec(realCmd2)
-        else:
-            try:
-                FmUtil.shellExec(realCmd2)
-            except subprocess.CalledProcessError as e:
-                # terminated by signal, no further processing needed
-                if e.returncode > 128:
-                    raise
-
-                # use (one-by-one + try-version) mode when failure
-                out = FmUtil.shellCall(pretendCmd2)
-                complete = False
-                while not complete:
-                    complete = True
-                    for line in out.split("\n"):
-                        m = re.search("^\\[ebuild.*?\\] (\\S+)", line)
-                        if m is None:
-                            continue
-                        pkgAtom = m.group(1)
-
-                        if pkgName is not None and pkgName == FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom):
-                            # this is the target package
-                            FmUtil.shellExec(realCmd2)
-                        else:
-                            rc2 = None
-                            out2 = None
-                            try:
-                                tempMaskFile = os.path.join(FmConst.portageCfgMaskDir, "temp-")
-                                with open(tempMaskFile, "w") as f:
-                                    f.write("=%s" % (pkgAtom))
-                                rc2, out2 = FmUtil.cmdCallWithRetCode(pretendCmd2)
-                            finally:
-                                FmUtil.forceDelete(tempMaskFile)
-
-                            if rc2 != 0:
-                                # we need this specific package version
-                                FmUtil.shellExec("emerge -uN -1 =%s" % (pkgAtom))
-                            else:
-                                # alternative package version exists
-                                try:
-                                    FmUtil.shellExec("emerge -uN -1 =%s" % (pkgAtom))
-                                except subprocess.CalledProcessError as e:
-                                    # terminated by signal, no further processing needed
-                                    if e.returncode > 128:
-                                        raise
-
-                                    # mask the current version, fall back to alternative
-                                    bugfixMaskFile = os.path.join(FmConst.portageCfgMaskDir, "bugfix")
-                                    buf = ""
-                                    if os.path.exists(bugfixMaskFile):
-                                        with open(bugfixMaskFile, "r") as f:
-                                            buf = f.read()
-                                    if buf == "" or buf[-1] == "\n":
-                                        buf += "=%s\n" % (pkgAtom)
-                                    else:
-                                        buf += "\n=%s\n" % (pkgAtom)
-                                    with open(bugfixMaskFile, "w") as f:
-                                        f.write(buf)
-                                    out = out2
-                                    complete = False
-                                    break
-
-    def unmergePkg(self, pkgName):
+    def unInstallPkg(self, pkgName):
         FmUtil.cmdExec("emerge", "-C", pkgName)
 
     def _updateUseFlag(self, pretendCmd):
