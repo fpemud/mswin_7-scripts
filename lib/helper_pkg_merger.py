@@ -27,7 +27,7 @@ class PkgMerger:
             FmUtil.cmdExec("emerge", "--fetchonly", pkgName)
             FmUtil.forceDelete(self.fnBreakCycle)
 
-    def emergePkg(self, cmd, autouse=True):
+    def doEmerge(self, cmd, autouse=True):
         with _FakeUsrSrcLinuxDirectory():
             while autouse and self._updateUseFlag("emerge -p %s" % (cmd)):
                 pass
@@ -40,6 +40,11 @@ class PkgMerger:
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
             FmUtil.cmdCallIgnoreResult("emerge", "-1", "=%s" % (pkgNameVer))
+            FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+
+    def reInstallWorld(self):
+        with _FakeUsrSrcLinuxDirectory():
+            FmUtil.cmdCallIgnoreResult("emerge", "-e", "@world")
             FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
 
     def unInstallPkg(self, pkgName):

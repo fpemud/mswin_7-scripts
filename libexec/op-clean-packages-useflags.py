@@ -106,6 +106,6 @@ while True:
 
     # rebuild pacakges
     print("        - Cycle %d: rebuilding..." % (i))
-    PkgMerger().emergePkg("-uDN1 --with-bdeps=y @installed", autouse=False)
+    PkgMerger().doEmerge("-uDN1 --with-bdeps=y @installed", autouse=False)
     i += 1
     print("")

@@ -6,5 +6,5 @@ sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_pkg_merger import PkgMerger
 
 
-PkgMerger().emergePkg("-uDN --with-bdeps=y @world @preserved-rebuild")
+PkgMerger().doEmerge("-uDN --with-bdeps=y @world @preserved-rebuild")
 print("")

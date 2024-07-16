@@ -17,4 +17,4 @@ for pkgAtom in FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir):
         pkgList.append(m.group(1))
 
 # emerge package
-PkgMerger().emergePkg("-1 --keep-going %s" % (" ".join(pkgList)))
+PkgMerger().doEmerge("-1 --keep-going %s" % (" ".join(pkgList)))
