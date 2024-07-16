@@ -780,11 +780,6 @@ class TargetFeatureFpemudOs:
         s.append_host_file("/etc/mrget/mrget.conf")
         custom_script_list.append(s)
 
-        # FIXME: maybe theses should be moved into "sysman init"?
-        custom_script_list.append(gstage4.scripts.OneLinerScript("ls -l /etc/portage/package.use/*"))
-        custom_script_list.append(gstage4.scripts.OneLinerScript("rm -rf /etc/portage/repos.conf/*"))                                       # previous repositories and overlays are not usable anymore
-        custom_script_list.append(gstage4.scripts.OneLinerScript("rm -f /etc/portage/package.use/99-autouse"))                              # file content does not comply with fpemud-os-sysman
-
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
