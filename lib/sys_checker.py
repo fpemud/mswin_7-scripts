@@ -219,8 +219,9 @@ class FmSysChecker:
         self.ftSystemService = gstage4.target_features.AddSystemServiceUseFlag()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
-    def basicCheck(self, bAutoFix):
-        self.bAutoFix = bAutoFix
+    def basicCheck(self, bInit):
+        self.bInit = bInit
+        self.bAutoFix = True if self.bInit else False
         try:
             self._checkNotSystemdFirstBoot()
             self._checkPortageCfg(bFullCheck=False)
@@ -229,8 +230,10 @@ class FmSysChecker:
             self._checkOverlays(True, bFullCheck=False)
         finally:
             del self.bAutoFix
+            del self.bInit
 
     def fullCheck(self, bAutoFix, deepHardwareCheck, deepFileSystemCheck):
+        self.bInit = False
         self.bAutoFix = bAutoFix
         self.infoPrinter = self.param.infoPrinter
         try:
@@ -310,6 +313,7 @@ class FmSysChecker:
         finally:
             del self.infoPrinter
             del self.bAutoFix
+            del self.bInit
 
     def _checkNotSystemdFirstBoot(self):
         # systemd does extra work which is more of a hindrance than a help when it thinks this is the first boot
