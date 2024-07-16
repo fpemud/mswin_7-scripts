@@ -771,6 +771,7 @@ class TargetFeatureFpemudOs:
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
 
+        # FIXME: these files needs to be reverted after install
         s = gstage4.scripts.PlacingFilesScript()
         if os.path.exists("/etc/machine-info"):
             s.append_host_file("/etc/machine-info")
