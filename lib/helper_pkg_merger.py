@@ -170,8 +170,8 @@ class PkgMerger:
         FmUtil.cmdExec("emerge", "-C", pkgName)
 
     def _updateUseFlag(self, pretendCmd):
-        listAutoUse = []
         listBreakCycle = []
+        listAutoUse = []
 
         rc, out = FmUtil.shellCallWithRetCode(pretendCmd)
         if True:
@@ -210,14 +210,22 @@ class PkgMerger:
                 listAutoUse.append((tlist[0], tlist[1:]))
 
         if len(listBreakCycle) > 0:
+            pkgAtom, useFlag = listBreakCycle[0]
+            newLine = "=%s %s\n" % (pkgAtom, useFlag)
+
             if os.path.exists(self.fnBreakCycle):
-                # we are only able to deal with one cycle
-                # return False so that error can be reported to user
-                FmUtil.forceDelete(self.fnBreakCycle)
-                return False
+                buf = pathlib.Path(self.fnBreakCycle).read_text()
+                if newLine in buf:
+                    # duplicate hint found, it should not happen
+                    # return False so that error can be reported to user
+                    FmUtil.forceDelete(self.fnBreakCycle)
+                    return False
+                buf += newLine
+            else:
+                buf = newLine
+
             with open(self.fnBreakCycle, "w") as f:
-                pkgAtom, useFlag = listBreakCycle[0]
-                f.write("=%s %s" % (pkgAtom, useFlag))
+                f.write(buf)
 
         if len(listAutoUse) > 0:
             buf = pathlib.Path(self.fnAutoUse).read_text()
