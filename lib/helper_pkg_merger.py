@@ -14,6 +14,10 @@ from fm_param import FmConst
 
 class PkgMerger:
 
+    def __init__(self):
+        self.fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
+        self.fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
+
     def touchPortageTree(self):
         FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
 
@@ -22,12 +26,16 @@ class PkgMerger:
             while self._updateUseFlag("emerge -p %s" % (pkgName)):
                 pass
             FmUtil.cmdExec("emerge", "--fetchonly", pkgName)
+            FmUtil.forceDelete(self.fnBreakCycle)
 
     def installPkg(self, pkgName):
         with _FakeUsrSrcLinuxDirectory():
             while self._updateUseFlag("emerge -p %s" % (pkgName)):
                 pass
             FmUtil.cmdExec("emerge", pkgName)
+            if os.path.exists(self.fnBreakCycle):
+                FmUtil.forceDelete(self.fnBreakCycle)
+                FmUtil.cmdExec("emerge", pkgName)
 
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
@@ -38,6 +46,9 @@ class PkgMerger:
             while autouse and self._updateUseFlag("emerge -p %s" % (cmd)):
                 pass
             FmUtil.shellExec("emerge %s" % (cmd))
+            if os.path.exists(self.fnBreakCycle):
+                FmUtil.forceDelete(self.fnBreakCycle)
+                FmUtil.shellExec("emerge %s" % (cmd))
 
     # this function is not used
     def smartEmergePkg(self, pretendCmd, realCmd, cfgProtect=True, quietFail=False, pkgName=None):
@@ -158,48 +169,63 @@ class PkgMerger:
     def unmergePkg(self, pkgName):
         FmUtil.cmdExec("emerge", "-C", pkgName)
 
-    def _updateUseFlag(self, pretendCmd2):
-        fn = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        useLine = []
-        useMap = dict()
+    def _updateUseFlag(self, pretendCmd):
+        listAutoUse = []
+        listBreakCycle = []
 
-        rc, out = FmUtil.shellCallWithRetCode(pretendCmd2)
-        bStart = False
-        for line in out.split("\n"):
-            if not bStart:
-                if line == "The following USE changes are necessary to proceed:":
-                    bStart = True
-                continue
-            if line == "":
-                bStart = False
-                break
-            if line.startswith(" ") or line.startswith("#"):
-                continue
-            tlist = line.split(" ")
-            pkgAtom = tlist[0]
-            useList = tlist[1:]
-            if any(x.startswith("-") for x in useList):
-                return                                      # unable to process USE flag "-*"
-            useLine.append((tlist[0], tlist[1:]))
+        rc, out = FmUtil.shellCallWithRetCode(pretendCmd)
+        if True:
+            bStart = False
+            for line in out.split("\n"):
+                if not bStart:
+                    if line == "It might be possible to break this cycle":
+                        bStart = True
+                    continue
+                if line == "":
+                    bStart = False
+                    break
+                m = re.fullmatch(r"- (\S+/\S+) \(Change USE: (\S+)\)", line)
+                if m is not None:
+                    listBreakCycle.append((m.group(1), m.group(2)))
 
-        if useLine == []:
-            return False
+        if True:
+            bStart = False
+            for line in out.split("\n"):
+                if not bStart:
+                    if line == "The following USE changes are necessary to proceed:":
+                        bStart = True
+                    continue
+                if line == "":
+                    bStart = False
+                    break
+                if line.startswith(" ") or line.startswith("#"):
+                    continue
+                tlist = line.split(" ")
+                pkgAtom = tlist[0]
+                useList = tlist[1:]
+                if any(x.startswith("-") for x in useList):
+                    # unable to process USE flag "-*"
+                    # return False so that error can be reported to user
+                    return False
+                listAutoUse.append((tlist[0], tlist[1:]))
 
-        for pkgAtom, useList in FmUtil.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
-            pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
-            if pkgName in useMap:
-                useMap[pkgName] |= set(useList)
-            else:
-                useMap[pkgName] = set(useList)
-        for pkgAtom, useList in useLine:
-            pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
-            if pkgName in useMap:
-                useMap[pkgName] |= set(useList)
-            else:
-                useMap[pkgName] = set(useList)
-        with open(fn, "w") as f:
-            f.write(FmUtil.portageGenerateCfgUseFileByUseMap(useMap))
-        return True
+        if len(listBreakCycle) > 0:
+            if os.path.exists(self.fnBreakCycle):
+                # we are only able to deal with one cycle
+                # return False so that error can be reported to user
+                FmUtil.forceDelete(self.fnBreakCycle)
+                return False
+            with open(self.fnBreakCycle, "w") as f:
+                pkgAtom, useFlag = listBreakCycle[0]
+                f.write("=%s %s" % (pkgAtom, useFlag))
+
+        if len(listAutoUse) > 0:
+            buf = pathlib.Path(self.fnAutoUse).read_text()
+            buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
+            with open(self.fnAutoUse, "w") as f:
+                f.write(buf)
+
+        return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
 
 class _FakeUsrSrcLinuxDirectory:

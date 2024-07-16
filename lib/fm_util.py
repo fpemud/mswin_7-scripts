@@ -1485,6 +1485,23 @@ class FmUtil:
         return FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
 
     @staticmethod
+    def portageMergeCfgUseFileByUseFlagList(buf, useFlagList):
+        useMap = dict()
+        for pkgAtom, useList in FmUtil.portageParseCfgUseFile(buf):
+            pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
+            if pkgName in useMap:
+                useMap[pkgName] |= set(useList)
+            else:
+                useMap[pkgName] = set(useList)
+        for pkgAtom, useList in useFlagList:
+            pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
+            if pkgName in useMap:
+                useMap[pkgName] |= set(useList)
+            else:
+                useMap[pkgName] = set(useList)
+        return FmUtil.portageGenerateCfgUseFileByUseMap(useMap)
+
+    @staticmethod
     def portageReadRepoThirdPartyMirrors(repoDir):
         mirrorDict = dict()
         for line in pathlib.Path(os.path.join(repoDir, "profiles", "thirdpartymirrors")).read_text().split("\n"):

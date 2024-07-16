@@ -782,6 +782,7 @@ class TargetFeatureFpemudOs:
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
+
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
