@@ -741,31 +741,31 @@ class FmMain:
             raise Exception("target is not supported")
 
         with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-            builder.downloadFiles(self._infoPrinter)
+            builder.downloadFiles(self.infoPrinter)
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (builder.getArchName("amd64"))):
-            builder.buildGentooLinuxStage4("amd64", self._infoPrinter)
+            builder.buildGentooLinuxStage4("amd64", self.infoPrinter)
             print("")
 
         # self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (builder.getArchName("arm64")))
-        # builder.buildGentooLinuxStage4("arm64", self._infoPrinter)
+        # builder.buildGentooLinuxStage4("arm64", self.infoPrinter)
         # print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (builder.getArchName("i386"))):
-            # builder.buildWindowsXpStage4("amd64", self._infoPrinter)
+            # builder.buildWindowsXpStage4("amd64", self.infoPrinter)
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (builder.getArchName("amd64"))):
-            # builder.buildWindows7Stage4("amd64", self._infoPrinter)
+            # builder.buildWindows7Stage4("amd64", self.infoPrinter)
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("amd64"))):
-            builder.buildTargetSystem("amd64", self._infoPrinter)
+            builder.buildTargetSystem("amd64", self.infoPrinter)
             print("")
 
         # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("arm64")))
-        # builder.buildTargetSystem("arm64", self._infoPrinter)
+        # builder.buildTargetSystem("arm64", self.infoPrinter)
         # print("")
 
         if builder.getDevType() == RescueCdBuilder.DEV_TYPE_ISO:
@@ -820,19 +820,19 @@ class FmMain:
         builder = NewHost(osType, hostname, devPath, **kwargsDict)
 
         with self.infoPrinter.printInfoAndIndent(">> checking target host..."):
-            builder.probeTarget(self._infoPrinter)
+            builder.probeTarget(self.infoPrinter)
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-            builder.downloadFiles(self._infoPrinter)
+            builder.downloadFiles(self.infoPrinter)
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building..."):
-            builder.build(self._infoPrinter)
+            builder.build(self.infoPrinter)
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Flushing..."):
-            builder.flush(self._infoPrinter)
+            builder.flush(self.infoPrinter)
             print("")
 
         print("Done. Host \"%s\" should be usable when rebooting finishes." % (hostname))
