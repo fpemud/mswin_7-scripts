@@ -50,6 +50,15 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def compressBz2(srcFile, dstFile):
+        with bz2.open(dstFile, "wb") as f:
+            with open(srcFile, "rb") as f2:
+                buf = f2.read(4096)
+                while len(buf) > 0:
+                    f.write(buf)
+                    buf = f2.read(4096)
+
+    @staticmethod
     def generateMachineId():
         return ''.join(random.choice('0123456789abcdef') for _ in range(32))
 
@@ -2279,10 +2288,16 @@ class InfoPrinter:
         assert self._indent > 0
         self._indent = self._indent - 1
 
+    def getIndent(self):
+        return self._indent
+
+    def getIndentStr(self):
+        return "\t" * self._indent
+
     def printInfo(self, s):
         line = ""
         line += self._t.green("*") + " "
-        line += "\t" * self._indent
+        line += self.getIndentStr()
         line += s
 
         if self._curIndenter is not None and self._curIndenter._bRecallable:
@@ -2298,7 +2313,7 @@ class InfoPrinter:
     def printError(self, s):
         line = ""
         line += self._t.red("*") + " "
-        line += "\t" * self._indent
+        line += self.getIndentStr()
         line += s
 
         if self._curIndenter is not None and self._curIndenter._bRecallable:

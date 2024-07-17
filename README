@@ -48,15 +48,19 @@ Basic Usage:
 
   sysman build-install-disk <devpath>
      * Install disk can boot under architecture x86_64 and arm64
-     * Contains stage4 for Gentoo Linux x86_64
-     * Contains stage4 for Gentoo Linux arm64
-     * Contains stage4 for Microsoft Windows XP (x86)
-     * Contains stage4 for Microsoft Windows 7 (x86_64)
-     * Contains stage4 for Microsoft Windows 10 (x86_64)
+     * Contains stage4 for Gentoo Linux (x86_64 / arm64)
+     * Contains stage4 for Microsoft Windows XP
+     * Contains stage4 for Microsoft Windows 7
+     * Contains stage4 for Microsoft Windows 10
      * Can be used as rescue disk
 
-  sysman affuse <os-type> in <devpath>
-     * Can install Microsoft Windows XP (x86) for device with agent
+  sysman new-host <os-type> <hostname> <devpath>
+     * Supports installing Gentoo Linux          os-type: gentoo
+     * Supports installing Microsoft Windows XP  os-type: mswin-xp
+     * Supports installing Microsoft Windows 7   os-type: mswin-7
+     * Supports installing Microsoft Windows 10  os-type: mswin-10
+     * Supports installing Lineage OS 12.0       os-type: lineage-12.0
+     * Needs install-agent for PC host
 
 
 Storage Management:
