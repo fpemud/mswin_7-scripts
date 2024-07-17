@@ -54,12 +54,12 @@ Basic Usage:
      * Contains stage4 for Microsoft Windows 10
      * Can be used as rescue disk
 
-  sysman new-host <os-type> <hostname> <devpath|ip>
-     * Supports installing Gentoo Linux          os-type: gentoo
-     * Supports installing Microsoft Windows XP  os-type: mswin-xp
-     * Supports installing Microsoft Windows 7   os-type: mswin-7
-     * Supports installing Microsoft Windows 10  os-type: mswin-10
-     * Supports installing Lineage OS 12.0       os-type: lineage-12
+  sysman new-host <os> <hostname> <devpath|ip>
+     * Supports installing Gentoo Linux          os: gentoo
+     * Supports installing Microsoft Windows XP  os: mswin-xp
+     * Supports installing Microsoft Windows 7   os: mswin-7
+     * Supports installing Microsoft Windows 10  os: mswin-10
+     * Supports installing Lineage OS 12.0       os: lineage-12
      * Needs install-agent for PC host
 
 

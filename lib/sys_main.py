@@ -17,6 +17,7 @@ from fm_param import FmConst
 from helper_dyncfg import DynCfgModifier
 from helper_rescue import RescueCdBuilder
 from helper_installcd import InstallCdBuilder
+from helper_installcd import NewHost
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import EbuildRepositories
@@ -702,23 +703,23 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        # modify dynamic config
-        machine = strict_hwcfg.probe()
+        machine = None
         if True:
+            self.param.basicCheck()
+
+            machine = strict_hwcfg.probe()
+
+            # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
             dcm.updateParallelism(machine)
             dcm.updateCcache()
-        print("")
 
-        # update overlay database
-        self.infoPrinter.printInfo(">> Updating overlay database...")
-        cloudDb = CloudOverlayDb(allowMirror=False)
-        cloudDb.update()
-        print("")
+            # update overlay database
+            cloudDb = CloudOverlayDb(allowMirror=False)
+            cloudDb.update()
+
+            print("")
 
         # build
         if devPath.endswith(".iso"):
@@ -779,6 +780,62 @@ class FmMain:
         print("")
 
         return 0
+
+    def newHost(self, osType, hostname, devPath):
+        if self.param.runMode not in ["normal"]:
+            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
+            return 1
+
+        self.infoPrinter.printInfo(">> Preparing...")
+        machine = None
+        kwargsDict = {}
+        if True:
+            self.param.basicCheck()
+
+            machine = strict_hwcfg.probe()
+
+            # modify dynamic config
+            dcm = DynCfgModifier()
+            dcm.updateMirrors()
+            dcm.updateParallelism(machine)
+            dcm.updateCcache()
+
+            # prepare extra parameters
+            if osType == "gentoo":
+                kwargsDict["cloudOverlayDb"] = CloudOverlayDb(allowMirror=False)                     # FIXME: why allowMirror=False
+                kwargsDict["cloudOverlayDb"].update()
+            elif osType == "mswin-xp":
+                pass
+            elif osType == "mswin-7":
+                pass
+            elif osType == "mswin-10":
+                pass
+            elif osType == "lineage-12":
+                pass
+            else:
+                assert False
+
+            print("")
+
+        builder = NewHost(osType, hostname, devPath, **kwargsDict)
+
+        with self.infoPrinter.printInfoAndIndent(">> checking target host..."):
+            builder.probeTarget(self._infoPrinter)
+            print("")
+
+        with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
+            builder.downloadFiles(self._infoPrinter)
+            print("")
+
+        with self.infoPrinter.printInfoAndIndent(">> Building..."):
+            builder.build(self._infoPrinter)
+            print("")
+
+        with self.infoPrinter.printInfoAndIndent(">> Flushing..."):
+            builder.flush(self._infoPrinter)
+            print("")
+
+        print("Done. Host \"%s\" should be usable when rebooting finishes." % (hostname))
 
     def backup(self, devPath):
         # FIXME: a very simple backup process

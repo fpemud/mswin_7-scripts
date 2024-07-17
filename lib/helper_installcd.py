@@ -755,18 +755,23 @@ class InstallCdBuilder:
 
 class NewHost:
 
-    def __init__(self, targetOs, hostname, devOrIp):
-        self._osInfo = {
-            "gentoo": None,
-            "mswin-xp": None,
-            "mswin-7": None,
-            "mswin-10": None,
-            "lineage-12": None,
-        }
+    def __init__(self, targetOs, hostname, devOrIp, tmpDir, **kwargs):
+        if targetOs == "gentoo":
+            self._targetOs = Stage4Gentoo(kwargs["cloudOverlayDb"])
+        elif targetOs == "mswin-xp":
+            self._targetOs = Stage4WinXp(None)
+        elif targetOs == "mswin-7":
+            self._targetOs = Stage4Win7(None)
+        elif targetOs == "mswin-10":
+            assert False
+        elif targetOs == "lineage-12":
+            assert False
+        else:
+            assert False
 
-        self._targetOs = targetOs
         self._hostname = hostname
         self._devOrIp = devOrIp
+        self._tmpDir = tmpDir
 
         self._arch = None
 
@@ -774,13 +779,28 @@ class NewHost:
         pass
 
     def downloadFiles(self, p):
-        pass
+        self._targetOs.downloadFiles(p)
 
     def build(self, p):
-        pass
+        workDir = os.path.join(self._tmpDir, "stage4")
+        if isinstance(self._targetOs, Stage4Gentoo):
+            self._targetOs.build(self._arch, workDir, p)
+        elif isinstance(self._targetOs, Stage4WinXp):
+            self._targetOs.build(workDir, p)
+        elif isinstance(self._targetOs, Stage4Win7):
+            self._targetOs.build(workDir, p)
+        else:
+            assert False
 
     def flush(self, p):
-        pass
+        if isinstance(self._targetOs, Stage4Gentoo):
+            pass
+        elif isinstance(self._targetOs, Stage4WinXp):
+            pass
+        elif isinstance(self._targetOs, Stage4Win7):
+            pass
+        else:
+            assert False
 
 
 class TargetFeatureFpemudOs:
