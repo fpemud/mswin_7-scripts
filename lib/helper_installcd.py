@@ -268,7 +268,6 @@ class InstallCdBuilder:
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
 
-            builder.add_and_run_custom_action("modify_gentoo_repository", ftFpemudOs.get_custom_action_modify_gentoo_repository(gentooRepo.get_datadir_path()))     # FIXME: these 2 modification is from patches-for-gentoo-repository-and-overlays, we should combine them into gstage4 target features
             builder.action_update_world(worldSet)
 
         # step
@@ -710,25 +709,6 @@ class InstallCdBuilder:
 
 class TargetFeatureFpemudOs:
 
-    class _ModifyEbuildSystemd(gstage4.ScriptInChroot):
-
-        def __init__(self, gentoo_repo_dirpath):
-            self._gentooRepoDir = gentoo_repo_dirpath
-
-        def fill_script_dir(self, script_dir_hostpath):
-            fullfn = os.path.join(script_dir_hostpath, "main.sh")
-            with open(fullfn, "w") as f:
-                f.write("#!/bin/sh\n")
-                f.write("\n")
-                f.write("cd %s\n" % (self._gentooRepoDir))                                          # remove sys-apps/sysvinit dependency
-                f.write(r"sed -i '/!sysv-utils\?/d' sys-apps/systemd/*.ebuild" + "\n")
-                f.write("ebuild $(ls sys-apps/systemd/*.ebuild | head -n1) manifest\n")
-                f.write("\n")
-            os.chmod(fullfn, 0o755)
-
-        def get_script(self):
-            return "main.sh"
-
     def update_target_settings(self, target_settings):
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
@@ -740,11 +720,6 @@ class TargetFeatureFpemudOs:
         buf += "\n"
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
-
-    def get_custom_action_modify_gentoo_repository(self, gentoo_repo_dirpath):
-        custom_script_list = []
-        custom_script_list.append(self._ModifyEbuildSystemd(gentoo_repo_dirpath))
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
