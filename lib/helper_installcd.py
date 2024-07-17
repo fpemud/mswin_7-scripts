@@ -325,6 +325,10 @@ class Stage4Win7:
         return self._stage4Info["work-dir"] is not None
 
 
+class Stage4LineageOs:
+    pass
+
+
 class InstallCdBuilder:
 
     DEV_TYPE_ISO = "iso"
@@ -655,15 +659,13 @@ class InstallCdBuilder:
 
             # copy Windows XP stage4 files
             if self._stage4WinXp.isCompleted():
-                srcFile = self._stage4WinXp.getWorkDir().image_filepath
-                dstFile = os.path.join(dataDir, "microsoft-windows-xp.image.bz2")
-                FmUtil.compressBz2(srcFile, dstFile)
+                FmUtil.compressBz2(self._stage4WinXp.getWorkDir().image_filepath,
+                                   os.path.join(dataDir, "microsoft-windows-xp.image.bz2"))
 
             # copy Windows 7 stage4 files
             if self._stage4Win7.isCompleted():
-                srcFile = self._stage4Win7.getWorkDir().image_filepath
-                dstFile = os.path.join(dataDir, "microsoft-windows-7.image.bz2")
-                FmUtil.compressBz2(srcFile, dstFile)
+                FmUtil.compressBz2(self._stage4Win7.getWorkDir().image_filepath,
+                                   os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
 
             # install target system files into usb stick
             for arch, v in self._targetSystemInfo.items():
@@ -749,6 +751,36 @@ class InstallCdBuilder:
             # FIXME: it sucks that genkernel's initrd requires this file
             with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
                 f.write("")
+
+
+class NewHost:
+
+    def __init__(self, targetOs, hostname, devOrIp):
+        self._osInfo = {
+            "gentoo": None,
+            "mswin-xp": None,
+            "mswin-7": None,
+            "mswin-10": None,
+            "lineage-12": None,
+        }
+
+        self._targetOs = targetOs
+        self._hostname = hostname
+        self._devOrIp = devOrIp
+
+        self._arch = None
+
+    def probeTarget(self, p):
+        pass
+
+    def downloadFiles(self, p):
+        pass
+
+    def build(self, p):
+        pass
+
+    def flush(self, p):
+        pass
 
 
 class TargetFeatureFpemudOs:
