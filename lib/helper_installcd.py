@@ -729,25 +729,6 @@ class TargetFeatureFpemudOs:
         def get_script(self):
             return "main.sh"
 
-    class _ModifyEbuildStunnel(gstage4.ScriptInChroot):
-
-        def __init__(self, gentoo_repo_dirpath):
-            self._gentooRepoDir = gentoo_repo_dirpath
-
-        def fill_script_dir(self, script_dir_hostpath):
-            fullfn = os.path.join(script_dir_hostpath, "main.sh")
-            with open(fullfn, "w") as f:
-                f.write("#!/bin/sh\n")
-                f.write("\n")
-                f.write("cd %s\n" % (self._gentooRepoDir))                                          # remove symlink /sbin/stunnel
-                f.write("sed -i '/dosym/d' net-misc/stunnel/*.ebuild\n")
-                f.write("ebuild $(ls net-misc/stunnel/*.ebuild | head -n1) manifest\n")
-                f.write("\n")
-            os.chmod(fullfn, 0o755)
-
-        def get_script(self):
-            return "main.sh"
-
     def update_target_settings(self, target_settings):
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
@@ -763,7 +744,6 @@ class TargetFeatureFpemudOs:
     def get_custom_action_modify_gentoo_repository(self, gentoo_repo_dirpath):
         custom_script_list = []
         custom_script_list.append(self._ModifyEbuildSystemd(gentoo_repo_dirpath))
-        custom_script_list.append(self._ModifyEbuildStunnel(gentoo_repo_dirpath))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_init_fpemud_os(self):
