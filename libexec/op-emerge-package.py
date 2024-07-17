@@ -13,4 +13,4 @@ tmpOp = sys.argv[2]                 # "0" or "1"
 if not tmpOp and FmUtil.portageIsPkgInstalled(pkgName):
     print("The specified package is already installed.")
 else:
-    PkgMerger().emergePkg("%s %s" % ("-1" if tmpOp == "1" else "", pkgName))
+    PkgMerger().doEmerge("%s %s" % ("-1" if tmpOp == "1" else "", pkgName))
