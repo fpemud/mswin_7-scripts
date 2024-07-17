@@ -67,7 +67,9 @@ class PkgMerger:
                     break
                 m = re.fullmatch(r"- (\S+/\S+) \(Change USE: (\S+)\)", line)
                 if m is not None:
-                    listBreakCycle.append((m.group(1), m.group(2)))
+                    useFlagList = m.group(2).split(" ")
+                    useFlagList = [x[1:] if x.startswith("+") else x for x in useFlagList]      # +minimal -> minimal
+                    listBreakCycle.append((m.group(1), useFlagList))
 
         if True:
             bStart = False
@@ -91,8 +93,8 @@ class PkgMerger:
                 listAutoUse.append((tlist[0], tlist[1:]))
 
         if len(listBreakCycle) > 0:
-            pkgAtom, useFlag = listBreakCycle[0]
-            newLine = "=%s %s\n" % (pkgAtom, useFlag)
+            pkgAtom, useFlagList = listBreakCycle[0]
+            newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
 
             if os.path.exists(self.fnBreakCycle):
                 buf = pathlib.Path(self.fnBreakCycle).read_text()
