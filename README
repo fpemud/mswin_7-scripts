@@ -38,21 +38,25 @@ Basic Usage:
      * Check if the hardware is true
      * Generate and run stress test job for the current hardware
      * Check temperature when the system is under heavy load
-     * Show benchmark point, and compare result on the internet
-     * Must be run with all other job stopped
+     * Show benchmark point, and compare to results from the Internet
+     * Must be run without other job running
 
   sysman stablize
      * Ensures the current system is clean
      * Ensures the software part of the current system has no check errors
      * Marks the system as stable
 
-  sysman build-install-disk
+  sysman build-install-disk <devpath>
      * Install disk can boot under architecture x86_64 and arm64
-     * Prepares stage4 for Gentoo Linux x86_64
-     * Prepares stage4 for Gentoo Linux arm64
-     * Prepares stage4 for Microsoft Windows XP x86_64
-     * Prepares stage4 for Microsoft Windows 7 x86_64
+     * Contains stage4 for Gentoo Linux x86_64
+     * Contains stage4 for Gentoo Linux arm64
+     * Contains stage4 for Microsoft Windows XP (x86)
+     * Contains stage4 for Microsoft Windows 7 (x86_64)
+     * Contains stage4 for Microsoft Windows 10 (x86_64)
      * Can be used as rescue disk
+
+  sysman affuse <os-type> in <devpath>
+     * Can install Microsoft Windows XP (x86) for device with agent
 
 
 Storage Management:
