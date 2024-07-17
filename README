@@ -60,7 +60,7 @@ Basic Usage:
      * Supports installing Microsoft Windows 7   os: mswin-7
      * Supports installing Microsoft Windows 10  os: mswin-10
      * Supports installing Lineage OS 12.0       os: lineage-12
-     * Needs install-agent for PC host
+     * Install-agent is needed for PC host
 
 
 Storage Management:
@@ -85,21 +85,21 @@ Storage Management:
 
   sysman make-var-log-transient
      * Record logging information to memory (default)
-     * On disk directory /var/log should be empty
-     * Reboot to take effect
+     * Directory /var/log on disk should be empty
+     * Needs reboot
 
   sysman make-var-log-persistent
-     * Record logging information to harddisk (/var/log)
-     * Reboot to take effect
+     * Record logging information to harddisk
+     * Needs reboot
 
   sysman make-var-tmp-transient
      * /var/tmp mounted to memory (default)
-     * On disk directory /var/tmp should be empty
-     * Reboot to take effect
+     * Directory /var/tmp on disk should be empty
+     * Needs reboot
 
   sysman make-var-tmp-persistent
      * /var/tmp mounted to harddisk
-     * Reboot to take effect
+     * Needs reboot
 
 
 User and Group Management:
