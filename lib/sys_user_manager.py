@@ -104,7 +104,6 @@ class FmUserManager:
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "games")
             if "vboxusers" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "vboxusers")
-
             if FmUtil.unixIsUserInGroup(username, "wheel"):
                 if "lpadmin" in pgs.getSystemGroupList():
                     pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "lpadmin")
