@@ -3,7 +3,6 @@
 
 import os
 import io
-import bz2
 import shutil
 import tarfile
 import pycdlib
