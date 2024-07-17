@@ -1909,6 +1909,13 @@ class FmUtil:
             return False
 
     @staticmethod
+    def unixIsUserInGroup(username, groupname):
+        try:
+            return username in grp.getgrnam(groupname).gr_mem
+        except KeyError:
+            return False
+
+    @staticmethod
     def unixVerifyUserPassword(username, password):
         try:
             item = spwd.getspnam(username)

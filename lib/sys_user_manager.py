@@ -105,6 +105,10 @@ class FmUserManager:
             if "vboxusers" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "vboxusers")
 
+            if FmUtil.unixIsUserInGroup(username, "wheel"):
+                if "lpadmin" in pgs.getSystemGroupList():
+                    pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "lpadmin")
+
         winprSamFile.setUser(username, passwd)
         sambaPassdbFile.setUser(username, passwd)
 
