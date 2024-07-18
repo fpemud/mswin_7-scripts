@@ -132,8 +132,9 @@ User and Group Management:
 
 Package Management:
 
-  sysman install-overlay <overlay-name> <overlay-url>
+  sysman install-overlay <overlay-name> [overlay-url]
      * Install the given overlay
+     * Auto query overlay URL from cloud overlay database
      * All the packages are disabled by default
 
   sysman uninstall-overlay <overlay-name>
@@ -149,7 +150,6 @@ Package Management:
 
   sysman install-package [--test]
      * Install the specified package
-     * Enlarge logical volumes in volume group "hdd" if neccessary
 
   sysman uninstall-package
      * Uninstall the specified package
@@ -175,7 +175,7 @@ Rescue Facility:
 
   sysman backup
      * Create a full backup using the configured backup facility
-     * How to restore
+     * How to restore?
 
 
 Storage layout:
