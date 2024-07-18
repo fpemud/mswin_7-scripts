@@ -741,31 +741,31 @@ class FmMain:
             raise Exception("target is not supported")
 
         with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-            builder.downloadFiles(self.infoPrinter)
+            builder.downloadFiles()
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (builder.getArchName("amd64"))):
-            builder.buildGentooLinuxStage4("amd64", self.infoPrinter)
+            builder.buildGentooLinuxStage4("amd64")
             print("")
 
         # self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (builder.getArchName("arm64")))
-        # builder.buildGentooLinuxStage4("arm64", self.infoPrinter)
+        # builder.buildGentooLinuxStage4("arm64")
         # print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (builder.getArchName("i386"))):
-            # builder.buildWindowsXpStage4("amd64", self.infoPrinter)
+            # builder.buildWindowsXpStage4("amd64")
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (builder.getArchName("amd64"))):
-            # builder.buildWindows7Stage4("amd64", self.infoPrinter)
+            # builder.buildWindows7Stage4("amd64")
             print("")
 
         with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("amd64"))):
-            builder.buildTargetSystem("amd64", self.infoPrinter)
+            builder.buildTargetSystem("amd64")
             print("")
 
         # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("arm64")))
-        # builder.buildTargetSystem("arm64", self.infoPrinter)
+        # builder.buildTargetSystem("arm64")
         # print("")
 
         if builder.getDevType() == RescueCdBuilder.DEV_TYPE_ISO:
