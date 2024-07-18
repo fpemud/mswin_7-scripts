@@ -94,7 +94,7 @@ class Stage4Gentoo:
             s = gstage4.Settings()
             s.program_name = FmConst.programName
             s.log_dir = None
-            s.verbose_level = 2
+            s.verbose_level = 0
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
             s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
