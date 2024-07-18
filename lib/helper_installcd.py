@@ -359,10 +359,10 @@ class InstallCdBuilder:
                 "work-dir": os.path.join(tmpDir, "instcd-rootfs-amd64"),
                 "completed": False
             },
-            "arm64": {
-                "subarch": "arm64",
-                "completed": False
-            },
+            # "arm64": {
+            #     "subarch": "arm64",
+            #     "completed": False
+            # },
         }
 
         self._devType = devType
