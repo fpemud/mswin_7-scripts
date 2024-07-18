@@ -723,17 +723,17 @@ class FmMain:
 
         # build
         if devPath.endswith(".iso"):
-            builder = AssistDiskBuilder(cloudDb,
+            builder = AssistDiskBuilder(self.infoPrinter, cloudDb,
                                         AssistDiskBuilder.DEV_TYPE_ISO,
                                         self.param.tmpDirOnHdd, machine,
                                         file_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            builder = AssistDiskBuilder(cloudDb,
+            builder = AssistDiskBuilder(self.infoPrinter, cloudDb,
                                         AssistDiskBuilder.DEV_TYPE_USB_STICK,
-                                        self.param.tmpDirOnHdd, machine,
+                                        self.param.tmpDirOnHdd,machine,
                                         dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
-            builder = AssistDiskBuilder(cloudDb,
+            builder = AssistDiskBuilder(self.infoPrinter, cloudDb,
                                         AssistDiskBuilder.DEV_TYPE_CDROM,
                                         self.param.tmpDirOnHdd, machine,
                                         dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
