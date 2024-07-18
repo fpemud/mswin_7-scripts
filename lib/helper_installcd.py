@@ -152,7 +152,7 @@ class Stage4Gentoo:
             ])
 
         # step
-        with PrintLoadAvgThread(p.getIndentStr() + "- Updating world..."):
+        with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
             worldSet = set()
             worldSet.add("dev-vcs/git")
             worldSet.add("dev-vcs/subversion")
@@ -473,7 +473,7 @@ class AssistOs:
         ])
 
         # step
-        with PrintLoadAvgThread(p.getIndentStr() + "- Updating world..."):
+        with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
             worldSet = {
                 "app-admin/eselect",
                 "app-admin/fpemud-os-installcd-meta",           # FIXME
