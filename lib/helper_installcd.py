@@ -332,7 +332,7 @@ class Stage4LineageOs:
 
 class TargetSystem:
 
-    def __init__(self):
+    def __init__(self, machine):
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
@@ -346,7 +346,7 @@ class TargetSystem:
             #     "completed": False
             # },
         }
-
+        self._machine = machine
         self._snapshotFile = None
 
     def getArchList(self):
@@ -551,16 +551,18 @@ class InstallCdBuilder:
     DEV_TYPE_USB_STICK = "usb-stick"
 
     def __init__(self, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
-        self._cloudOverlayDb = cloudOverlayDb
-        self._machine = machine
-
         self._archDirDict = {
             "i386": "x86",
             "amd64": "x86_64",
             "arm64": "arm64",
         }
+        self._archNameDict = {
+            "i386": "X86",
+            "amd64": "X86_64",
+            "arm64": "ARM64",
+        }
 
-        self._stage4Gentoo = Stage4Gentoo(self._cloudOverlayDb)
+        self._stage4Gentoo = Stage4Gentoo(cloudOverlayDb, machine)
         self._stage4WinXp = Stage4WinXp(tmpDir)
         self._stage4Win7 = Stage4Win7(tmpDir)
         self._targetSys = TargetSystem()
@@ -598,7 +600,7 @@ class InstallCdBuilder:
         return self._devType
 
     def getArchName(self, arch):
-        return self._archDirDict[arch]
+        return self._archNameDict[arch]
 
     def downloadFiles(self, p):
         self._stage4Gentoo.downloadFiles(p)
