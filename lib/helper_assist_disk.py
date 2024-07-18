@@ -184,6 +184,7 @@ class AssistOs:
                 "dev-util/strace",
                 "dev-vcs/git",
                 "dev-vcs/subversion",
+                "net-dns/avahi",
                 "net-misc/rsync",
                 "net-misc/wget",
                 "sys-apps/dmidecode",
@@ -236,6 +237,7 @@ class AssistOs:
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
+            serviceList.append("avahi-daemon")
             builder.action_enable_services(serviceList)
 
         # step
@@ -267,6 +269,9 @@ class AssistDiskBuilder:
     DEV_TYPE_CDROM = "cdrom"
     DEV_TYPE_USB_STICK = "usb-stick"
 
+    DEV_MIN_SIZE_IN_GB = 10                     # 10Gib
+    DEV_MIN_SIZE = 10 * 1024 * 1024 * 1024      # 10GiB
+
     def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, diskName, diskLabel, **kwargs):
         self._archDirDict = {
             "i386": "x86",
@@ -295,8 +300,8 @@ class AssistDiskBuilder:
             self._devPath = kwargs["dev_path"]
             if not FmUtil.isBlkDevUsbStick(self._devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (self._devPath))
-            if FmUtil.getBlkDevSize(self._devPath) < DEV_MIN_SIZE:
-                raise Exception("device %s needs to be at least %d GB." % (self._devPath, DEV_MIN_SIZE_IN_GB))
+            if FmUtil.getBlkDevSize(self._devPath) < self.DEV_MIN_SIZE:
+                raise Exception("device %s needs to be at least %d GB." % (self._devPath, self.DEV_MIN_SIZE_IN_GB))
             if FmUtil.isMountPoint(self._devPath):
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
         else:
@@ -331,7 +336,7 @@ class AssistDiskBuilder:
         self._stage4Win7.build(os.path.join(self._tmpDir, "stage4-win7"))
 
     def buildTargetSystem(self, arch):
-        self._targetSys.build(arch, os.path.join(self._tmpDir, "assistcd-rootfs-%s" % (arch)))
+        self._targetSys.build(arch, os.path.join(self._tmpDir, "assist-disk-rootfs-%s" % (arch)))
 
     def exportTargetSystem(self):
         assert any([self._targetSys.isCompleted(x) for x in self._targetSys.getArchList()])
@@ -484,8 +489,3 @@ class AssistDiskBuilder:
             # FIXME: it sucks that genkernel's initrd requires this file
             with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
                 f.write("")
-
-
-DEV_MIN_SIZE_IN_GB = 10                     # 10Gib
-
-DEV_MIN_SIZE = 10 * 1024 * 1024 * 1024      # 10GiB
