@@ -330,35 +330,16 @@ class Stage4LineageOs:
     pass
 
 
-class InstallCdBuilder:
+class TargetSystem:
 
-    DEV_TYPE_ISO = "iso"
-    DEV_TYPE_CDROM = "cdrom"
-    DEV_TYPE_USB_STICK = "usb-stick"
-
-    def __init__(self, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
-        self._cloudOverlayDb = cloudOverlayDb
-        self._machine = machine
-
-        self._archDirDict = {
-            "i386": "x86",
-            "amd64": "x86_64",
-            "arm64": "arm64",
-        }
-
-        self._stage4Gentoo = Stage4Gentoo(self._cloudOverlayDb)
-        self._stage4WinXp = Stage4WinXp(tmpDir)
-        self._stage4Win7 = Stage4Win7(tmpDir)
-
+    def __init__(self):
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
                 "variant": "openrc",
                 "stage3-file": None,
-                "snapshot-file": None,
                 "releng-spec": None,
-                "work-dir": os.path.join(tmpDir, "instcd-rootfs-amd64"),
-                "completed": False
+                "work-dir": None,
             },
             # "arm64": {
             #     "subarch": "arm64",
@@ -366,77 +347,32 @@ class InstallCdBuilder:
             # },
         }
 
-        self._devType = devType
-        if self._devType == self.DEV_TYPE_ISO:
-            assert len(kwargs) == 3 and "file_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
-            self._filePath = kwargs["file_path"]
-            self._diskName = kwargs["disk_name"]
-            self._diskLabel = kwargs["disk_label"]
-            # FIXME: check
-        elif self._devType == self.DEV_TYPE_CDROM:
-            assert len(kwargs) == 3 and "dev_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
-            self._devPath = kwargs["dev_path"]
-            self._diskName = kwargs["disk_name"]
-            self._diskLabel = kwargs["disk_label"]
-            # FIXME: check
-        elif self._devType == self.DEV_TYPE_USB_STICK:
-            assert len(kwargs) == 3 and "dev_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
-            self._devPath = kwargs["dev_path"]
-            self._diskName = kwargs["disk_name"]
-            self._diskLabel = kwargs["disk_label"]
-            if not FmUtil.isBlkDevUsbStick(self._devPath):
-                raise Exception("device %s does not seem to be an usb-stick." % (self._devPath))
-            if FmUtil.getBlkDevSize(self._devPath) < DEV_MIN_SIZE:
-                raise Exception("device %s needs to be at least %d GB." % (self._devPath, DEV_MIN_SIZE_IN_GB))
-            if FmUtil.isMountPoint(self._devPath):
-                raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
-        else:
-            assert False
+        self._snapshotFile = None
 
-        self._tmpDir = tmpDir
-
-    def getDevType(self):
-        return self._devType
-
-    def getArchName(self, arch):
-        return self._archDirDict[arch]
+    def getArchList(self):
+        return self._targetSystemInfo.keys()
 
     def downloadFiles(self, p):
-        self._stage4Gentoo.downloadFiles(p)
-        self._stage4WinXp.downloadFiles(p)
-        self._stage4Win7.downloadFiles(p)
-
         p.printInfo("- Downloading Gentoo Linux files...")
-        if True:
-            cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
-            cache.sync()
-            for arch, v in self._targetSystemInfo.items():
-                assert arch in cache.get_arch_list()
-                assert v["subarch"] in cache.get_subarch_list(arch)
-            for arch, v in self._targetSystemInfo.items():
-                try:
-                    v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"], cached_only=True)   # prefer local stage3 file
-                except FileNotFoundError:
-                    v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
-                v["snapshot-file"] = cache.get_latest_snapshot()                                                         # always use newest snapshot
-        if True:
-            cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
-            cache.sync()
-            for arch, v in self._targetSystemInfo.items():
-                v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
 
-    def buildGentooLinuxStage4(self, arch, p):
-        self._stage4Gentoo.build(arch, os.path.join(self._tmpDir, "stage4-gentoo-%s" % (arch)), p)
+        cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
+        cache.sync()
+        for arch, v in self._targetSystemInfo.items():
+            assert arch in cache.get_arch_list()
+            assert v["subarch"] in cache.get_subarch_list(arch)
+        for arch, v in self._targetSystemInfo.items():
+            try:
+                v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"], cached_only=True)   # prefer local stage3 file
+            except FileNotFoundError:
+                v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
+        self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-    def buildWindowsXpStage4(self, arch, p):
-        assert arch == "amd64"
-        self._stage4WinXp.build(os.path.join(self._tmpDir, "stage4-winxp"), p)
+        cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
+        cache.sync()
+        for arch, v in self._targetSystemInfo.items():
+            v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
 
-    def buildWindows7Stage4(self, arch, p):
-        assert arch == "amd64"
-        self._stage4Win7.build(os.path.join(self._tmpDir, "stage4-win7"), p)
-
-    def buildTargetSystem(self, arch, p):
+    def build(self, arch, workDir, p):
         ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
                                                         kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
                                                         check_kernel_config_version=True)
@@ -462,6 +398,7 @@ class InstallCdBuilder:
         # step
         p.printInfo("        - Initializing...")
         c = CcacheLocalService()
+        wdir = gstage4.WorkDir(workDir)
         builder = None
         if True:
             s = gstage4.Settings()
@@ -492,8 +429,6 @@ class InstallCdBuilder:
             if c.is_enabled():
                 # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
-
-            wdir = self._targetSystemInfo[arch]["work-dir"] = gstage4.WorkDir(self._targetSystemInfo[arch]["work-dir"])    # create work directory
 
             builder = gstage4.Builder(s, ts, wdir)
 
@@ -599,10 +534,94 @@ class InstallCdBuilder:
 
         # finish
         builder.finish()
-        self._targetSystemInfo[arch]["completed"] = True
+        self._targetSystemInfop[arch]["work-dir"] = wdir
+
+    def getWorkDir(self, arch):
+        assert self._targetSystemInfo[arch]["work-dir"] is not None
+        return self._targetSystemInfo[arch]["work-dir"]
+
+    def isCompleted(self, arch):
+        return self._targetSystemInfo[arch]["work-dir"] is not None
+
+
+class InstallCdBuilder:
+
+    DEV_TYPE_ISO = "iso"
+    DEV_TYPE_CDROM = "cdrom"
+    DEV_TYPE_USB_STICK = "usb-stick"
+
+    def __init__(self, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
+        self._cloudOverlayDb = cloudOverlayDb
+        self._machine = machine
+
+        self._archDirDict = {
+            "i386": "x86",
+            "amd64": "x86_64",
+            "arm64": "arm64",
+        }
+
+        self._stage4Gentoo = Stage4Gentoo(self._cloudOverlayDb)
+        self._stage4WinXp = Stage4WinXp(tmpDir)
+        self._stage4Win7 = Stage4Win7(tmpDir)
+        self._targetSys = TargetSystem()
+
+        self._devType = devType
+        if self._devType == self.DEV_TYPE_ISO:
+            assert len(kwargs) == 3 and "file_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
+            self._filePath = kwargs["file_path"]
+            self._diskName = kwargs["disk_name"]
+            self._diskLabel = kwargs["disk_label"]
+            # FIXME: check
+        elif self._devType == self.DEV_TYPE_CDROM:
+            assert len(kwargs) == 3 and "dev_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
+            self._devPath = kwargs["dev_path"]
+            self._diskName = kwargs["disk_name"]
+            self._diskLabel = kwargs["disk_label"]
+            # FIXME: check
+        elif self._devType == self.DEV_TYPE_USB_STICK:
+            assert len(kwargs) == 3 and "dev_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
+            self._devPath = kwargs["dev_path"]
+            self._diskName = kwargs["disk_name"]
+            self._diskLabel = kwargs["disk_label"]
+            if not FmUtil.isBlkDevUsbStick(self._devPath):
+                raise Exception("device %s does not seem to be an usb-stick." % (self._devPath))
+            if FmUtil.getBlkDevSize(self._devPath) < DEV_MIN_SIZE:
+                raise Exception("device %s needs to be at least %d GB." % (self._devPath, DEV_MIN_SIZE_IN_GB))
+            if FmUtil.isMountPoint(self._devPath):
+                raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
+        else:
+            assert False
+
+        self._tmpDir = tmpDir
+
+    def getDevType(self):
+        return self._devType
+
+    def getArchName(self, arch):
+        return self._archDirDict[arch]
+
+    def downloadFiles(self, p):
+        self._stage4Gentoo.downloadFiles(p)
+        self._stage4WinXp.downloadFiles(p)
+        self._stage4Win7.downloadFiles(p)
+        self._targetSys.downloadFiles(p)
+
+    def buildGentooLinuxStage4(self, arch, p):
+        self._stage4Gentoo.build(arch, os.path.join(self._tmpDir, "stage4-gentoo-%s" % (arch)), p)
+
+    def buildWindowsXpStage4(self, arch, p):
+        assert arch == "amd64"
+        self._stage4WinXp.build(os.path.join(self._tmpDir, "stage4-winxp"), p)
+
+    def buildWindows7Stage4(self, arch, p):
+        assert arch == "amd64"
+        self._stage4Win7.build(os.path.join(self._tmpDir, "stage4-win7"), p)
+
+    def buildTargetSystem(self, arch, p):
+        self._targetSys.build(arch, os.path.join(self._tmpDir, "instcd-rootfs-%s" % (arch)), p)
 
     def exportTargetSystem(self):
-        assert any([x["completed"] for x in self._targetSystemInfo.values()])
+        assert any([self._targetSys.isCompleted(x) for x in self._targetSys.getArchList()])
 
         if self._devType == self.DEV_TYPE_ISO:
             assert False
@@ -669,11 +688,11 @@ class InstallCdBuilder:
                                    os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
 
             # install target system files into usb stick
-            for arch, v in self._targetSystemInfo.items():
-                if not v["completed"]:
+            for arch in self._targetSys.getArchList():
+                if not self._targetSys.isCompleted(arch):
                     continue
 
-                sp = v["work-dir"].path
+                sp = self._targetSys.getWorkDir(arch).path
                 dstOsDir = os.path.join(osDir, self._archDirDict[arch])
 
                 os.mkdir(dstOsDir)
