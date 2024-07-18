@@ -138,4 +138,3 @@ class Stage4Win7:
 
     def isCompleted(self):
         return self._stage4Info["work-dir"] is not None
-

@@ -33,16 +33,16 @@ class NewHost:
         pass
 
     def downloadFiles(self):
-        self._targetOs.downloadFiles(p)
+        self._targetOs.downloadFiles()
 
     def build(self):
         workDir = os.path.join(self._tmpDir, "stage4")
         if isinstance(self._targetOs, Stage4Gentoo):
-            self._targetOs.build(self._arch, workDir, p)
+            self._targetOs.build(self._arch, workDir)
         elif isinstance(self._targetOs, Stage4WinXp):
-            self._targetOs.build(workDir, p)
+            self._targetOs.build(workDir)
         elif isinstance(self._targetOs, Stage4Win7):
-            self._targetOs.build(workDir, p)
+            self._targetOs.build(workDir)
         else:
             assert False
 
