@@ -286,7 +286,7 @@ class Stage4Win7:
         s = wstage4.Settings()
         s.program_name = FmConst.programName
         s.verbose_level = 0
- 
+
         ts = wstage4.os_win7.TargetSettings()
         ts.arch = wstage4.Arch.X86_64
         ts.version = wstage4.Version.WINDOWS_7
