@@ -197,16 +197,6 @@ Priviledge module:
   * root has no keyring
 
 
-Kernel flag:
-  1. anbox
-  2. tbs
-
-
-Cluster:
-  1. 
-
-
-
 Directory structure:
   fpemud-os maintains the following directories:
      /var/lib/portage
