@@ -439,7 +439,7 @@ class TargetSystem:
 
         # step
         p.printInfo("- Installing gentoo repository...")
-        gentooRepo = gstage4.repositories.GentooSnapshot(self._targetSystemInfo[arch]["snapshot-file"])
+        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
         builder.action_create_gentoo_repository(gentooRepo)
 
         # step
