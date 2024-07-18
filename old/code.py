@@ -1028,3 +1028,226 @@ if True:
                                     out = out2
                                     complete = False
                                     break
+
+
+
+
+    def buildRescueDisk(self, devPath):
+        if self.param.runMode not in ["normal"]:
+            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
+            return 1
+
+        self.infoPrinter.printInfo(">> Preparing...")
+
+        self.param.basicCheck()
+
+        # modify dynamic config
+        machine = strict_hwcfg.probe()
+        if True:
+            dcm = DynCfgModifier()
+            dcm.updateMirrors()
+            dcm.updateParallelism(machine)
+            dcm.updateCcache()
+        print("")
+
+        # build
+        if devPath.endswith(".iso"):
+            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_ISO,
+                                      self.param.tmpDirOnHdd, machine,
+                                      file_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
+        elif re.fullmatch("/dev/sd.*", devPath) is not None:
+            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_USB_STICK,
+                                      self.param.tmpDirOnHdd, machine,
+                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
+        elif re.fullmatch("/dev/sr.*", devPath) is not None:
+            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_CDROM,
+                                      self.param.tmpDirOnHdd, machine,
+                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
+        else:
+            raise Exception("target is not supported")
+
+        self.infoPrinter.printInfo(">> Downloading files...")
+        builder.downloadFiles()
+        print("")
+
+        self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("amd64")))
+        builder.buildTargetSystem("amd64")
+        print("")
+
+        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("arm64")))
+        # builder.buildTargetSystem("arm64")
+        # print("")
+
+        if builder.getDevType() == RescueOsBuilder.DEV_TYPE_ISO:
+            self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
+        elif builder.getDevType() == RescueOsBuilder.DEV_TYPE_USB_STICK:
+            self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
+        elif builder.getDevType() == RescueOsBuilder.DEV_TYPE_CDROM:
+            self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
+        else:
+            assert False
+        builder.exportTargetSystem()
+        print("")
+
+        return 0
+
+
+
+
+    def _exportToIsoFile(self):
+        # all targets have been built
+        assert all([x["completed"] for x in self._archInfoDict.values()])
+
+        iso = pycdlib.PyCdlib()
+        iso.new(udf="2.60")
+        try:
+            # add README.TXT
+            buf = ""
+            buf += 'This disc contains a "UDF" file system and requires an operating system\n'
+            buf += 'that supports the ISO-13346 "UDF" file system specification.\n'
+            buf = buf.encode("iso8859-1")
+            iso.add_fp(io.ByteIO(buf), len(buf), iso_path="/README.TXT")
+
+            # add files
+            f = iso.get_udf_facade()
+            f.add_directory("/os")
+            for arch, v in self._archInfoDict.items():
+                tmpRootfsDir = self.__tmpRootfsDir(arch)
+                dstOsDir = os.path.join("/os", self._archInfoDict[arch]["dirname"])
+
+                f.add_directory(dstOsDir)
+                f.add_file(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), os.path.join(dstOsDir, "vmlinuz"))
+                f.add_file(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), os.path.join(dstOsDir, "initramfs.img"))
+                f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), os.path.join(dstOsDir, "memtest.efi64"))
+                f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), os.path.join(dstOsDir, "memtest64.bios"))
+                FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
+
+            # add boot files
+            pass
+
+            # write
+            iso.write(self._devPath)
+        finally:
+            iso.close()
+
+
+
+    def _exportToUsbStick(self):
+        # all targets have been built
+        assert all([x["completed"] for x in self._archInfoDict.values()])
+
+        # format USB stick and get its UUID
+        partDevPath = FmUtil.formatDisk(self._devPath, partitionType="vfat", partitionLabel=self._diskLabel)
+        uuid = FmUtil.getBlkDevUuid(partDevPath)
+        if uuid == "":
+            raise Exception("can not get FS-UUID for %s" % (partDevPath))
+
+        with TmpMount(partDevPath) as mp:
+            # create os directory
+            osDir = os.path.join(mp.mountpoint, "os")
+            os.mkdir(osDir)
+
+            # install files into usb stick
+            for arch, v in self._archInfoDict.items():
+                tmpRootfsDir = self.__tmpRootfsDir(arch)
+                dstOsDir = os.path.join(osDir, self._archInfoDict[arch]["dirname"])
+
+                os.mkdir(dstOsDir)
+                shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
+                shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
+                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
+                FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
+
+                # install grub
+                if arch == "amd64":
+                    s = grub_install.Source(tmpRootfsDir)
+                    t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
+                    t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
+                    t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
+                    t.install_data_files(s, locales="*", fonts="*", themes="*")
+                elif arch == "arm64":
+                    # src = grub_install.Source(base_dir=tmpRootfsDir)
+                    # dst = grub_install.Target(boot_dir=mp.mountpoint, hdd_dev=self._devPath)
+                    # grub_install.install(src, dst, ["arm64_efi"])
+                    assert False
+                else:
+                    assert False
+
+            # create grub.cfg
+            osArchDir = os.path.join("/os", self._archInfoDict["amd64"]["dirname"])      # FIXME
+            with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
+                f.write("set default=0\n")
+                f.write("set timeout=90\n")
+                f.write("\n")
+
+                f.write("# hold shift to disable gfxterm\n")
+                f.write("if ! keystatus --shift; then\n")
+                f.write("    if loadfont unicode; then\n")
+                f.write('        if [ "${grub_platform}" == "efi" ]; then\n')
+                f.write("            insmod efi_gop\n")
+                f.write("            insmod efi_uga\n")
+                f.write('        elif [ "${grub_platform}" == "pc"]; then\n')
+                f.write("            insmod vbe\n")
+                f.write('        fi\n')
+                f.write("        set gfxmode=auto\n")
+                f.write("        insmod gfxterm\n")
+                f.write("        terminal_output gfxterm\n")
+                f.write('    fi\n')
+                f.write('fi\n')
+                f.write("\n")
+
+                f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
+                # f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    initrd %s/initramfs.img\n" % (osArchDir))
+                f.write("}\n")
+                f.write("\n")
+
+                f.write("menuentry \"Boot existing OS\" --class os {\n")
+                f.write("    set root=(hd0)\n")
+                f.write("    chainloader +1\n")
+                f.write("}\n")
+                f.write("\n")
+
+                f.write('if [ "${grub_platform}" == "efi" ]; then\n')
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
+                f.write("    }\n")
+                f.write('elif [ "${grub_platform}" == "pc"]; then\n')
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
+                f.write("    }\n")
+                f.write('fi\n')
+                f.write("\n")
+
+                # menuentry "Hardware Information (HDT)" {
+                #     linux /os/%ARCH%/hdt
+                # }
+
+                # Menu
+                f.write("menuentry \"Restart\" {\n")
+                f.write("    reboot\n")
+                f.write("}\n")
+                f.write("\n")
+
+                # Menu
+                f.write("menuentry \"Power Off\" {\n")
+                f.write("    halt\n")
+                f.write("}\n")
+
+                # f.write("insmod all_video\n")
+                # f.write("insmod videotest\n")
+                # f.write("insmod videoinfo\n")
+                # f.write("\n")
+                # https://github.com/Jimmy-Z/grub-iso-boot/blob/master/grub.cfg
+
+            # create README.txt
+            with open(os.path.join(mp.mountpoint, README_FILENAME), "w") as f:
+                buf = README_CONTENT.strip("\n") + "\n"
+                buf = buf.replace("%DISK_NAME%", self._diskName)
+                f.write(buf)
+
+            # create livecd marker file, genkernel's initrd requires this file
+            with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
+                f.write("")

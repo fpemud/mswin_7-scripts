@@ -53,9 +53,10 @@ def getArgParser():
     parser2 = subparsers.add_parser("stablize", help="Stablize the system")
     parser2.set_defaults(op="stablize")
 
-    parser2 = subparsers.add_parser("build-install-disk", help="Build a install disk")
-    parser2.set_defaults(op="build-install-disk")
-    parser2.add_argument("devpath")                     # FIXME
+    parser2 = subparsers.add_parser("build-assist-disk", help="Build an assistant disk")
+    parser2.set_defaults(op="build-assist-disk")
+    parser2.add_argument("devpath")                                 # FIXME
+    parser2.add_argument("--with-stage4", action="store_true")
 
     parser2 = subparsers.add_parser("new-host", help="Build the specified OS and flush it into a new host")
     parser2.set_defaults(op="new-host")
@@ -138,10 +139,6 @@ def getArgParser():
 
     parser2 = subparsers.add_parser("uninstall-rescue-os", help="Uninstall rescue operating system")
     parser2.set_defaults(op="uninstall-rescue-os")
-
-    parser2 = subparsers.add_parser("build-rescue-disk", help="Build a rescue disk")
-    parser2.set_defaults(op="build-rescue-disk")
-    parser2.add_argument("devpath")                     # FIXME
 
     parser2 = subparsers.add_parser("backup", help="Do backup")
     parser2.set_defaults(op="backup")
@@ -239,10 +236,8 @@ try:
             ret = FmMain(param).installRescueOs()
         elif args.op == "uninstall-rescue-os":
             ret = FmMain(param).uninstallRescueOs()
-        elif args.op == "build-rescue-disk":
-            ret = FmMain(param).buildRescueDisk(args.devpath)
-        elif args.op == "build-install-disk":
-            ret = FmMain(param).buildInstallDisk(args.devpath)
+        elif args.op == "build-assist-disk":
+            ret = FmMain(param).buildAssistDisk(args.devpath, args.with_stage4)
         elif args.op == "new-host":
             ret = FmMain(param).newHost(args.os, args.hostname, args.devpath)
         elif args.op == "backup":

@@ -15,7 +15,7 @@ from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_dyncfg import DynCfgModifier
-from helper_rescue import RescueCdBuilder
+from helper_rescue import RescueOsBuilder
 from helper_installcd import AssistDiskBuilder
 from helper_newhost import NewHost
 from helper_bbki import BbkiWrapper
@@ -585,11 +585,7 @@ class FmMain:
         # build
         layout = strict_hdds.get_storage_layout()
         bbkiObj = BbkiWrapper(layout)
-        builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_RESCUE_OS,
-                                  self.param.tmpDirOnHdd,
-                                  machine,
-                                  storage_layout=layout,
-                                  rescue_os_spec=bbkiObj.rescue_os_spec)
+        builder = RescueOsBuilder(self.infoPrinter, self.param.tmpDirOnHdd, machine, layout, bbkiObj.rescue_os_spec)
 
         self.infoPrinter.printInfo(">> Downloading files...")
         builder.downloadFiles()
@@ -638,66 +634,7 @@ class FmMain:
 
         return 0
 
-    def buildRescueDisk(self, devPath):
-        if self.param.runMode not in ["normal"]:
-            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
-            return 1
-
-        self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        # modify dynamic config
-        machine = strict_hwcfg.probe()
-        if True:
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
-        print("")
-
-        # build
-        if devPath.endswith(".iso"):
-            builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_ISO,
-                                      self.param.tmpDirOnHdd, machine,
-                                      file_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_USB_STICK,
-                                      self.param.tmpDirOnHdd, machine,
-                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        elif re.fullmatch("/dev/sr.*", devPath) is not None:
-            builder = RescueCdBuilder(RescueCdBuilder.DEV_TYPE_CDROM,
-                                      self.param.tmpDirOnHdd, machine,
-                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        else:
-            raise Exception("target is not supported")
-
-        self.infoPrinter.printInfo(">> Downloading files...")
-        builder.downloadFiles()
-        print("")
-
-        self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("amd64")))
-        builder.buildTargetSystem("amd64")
-        print("")
-
-        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("arm64")))
-        # builder.buildTargetSystem("arm64")
-        # print("")
-
-        if builder.getDevType() == RescueCdBuilder.DEV_TYPE_ISO:
-            self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
-        elif builder.getDevType() == RescueCdBuilder.DEV_TYPE_USB_STICK:
-            self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
-        elif builder.getDevType() == RescueCdBuilder.DEV_TYPE_CDROM:
-            self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
-        else:
-            assert False
-        builder.exportTargetSystem()
-        print("")
-
-        return 0
-
-    def buildInstallDisk(self, devPath):
+    def buildAssistDisk(self, devPath, bWithStage4):
         if self.param.runMode not in ["normal"]:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
@@ -726,53 +663,54 @@ class FmMain:
             builder = AssistDiskBuilder(self.infoPrinter, cloudDb,
                                         AssistDiskBuilder.DEV_TYPE_ISO,
                                         self.param.tmpDirOnHdd, machine,
-                                        file_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
+                                        file_path=devPath, disk_name=FmConst.assistDiskName, disk_label=FmConst.assistDiskLabel)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             builder = AssistDiskBuilder(self.infoPrinter, cloudDb,
                                         AssistDiskBuilder.DEV_TYPE_USB_STICK,
                                         self.param.tmpDirOnHdd,machine,
-                                        dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
+                                        dev_path=devPath, disk_name=FmConst.assistDiskName, disk_label=FmConst.assistDiskLabel)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             builder = AssistDiskBuilder(self.infoPrinter, cloudDb,
                                         AssistDiskBuilder.DEV_TYPE_CDROM,
                                         self.param.tmpDirOnHdd, machine,
-                                        dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
+                                        dev_path=devPath, disk_name=FmConst.assistDiskName, disk_label=FmConst.assistDiskLabel)
         else:
             raise Exception("target is not supported")
 
         with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-            builder.downloadFiles()
+            if bWithStage4:
+                builder.downloadFilesForGentooLinuxStage4()
+                builder.downloadFilesForWindowsXpStage4()
+                builder.downloadFilesForWindows7Stage4()
+            builder.downloadFilesForTargetSystem()
             print("")
 
-        with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (builder.getArchName("amd64"))):
-            builder.buildGentooLinuxStage4("amd64")
-            print("")
+        if bWithStage4:
+            with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("amd64"))):
+                builder.buildGentooLinuxStage4("amd64")
+                print("")
+            # self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("arm64")))
+            # builder.buildGentooLinuxStage4("arm64")
+            # print("")
+            with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (FmUtil.getArchName("i386"))):
+                # builder.buildWindowsXpStage4("amd64")
+                print("")
+            with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (FmUtil.getArchName("amd64"))):
+                # builder.buildWindows7Stage4("amd64")
+                print("")
 
-        # self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (builder.getArchName("arm64")))
-        # builder.buildGentooLinuxStage4("arm64")
-        # print("")
-
-        with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (builder.getArchName("i386"))):
-            # builder.buildWindowsXpStage4("amd64")
-            print("")
-
-        with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (builder.getArchName("amd64"))):
-            # builder.buildWindows7Stage4("amd64")
-            print("")
-
-        with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("amd64"))):
+        with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
             builder.buildTargetSystem("amd64")
             print("")
-
-        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.installDiskName, builder.getArchName("arm64")))
+        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("arm64")))
         # builder.buildTargetSystem("arm64")
         # print("")
 
-        if builder.getDevType() == RescueCdBuilder.DEV_TYPE_ISO:
+        if builder.getDevType() == AssistDiskBuilder.DEV_TYPE_ISO:
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
-        elif builder.getDevType() == RescueCdBuilder.DEV_TYPE_USB_STICK:
+        elif builder.getDevType() == AssistDiskBuilder.DEV_TYPE_USB_STICK:
             self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
-        elif builder.getDevType() == RescueCdBuilder.DEV_TYPE_CDROM:
+        elif builder.getDevType() == AssistDiskBuilder.DEV_TYPE_CDROM:
             self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
         else:
             assert False

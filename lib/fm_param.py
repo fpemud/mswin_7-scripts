@@ -54,11 +54,8 @@ class FmConst:
     userUsrmanCacheDir = ".cache/usrman"
     userDefaultPassword = "123456"
 
-    rescueDiskName = "FpemudRescueSystem"
-    rescueDiskLabel = "RESSYS"
-
-    installDiskName = "FpemudOsInstaller"
-    installDiskLabel = "INSTALLER"
+    assistDiskName = "FpemudAssistDisk"
+    assistDiskLabel = "ASSIST"
 
     supportOsProber = True
 

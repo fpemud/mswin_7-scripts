@@ -267,16 +267,11 @@ class AssistDiskBuilder:
     DEV_TYPE_CDROM = "cdrom"
     DEV_TYPE_USB_STICK = "usb-stick"
 
-    def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
+    def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, diskName, diskLabel, **kwargs):
         self._archDirDict = {
             "i386": "x86",
             "amd64": "x86_64",
             "arm64": "arm64",
-        }
-        self._archNameDict = {
-            "i386": "X86",
-            "amd64": "X86_64",
-            "arm64": "ARM64",
         }
 
         self._stage4Gentoo = Stage4Gentoo(infoPrinter, cloudOverlayDb, machine)
@@ -285,23 +280,19 @@ class AssistDiskBuilder:
         self._targetSys = AssistOs(infoPrinter, machine, True)
 
         self._devType = devType
+        self._diskName = diskName
+        self._diskLabel = diskLabel
         if self._devType == self.DEV_TYPE_ISO:
-            assert len(kwargs) == 3 and "file_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
+            assert len(kwargs) == 1 and "file_path" in kwargs
             self._filePath = kwargs["file_path"]
-            self._diskName = kwargs["disk_name"]
-            self._diskLabel = kwargs["disk_label"]
             # FIXME: check
         elif self._devType == self.DEV_TYPE_CDROM:
-            assert len(kwargs) == 3 and "dev_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
+            assert len(kwargs) == 1 and "dev_path" in kwargs
             self._devPath = kwargs["dev_path"]
-            self._diskName = kwargs["disk_name"]
-            self._diskLabel = kwargs["disk_label"]
             # FIXME: check
         elif self._devType == self.DEV_TYPE_USB_STICK:
-            assert len(kwargs) == 3 and "dev_path" in kwargs and "disk_name" in kwargs and "disk_label" in kwargs
+            assert len(kwargs) == 1 and "dev_path" in kwargs
             self._devPath = kwargs["dev_path"]
-            self._diskName = kwargs["disk_name"]
-            self._diskLabel = kwargs["disk_label"]
             if not FmUtil.isBlkDevUsbStick(self._devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (self._devPath))
             if FmUtil.getBlkDevSize(self._devPath) < DEV_MIN_SIZE:
@@ -316,13 +307,16 @@ class AssistDiskBuilder:
     def getDevType(self):
         return self._devType
 
-    def getArchName(self, arch):
-        return self._archNameDict[arch]
-
-    def downloadFiles(self):
+    def downloadFilesForGentooLinuxStage4(self):
         self._stage4Gentoo.downloadFiles()
+
+    def downloadFilesForWindowsXpStage4(self):
         self._stage4WinXp.downloadFiles()
+
+    def downloadFilesForWindows7Stage4(self):
         self._stage4Win7.downloadFiles()
+
+    def downloadFilesForTargetSystem(self):
         self._targetSys.downloadFiles()
 
     def buildGentooLinuxStage4(self, arch):

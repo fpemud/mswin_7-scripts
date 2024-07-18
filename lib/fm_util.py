@@ -50,6 +50,15 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def getArchName(arch):
+        _archNameDict = {
+            "i386": "X86",
+            "amd64": "X86_64",
+            "arm64": "ARM64",
+        }
+        return _archNameDict[arch]
+
+    @staticmethod
     def compressBz2(srcFile, dstFile):
         with bz2.open(dstFile, "wb") as f:
             with open(srcFile, "rb") as f2:
