@@ -27,7 +27,7 @@ from fm_param import FmConst
 
 class Stage4Gentoo:
 
-    def __init__(self, cloudOverlayDb):
+    def __init__(self, cloudOverlayDb, machine):
         self._stage4Info = {
             "amd64": {
                 "subarch": "amd64",
@@ -45,6 +45,7 @@ class Stage4Gentoo:
             },
         }
         self._cloudOverlayDb = cloudOverlayDb
+        self._machine = machine
         self._snapshotFile = None
 
     def downloadFiles(self, p):
@@ -503,7 +504,7 @@ class InstallCdBuilder:
 
         # step
         p.printInfo("- Installing gentoo repository...")
-        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
+        gentooRepo = gstage4.repositories.GentooSnapshot(self._targetSystemInfo[arch]["snapshot-file"])
         builder.action_create_gentoo_repository(gentooRepo)
 
         # step
