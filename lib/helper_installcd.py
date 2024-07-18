@@ -282,7 +282,7 @@ class AssistDiskBuilder:
         self._stage4Gentoo = Stage4Gentoo(infoPrinter, cloudOverlayDb, machine)
         self._stage4WinXp = Stage4WinXp(infoPrinter, tmpDir)
         self._stage4Win7 = Stage4Win7(infoPrinter, tmpDir)
-        self._targetSys = AssistOs(infoPrinter, machine)
+        self._targetSys = AssistOs(infoPrinter, machine, True)
 
         self._devType = devType
         if self._devType == self.DEV_TYPE_ISO:
