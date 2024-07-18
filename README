@@ -84,21 +84,21 @@ Storage Management:
      * Disable all swap mount unit
      * Remove swap partitions or swap files
 
-  sysman make-var-log-transient
+  sysman transientify-var-log
      * Record logging information to memory (default)
      * Directory /var/log on disk should be empty
      * Needs reboot
 
-  sysman make-var-log-persistent
+  sysman persistify-var-log
      * Record logging information to harddisk
      * Needs reboot
 
-  sysman make-var-tmp-transient
+  sysman transientify-var-tmp
      * /var/tmp mounted to memory (default)
      * Directory /var/tmp on disk should be empty
      * Needs reboot
 
-  sysman make-var-tmp-persistent
+  sysman persistify-var-tmp
      * /var/tmp mounted to harddisk
      * Needs reboot
 
