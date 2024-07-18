@@ -4,6 +4,7 @@
 import os
 import re
 import sys
+import shutil
 import pyudev
 import tarfile
 import strict_pgs
@@ -15,8 +16,8 @@ from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_dyncfg import DynCfgModifier
-from helper_rescue import RescueOsBuilder
-from helper_installcd import AssistDiskBuilder
+from helper_assist_disk import AssistOs
+from helper_assist_disk import AssistDiskBuilder
 from helper_newhost import NewHost
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
@@ -585,20 +586,64 @@ class FmMain:
         # build
         layout = strict_hdds.get_storage_layout()
         bbkiObj = BbkiWrapper(layout)
-        builder = RescueOsBuilder(self.infoPrinter, self.param.tmpDirOnHdd, machine, layout, bbkiObj.rescue_os_spec)
+        targetSys = AssistOs(self.infoPrinter, machine, False)
 
         self.infoPrinter.printInfo(">> Downloading files...")
-        builder.downloadFiles()
+        targetSys.downloadFiles()
         print("")
 
         self.infoPrinter.printInfo(">> Building Rescue OS...")
-        builder.buildTargetSystem(FmUtil.getCpuArch())
+        targetSys.build(FmUtil.getCpuArch())
         print("")
 
         # install
         with BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
-            builder.exportTargetSystem()
+            if True:
+                tmpRootfsDir = os.path.join(self.param.tmpDirOnHdd, "rescue-os-rootfs")
+
+                # create os directory
+                FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
+                os.makedirs(bbkiObj.rescue_os_spec.root_dir)
+
+                # place kernel and initramfs
+                shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), bbkiObj.rescue_os_spec.kernel_filepath)
+                shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), bbkiObj.rescue_os_spec.initrd_filepath)
+
+                # create livecd marker file, genkernel's initrd requires this file
+                markerFile = os.path.join(bbkiObj.rescue_os_spec.root_dir, "livecd")
+                with open(markerFile, "w") as f:
+                    f.write("")
+
+                # generate rootfs squash image
+                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir)
+
+                # generate kernel cmdline file
+                if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+                    assert sqfsFile.startswith("/boot")
+                    assert markerFile.startswith("/boot")
+                    kcmdSqfsFile = sqfsFile[len("/boot"):]
+                    kcmdMarkerFile = markerFile[len("/boot"):]
+                    # devPath = layout.dev_boot
+                elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+                    kcmdSqfsFile = sqfsFile
+                    kcmdMarkerFile = markerFile
+                    # devPath = layout.dev_rootfs
+                else:
+                    assert False
+                with open(bbkiObj.rescue_os_spec.kernel_cmdline_filepath, "w") as f:
+                    f.write(" ".join([
+                        "root=/dev/ram0",
+                        "init=/linuxrc",
+                        "looptype=squashfs",
+                        "loop=%s" % (kcmdSqfsFile),
+                        "cdroot",
+                        "cdroot_marker=%s" % (kcmdMarkerFile),
+                        "dokeymap",
+                        "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                    ]))
+                    # "docache",
+                    # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
             print("")
 
             self.infoPrinter.printInfo(">> Updating boot-loader...")
