@@ -16,8 +16,8 @@ from fm_util import TmpMount
 from fm_param import FmConst
 from helper_dyncfg import DynCfgModifier
 from helper_rescue import RescueCdBuilder
-from helper_installcd import InstallCdBuilder
-from helper_installcd import NewHost
+from helper_installcd import AssistDiskBuilder
+from helper_newhost import NewHost
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import EbuildRepositories
@@ -723,18 +723,18 @@ class FmMain:
 
         # build
         if devPath.endswith(".iso"):
-            builder = InstallCdBuilder(cloudDb,
-                                       InstallCdBuilder.DEV_TYPE_ISO,
+            builder = AssistDiskBuilder(cloudDb,
+                                       AssistDiskBuilder.DEV_TYPE_ISO,
                                        self.param.tmpDirOnHdd, machine,
                                        file_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            builder = InstallCdBuilder(cloudDb,
-                                       InstallCdBuilder.DEV_TYPE_USB_STICK,
+            builder = AssistDiskBuilder(cloudDb,
+                                       AssistDiskBuilder.DEV_TYPE_USB_STICK,
                                        self.param.tmpDirOnHdd, machine,
                                        dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
-            builder = InstallCdBuilder(cloudDb,
-                                       InstallCdBuilder.DEV_TYPE_CDROM,
+            builder = AssistDiskBuilder(cloudDb,
+                                       AssistDiskBuilder.DEV_TYPE_CDROM,
                                        self.param.tmpDirOnHdd, machine,
                                        dev_path=devPath, disk_name=FmConst.installDiskName, disk_label=FmConst.installDiskLabel)
         else:

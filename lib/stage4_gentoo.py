@@ -1,0 +1,325 @@
+#!/usr/bin/python3
+# -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
+
+import os
+import gstage4
+import gstage4.scripts
+import gstage4.repositories
+import gstage4.custom_actions
+import gstage4.target_features
+import multiprocessing
+from fm_util import FmUtil
+from fm_util import CloudCacheGentoo
+from fm_util import CcacheLocalService
+from fm_util import PrintLoadAvgThread
+from fm_param import FmConst
+
+
+class Stage4Gentoo:
+
+    def __init__(self, infoPrinter, cloudOverlayDb, machine):
+        self._stage4Info = {
+            "amd64": {
+                "subarch": "amd64",
+                "variant": "systemd",
+                "profile": "default/linux/amd64/23.0",
+                "stage3-file": None,
+                "work-dir": None
+            },
+            "arm64": {
+                "subarch": "arm64",
+                "variant": "systemd",
+                "profile": None,
+                "stage3-file": None,
+                "work-dir": None
+            },
+        }
+        self._p = infoPrinter
+        self._cloudOverlayDb = cloudOverlayDb
+        self._machine = machine
+        self._snapshotFile = None
+
+    def downloadFiles(self):
+        self._p.printInfo("- Downloading Gentoo Linux files...")
+        cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
+        cache.sync()
+        for arch, v in self._stage4Info.items():
+            assert arch in cache.get_arch_list()
+            assert v["subarch"] in cache.get_subarch_list(arch)
+        for arch, v in self._stage4Info.items():
+            try:
+                v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"], cached_only=True)   # prefer local stage3 file
+            except FileNotFoundError:
+                v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
+        self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
+
+    def build(self, arch, workDir):
+        ftFixbug = gstage4.target_features.FixBugs()
+        ftKernel = gstage4.target_features.UseBbki()
+        ftPortage = gstage4.target_features.UsePortage()
+        ftSystemd = gstage4.target_features.UseSystemd()
+        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
+        ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
+        ftSshServer = gstage4.target_features.SshServer()
+        ftChrony = gstage4.target_features.Chrony(exclusive=True)
+        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftTailorGit = gstage4.target_features.TailorGit(add_items=[
+            "http-connection-timeout-extension",
+            "robust-extension",
+        ])
+        ftTailorWget = gstage4.target_features.TailorWget(add_items=[
+            "robust-extension",
+        ])
+        ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
+            "robust-extension",
+        ])
+        ftFpemudOs = TargetFeatureFpemudOs()
+
+        # step
+        self._p.printInfo("- Initializing...")
+        c = CcacheLocalService()
+        wdir = gstage4.WorkDir(workDir)
+        builder = None
+        if True:
+            s = gstage4.Settings()
+            s.program_name = FmConst.programName
+            s.log_dir = None
+            s.verbose_level = 0
+            s.host_cpu_core_count = multiprocessing.cpu_count()
+            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_repo_postsync_patch_source_dir = gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR
+            s.host_distfiles_dir = FmConst.distDir
+            if c.is_enabled():
+                s.host_ccache_dir = c.get_ccache_dir()
+
+            ts = gstage4.TargetSettings()
+            ts.arch = arch
+            ts.profile = self._stage4Info[arch]["profile"]
+            ftFixbug.update_target_settings(ts)
+            ftKernel.update_target_settings(ts)
+            ftPortage.update_target_settings(ts)
+            ftSystemd.update_target_settings(ts)
+            ftNoDeprecate.update_target_settings(ts)
+            ftPreferGnu.update_target_settings(ts)
+            ftChrony.update_target_settings(ts)
+            ftNetworkManager.update_target_settings(ts)
+            ftTailorGit.update_target_settings(ts)
+            ftTailorWget.update_target_settings(ts)
+            ftTailorRsync.update_target_settings(ts)
+            ftFpemudOs.update_target_settings(ts)
+            if c.is_enabled():
+                # we use ccache if host uses ccache
+                ts.build_opts.ccache = True
+
+            builder = gstage4.Builder(s, ts, wdir)
+            ftKernel.remove_actions(builder)
+
+        # step
+        self._p.printInfo("- Extracting seed stage...")
+        with gstage4.seed_stages.GentooStage3Archive(*self._stage4Info[arch]["stage3-file"]) as ss:
+            builder.action_unpack(ss)
+
+        # step
+        self._p.printInfo("- Installing gentoo repository...")
+        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
+        builder.action_create_gentoo_repository(gentooRepo)
+
+        # step
+        self._p.printInfo("- Generating configurations...")
+        if True:
+            builder.action_init_confdir()
+
+        # step
+        self._p.printInfo("- Installing overlays...")
+        if True:
+            builder.action_create_overlays([
+                gstage4.repositories.UserDefinedOverlay("guru", *self._cloudOverlayDb.getOverlayVcsTypeAndUrl("guru")),
+                gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
+                gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
+                gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),
+            ])
+
+        # step
+        with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
+            worldSet = set()
+            worldSet.add("dev-vcs/git")
+            worldSet.add("dev-vcs/subversion")
+            if c.is_enabled():
+                worldSet.add("dev-util/ccache")
+            ftPortage.update_world_set(worldSet)
+            ftSystemd.update_world_set(worldSet)
+            ftSupportAllTermType.update_world_set(worldSet)
+            ftSshServer.update_world_set(worldSet)
+            ftChrony.update_world_set(worldSet)
+            ftNetworkManager.update_world_set(worldSet)
+
+            builder.action_update_world(worldSet)
+
+        # step
+        self._p.printInfo("- Enabling services...")
+        if True:
+            serviceList = []
+            ftSshServer.update_service_list(serviceList)
+            ftChrony.update_service_list(serviceList)
+            ftNetworkManager.update_service_list(serviceList)
+            builder.action_enable_services(service_list=serviceList)
+
+        # step
+        self._p.printInfo("- Customizing...")
+        builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
+        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
+
+        # step
+        self._p.printInfo("- Cleaning up...")
+        builder.action_cleanup()
+
+        # finish
+        builder.finish()
+        self._stage4Info[arch]["work-dir"] = wdir
+
+    def getWorkDir(self, arch):
+        assert self._stage4Info[arch]["work-dir"] is not None
+        return self._stage4Info[arch]["work-dir"]
+
+    def isCompleted(self, arch):
+        return self._stage4Info[arch]["work-dir"] is not None
+
+
+class TargetFeatureFpemudOs:
+
+    def update_target_settings(self, target_settings):
+        assert "80-fpemud-os" not in target_settings.pkg_use_files
+        assert "80-fpemud-os" not in target_settings.pkg_mask_files
+
+        target_settings.pkg_use_files["80-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
+
+        buf = ""
+        buf += self._maskFileContent.strip("\n") + "\n"
+        buf += "\n"
+        buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
+        target_settings.pkg_mask_files["80-fpemud-os"] = buf
+
+    def get_custom_action_init_fpemud_os(self):
+        custom_script_list = []
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
+
+        # FIXME: these files needs to be reverted after install
+        s = gstage4.scripts.PlacingFilesScript()
+        if os.path.exists("/etc/machine-info"):
+            s.append_host_file("/etc/machine-info")
+        if os.path.exists("/etc/machine-hwcfg"):
+            s.append_host_file("/etc/machine-hwcfg")
+        s.append_host_file("/etc/mrget/mrget.conf")
+        custom_script_list.append(s)
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    _useFileContent = """
+# don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
+*/*                                                                                                        -system-service
+
+# lzo and lz4 is mutile exclusive for openvpn
+net-vpn/openvpn                                                                                            -lz4
+
+# eliminate /etc/local.d and some other Gentoo features
+sys-apps/systemd                                                                                           vanilla
+
+# eliminate /usr/bin/poweroff and friends
+sys-apps/systemd                                                                                           -sysv-utils
+
+# enable game expansion pack
+games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
+games-strategy/total-annihilation                                                                          core-contingency battle-tactics
+"""
+
+    _maskFileContent = """
+# do not use wrapper program, which is complex
+net-wireless/ndiswrapper
+www-plugins/nspluginwrapper
+
+# use gvfs to handle user-mount & auto-mount
+sys-apps/pmount
+sys-apps/uam
+sys-apps/udevil
+
+# use the nscd in glibc
+sys-apps/unscd
+
+# use qemu directly, so libvirt is not needed
+app-emulation/libvirt
+
+# kerberos is too complex to be used
+virtual/krb5
+
+# have a too complex concept, break the simplicity of the whole system
+www-apache/pwauth
+
+# I can't change setting for app-i18n/ibus-pinyin (bug?), ibus-sunpinyin, ibus-googlepinyin are good alternatives
+app-i18n/ibus-pinyin
+
+# there's no USE flag to make it not depend on sys-libs/libselinux
+sys-fs/f2fs-tools
+
+# these packages installs key files in /usr/src, which is bad
+dev-cpp/gmock
+
+# tcp-wrappers is not a full-fledged firewall
+net-misc/tcp-wrappers
+
+# /usr/bin/dotlock has SGID bit set, why?
+net-mail/mailutils
+
+# LVM would be good if it doesn't use config files in /etc
+sys-fs/lvm2
+
+# it is a standalone program, somehow conflicts with net-p2p/bitcoind
+#net-p2p/bitcoin-qt
+
+# we should install non-software groups as few as possible
+# acct-group/netdev
+# acct-group/android
+
+# I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
+sys-auth/rtkit
+acct-user/rtkit
+acct-group/rtkit
+
+# we don't use X anymore
+#x11-base/xorg-server
+#x11-libs/libX11
+#x11-libs/libxcb
+
+# snort is old, and it manipulates /usr/src, use net-analyzer/suricata instead
+net-analyzer/snort
+
+# of course we should not use rpm
+app-arch/rpm
+"""
+
+    _maskDeprecatedFileContent = """
+# deprecated gnome libs
+# gnome-base/gconf			# dirt-rally needs it
+
+# app-misc/profiled & app-misc/mplugd replaces them all, in doubt
+sys-power/acpid
+sys-power/cpufreqd
+sys-power/cpufrequtils
+sys-power/ncpufreqd
+
+# xorg is replaced by wayland
+#x11-base/xorg-server
+#x11-base/xorg-proto
+#x11-libs/libX11
+
+# don't redirect alsa to sound servers, so that overall architecture can be simpler
+# media-plugins/alsa-plugins
+
+# it depends on libsdl2[X]
+games-fps/xonotic
+"""
