@@ -33,7 +33,7 @@ from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_merger import PkgMerger
-from helper_installcd import TargetFeatureFpemudOs
+from stage4_gentoo import TargetFeatureFpemudOs
 
 
 # TODO:
