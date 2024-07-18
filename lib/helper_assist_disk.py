@@ -489,3 +489,67 @@ class AssistDiskBuilder:
             # FIXME: it sucks that genkernel's initrd requires this file
             with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
                 f.write("")
+
+
+class AssistDiskRemote:
+
+    def __init__(self, hostname, port):
+        self.hostname = hostname
+        self.ctrlPort = port
+
+        self.sock = None
+        self.sslSock = None
+
+    def connectAndInit(self):
+        try:
+            self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.sock.connect((self.hostname, self.ctrlPort))
+
+            ctx = SSL.Context(SSL.TLSv1_2_METHOD)
+            ctx.use_certificate_file(FmConst.myCertFile)
+            ctx.use_privatekey_file(FmConst.myPrivKeyFile)
+            self.sslSock = SSL.Connection(ctx, self.sock)
+            self.sslSock.set_connect_state()
+
+            self._sendRequestObj({
+                "command": "init",
+                "hostname": socket.gethostname(),
+                "cpu-arch": FmUtil.getCpuArch(),
+                "cpu-model": FmUtil.getCpuModel(),
+                "plugin": "gentoo",
+            })
+            resp = self._recvReponseObj()
+            if "error" in resp:
+                raise Exception(resp["error"])
+        except:
+            self.dispose()
+            raise
+
+    def dispose(self):
+        assert self.asyncJobCount == 0
+
+        if self.identityFile is None:
+            os.unlink(self.identityFile)
+            self.identityFile = None
+        if self.cfgFile is None:
+            os.unlink(self.cfgFile)
+            self.cfgFile = None
+        self.wSshPort = None
+        self.wRsyncPort = None
+        self.wCatFilePort = None
+
+        if self.sslSock is not None:
+            self.sslSock.close()
+            self.sslSock = None
+        if self.sock is not None:
+            self.sock.close()
+            self.sock = None
+
+        self.ctrlPort = None
+        self.hostname = None
+
+    def createStorageLayout(self, layoutName):
+        pass
+
+    def sendSystemFiles(self, layoutName):
+        pass
