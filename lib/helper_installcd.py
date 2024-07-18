@@ -27,7 +27,7 @@ from fm_param import FmConst
 
 class Stage4Gentoo:
 
-    def __init__(self, cloudOverlayDb, machine):
+    def __init__(self, infoPrinter, cloudOverlayDb, machine):
         self._stage4Info = {
             "amd64": {
                 "subarch": "amd64",
@@ -44,12 +44,13 @@ class Stage4Gentoo:
                 "work-dir": None
             },
         }
+        self._p = infoPrinter
         self._cloudOverlayDb = cloudOverlayDb
         self._machine = machine
         self._snapshotFile = None
 
-    def downloadFiles(self, p):
-        p.printInfo("- Downloading stage4 files for Gentoo Linux...")
+    def downloadFiles(self):
+        self._p.printInfo("- Downloading Gentoo Linux files...")
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
         for arch, v in self._stage4Info.items():
@@ -62,7 +63,7 @@ class Stage4Gentoo:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-    def build(self, arch, workDir, p):
+    def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseBbki()
         ftPortage = gstage4.target_features.UsePortage()
@@ -86,7 +87,7 @@ class Stage4Gentoo:
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
-        p.printInfo("- Initializing...")
+        self._p.printInfo("- Initializing...")
         c = CcacheLocalService()
         wdir = gstage4.WorkDir(workDir)
         builder = None
@@ -126,22 +127,22 @@ class Stage4Gentoo:
             ftKernel.remove_actions(builder)
 
         # step
-        p.printInfo("- Extracting seed stage...")
+        self._p.printInfo("- Extracting seed stage...")
         with gstage4.seed_stages.GentooStage3Archive(*self._stage4Info[arch]["stage3-file"]) as ss:
             builder.action_unpack(ss)
 
         # step
-        p.printInfo("- Installing gentoo repository...")
+        self._p.printInfo("- Installing gentoo repository...")
         gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
         builder.action_create_gentoo_repository(gentooRepo)
 
         # step
-        p.printInfo("- Generating configurations...")
+        self._p.printInfo("- Generating configurations...")
         if True:
             builder.action_init_confdir()
 
         # step
-        p.printInfo("- Installing overlays...")
+        self._p.printInfo("- Installing overlays...")
         if True:
             builder.action_create_overlays([
                 gstage4.repositories.UserDefinedOverlay("guru", *self._cloudOverlayDb.getOverlayVcsTypeAndUrl("guru")),
@@ -167,7 +168,7 @@ class Stage4Gentoo:
             builder.action_update_world(worldSet)
 
         # step
-        p.printInfo("- Enabling services...")
+        self._p.printInfo("- Enabling services...")
         if True:
             serviceList = []
             ftSshServer.update_service_list(serviceList)
@@ -176,12 +177,12 @@ class Stage4Gentoo:
             builder.action_enable_services(service_list=serviceList)
 
         # step
-        p.printInfo("- Customizing...")
+        self._p.printInfo("- Customizing...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
         builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
 
         # step
-        p.printInfo("- Cleaning up...")
+        self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
         # finish
@@ -198,22 +199,23 @@ class Stage4Gentoo:
 
 class Stage4WinXp:
 
-    def __init__(self, tmpDir):
+    def __init__(self, infoPrinter, tmpDir):
         self._stage4Info = {
             "product-id": "windows-xp-professional.x86.en-US",
             "iso": os.path.join(tmpDir, "windows-xp-professional.x86.en-us.iso"),
             "work-dir": None,
         }
+        self._p = infoPrinter
 
-    def downloadFiles(self, p):
-        p.printInfo("- Downloading Microsoft Windows XP files...")
+    def downloadFiles(self):
+        self._p.printInfo("- Downloading Microsoft Windows XP files...")
         # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         # for arch, v in self._stage4Info["windows-xp"].items():
         #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
 
-    def build(self, workDir, p):
+    def build(self, workDir):
         # step
-        p.printInfo("        - Initializing...")
+        self._p.printInfo("        - Initializing...")
         wdir = wstage4.WorkDir(workDir)
         wdir.initialize()
 
@@ -231,23 +233,23 @@ class Stage4WinXp:
         builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
 
         # step
-        p.printInfo("        - Installing windows...")
+        self._p.printInfo("        - Installing windows...")
         builder.action_install_os()
 
         # step
-        p.printInfo("        - Installing core applications...")
+        self._p.printInfo("        - Installing core applications...")
         builder.action_install_core_applications()
 
         # step
-        p.printInfo("        - Installing extra applications...")
+        self._p.printInfo("        - Installing extra applications...")
         builder.action_install_extra_applications()
 
         # step
-        p.printInfo("        - Customizing...")
+        self._p.printInfo("        - Customizing...")
         builder.action_customize_system()
 
         # step
-        p.printInfo("        - Cleaning up...")
+        self._p.printInfo("        - Cleaning up...")
         builder.action_cleanup()
 
         self._stage4Info["work-dir"] = wdir
@@ -262,7 +264,7 @@ class Stage4WinXp:
 
 class Stage4Win7:
 
-    def __init__(self, tmpDir):
+    def __init__(self, infoPrinter, tmpDir):
         self._stage4Info = {
             "amd64": {
                 "product-id": "windows-7-ultimate.x86_64.en-us",
@@ -270,16 +272,17 @@ class Stage4Win7:
                 "work-dir": None,
             },
         }
+        self._p = infoPrinter
 
-    def downloadFiles(self, p):
-        p.printInfo("- Downloading Microsoft Windows 7 files...")
+    def downloadFiles(self):
+        self._p.printInfo("- Downloading Microsoft Windows 7 files...")
         # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         # for arch, v in self._stage4Info["windows-7"].items():
         #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
 
-    def build(self, workDir, p):
+    def build(self, workDir):
         # step
-        p.printInfo("- Initializing...")
+        self._p.printInfo("- Initializing...")
         wdir = wstage4.WorkDir(workDir)
         wdir.initialize()
 
@@ -297,23 +300,23 @@ class Stage4Win7:
         builder.action_prepare(wstage4.os_win7.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
 
         # step
-        p.printInfo("- Installing windows...")
+        self._p.printInfo("- Installing windows...")
         builder.action_install_os()
 
         # step
-        p.printInfo("- Installing core applications...")
+        self._p.printInfo("- Installing core applications...")
         builder.action_install_core_applications()
 
         # step
-        p.printInfo("- Installing extra applications...")
+        self._p.printInfo("- Installing extra applications...")
         builder.action_install_extra_applications()
 
         # step
-        p.printInfo("- Customizing...")
+        self._p.printInfo("- Customizing...")
         builder.action_customize_system()
 
         # step
-        p.printInfo("- Cleaning up...")
+        self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
         self._stage4Info["work-dir"] = wdir
@@ -332,7 +335,7 @@ class Stage4LineageOs:
 
 class AssistOs:
 
-    def __init__(self, machine):
+    def __init__(self, infoPrinter, machine, bHasMemTest):
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
@@ -346,14 +349,16 @@ class AssistOs:
             #     "completed": False
             # },
         }
+        self._p = infoPrinter
         self._machine = machine
+        self._bHasMemTest = bHasMemTest
         self._snapshotFile = None
 
     def getArchList(self):
         return self._targetSystemInfo.keys()
 
-    def downloadFiles(self, p):
-        p.printInfo("- Downloading Gentoo Linux files...")
+    def downloadFiles(self):
+        self._p.printInfo("- Downloading Assist OS (which is also Gentoo Linux) files...")
 
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
@@ -371,8 +376,12 @@ class AssistOs:
         cache.sync()
         for arch, v in self._targetSystemInfo.items():
             v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
+            if arch == "amd64":
+                # FIXME: "default/linux/amd64/17.1/no-multilib" update world error, sucks, change it to "default/linux/amd64/23.0/no-multilib"
+                v["releng-spec"].profile = v["releng-spec"].profile.replace("/17.1/", "/23.0/")
 
-    def build(self, arch, workDir, p):
+    def build(self, arch, workDir):
+        ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
                                                         kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
                                                         check_kernel_config_version=True)
@@ -380,6 +389,8 @@ class AssistOs:
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
+        ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
+        ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
@@ -393,10 +404,11 @@ class AssistOs:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
+        ftMemTest = gstage4.target_features.MemTest()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
         # step
-        p.printInfo("        - Initializing...")
+        self._p.printInfo("        - Initializing...")
         c = CcacheLocalService()
         wdir = gstage4.WorkDir(workDir)
         builder = None
@@ -416,16 +428,21 @@ class AssistOs:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
+            ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
+            ftPreferBinPkg.update_target_settings(ts)
+            ftPreferSystemComponent.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
+            if self._bHasMemTest:
+                ftMemTest.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
@@ -433,22 +450,22 @@ class AssistOs:
             builder = gstage4.Builder(s, ts, wdir)
 
         # step
-        p.printInfo("- Extracting seed stage...")
+        self._p.printInfo("- Extracting seed stage...")
         with gstage4.seed_stages.GentooStage3Archive(*self._targetSystemInfo[arch]["stage3-file"]) as ss:
             builder.action_unpack(ss)
 
         # step
-        p.printInfo("- Installing gentoo repository...")
+        self._p.printInfo("- Installing gentoo repository...")
         gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
         builder.action_create_gentoo_repository(gentooRepo)
 
         # step
-        p.printInfo("- Generating configurations...")
+        self._p.printInfo("- Generating configurations...")
         if True:
             builder.action_init_confdir()
 
         # step
-        p.printInfo("- Installing overlays...")
+        self._p.printInfo("- Installing overlays...")
         builder.action_create_overlays([
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
@@ -459,7 +476,7 @@ class AssistOs:
         with PrintLoadAvgThread(p.getIndentStr() + "- Updating world..."):
             worldSet = {
                 "app-admin/eselect",
-                "app-admin/fpemud-os-installcd-meta",
+                "app-admin/fpemud-os-installcd-meta",           # FIXME
                 "app-arch/cpio",
                 "app-arch/gzip",
                 "app-arch/lz4",
@@ -470,18 +487,20 @@ class AssistOs:
                 "app-editors/nano",
                 "app-misc/mc",
                 "app-misc/tmux",
+                "app-text/tree",
                 "dev-lang/python",
+                "dev-util/strace",
                 "dev-vcs/git",
                 "dev-vcs/subversion",
                 "net-misc/rsync",
                 "net-misc/wget",
                 "sys-apps/dmidecode",
+                "sys-apps/lm-sensors",
                 "sys-apps/lshw",
                 "sys-apps/smartmontools",
-                "sys-boot/grub",            # also required by boot-chain in USB stick
+                "sys-boot/grub",
                 "sys-apps/file",
                 "sys-apps/hdparm",
-                "sys-apps/memtest86+",      # also required by boot-chain in USB stick
                 "sys-apps/nvme-cli",
                 "sys-apps/sdparm",
                 "sys-block/parted",
@@ -497,7 +516,12 @@ class AssistOs:
                 "sys-fs/mtools",
                 # "sys-fs/ntfs3g",          # FIXME: requires FUSE2 which is deprecated
                 "sys-kernel/gentoo-sources",
+                "sys-process/bpytop",
+                "sys-process/lsof",
+                "sys-process/iotop",
             }
+            if self._bHasMemTest:
+                ftMemTest.update_world_set(worldSet)
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftKernel.update_world_set(worldSet)
@@ -510,11 +534,11 @@ class AssistOs:
             builder.action_update_world(worldSet)
 
         # step
-        with PrintLoadAvgThread(p.getIndentStr() + "- Building kernel..."):
+        with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
             builder.action_install_kernel()
 
         # step
-        p.printInfo("- Enabling services...")
+        self._p.printInfo("- Enabling services...")
         if True:
             serviceList = []
             ftSshServer.update_service_list(serviceList)
@@ -523,13 +547,14 @@ class AssistOs:
             builder.action_enable_services(serviceList)
 
         # step
-        p.printInfo("- Customizing...")
+        self._p.printInfo("- Customizing...")
         if True:
+            # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
 
         # step
-        p.printInfo("- Cleaning up...")
+        self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
         # finish
@@ -550,7 +575,7 @@ class InstallCdBuilder:
     DEV_TYPE_CDROM = "cdrom"
     DEV_TYPE_USB_STICK = "usb-stick"
 
-    def __init__(self, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
+    def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, **kwargs):
         self._archDirDict = {
             "i386": "x86",
             "amd64": "x86_64",
@@ -562,10 +587,10 @@ class InstallCdBuilder:
             "arm64": "ARM64",
         }
 
-        self._stage4Gentoo = Stage4Gentoo(cloudOverlayDb, machine)
-        self._stage4WinXp = Stage4WinXp(tmpDir)
-        self._stage4Win7 = Stage4Win7(tmpDir)
-        self._targetSys = AssistOs(machine)
+        self._stage4Gentoo = Stage4Gentoo(infoPrinter, cloudOverlayDb, machine)
+        self._stage4WinXp = Stage4WinXp(infoPrinter, tmpDir)
+        self._stage4Win7 = Stage4Win7(infoPrinter, tmpDir)
+        self._targetSys = AssistOs(infoPrinter, machine)
 
         self._devType = devType
         if self._devType == self.DEV_TYPE_ISO:
@@ -602,25 +627,25 @@ class InstallCdBuilder:
     def getArchName(self, arch):
         return self._archNameDict[arch]
 
-    def downloadFiles(self, p):
-        self._stage4Gentoo.downloadFiles(p)
-        self._stage4WinXp.downloadFiles(p)
-        self._stage4Win7.downloadFiles(p)
-        self._targetSys.downloadFiles(p)
+    def downloadFiles(self):
+        self._stage4Gentoo.downloadFiles()
+        self._stage4WinXp.downloadFiles()
+        self._stage4Win7.downloadFiles()
+        self._targetSys.downloadFiles()
 
-    def buildGentooLinuxStage4(self, arch, p):
-        self._stage4Gentoo.build(arch, os.path.join(self._tmpDir, "stage4-gentoo-%s" % (arch)), p)
+    def buildGentooLinuxStage4(self, arch):
+        self._stage4Gentoo.build(arch, os.path.join(self._tmpDir, "stage4-gentoo-%s" % (arch)))
 
-    def buildWindowsXpStage4(self, arch, p):
+    def buildWindowsXpStage4(self, arch):
         assert arch == "amd64"
-        self._stage4WinXp.build(os.path.join(self._tmpDir, "stage4-winxp"), p)
+        self._stage4WinXp.build(os.path.join(self._tmpDir, "stage4-winxp"))
 
-    def buildWindows7Stage4(self, arch, p):
+    def buildWindows7Stage4(self, arch):
         assert arch == "amd64"
-        self._stage4Win7.build(os.path.join(self._tmpDir, "stage4-win7"), p)
+        self._stage4Win7.build(os.path.join(self._tmpDir, "stage4-win7"))
 
-    def buildTargetSystem(self, arch, p):
-        self._targetSys.build(arch, os.path.join(self._tmpDir, "instcd-rootfs-%s" % (arch)), p)
+    def buildTargetSystem(self, arch):
+        self._targetSys.build(arch, os.path.join(self._tmpDir, "instcd-rootfs-%s" % (arch)))
 
     def exportTargetSystem(self):
         assert any([self._targetSys.isCompleted(x) for x in self._targetSys.getArchList()])
@@ -797,13 +822,13 @@ class NewHost:
 
         self._arch = None
 
-    def probeTarget(self, p):
+    def probeTarget(self):
         pass
 
-    def downloadFiles(self, p):
+    def downloadFiles(self):
         self._targetOs.downloadFiles(p)
 
-    def build(self, p):
+    def build(self):
         workDir = os.path.join(self._tmpDir, "stage4")
         if isinstance(self._targetOs, Stage4Gentoo):
             self._targetOs.build(self._arch, workDir, p)
@@ -814,7 +839,7 @@ class NewHost:
         else:
             assert False
 
-    def flush(self, p):
+    def flush(self):
         if isinstance(self._targetOs, Stage4Gentoo):
             pass
         elif isinstance(self._targetOs, Stage4WinXp):
