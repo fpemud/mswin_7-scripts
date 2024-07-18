@@ -61,7 +61,7 @@ Basic Usage:
      * Supports installing Microsoft Windows 7 (X86_64)         os: mswin-7
      * Supports installing Microsoft Windows 10 (X86_64)        os: mswin-10
      * Supports installing Lineage OS 12.0 (All architectures)  os: lineage-12
-     * rc-agent is needed for PC host
+     * rc-agent in assistant disk is needed for PC host
 
 
 Storage Management:

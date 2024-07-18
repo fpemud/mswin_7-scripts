@@ -161,14 +161,14 @@ class AssistOs:
         builder.action_create_overlays([
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-installcd-meta
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
         ])
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
             worldSet = {
                 "app-admin/eselect",
-                "app-admin/fpemud-os-installcd-meta",           # FIXME
+                "app-admin/fpemud-os-assist-disk-scripts",
                 "app-arch/cpio",
                 "app-arch/gzip",
                 "app-arch/lz4",
