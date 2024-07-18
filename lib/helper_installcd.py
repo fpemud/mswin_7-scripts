@@ -565,7 +565,7 @@ class InstallCdBuilder:
         self._stage4Gentoo = Stage4Gentoo(cloudOverlayDb, machine)
         self._stage4WinXp = Stage4WinXp(tmpDir)
         self._stage4Win7 = Stage4Win7(tmpDir)
-        self._targetSys = AssistOs()
+        self._targetSys = AssistOs(machine)
 
         self._devType = devType
         if self._devType == self.DEV_TYPE_ISO:
