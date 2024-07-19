@@ -2690,7 +2690,7 @@ class CloudCacheGentooReleng:
                 raise Exception("no key \"boot/kernel/gentoo/config\" in \"%s\"" % (fullfn))
 
     def __init__(self, cacheDir):
-        self._baseUrl = "https://gitweb.gentoo.org/proj/releng.git"
+        self._baseUrl = "https://anongit.gentoo.org/git/proj/releng.git"
         self._dir = cacheDir
 
     def sync(self):
