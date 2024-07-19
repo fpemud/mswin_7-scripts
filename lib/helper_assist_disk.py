@@ -285,7 +285,6 @@ class AssistDiskBuilder:
         self._devType = devType
         self._diskName = diskName
         self._diskLabel = diskLabel
-        self._diskMinSize = diskMinSize
         if self._devType == self.DEV_TYPE_ISO:
             assert len(kwargs) == 1 and "file_path" in kwargs
             self._filePath = kwargs["file_path"]
