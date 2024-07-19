@@ -54,7 +54,7 @@ class FmConst:
     userUsrmanCacheDir = ".cache/usrman"
     userDefaultPassword = "123456"
 
-    assistDiskName = "FpemudOsAssistDisk"
+    assistDiskName = "Fpemud OS Assistant Disk"
     assistDiskLabel = "ASSIST"
 
     supportOsProber = True
