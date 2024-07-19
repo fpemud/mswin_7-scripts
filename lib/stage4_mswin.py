@@ -77,11 +77,9 @@ class Stage4Win7:
 
     def __init__(self, infoPrinter, tmpDir):
         self._stage4Info = {
-            "amd64": {
-                "product-id": "windows-7-ultimate.x86_64.en-us",
-                "iso": os.path.join(tmpDir, "windows-7-ultimate.x86_64.en-US.iso"),
-                "work-dir": None,
-            },
+            "product-id": "windows-7-ultimate.x86_64.en-us",
+            "iso": os.path.join(tmpDir, "windows-7-ultimate.x86_64.en-US.iso"),
+            "work-dir": None,
         }
         self._p = infoPrinter
 
