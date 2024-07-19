@@ -270,10 +270,7 @@ class AssistDiskBuilder:
     DEV_TYPE_CDROM = "cdrom"
     DEV_TYPE_USB_STICK = "usb-stick"
 
-    DEV_MIN_SIZE_IN_GB = 10                     # 10Gib
-    DEV_MIN_SIZE = 10 * 1024 * 1024 * 1024      # 10GiB
-
-    def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, diskName, diskLabel, **kwargs):
+    def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, diskName, diskLabel, diskMinSizeInGb, **kwargs):
         self._archDirDict = {
             "i386": "x86",
             "amd64": "x86_64",
@@ -288,6 +285,7 @@ class AssistDiskBuilder:
         self._devType = devType
         self._diskName = diskName
         self._diskLabel = diskLabel
+        self._diskMinSize = diskMinSize
         if self._devType == self.DEV_TYPE_ISO:
             assert len(kwargs) == 1 and "file_path" in kwargs
             self._filePath = kwargs["file_path"]
@@ -301,8 +299,8 @@ class AssistDiskBuilder:
             self._devPath = kwargs["dev_path"]
             if not FmUtil.isBlkDevUsbStick(self._devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (self._devPath))
-            if FmUtil.getBlkDevSize(self._devPath) < self.DEV_MIN_SIZE:
-                raise Exception("device %s needs to be at least %d GB." % (self._devPath, self.DEV_MIN_SIZE_IN_GB))
+            if FmUtil.getBlkDevSize(self._devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
+                raise Exception("device %s needs to be at least %d GB." % (self._devPath, diskMinSizeInGb))
             if FmUtil.isMountPoint(self._devPath):
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
         else:
