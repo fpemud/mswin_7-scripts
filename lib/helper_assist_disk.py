@@ -28,7 +28,7 @@ from stage4_mswin import Stage4Win7
 
 class AssistOs:
 
-    def __init__(self, infoPrinter, machine, bHasMemTest):
+    def __init__(self, infoPrinter, machine, bHasMemTest, showName):
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
@@ -45,13 +45,14 @@ class AssistOs:
         self._p = infoPrinter
         self._machine = machine
         self._bHasMemTest = bHasMemTest
+        self._showName = showName
         self._snapshotFile = None
 
     def getArchList(self):
         return self._targetSystemInfo.keys()
 
     def downloadFiles(self):
-        self._p.printInfo("- Downloading Assist OS (which is also Gentoo Linux) files...")
+        self._p.printInfo("- Downloading %s files..." % (self._showName))
 
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
@@ -280,7 +281,7 @@ class AssistDiskBuilder:
         self._stage4Gentoo = Stage4Gentoo(infoPrinter, cloudOverlayDb, machine)
         self._stage4WinXp = Stage4WinXp(infoPrinter, tmpDir)
         self._stage4Win7 = Stage4Win7(infoPrinter, tmpDir)
-        self._targetSys = AssistOs(infoPrinter, machine, True)
+        self._targetSys = AssistOs(infoPrinter, machine, True, "Fpemud OS Assistant Disk")
 
         self._devType = devType
         self._diskName = diskName
