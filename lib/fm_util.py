@@ -68,7 +68,11 @@ class FmUtil:
                     buf = f2.read(4096)
 
     @staticmethod
-    def generateMachineId():
+    def generateAllZeroMachineId():
+        return '0' * 32
+
+    @staticmethod
+    def generateRandomMachineId():
         return ''.join(random.choice('0123456789abcdef') for _ in range(32))
 
     @staticmethod

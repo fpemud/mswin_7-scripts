@@ -336,17 +336,18 @@ class FmSysChecker:
         if not os.path.exists("/etc/machine-id"):
             if self.bAutoFix:
                 with open("/etc/machine-id", "w") as f:
-                    f.write(FmUtil.generateMachineId() + "\n")
+                    f.write(FmUtil.generateRandomMachineId() + "\n")
             else:
                 raise Exception("FATAL: systemd first boot detected! /etc/machine-id does not exist.")
 
         if FmUtil.isMountPoint("/etc/machine-id"):
             raise Exception("FATAL: systemd first boot detected! /etc/machine-id is a mount point.")
 
-        if not FmUtil.checkMachineId(pathlib.Path("/etc/machine-id").read_text().rstrip("\n")):
+        machineId = pathlib.Path("/etc/machine-id").read_text().rstrip("\n")
+        if not FmUtil.checkMachineId(machineId):
             if self.bAutoFix:
                 with open("/etc/machine-id", "w") as f:
-                    f.write(FmUtil.generateMachineId() + "\n")
+                    f.write(FmUtil.generateRandomMachineId() + "\n")
             else:
                 raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
 
