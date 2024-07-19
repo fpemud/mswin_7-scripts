@@ -704,17 +704,18 @@ class FmMain:
             print("")
 
         # build
+        diskMinSizeInGb = 10 if bWithStage4 else 1
         if devPath.endswith(".iso"):
             builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_ISO,
-                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel,
+                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
                                         file_path=devPath)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_USB_STICK,
-                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel,
+                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
                                         dev_path=devPath)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_CDROM,
-                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel,
+                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
                                         dev_path=devPath)
         else:
             raise Exception("target is not supported")
