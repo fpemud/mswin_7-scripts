@@ -37,10 +37,11 @@ class AssistOs:
                 "releng-spec": None,
                 "work-dir": None,
             },
-            # "arm64": {
-            #     "subarch": "arm64",
-            #     "completed": False
-            # },
+            "arm64": {
+                "subarch": "arm64",
+                "completed": False,
+                "work-dir": None,
+            },
         }
         self._p = infoPrinter
         self._machine = machine
