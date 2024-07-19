@@ -37,11 +37,11 @@ class AssistOs:
                 "releng-spec": None,
                 "work-dir": None,
             },
-            "arm64": {
-                "subarch": "arm64",
-                "completed": False,
-                "work-dir": None,
-            },
+            # "arm64": {
+            #     "subarch": "arm64",
+            #     "completed": False,
+            #     "work-dir": None,
+            # },
         }
         self._p = infoPrinter
         self._machine = machine
@@ -263,6 +263,8 @@ class AssistOs:
         return self._targetSystemInfo[arch]["work-dir"]
 
     def isCompleted(self, arch):
+        if arch != "amd64":        # FIXME
+            return False
         return self._targetSystemInfo[arch]["work-dir"] is not None
 
 
