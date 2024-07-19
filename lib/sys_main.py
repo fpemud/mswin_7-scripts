@@ -571,22 +571,26 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        # modify dynamic config
-        machine = strict_hwcfg.probe()
+        machine = None
+        layout = None
+        bbkiObj = None
+        targetSys = None
         if True:
+            self.param.basicCheck()
+
+            machine = strict_hwcfg.probe()
+
+            # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
             dcm.updateParallelism(machine)
             dcm.updateCcache()
-        print("")
 
-        # build
-        layout = strict_hdds.get_storage_layout()
-        bbkiObj = BbkiWrapper(layout)
-        targetSys = AssistOs(self.infoPrinter, machine, False)
+            layout = strict_hdds.get_storage_layout()
+            bbkiObj = BbkiWrapper(layout)
+            targetSys = AssistOs(self.infoPrinter, machine, False)
+
+            print("")
 
         self.infoPrinter.printInfo(">> Downloading files...")
         targetSys.downloadFiles()
@@ -596,7 +600,6 @@ class FmMain:
         targetSys.build(FmUtil.getCpuArch())
         print("")
 
-        # install
         with BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
             if True:
@@ -658,11 +661,13 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        layout = strict_hdds.get_storage_layout()
-        bbkiObj = BbkiWrapper(layout)
+        layout = None
+        bbkiObj = None
+        if True:
+            self.param.basicCheck()
+            layout = strict_hdds.get_storage_layout()
+            bbkiObj = BbkiWrapper(layout)
+            print("")
 
         if not bbkiObj.isRescueOsInstalled():
             print("Rescue OS is not installed.", file=sys.stderr)
@@ -697,11 +702,13 @@ class FmMain:
             dcm.updateParallelism(machine)
             dcm.updateCcache()
 
-            # update overlay database
-            cloudDb = CloudOverlayDb(allowMirror=False)
-            cloudDb.update()
-
             print("")
+
+        # update overlay database
+        self.infoPrinter.printInfo(">> Updating overlay database...")
+        cloudDb = CloudOverlayDb(allowMirror=False)
+        cloudDb.update()
+        print("")
 
         # build
         diskMinSizeInGb = 10 if bWithStage4 else 1
@@ -768,34 +775,22 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
-        machine = None
-        kwargsDict = {}
         if True:
             self.param.basicCheck()
+            if True:
+                dcm = DynCfgModifier()
+                dcm.updateMirrors()
+                dcm.updateParallelism(strict_hwcfg.probe())
+                dcm.updateCcache()
+            print("")
 
-            machine = strict_hwcfg.probe()
+        kwargsDict = {}
 
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
-
-            # prepare extra parameters
-            if osType == "gentoo":
-                kwargsDict["cloudOverlayDb"] = CloudOverlayDb(allowMirror=False)                     # FIXME: why allowMirror=False
-                kwargsDict["cloudOverlayDb"].update()
-            elif osType == "mswin-xp":
-                pass
-            elif osType == "mswin-7":
-                pass
-            elif osType == "mswin-10":
-                pass
-            elif osType == "lineage-12":
-                pass
-            else:
-                assert False
-
+        # update overlay database
+        if osType == "gentoo":
+            self.infoPrinter.printInfo(">> Updating overlay database...")
+            kwargsDict["cloudOverlayDb"] = CloudOverlayDb(allowMirror=False)                     # FIXME: why allowMirror=False
+            kwargsDict["cloudOverlayDb"].update()
             print("")
 
         builder = NewHost(osType, hostname, devPath, **kwargsDict)
