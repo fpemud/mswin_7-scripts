@@ -404,37 +404,35 @@ class AssistDiskBuilder:
                 FmUtil.compressBz2(self._stage4Win7.getWorkDir().image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
 
-            # install target system files into usb stick
-            for arch in self._targetSys.getArchList():
-                if not self._targetSys.isCompleted(arch):
-                    continue
-
+            # install target system files (amd64) into usb stick
+            if self._targetSys.isCompleted("amd64"):
                 sp = self._targetSys.getWorkDir(arch).path
-                dstOsDir = os.path.join(osDir, self._archDirDict[arch])
+                dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
                 os.mkdir(dstOsDir)
                 shutil.move(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
                 shutil.move(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
-                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.bin"), dstOsDir)
+                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
                 FmUtil.makeSquashedRootfsFiles(sp, dstOsDir)
 
-                # install grub
-                if arch == "amd64":
-                    s = grub_install.Source(sp)
-                    t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
-                    t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
-                    t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
-                    t.install_data_files(s, locales="*", fonts="*", themes="*")
-                elif arch == "arm64":
-                    # src = grub_install.Source(base_dir=sp)
-                    # dst = grub_install.Target(boot_dir=mp.mountpoint, hdd_dev=self._devPath)
-                    # grub_install.install(src, dst, ["arm64_efi"])
-                    assert False
-                else:
-                    assert False
+            # install target system files (arm64) into usb stick
+            if self._targetSys.isCompleted("arm64"):
+                # FIXME
+                assert False
+
+            # install grub
+            s = grub_install.Source(sp)
+            t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
+            if self._targetSys.isCompleted("amd64"):
+                t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
+                t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
+            if self._targetSys.isCompleted("arm64"):
+                # FIXME
+                assert False
+            t.install_data_files(s, locales="*", fonts="*", themes="*")
 
             # create grub.cfg
-            osArchDir = os.path.join("/os", self._archDirDict["amd64"])      # FIXME
             with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
                 f.write("set default=0\n")
                 f.write("set timeout=90\n")
@@ -450,11 +448,20 @@ class AssistDiskBuilder:
                 f.write("terminal_output gfxterm\n")
                 f.write("\n")
 
-                f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                # f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                f.write("    initrd %s/initramfs.img\n" % (osArchDir))
-                f.write("}\n")
+                if self._targetSys.isCompleted("amd64") and self._targetSys.isCompleted("arm64"):
+                    # FIXME
+                    assert False
+                elif self._targetSys.isCompleted("amd64"):
+                    osArchDir = os.path.join("/os", self._archDirDict["amd64"])
+                    f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
+                    f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                    f.write("    initrd %s/initramfs.img\n" % (osArchDir))
+                    f.write("}\n")
+                elif self._targetSys.isCompleted("arm64"):
+                    # FIXME
+                    assert False
+                else:
+                    assert False
                 f.write("\n")
 
                 f.write("menuentry \"Boot existing OS\" --class os {\n")
@@ -463,10 +470,25 @@ class AssistDiskBuilder:
                 f.write("}\n")
                 f.write("\n")
 
-                # FIXME: memtest86+ does not work under UEFI?
-                f.write("menuentry \"Run Memtest86+\" {\n")
-                f.write("    linux %s/memtest.bin\n" % (osArchDir))
-                f.write("}\n")
+                if self._targetSys.isCompleted("amd64") and self._targetSys.isCompleted("arm64"):
+                    # FIXME
+                    assert False
+                elif self._targetSys.isCompleted("amd64"):
+                    osArchDir = os.path.join("/os", self._archDirDict["amd64"])
+                    f.write('if [ "${grub_platform}" == "efi" ]; then\n')
+                    f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                    f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
+                    f.write("    }\n")
+                    f.write('elif [ "${grub_platform}" == "pc"]; then\n')
+                    f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                    f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
+                    f.write("    }\n")
+                    f.write('fi\n')
+                elif self._targetSys.isCompleted("arm64"):
+                    # FIXME
+                    assert False
+                else:
+                    assert False
                 f.write("\n")
 
                 # menuentry "Hardware Information (HDT)" {

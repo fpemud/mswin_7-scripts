@@ -1197,45 +1197,6 @@ if True:
                 f.write('fi\n')
                 f.write("\n")
 
-                f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                # f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                f.write("    initrd %s/initramfs.img\n" % (osArchDir))
-                f.write("}\n")
-                f.write("\n")
-
-                f.write("menuentry \"Boot existing OS\" --class os {\n")
-                f.write("    set root=(hd0)\n")
-                f.write("    chainloader +1\n")
-                f.write("}\n")
-                f.write("\n")
-
-                f.write('if [ "${grub_platform}" == "efi" ]; then\n')
-                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
-                f.write("    }\n")
-                f.write('elif [ "${grub_platform}" == "pc"]; then\n')
-                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
-                f.write("    }\n")
-                f.write('fi\n')
-                f.write("\n")
-
-                # menuentry "Hardware Information (HDT)" {
-                #     linux /os/%ARCH%/hdt
-                # }
-
-                # Menu
-                f.write("menuentry \"Restart\" {\n")
-                f.write("    reboot\n")
-                f.write("}\n")
-                f.write("\n")
-
-                # Menu
-                f.write("menuentry \"Power Off\" {\n")
-                f.write("    halt\n")
-                f.write("}\n")
-
                 # f.write("insmod all_video\n")
                 # f.write("insmod videotest\n")
                 # f.write("insmod videoinfo\n")
@@ -1369,3 +1330,6 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
                 devices that are slow to initialize to be ready for use.
                 Replace X with the number of seconds to pause.
 """
+
+
+# f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
