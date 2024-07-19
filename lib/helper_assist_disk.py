@@ -101,7 +101,7 @@ class AssistOs:
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
 
         # step
-        self._p.printInfo("        - Initializing...")
+        self._p.printInfo("- Initializing...")
         c = CcacheLocalService()
         wdir = gstage4.WorkDir(workDir)
         builder = None

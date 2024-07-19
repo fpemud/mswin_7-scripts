@@ -26,7 +26,7 @@ class Stage4WinXp:
 
     def build(self, workDir):
         # step
-        self._p.printInfo("        - Initializing...")
+        self._p.printInfo("- Initializing...")
         wdir = wstage4.WorkDir(workDir)
         wdir.initialize()
 
@@ -44,23 +44,23 @@ class Stage4WinXp:
         builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
 
         # step
-        self._p.printInfo("        - Installing windows...")
+        self._p.printInfo("- Installing windows...")
         builder.action_install_os()
 
         # step
-        self._p.printInfo("        - Installing core applications...")
+        self._p.printInfo("- Installing core applications...")
         builder.action_install_core_applications()
 
         # step
-        self._p.printInfo("        - Installing extra applications...")
+        self._p.printInfo("- Installing extra applications...")
         builder.action_install_extra_applications()
 
         # step
-        self._p.printInfo("        - Customizing...")
+        self._p.printInfo("- Customizing...")
         builder.action_customize_system()
 
         # step
-        self._p.printInfo("        - Cleaning up...")
+        self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
         self._stage4Info["work-dir"] = wdir
