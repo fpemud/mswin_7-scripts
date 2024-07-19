@@ -25,14 +25,14 @@ class Stage4Gentoo:
                 "variant": "systemd",
                 "profile": "default/linux/amd64/23.0",
                 "stage3-file": None,
-                "work-dir": None
+                "work-dir": None,
             },
             "arm64": {
                 "subarch": "arm64",
                 "variant": "systemd",
                 "profile": None,
                 "stage3-file": None,
-                "work-dir": None
+                "work-dir": None,
             },
         }
         self._p = infoPrinter

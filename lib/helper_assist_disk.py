@@ -409,7 +409,7 @@ class AssistDiskBuilder:
 
             # install target system files (amd64) into usb stick
             if self._targetSys.isCompleted("amd64"):
-                sp = self._targetSys.getWorkDir(arch).path
+                sp = self._targetSys.getWorkDir("amd64").path
                 dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
                 os.mkdir(dstOsDir)
