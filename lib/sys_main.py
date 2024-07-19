@@ -588,7 +588,7 @@ class FmMain:
 
             layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(layout)
-            targetSys = AssistOs(self.infoPrinter, machine, False)
+            targetSys = AssistOs(self.infoPrinter, machine, False, "Rescue OS")
 
             print("")
 
