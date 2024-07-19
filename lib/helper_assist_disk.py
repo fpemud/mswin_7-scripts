@@ -254,7 +254,7 @@ class AssistOs:
 
         # finish
         builder.finish()
-        self._targetSystemInfop[arch]["work-dir"] = wdir
+        self._targetSystemInfo[arch]["work-dir"] = wdir
 
     def getWorkDir(self, arch):
         assert self._targetSystemInfo[arch]["work-dir"] is not None
