@@ -42,9 +42,6 @@
 # disable VLC support
 */*                                                                                                       -vlc
 
-# use dev-python/python-magic instead
-sys-apps/file                                                                                             -python
-
 # according to avahi homepage, d-bus api is for third-party
 net-dns/avahi                                                                                             -python
 

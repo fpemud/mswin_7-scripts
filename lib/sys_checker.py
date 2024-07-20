@@ -131,6 +131,7 @@ class FmSysChecker:
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
         self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
+        self.ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
         self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
@@ -295,10 +296,10 @@ class FmSysChecker:
                     self._checkEtcLmSensorsCfgFiles()
                     self._checkEtcUdevRuleFiles()
                     self._checkCcacheFilesAndDirectories()
-                    self._checkServiceFiles()
                     self._checkPortageCfg()
                     self._checkBbkiCfg()
-                    self._checkSystemServices()
+                    self._checkSystemServiceEnablement()
+                    self._checkSystemService()
                     self._checkSystemTime()                 # dynamic system status
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
@@ -655,7 +656,7 @@ class FmSysChecker:
         if s.st_gid != os.getgid():
             self.infoPrinter.printError("invalid group for \"%s\"" % (c.get_ccache_dir()))
 
-    def _checkServiceFiles(self):
+    def _checkSystemServiceEnablement(self):
         mustEnableServiceList = [
             "kmod-static-nodes.service",
             "kmod-no-static-nodes.service",
@@ -696,6 +697,7 @@ class FmSysChecker:
         self.ftPreferPipewire.update_target_settings(ts)
         self.ftPreferBlockDeviceUAccess.update_target_settings(ts)
         self.ftPreferLibtorrentRasterbar.update_target_settings(ts)
+        self.ftPreferPythonMagic.update_target_settings(ts)
         self.ftNoVt.update_target_settings(ts)
         self.ftDisableFstab.update_target_settings(ts)
         for x in self.ftSupportAll:
@@ -1461,7 +1463,7 @@ class FmSysChecker:
                     f.write(content + "\n")
             return
 
-    def _checkSystemServices(self):
+    def _checkSystemService(self):
         # all enabled services should be runnning
         # FIXME: not that simple
         if False:
