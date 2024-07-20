@@ -89,6 +89,7 @@ class AssistOs:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftAvahi = gstage4.target_features.Avahi()
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -187,7 +188,6 @@ class AssistOs:
                 "dev-util/strace",
                 "dev-vcs/git",
                 "dev-vcs/subversion",
-                "net-dns/avahi",
                 "net-misc/rsync",
                 "net-misc/wget",
                 "sys-apps/dmidecode",
@@ -226,6 +226,7 @@ class AssistOs:
             ftSshServer.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
+            ftAvahi.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
 
@@ -240,7 +241,8 @@ class AssistOs:
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
-            serviceList.append("avahi-daemon")
+            ftAvahi.update_service_list(serviceList)
+
             builder.action_enable_services(serviceList)
 
         # step
