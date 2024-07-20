@@ -53,7 +53,7 @@ def getArgParser():
     parser2 = subparsers.add_parser("stablize", help="Stablize the system")
     parser2.set_defaults(op="stablize")
 
-    parser2 = subparsers.add_parser("build-assist-disk", help="Build an assistant disk")
+    parser2 = subparsers.add_parser("build-assist-disk", help="Build Fpemud OS Assistant Disk")
     parser2.set_defaults(op="build-assist-disk")
     parser2.add_argument("devpath")                                 # FIXME
     parser2.add_argument("--with-stage4", action="store_true")
