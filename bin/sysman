@@ -38,7 +38,7 @@ def getArgParser():
 
     parser2 = subparsers.add_parser("update", help="Update the system")
     parser2.set_defaults(op="update")
-    parser2.add_argument("--no-sync", action="store_true")
+    parser2.add_argument("--use-cache", action="store_true")
 
     parser2 = subparsers.add_parser("clean", help="Clean the system")
     parser2.set_defaults(op="clean")
@@ -195,7 +195,7 @@ try:
         elif args.op == "init":
             ret = FmMain(param).doInitialize()
         elif args.op == "update":
-            ret = FmMain(param).doUpdate(not args.no_sync)
+            ret = FmMain(param).doUpdate(args.use_cache)
         elif args.op == "clean":
             ret = FmMain(param).doClean(args.pretend)
         elif args.op == "check":

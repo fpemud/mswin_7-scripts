@@ -10,7 +10,7 @@ Basic Usage:
   sysman init
      * initialize package warehouse
 
-  sysman update [--no-sync]
+  sysman update [--use-cache]
      * Synchronize repoisotries and overlays
      * Update kernel, initramfs and bootloader
      * Update @world

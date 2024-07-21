@@ -338,8 +338,8 @@ class FmMain:
         self.param.sysChecker.basicCheck(True)
         return 0
 
-    def doUpdate(self, bSync):
-        self.param.sysUpdater.update(bSync)
+    def doUpdate(self, bUseCache):
+        self.param.sysUpdater.update(not bUseCache)
         return 0
 
     def doClean(self, bPretend):
