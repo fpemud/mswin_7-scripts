@@ -49,9 +49,6 @@ class AssistOsBuilder:
         self._showName = showName
         self._snapshotFile = None
 
-    def getArchList(self):
-        return self._targetSystemInfo.keys()
-
     def downloadFiles(self):
         self._p.printInfo("- Downloading %s files..." % (self._showName))
 
