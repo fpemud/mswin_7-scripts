@@ -46,7 +46,7 @@ Basic Usage:
      * Ensures the software part of the current system has no check errors
      * Marks the system as stable
 
-  sysman build-assist-disk <devpath|filepath> [--with-stage4]
+  sysman build-assist-disk <devpath|filepath> [--with-stage4] [--use-cache]
      * Build an assistant disk, can be CDROM, USB-stick or ISO-file
      * Assistant disk can be used on X86_64 and ARM64 platform
      * Can be used as rescue disk
@@ -55,7 +55,7 @@ Basic Usage:
      * May contain stage4 for Microsoft Windows 7 (X86_64)
      * May contain stage4 for Microsoft Windows 10 (X86_64)
 
-  sysman new-host <os> <hostname> <devpath|ip>
+  sysman new-host <os> <hostname> <devpath|ip> [--use-cache]
      * Supports installing Gentoo Linux (X86_64, ARM64)         os: gentoo
      * Supports installing Microsoft Windows XP (X86)           os: mswin-xp
      * Supports installing Microsoft Windows 7 (X86_64)         os: mswin-7

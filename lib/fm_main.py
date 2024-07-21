@@ -684,7 +684,7 @@ class FmMain:
 
         return 0
 
-    def buildAssistDisk(self, devPath, bWithStage4):
+    def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
         if self.param.runMode not in ["normal"]:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
@@ -769,7 +769,7 @@ class FmMain:
 
         return 0
 
-    def newHost(self, osType, hostname, devPath):
+    def newHost(self, osType, hostname, devPath, bUseCache):
         if self.param.runMode not in ["normal"]:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1

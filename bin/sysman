@@ -57,12 +57,14 @@ def getArgParser():
     parser2.set_defaults(op="build-assist-disk")
     parser2.add_argument("devpath")                                 # FIXME
     parser2.add_argument("--with-stage4", action="store_true")
+    parser2.add_argument("--use-cache", action="store_true")
 
     parser2 = subparsers.add_parser("new-host", help="Build the specified OS and flush it into a new host")
     parser2.set_defaults(op="new-host")
     parser2.add_argument("os")
     parser2.add_argument("hostname")
     parser2.add_argument("devpath")
+    parser2.add_argument("--use-cache", action="store_true")
 
     ###########################################################################
 
@@ -237,9 +239,9 @@ try:
         elif args.op == "uninstall-rescue-os":
             ret = FmMain(param).uninstallRescueOs()
         elif args.op == "build-assist-disk":
-            ret = FmMain(param).buildAssistDisk(args.devpath, args.with_stage4)
+            ret = FmMain(param).buildAssistDisk(args.devpath, args.with_stage4, args.use_cache)
         elif args.op == "new-host":
-            ret = FmMain(param).newHost(args.os, args.hostname, args.devpath)
+            ret = FmMain(param).newHost(args.os, args.hostname, args.devpath, args.use_cache)
         elif args.op == "backup":
             ret = FmMain(param).backup(args.devpath)
         elif args.op == "restore":
