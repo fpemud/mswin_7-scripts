@@ -704,57 +704,63 @@ class FmMain:
 
             print("")
 
-        # update overlay database
-        self.infoPrinter.printInfo(">> Updating overlay database...")
-        cloudDb = CloudOverlayDb(allowMirror=False)
-        cloudDb.update()
-        print("")
+        bBuild = True
+        if bUseCache:
+            # FIXME
+            bBuild = False
 
-        # build
-        diskMinSizeInGb = 10 if bWithStage4 else 1
-        if devPath.endswith(".iso"):
-            builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_ISO,
-                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
-                                        file_path=devPath)
-        elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_USB_STICK,
-                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
-                                        dev_path=devPath)
-        elif re.fullmatch("/dev/sr.*", devPath) is not None:
-            builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_CDROM,
-                                        self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
-                                        dev_path=devPath)
-        else:
-            raise Exception("target is not supported")
+        if bBuild:
+            # update overlay database
+            self.infoPrinter.printInfo(">> Updating overlay database...")
+            cloudDb = CloudOverlayDb(allowMirror=False)
+            cloudDb.update()
+            print("")
 
-        with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
+            # build
+            diskMinSizeInGb = 10 if bWithStage4 else 1
+            if devPath.endswith(".iso"):
+                builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_ISO,
+                                            self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
+                                            file_path=devPath)
+            elif re.fullmatch("/dev/sd.*", devPath) is not None:
+                builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_USB_STICK,
+                                            self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
+                                            dev_path=devPath)
+            elif re.fullmatch("/dev/sr.*", devPath) is not None:
+                builder = AssistDiskBuilder(self.infoPrinter, cloudDb, AssistDiskBuilder.DEV_TYPE_CDROM,
+                                            self.param.tmpDirOnHdd, machine, FmConst.assistDiskName, FmConst.assistDiskLabel, diskMinSizeInGb,
+                                            dev_path=devPath)
+            else:
+                raise Exception("target is not supported")
+
+            with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
+                if bWithStage4:
+                    builder.downloadFilesForGentooLinuxStage4()
+                    builder.downloadFilesForWindowsXpStage4()
+                    builder.downloadFilesForWindows7Stage4()
+                builder.downloadFilesForTargetSystem()
+                print("")
+
             if bWithStage4:
-                builder.downloadFilesForGentooLinuxStage4()
-                builder.downloadFilesForWindowsXpStage4()
-                builder.downloadFilesForWindows7Stage4()
-            builder.downloadFilesForTargetSystem()
-            print("")
+                with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("amd64"))):
+                    builder.buildGentooLinuxStage4("amd64")
+                    print("")
+                # self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("arm64")))
+                # builder.buildGentooLinuxStage4("arm64")
+                # print("")
+                with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (FmUtil.getArchName("i386"))):
+                    # builder.buildWindowsXpStage4("amd64")
+                    print("")
+                with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (FmUtil.getArchName("amd64"))):
+                    # builder.buildWindows7Stage4("amd64")
+                    print("")
 
-        if bWithStage4:
-            with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("amd64"))):
-                builder.buildGentooLinuxStage4("amd64")
+            with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
+                builder.buildTargetSystem("amd64")
                 print("")
-            # self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("arm64")))
-            # builder.buildGentooLinuxStage4("arm64")
+            # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("arm64")))
+            # builder.buildTargetSystem("arm64")
             # print("")
-            with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (FmUtil.getArchName("i386"))):
-                # builder.buildWindowsXpStage4("amd64")
-                print("")
-            with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (FmUtil.getArchName("amd64"))):
-                # builder.buildWindows7Stage4("amd64")
-                print("")
-
-        with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
-            builder.buildTargetSystem("amd64")
-            print("")
-        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("arm64")))
-        # builder.buildTargetSystem("arm64")
-        # print("")
 
         if builder.getDevType() == AssistDiskBuilder.DEV_TYPE_ISO:
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
