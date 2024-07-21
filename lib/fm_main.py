@@ -379,6 +379,7 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
+        print("")
 
         layout = strict_hdds.get_storage_layout()
         if layout is None:
@@ -403,6 +404,7 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
+        print("")
 
         layout = strict_hdds.get_storage_layout()
         if layout is None:
