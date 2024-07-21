@@ -26,13 +26,6 @@ from stage4_mswin import Stage4WinXp
 from stage4_mswin import Stage4Win7
 
 
-class AssistOs:
-
-    def __init__(self, arch, wdir):
-        self.arch = arch
-        self.workDir = wdir.path
-
-
 class AssistOsBuilder:
 
     def __init__(self, infoPrinter, machine, bHasMemTest, showName):
@@ -266,7 +259,7 @@ class AssistOsBuilder:
         # finish
         builder.finish()
 
-        return AssistOs(arch, wdir)
+        return Stage4Gentoo(arch, wdir)
 
 
 class AssistDiskBuilder:

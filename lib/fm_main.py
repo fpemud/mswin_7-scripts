@@ -6,6 +6,8 @@ import re
 import sys
 import shutil
 import pyudev
+import gstage4
+import wstage4
 import tarfile
 import strict_pgs
 import strict_fsh
@@ -15,8 +17,11 @@ from datetime import datetime
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_param import FmConst
+from stage4_gentoo import Stage4Gentoo
 from stage4_gentoo import Stage4GentooBuilder
+from stage4_mswin import Stage4WinXp
 from stage4_mswin import Stage4WinXpBuilder
+from stage4_mswin import Stage4Win7
 from stage4_mswin import Stage4Win7Builder
 from helper_dyncfg import DynCfgModifier
 from helper_assist_disk import AssistOsBuilder
@@ -723,61 +728,138 @@ class FmMain:
 
             print("")
 
-        assistDiskBuilder = AssistDiskBuilder(FmConst.assistDiskLabel, FmConst.assistDiskName)
-        bBuild = True
-        if bUseCache:
-            # FIXME
-            bBuild = False
+        cacheDirAssistOsAmd64 = os.path.join(FmConst.stage4CacheDir, "assist-os-amd64")
+        cacheDirAssistOsArm64 = os.path.join(FmConst.stage4CacheDir, "assist-os-arm64")
+        assistOsAmd64 = None
+        assistOsArm64 = None
+        if bWithStage4:
+            cacheDirStage4GentooAmd64 = os.path.join(FmConst.stage4CacheDir, "stage4-gentoo-amd64")
+            cacheDirStage4GentooArm64 = os.path.join(FmConst.stage4CacheDir, "stage4-gentoo-arm64")
+            cacheDirStage4WinXp = os.path.join(FmConst.stage4CacheDir, "stage4-winxp")
+            cacheDirStage4Win7 = os.path.join(FmConst.stage4CacheDir, "stage4-win7")
+            stage4GentooAmd64 = None
+            stage4GentooArm64 = None
+            stage4WinXp = None
+            stage4Win7 = None
 
-        if bBuild:
+        if bUseCache:
+            def __getStage4(path, workDirClass, retClass):
+                if os.path.exists(path):
+                    wdir = workDirClass(path)
+                    if wdir.is_finished():
+                        return retClass("amd64", wdir)
+                return None
+
+            assistOsAmd64 = __getStage4(cacheDirAssistOsAmd64, gstage4.WorkDir, Stage4Gentoo)
+            assistOsArm64 = __getStage4(cacheDirAssistOsArm64, gstage4.WorkDir, Stage4Gentoo)
+            if bWithStage4:
+                stage4GentooAmd64 = __getStage4(cacheDirStage4GentooAmd64, gstage4.WorkDir, Stage4Gentoo)
+                stage4GentooArm64 = __getStage4(cacheDirStage4GentooArm64, gstage4.WorkDir, Stage4Gentoo)
+                stage4WinXp       = __getStage4(cacheDirStage4WinXp, wstage4.WorkDir, Stage4WinXp)
+                stage4Win7        = __getStage4(cacheDirStage4Win7, wstage4.WorkDir, Stage4Win7)
+
+        cloudDb = None
+        if bWithStage4 and (stage4GentooAmd64 is None or stage4GentooArm64 is None):
             # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
             cloudDb = CloudOverlayDb(allowMirror=False)
             cloudDb.update()
             print("")
 
-            stage4GentooBulder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
-            stage4WinXpBulder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd)
-            stage4Win7Bulder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd)
+        assistOsBulder = None
+        stage4GentooBuilder = None
+        stage4WinXpBuilder = None
+        stage4Win7Builder = None
+        if assistOsAmd64 is None or assistOsArm64 is None:
             assistOsBulder = AssistOsBuilder(self.infoPrinter, machine, True, FmConst.assistDiskName)
+        if bWithStage4 and (stage4GentooAmd64 is None or stage4GentooArm64 is None):
+            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
+        if bWithStage4 and stage4WinXp is None:
+            stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd)
+        if bWithStage4 and stage4Win7 is None:
+            stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd)
 
+        if assistOsBulder is not None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
             with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-                if bWithStage4:
-                    stage4GentooBulder.downloadFiles()
-                    stage4WinXpBulder.downloadFiles()
-                    stage4Win7Bulder.downloadFiles()
-                assistOsBulder.downloadFiles()
+                if stage4GentooBuilder is not None:
+                    stage4GentooBuilder.downloadFiles()
+                if stage4WinXpBuilder is not None:
+                    stage4WinXpBuilder.downloadFiles()
+                if stage4Win7Builder is not None:
+                    stage4Win7Builder.downloadFiles()
+                if assistOsBulder is not None:
+                    assistOsBulder.downloadFiles()
                 print("")
 
-            if bWithStage4:
-                with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("amd64"))):
-                    assistDiskBuilder.addStage4(stage4GentooBulder.build("amd64", os.path.join(self.param.tmpDirOnHdd, "stage4-gentoo-amd64")))
-                    print("")
-                with self.infoPrinter.printInfo(">> Building stage4 for Gentoo Linux (%s)..." % (FmUtil.getArchName("arm64"))):
-                    # assistDiskBuilder.addStage4(stage4GentooBulder.build("arm64", os.path.join(self.param.tmpDirOnHdd, "stage4-gentoo-arm64")))
-                    print("")
-                with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows XP (%s)..." % (FmUtil.getArchName("i386"))):
-                    # assistDiskBuilder.addStage4(stage4WinXpBulder.build(os.path.join(self.param.tmpDirOnHdd, "stage4-winxp")))
-                    print("")
-                with self.infoPrinter.printInfoAndIndent(">> Building stage4 for Windows 7 (%s)..." % (FmUtil.getArchName("amd64"))):
-                    # assistDiskBuilder.addStage4(stage4Win7Bulder.build(os.path.join(self.param.tmpDirOnHdd, "stage4-win7")))
-                    print("")
+        if bWithStage4:
+            if stage4GentooAmd64 is not None:
+                self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64")))
+            else:
+                with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64"))):
+                    stage4GentooAmd64 = stage4GentooBuilder.build("amd64", os.path.join(self.param.tmpDirOnHdd, "stage4-gentoo-amd64"))
+            print("")
 
+        if bWithStage4:
+            if stage4GentooArm64 is not None:
+                self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("arm64")))
+            else:
+                with self.infoPrinter.printInfo(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("arm64"))):
+                    stage4GentooArm64 = stage4GentooBuilder.build("arm64", os.path.join(self.param.tmpDirOnHdd, "stage4-gentoo-arm64"))
+            print("")
+
+        if bWithStage4:
+            if stage4WinXp is not None:
+                self.infoPrinter.printInfo(">> Using cache for Windows XP (%s) stage4..." % (FmUtil.getArchName("i386")))
+            else:
+                with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
+                    stage4WinXp = stage4WinXpBuilder.build(os.path.join(self.param.tmpDirOnHdd, "stage4-winxp"))
+            print("")
+
+        if bWithStage4:
+            if stage4Win7 is not None:
+                self.infoPrinter.printInfo(">> Using cache for Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64")))
+            else:
+                with self.infoPrinter.printInfoAndIndent(">> Building Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64"))):
+                    stage4Win7 = stage4Win7Builder.build(os.path.join(self.param.tmpDirOnHdd, "stage4-win7"))
+            print("")
+
+        if assistOsAmd64 is not None:
+            self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
+        else:
             with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
-                assistDiskBuilder.addAssistOs(AssistOsBuilder.build("amd64", os.path.join(self.param.tmpDirOnHdd, "assist-disk-rootfs-amd64")))
-                print("")
+                assistOsAmd64 = AssistOsBuilder.build("amd64", os.path.join(self.param.tmpDirOnHdd, "assist-disk-rootfs-amd64"))
+        print("")
+
+        if assistOsArm64 is not None:
+            self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
+        else:
             with self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("arm64"))):
-                # assistDiskBuilder.addAssistOs(AssistOsBuilder.build("arm64", os.path.join(self.param.tmpDirOnHdd, "assist-disk-rootfs-arm64")))
-                print("")
+                assistOsArm64 = AssistOsBuilder.build("arm64", os.path.join(self.param.tmpDirOnHdd, "assist-disk-rootfs-arm64"))
+        print("")
 
         if devPath.endswith(".iso"):
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
-            assistDiskBuilder.exportToIsoFile(devPath)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
-            assistDiskBuilder.exportToUsbStick(devPath)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
+        else:
+            assert False
+
+        assistDiskBuilder = AssistDiskBuilder(FmConst.assistDiskLabel, FmConst.assistDiskName)
+        assistDiskBuilder.addAssistOs(assistOsAmd64)
+        assistDiskBuilder.addAssistOs(assistOsArm64)
+        if bWithStage4:
+            assistDiskBuilder.addStage4(stage4GentooAmd64)
+            assistDiskBuilder.addStage4(stage4GentooArm64)
+            assistDiskBuilder.addStage4(stage4WinXp)
+            assistDiskBuilder.addStage4(stage4Win7)
+
+        if devPath.endswith(".iso"):
+            assistDiskBuilder.exportToIsoFile(devPath)
+        elif re.fullmatch("/dev/sd.*", devPath) is not None:
+            assistDiskBuilder.exportToUsbStick(devPath)
+        elif re.fullmatch("/dev/sr.*", devPath) is not None:
             assert False
         else:
             assert False

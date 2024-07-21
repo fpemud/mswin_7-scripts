@@ -39,6 +39,7 @@ class FmConst:
     distDir = os.path.join(portageCacheDir, "distfiles")
     gentooLinuxCacheDir = os.path.join(portageCacheDir, "gentoo-linux")
     gentooRelengCacheDir = os.path.join(portageCacheDir, "gentoo-releng")
+    stage4CacheDir = os.path.join(portageCacheDir, "stage4")
 
     bbkiCfgDir = "/etc/bbki"
     bbkiKernelFile = os.path.join(bbkiCfgDir, "bbki.kernel")
