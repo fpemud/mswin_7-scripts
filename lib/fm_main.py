@@ -745,20 +745,23 @@ class FmMain:
             stage4Win7 = None
 
         if bUseCache:
-            def __getStage4(path, workDirClass, retClass):
+            def __getStage4(path, arch, workDirClass, retClass):
                 if os.path.exists(path):
                     wdir = workDirClass(path)
                     if wdir.is_finished():
-                        return retClass("amd64", wdir)
+                        if arch is not None:
+                            return retClass(arch, wdir)
+                        else:
+                            return retClass(wdir)
                 return None
 
-            assistOsAmd64 = __getStage4(cacheDirAssistOsAmd64, gstage4.WorkDir, Stage4Gentoo)
-            assistOsArm64 = __getStage4(cacheDirAssistOsArm64, gstage4.WorkDir, Stage4Gentoo)
+            assistOsAmd64 = __getStage4(cacheDirAssistOsAmd64, "amd64", gstage4.WorkDir, Stage4Gentoo)
+            assistOsArm64 = __getStage4(cacheDirAssistOsArm64, "arm64", gstage4.WorkDir, Stage4Gentoo)
             if bWithStage4:
-                stage4GentooAmd64 = __getStage4(cacheDirStage4GentooAmd64, gstage4.WorkDir, Stage4Gentoo)
-                stage4GentooArm64 = __getStage4(cacheDirStage4GentooArm64, gstage4.WorkDir, Stage4Gentoo)
-                stage4WinXp       = __getStage4(cacheDirStage4WinXp, wstage4.WorkDir, Stage4WinXp)
-                stage4Win7        = __getStage4(cacheDirStage4Win7, wstage4.WorkDir, Stage4Win7)
+                stage4GentooAmd64 = __getStage4(cacheDirStage4GentooAmd64, "amd64", gstage4.WorkDir, Stage4Gentoo)
+                stage4GentooArm64 = __getStage4(cacheDirStage4GentooArm64, "arm64", gstage4.WorkDir, Stage4Gentoo)
+                stage4WinXp       = __getStage4(cacheDirStage4WinXp, None, wstage4.WorkDir, Stage4WinXp)
+                stage4Win7        = __getStage4(cacheDirStage4Win7, None, wstage4.WorkDir, Stage4Win7)
 
         cloudDb = None
         if bWithStage4 and (stage4GentooAmd64 is None or stage4GentooArm64 is None):
