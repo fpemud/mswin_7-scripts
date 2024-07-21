@@ -10,11 +10,22 @@ from fm_param import FmConst
 
 class Stage4WinXp:
 
+    def __init__(self, wdir):
+        self.workDir = wdir.path
+
+
+class Stage4Win7:
+
+    def __init__(self, wdir):
+        self.workDir = wdir.path
+
+
+class Stage4WinXpBuilder:
+
     def __init__(self, infoPrinter, tmpDir):
         self._stage4Info = {
             "product-id": "windows-xp-professional.x86.en-US",
             "iso": os.path.join(tmpDir, "windows-xp-professional.x86.en-us.iso"),
-            "work-dir": None,
         }
         self._p = infoPrinter
 
@@ -63,23 +74,15 @@ class Stage4WinXp:
         self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
-        self._stage4Info["work-dir"] = wdir
-
-    def getWorkDir(self):
-        assert self._stage4Info["work-dir"] is not None
-        return self._stage4Info["work-dir"]
-
-    def isCompleted(self):
-        return self._stage4Info["work-dir"] is not None
+        return Stage4WinXp(wdir)
 
 
-class Stage4Win7:
+class Stage4Win7Builder:
 
     def __init__(self, infoPrinter, tmpDir):
         self._stage4Info = {
             "product-id": "windows-7-ultimate.x86_64.en-us",
             "iso": os.path.join(tmpDir, "windows-7-ultimate.x86_64.en-US.iso"),
-            "work-dir": None,
         }
         self._p = infoPrinter
 
@@ -128,11 +131,4 @@ class Stage4Win7:
         self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
-        self._stage4Info["work-dir"] = wdir
-
-    def getWorkDir(self):
-        assert self._stage4Info["work-dir"] is not None
-        return self._stage4Info["work-dir"]
-
-    def isCompleted(self):
-        return self._stage4Info["work-dir"] is not None
+        return Stage4WinXp(wdir)

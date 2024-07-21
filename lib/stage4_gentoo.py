@@ -18,6 +18,13 @@ from fm_param import FmConst
 
 class Stage4Gentoo:
 
+    def __init__(self, arch, wdir):
+        self.arch = arch
+        self.workDir = wdir.path
+
+
+class Stage4GentooBuilder:
+
     def __init__(self, infoPrinter, cloudOverlayDb, machine):
         self._stage4Info = {
             "amd64": {
@@ -25,14 +32,12 @@ class Stage4Gentoo:
                 "variant": "systemd",
                 "profile": "default/linux/amd64/23.0",
                 "stage3-file": None,
-                "work-dir": None,
             },
             "arm64": {
                 "subarch": "arm64",
                 "variant": "systemd",
                 "profile": None,
                 "stage3-file": None,
-                "work-dir": None,
             },
         }
         self._p = infoPrinter
@@ -178,14 +183,8 @@ class Stage4Gentoo:
 
         # finish
         builder.finish()
-        self._stage4Info[arch]["work-dir"] = wdir
 
-    def getWorkDir(self, arch):
-        assert self._stage4Info[arch]["work-dir"] is not None
-        return self._stage4Info[arch]["work-dir"]
-
-    def isCompleted(self, arch):
-        return self._stage4Info[arch]["work-dir"] is not None
+        return Stage4Gentoo(arch, wdir)
 
 
 class TargetFeatureFpemudOs:

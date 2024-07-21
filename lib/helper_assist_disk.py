@@ -28,6 +28,13 @@ from stage4_mswin import Stage4Win7
 
 class AssistOs:
 
+    def __init__(self, arch, wdir):
+        self.arch = arch
+        self.workDir = wdir.path
+
+
+class AssistOsBuilder:
+
     def __init__(self, infoPrinter, machine, bHasMemTest, showName):
         self._targetSystemInfo = {
             "amd64": {
@@ -258,103 +265,46 @@ class AssistOs:
 
         # finish
         builder.finish()
-        self._targetSystemInfo[arch]["work-dir"] = wdir
 
-    def getWorkDir(self, arch):
-        assert self._targetSystemInfo[arch]["work-dir"] is not None
-        return self._targetSystemInfo[arch]["work-dir"]
-
-    def isCompleted(self, arch):
-        if arch != "amd64":        # FIXME
-            return False
-        return self._targetSystemInfo[arch]["work-dir"] is not None
+        return AssistOs(arch, wdir)
 
 
 class AssistDiskBuilder:
 
-    DEV_TYPE_ISO = "iso"
-    DEV_TYPE_CDROM = "cdrom"
-    DEV_TYPE_USB_STICK = "usb-stick"
-
-    def __init__(self, infoPrinter, cloudOverlayDb, devType, tmpDir, machine, diskName, diskLabel, diskMinSizeInGb, **kwargs):
+    def __init__(self, diskLabel, diskName):
         self._archDirDict = {
             "i386": "x86",
             "amd64": "x86_64",
             "arm64": "arm64",
         }
-
-        self._stage4Gentoo = Stage4Gentoo(infoPrinter, cloudOverlayDb, machine)
-        self._stage4WinXp = Stage4WinXp(infoPrinter, tmpDir)
-        self._stage4Win7 = Stage4Win7(infoPrinter, tmpDir)
-        self._targetSys = AssistOs(infoPrinter, machine, True, "Fpemud OS Assistant Disk")
-
-        self._devType = devType
-        self._diskName = diskName
         self._diskLabel = diskLabel
-        if self._devType == self.DEV_TYPE_ISO:
-            assert len(kwargs) == 1 and "file_path" in kwargs
-            self._filePath = kwargs["file_path"]
-            # FIXME: check
-        elif self._devType == self.DEV_TYPE_CDROM:
-            assert len(kwargs) == 1 and "dev_path" in kwargs
-            self._devPath = kwargs["dev_path"]
-            # FIXME: check
-        elif self._devType == self.DEV_TYPE_USB_STICK:
-            assert len(kwargs) == 1 and "dev_path" in kwargs
-            self._devPath = kwargs["dev_path"]
-            if not FmUtil.isBlkDevUsbStick(self._devPath):
-                raise Exception("device %s does not seem to be an usb-stick." % (self._devPath))
-            if FmUtil.getBlkDevSize(self._devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
-                raise Exception("device %s needs to be at least %d GB." % (self._devPath, diskMinSizeInGb))
-            if FmUtil.isMountPoint(self._devPath):
-                raise Exception("device %s or any of its partitions is already mounted, umount it first." % (self._devPath))
+        self._diskName = diskName
+        self._stage4GentooDict = {}         # dict<arch, obj>
+        self._stage4WinXp = None
+        self._stage4Win7 = None
+        self._targetSysDict = {}            # dict<arch, obj>
+
+    def addStage4(self, stage4):
+        assert stage4.isCompleted()
+        if isinstance(stage4, Stage4Gentoo):
+            assert stage4.getArch() not in self._stage4GentooDict
+            self._stage4GentooDict[stage4.getArch()] = stage4
+        elif isinstance(stage4, Stage4WinXp):
+            assert self._stage4WinXp is None
+            self._stage4WinXp = stage4
+        elif isinstance(stage4, Stage4Win7):
+            assert self._stage4Win7 is None
+            self._stage4Win7 = stage4
         else:
             assert False
 
-        self._tmpDir = tmpDir
+    def addAssistOs(self, assistOs):
+        assert assistOs.isCompleted() and assistOs.getArch() not in self._targetSysDict
+        self._targetSysDict[assistOs.getArch()] = assistOs
 
-    def getDevType(self):
-        return self._devType
+    def exportToIsoFile(self, filePath):
+        assert len(self._targetSysDict) > 0
 
-    def downloadFilesForGentooLinuxStage4(self):
-        self._stage4Gentoo.downloadFiles()
-
-    def downloadFilesForWindowsXpStage4(self):
-        self._stage4WinXp.downloadFiles()
-
-    def downloadFilesForWindows7Stage4(self):
-        self._stage4Win7.downloadFiles()
-
-    def downloadFilesForTargetSystem(self):
-        self._targetSys.downloadFiles()
-
-    def buildGentooLinuxStage4(self, arch):
-        self._stage4Gentoo.build(arch, os.path.join(self._tmpDir, "stage4-gentoo-%s" % (arch)))
-
-    def buildWindowsXpStage4(self, arch):
-        assert arch == "amd64"
-        self._stage4WinXp.build(os.path.join(self._tmpDir, "stage4-winxp"))
-
-    def buildWindows7Stage4(self, arch):
-        assert arch == "amd64"
-        self._stage4Win7.build(os.path.join(self._tmpDir, "stage4-win7"))
-
-    def buildTargetSystem(self, arch):
-        self._targetSys.build(arch, os.path.join(self._tmpDir, "assist-disk-rootfs-%s" % (arch)))
-
-    def exportTargetSystem(self):
-        assert any([self._targetSys.isCompleted(x) for x in self._targetSys.getArchList()])
-
-        if self._devType == self.DEV_TYPE_ISO:
-            assert False
-        elif self._devType == self.DEV_TYPE_CDROM:
-            assert False
-        elif self._devType == self.DEV_TYPE_USB_STICK:
-            self._exportToUsbStick()
-        else:
-            assert False
-
-    def _exportToIsoFile(self):
         iso = pycdlib.PyCdlib()
         iso.new(udf="2.60")
         try:
@@ -374,13 +324,15 @@ class AssistDiskBuilder:
             pass
 
             # write
-            iso.write(self._devPath)
+            iso.write(filePath)
         finally:
             iso.close()
 
-    def _exportToUsbStick(self):
+    def exportToUsbStick(self, devPath):
+        assert len(self._targetSysDict) > 0
+
         # format USB stick and get its UUID
-        partDevPath = FmUtil.formatDisk(self._devPath, partitionType="vfat", partitionLabel=self._diskLabel)
+        partDevPath = FmUtil.formatDisk(devPath, partitionType="vfat", partitionLabel=self._diskLabel)
         uuid = FmUtil.getBlkDevUuid(partDevPath)
         if uuid == "":
             raise Exception("can not get FS-UUID for %s" % (partDevPath))
@@ -392,26 +344,25 @@ class AssistDiskBuilder:
             os.mkdir(dataDir)
 
             # copy Gentoo Linux stage4 files
-            for arch in ["amd64", "arm64"]:
-                if self._stage4Gentoo.isCompleted(arch):
-                    srcDir = self._stage4Gentoo.getWorkDir(arch).path
-                    dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (arch))
-                    with tarfile.open(dstFile, mode="x:bz2") as tf:
-                        tf.add(srcDir, arcname="/")
+            for arch, obj in self._stage4GentooDict.items():
+                srcDir = obj.getWorkDir(arch).path
+                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (arch))
+                with tarfile.open(dstFile, mode="x:bz2") as tf:
+                    tf.add(srcDir, arcname="/")
 
             # copy Windows XP stage4 files
-            if self._stage4WinXp.isCompleted():
+            if self._stage4WinXp is not None:
                 FmUtil.compressBz2(self._stage4WinXp.getWorkDir().image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-xp.image.bz2"))
 
             # copy Windows 7 stage4 files
-            if self._stage4Win7.isCompleted():
+            if self._stage4Win7 is not None:
                 FmUtil.compressBz2(self._stage4Win7.getWorkDir().image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
 
             # install target system files (amd64) into usb stick
-            if self._targetSys.isCompleted("amd64"):
-                sp = self._targetSys.getWorkDir("amd64").path
+            if "amd64" in self._targetSysDict:
+                sp = self._targetSysDict["amd64"].getWorkDir().path
                 dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
                 os.mkdir(dstOsDir)
@@ -422,17 +373,17 @@ class AssistDiskBuilder:
                 FmUtil.makeSquashedRootfsFiles(sp, dstOsDir)
 
             # install target system files (arm64) into usb stick
-            if self._targetSys.isCompleted("arm64"):
+            if "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
 
             # install grub
             s = grub_install.Source(sp)
             t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
-            if self._targetSys.isCompleted("amd64"):
+            if "amd64" in self._targetSysDict:
                 t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
                 t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
-            if self._targetSys.isCompleted("arm64"):
+            if "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
             t.install_data_files(s, locales="*", fonts="*", themes="*")
@@ -453,16 +404,16 @@ class AssistDiskBuilder:
                 f.write("terminal_output gfxterm\n")
                 f.write("\n")
 
-                if self._targetSys.isCompleted("amd64") and self._targetSys.isCompleted("arm64"):
+                if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
                     # FIXME
                     assert False
-                elif self._targetSys.isCompleted("amd64"):
+                elif "amd64" in self._targetSysDict:
                     osArchDir = os.path.join("/os", self._archDirDict["amd64"])
                     f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
                     f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
                     f.write("    initrd %s/initramfs.img\n" % (osArchDir))
                     f.write("}\n")
-                elif self._targetSys.isCompleted("arm64"):
+                elif "arm64" in self._targetSysDict:
                     # FIXME
                     assert False
                 else:
@@ -475,10 +426,10 @@ class AssistDiskBuilder:
                 f.write("}\n")
                 f.write("\n")
 
-                if self._targetSys.isCompleted("amd64") and self._targetSys.isCompleted("arm64"):
+                if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
                     # FIXME
                     assert False
-                elif self._targetSys.isCompleted("amd64"):
+                elif "amd64" in self._targetSysDict:
                     osArchDir = os.path.join("/os", self._archDirDict["amd64"])
                     f.write('if [ "${grub_platform}" == "efi" ]; then\n')
                     f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
@@ -489,7 +440,7 @@ class AssistDiskBuilder:
                     f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
                     f.write("    }\n")
                     f.write('fi\n')
-                elif self._targetSys.isCompleted("arm64"):
+                elif "arm64" in self._targetSysDict:
                     # FIXME
                     assert False
                 else:
