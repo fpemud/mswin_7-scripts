@@ -272,16 +272,15 @@ class AssistDiskBuilder:
         }
         self._diskLabel = diskLabel
         self._diskName = diskName
-        self._stage4GentooDict = {}         # dict<arch, obj>
+        self._stage4GentooList = []
         self._stage4WinXp = None
         self._stage4Win7 = None
         self._targetSysDict = {}            # dict<arch, obj>
 
     def addStage4(self, stage4):
-        assert stage4.isCompleted()
         if isinstance(stage4, Stage4Gentoo):
-            assert stage4.getArch() not in self._stage4GentooDict
-            self._stage4GentooDict[stage4.getArch()] = stage4
+            assert stage4.arch not in [x.arch for x in self._stage4GentooList]
+            self._stage4GentooList.append(stage4)
         elif isinstance(stage4, Stage4WinXp):
             assert self._stage4WinXp is None
             self._stage4WinXp = stage4
@@ -292,8 +291,8 @@ class AssistDiskBuilder:
             assert False
 
     def addAssistOs(self, assistOs):
-        assert assistOs.isCompleted() and assistOs.getArch() not in self._targetSysDict
-        self._targetSysDict[assistOs.getArch()] = assistOs
+        assert assistOs.arch not in self._targetSysDict
+        self._targetSysDict[assistOs.arch] = assistOs
 
     def exportToIsoFile(self, filePath):
         assert len(self._targetSysDict) > 0
@@ -322,7 +321,7 @@ class AssistDiskBuilder:
             iso.close()
 
     def exportToUsbStick(self, devPath):
-        assert len(self._targetSysDict) > 0
+        assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
         # format USB stick and get its UUID
         partDevPath = FmUtil.formatDisk(devPath, partitionType="vfat", partitionLabel=self._diskLabel)
@@ -337,25 +336,24 @@ class AssistDiskBuilder:
             os.mkdir(dataDir)
 
             # copy Gentoo Linux stage4 files
-            for arch, obj in self._stage4GentooDict.items():
-                srcDir = obj.getWorkDir(arch).path
-                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (arch))
+            for stage4Gentoo in self._stage4GentooList:
+                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (stage4Gentoo.arch))
                 with tarfile.open(dstFile, mode="x:bz2") as tf:
-                    tf.add(srcDir, arcname="/")
+                    tf.add(stage4Gentoo.wdir.path, arcname="/")
 
             # copy Windows XP stage4 files
             if self._stage4WinXp is not None:
-                FmUtil.compressBz2(self._stage4WinXp.getWorkDir().image_filepath,
+                FmUtil.compressBz2(self._stage4WinXp.wdir.image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-xp.image.bz2"))
 
             # copy Windows 7 stage4 files
             if self._stage4Win7 is not None:
-                FmUtil.compressBz2(self._stage4Win7.getWorkDir().image_filepath,
+                FmUtil.compressBz2(self._stage4Win7.wdir.image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
 
             # install target system files (amd64) into usb stick
             if "amd64" in self._targetSysDict:
-                sp = self._targetSysDict["amd64"].getWorkDir().path
+                sp = self._targetSysDict["amd64"].wdir.path
                 dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
                 os.mkdir(dstOsDir)

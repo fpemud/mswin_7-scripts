@@ -839,6 +839,7 @@ class FmMain:
                 assistOsArm64 = AssistOsBuilder.build("arm64", os.path.join(self.param.tmpDirOnHdd, "assist-disk-rootfs-arm64"))
         print("")
 
+        # export to target
         if devPath.endswith(".iso"):
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
@@ -847,7 +848,6 @@ class FmMain:
             self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
         else:
             assert False
-
         assistDiskBuilder = AssistDiskBuilder(FmConst.assistDiskLabel, FmConst.assistDiskName)
         assistDiskBuilder.addAssistOs(assistOsAmd64)
         assistDiskBuilder.addAssistOs(assistOsArm64)
@@ -856,7 +856,6 @@ class FmMain:
             assistDiskBuilder.addStage4(stage4GentooArm64)
             assistDiskBuilder.addStage4(stage4WinXp)
             assistDiskBuilder.addStage4(stage4Win7)
-
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:

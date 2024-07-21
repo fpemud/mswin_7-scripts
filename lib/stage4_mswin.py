@@ -11,13 +11,13 @@ from fm_param import FmConst
 class Stage4WinXp:
 
     def __init__(self, wdir):
-        self.workDir = wdir.path
+        self.wdir = wdir
 
 
 class Stage4Win7:
 
     def __init__(self, wdir):
-        self.workDir = wdir.path
+        self.wdir = wdir
 
 
 class Stage4WinXpBuilder:

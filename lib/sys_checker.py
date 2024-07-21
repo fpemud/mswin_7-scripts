@@ -47,6 +47,8 @@ from stage4_gentoo import TargetFeatureFpemudOs
 # *. install and uninstall all in_focus packages (ensure they are installable)
 # *. don't enable non-critical INTEL and AMD cpu kernel option (it's a general TODO item, not related to sysman-check)
 # *. check dmesg for "end_request: I/O error, dev 03:06 (sda), sector"
+# *. check dmesg for "nvme0n1: Read(0x2) @ LBA 294181576, 256 blocks, Unrecovered Read Error (sct 0x2 / sc 0x81) DNR"
+# *. check dmesg for "critical medium error, dev nvme0n1, sector 294181576 op 0x0:(READ) flags 0x4000 phys_seg 2 prio class 3"
 # *. mounting everything except /dev with the nodev mount option
 # *. no multi-seat, it is broken on linux because there's no way to *hide* device from a seat, and there's no way to restrict access to device for a seat (only for a user).
 

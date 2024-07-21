@@ -20,7 +20,7 @@ class Stage4Gentoo:
 
     def __init__(self, arch, wdir):
         self.arch = arch
-        self.workDir = wdir.path
+        self.wdir = wdir
 
 
 class Stage4GentooBuilder:
