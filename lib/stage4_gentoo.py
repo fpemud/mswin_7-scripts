@@ -16,13 +16,6 @@ from fm_util import PrintLoadAvgThread
 from fm_param import FmConst
 
 
-class Stage4Gentoo:
-
-    def __init__(self, arch, wdir):
-        self.arch = arch
-        self.wdir = wdir
-
-
 class Stage4GentooBuilder:
 
     def __init__(self, infoPrinter, cloudOverlayDb, machine):
@@ -184,7 +177,7 @@ class Stage4GentooBuilder:
         # finish
         builder.finish()
 
-        return Stage4Gentoo(arch, wdir)
+        return wdir
 
 
 class TargetFeatureFpemudOs:

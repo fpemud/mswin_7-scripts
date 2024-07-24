@@ -2,16 +2,17 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
-from stage4_gentoo import Stage4Gentoo
-from stage4_mswin import Stage4WinXp
-from stage4_mswin import Stage4Win7
+import gstage4
+import wstage4
 
 
 class NewHost:
 
     def __init__(self, targetOs, hostname, devOrIp, tmpDir, **kwargs):
         if targetOs == "gentoo":
-            self._targetOs = Stage4Gentoo(kwargs["cloudOverlayDb"])
+            # self._targetOs = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
+            # self._targetOs = Stage4Gentoo(kwargs["cloudOverlayDb"])
+            pass
         elif targetOs == "mswin-xp":
             self._targetOs = Stage4WinXp(None)
         elif targetOs == "mswin-7":
@@ -37,21 +38,30 @@ class NewHost:
 
     def build(self):
         workDir = os.path.join(self._tmpDir, "new-host-stage4")
-        if isinstance(self._targetOs, Stage4Gentoo):
+        if isinstance(self._targetOs, gstage4.WorkDir):
             self._targetOs.build(self._arch, workDir)
-        elif isinstance(self._targetOs, Stage4WinXp):
+        elif isinstance(self._targetOs, wstage4.WorkDir):
             self._targetOs.build(workDir)
-        elif isinstance(self._targetOs, Stage4Win7):
+        elif isinstance(self._targetOs, wstage4.WorkDir):
             self._targetOs.build(workDir)
         else:
             assert False
 
     def flush(self):
-        if isinstance(self._targetOs, Stage4Gentoo):
+        if isinstance(self._targetOs, gstage4.WorkDir):
             pass
-        elif isinstance(self._targetOs, Stage4WinXp):
+        elif isinstance(self._targetOs, wstage4.WorkDir):
             pass
-        elif isinstance(self._targetOs, Stage4Win7):
+        elif isinstance(self._targetOs, wstage4.WorkDir):
             pass
         else:
             assert False
+
+    @staticmethod
+    def __getStage4(path, arch, workDirClass):
+        if os.path.exists(path):
+            wdir = workDirClass(path)
+            if wdir.is_build_finished():
+                if arch is not None and wdir.get_arch() == arch:
+                    return wdir
+        return None

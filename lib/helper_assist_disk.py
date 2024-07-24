@@ -12,6 +12,7 @@ import gstage4.seed_stages
 import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
+import wstage4
 import grub_install
 import multiprocessing
 from fm_util import FmUtil
@@ -21,9 +22,6 @@ from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
 from fm_param import FmConst
-from stage4_gentoo import Stage4Gentoo
-from stage4_mswin import Stage4WinXp
-from stage4_mswin import Stage4Win7
 
 
 class AssistOsBuilder:
@@ -256,7 +254,7 @@ class AssistOsBuilder:
         # finish
         builder.finish()
 
-        return Stage4Gentoo(arch, wdir)
+        return wdir
 
 
 class AssistDiskBuilder:
@@ -274,22 +272,23 @@ class AssistDiskBuilder:
         self._stage4Win7 = None
         self._targetSysDict = {}            # dict<arch, obj>
 
-    def addStage4(self, stage4):
-        if isinstance(stage4, Stage4Gentoo):
-            assert stage4.arch not in [x.arch for x in self._stage4GentooList]
-            self._stage4GentooList.append(stage4)
-        elif isinstance(stage4, Stage4WinXp):
+    def addStage4(self, stage4WorkDir):
+        if isinstance(stage4WorkDir, gstage4.WorkDir):
+            assert stage4WorkDir.arch not in [x.arch for x in self._stage4GentooList]
+            self._stage4GentooList.append(stage4WorkDir)
+        elif isinstance(stage4WorkDir, wstage4.WorkDir):
             assert self._stage4WinXp is None
-            self._stage4WinXp = stage4
-        elif isinstance(stage4, Stage4Win7):
+            self._stage4WinXp = stage4WorkDir
+        elif isinstance(stage4WorkDir, wstage4.WorkDir):
             assert self._stage4Win7 is None
-            self._stage4Win7 = stage4
+            self._stage4Win7 = stage4WorkDir
         else:
             assert False
 
-    def addAssistOs(self, assistOs):
-        assert assistOs.arch not in self._targetSysDict
-        self._targetSysDict[assistOs.arch] = assistOs
+    def addAssistOs(self, assistOsWorkDir):
+        assert isinstance(assistOsWorkDir, gstage4.WorkDir)
+        assert assistOsWorkDir.arch not in self._targetSysDict
+        self._targetSysDict[assistOsWorkDir.arch] = assistOsWorkDir
 
     def exportToIsoFile(self, filePath):
         assert len(self._targetSysDict) > 0
