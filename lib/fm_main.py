@@ -714,12 +714,12 @@ class FmMain:
         # prepare
         self.infoPrinter.printInfo(">> Preparing...")
         machine = None
-        cacheDirAssistOsAmd64 = os.path.join(FmConst.tmpDirOnHdd, "assist-os-amd64")
-        cacheDirAssistOsArm64 = os.path.join(FmConst.tmpDirOnHdd, "assist-os-arm64")
-        cacheDirStage4GentooAmd64 = os.path.join(FmConst.tmpDirOnHdd, "stage4-gentoo-amd64")
-        cacheDirStage4GentooArm64 = os.path.join(FmConst.tmpDirOnHdd, "stage4-gentoo-arm64")
-        cacheDirStage4WinXp = os.path.join(FmConst.tmpDirOnHdd, "stage4-winxp")
-        cacheDirStage4Win7 = os.path.join(FmConst.tmpDirOnHdd, "stage4-win7")
+        cacheDirAssistOsAmd64 = os.path.join(self.param.tmpDirOnHdd, "assist-os-amd64")
+        cacheDirAssistOsArm64 = os.path.join(self.param.tmpDirOnHdd, "assist-os-arm64")
+        cacheDirStage4GentooAmd64 = os.path.join(self.param.tmpDirOnHdd, "stage4-gentoo-amd64")
+        cacheDirStage4GentooArm64 = os.path.join(self.param.tmpDirOnHdd, "stage4-gentoo-arm64")
+        cacheDirStage4WinXp = os.path.join(self.param.tmpDirOnHdd, "stage4-winxp")
+        cacheDirStage4Win7 = os.path.join(self.param.tmpDirOnHdd, "stage4-win7")
         wdirAssistOsAmd64 = None
         wdirAssistOsArm64 = None
         wdirStage4GentooAmd64 = None
