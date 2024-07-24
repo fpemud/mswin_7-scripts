@@ -727,12 +727,12 @@ class FmMain:
 
             print("")
 
-        assistOsAmd64 = None
-        assistOsArm64 = None
-        stage4GentooAmd64 = None
-        stage4GentooArm64 = None
-        stage4WinXp = None
-        stage4Win7 = None
+        wdirAssistOsAmd64 = None
+        wdirAssistOsArm64 = None
+        wdirStage4GentooAmd64 = None
+        wdirStage4GentooArm64 = None
+        wdirStage4WinXp = None
+        wdirStage4Win7 = None
         if bUseCache:
             def __getStage4(path, arch, workDirClass):
                 if os.path.exists(path):
@@ -742,16 +742,16 @@ class FmMain:
                             return wdir
                 return None
 
-            assistOsAmd64 = __getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
-            assistOsArm64 = __getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
+            wdirAssistOsAmd64 = __getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
+            wdirAssistOsArm64 = __getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
             if bWithStage4:
-                stage4GentooAmd64 = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
-                stage4GentooArm64 = __getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
-                stage4WinXp       = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
-                stage4Win7        = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
+                wdirStage4GentooAmd64 = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
+                wdirStage4GentooArm64 = __getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
+                wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
+                wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
 
         cloudDb = None
-        if bWithStage4 and (stage4GentooAmd64 is None or stage4GentooArm64 is None):
+        if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
             # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
             cloudDb = CloudOverlayDb(allowMirror=False)
@@ -762,13 +762,13 @@ class FmMain:
         stage4GentooBuilder = None
         stage4WinXpBuilder = None
         stage4Win7Builder = None
-        if assistOsAmd64 is None or assistOsArm64 is None:
+        if wdirAssistOsAmd64 is None or wdirAssistOsArm64 is None:
             assistOsBuilder = AssistOsBuilder(self.infoPrinter, machine, True, FmConst.assistDiskName)
-        if bWithStage4 and (stage4GentooAmd64 is None or stage4GentooArm64 is None):
+        if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
             stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
-        if bWithStage4 and stage4WinXp is None:
+        if bWithStage4 and wdirStage4WinXp is None:
             stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd)
-        if bWithStage4 and stage4Win7 is None:
+        if bWithStage4 and wdirStage4Win7 is None:
             stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd)
 
         if assistOsBuilder is not None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
@@ -784,11 +784,11 @@ class FmMain:
                 print("")
 
         if bWithStage4:
-            if stage4GentooAmd64 is not None:
+            if wdirStage4GentooAmd64 is not None:
                 self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64")))
             else:
                 with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64"))):
-                    stage4GentooAmd64 = stage4GentooBuilder.build("amd64", FmConst.stage4GentooAmd64CacheDir)
+                    wdirStage4GentooAmd64 = stage4GentooBuilder.build("amd64", FmConst.stage4GentooAmd64CacheDir)
             print("")
 
             # if stage4GentooArm64 is not None:
@@ -812,11 +812,11 @@ class FmMain:
             #         stage4Win7 = stage4Win7Builder.build(FmConst.stage4Win7CacheDir)
             # print("")
 
-        if assistOsAmd64 is not None:
+        if wdirAssistOsAmd64 is not None:
             self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
         else:
             with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
-                assistOsAmd64 = assistOsBuilder.build("amd64", FmConst.stage4AssistOsAmd64CacheDir)
+                wdirAssistOsAmd64 = assistOsBuilder.build("amd64", FmConst.stage4AssistOsAmd64CacheDir)
         print("")
 
         # if assistOsArm64 is not None:
@@ -836,10 +836,10 @@ class FmMain:
         else:
             assert False
         assistDiskBuilder = AssistDiskBuilder(FmConst.assistDiskLabel, FmConst.assistDiskName)
-        assistDiskBuilder.addAssistOs(assistOsAmd64)
+        assistDiskBuilder.addAssistOs(wdirAssistOsAmd64)
         # assistDiskBuilder.addAssistOs(assistOsArm64)                  # FIXME
         if bWithStage4:
-            assistDiskBuilder.addStage4(stage4GentooAmd64)
+            assistDiskBuilder.addStage4(wdirStage4GentooAmd64)
             # assistDiskBuilder.addStage4(stage4GentooArm64)            # FIXME
             # assistDiskBuilder.addStage4(stage4WinXp)                  # FIXME
             # assistDiskBuilder.addStage4(stage4Win7)                   # FIXME
