@@ -714,6 +714,12 @@ class FmMain:
         # prepare
         self.infoPrinter.printInfo(">> Preparing...")
         machine = None
+        cacheDirAssistOsAmd64 = os.path.join(FmConst.tmpDirOnHdd, "assist-os-amd64")
+        cacheDirAssistOsArm64 = os.path.join(FmConst.tmpDirOnHdd, "assist-os-arm64")
+        cacheDirStage4GentooAmd64 = os.path.join(FmConst.tmpDirOnHdd, "stage4-gentoo-amd64")
+        cacheDirStage4GentooArm64 = os.path.join(FmConst.tmpDirOnHdd, "stage4-gentoo-arm64")
+        cacheDirStage4WinXp = os.path.join(FmConst.tmpDirOnHdd, "stage4-winxp")
+        cacheDirStage4Win7 = os.path.join(FmConst.tmpDirOnHdd, "stage4-win7")
         wdirAssistOsAmd64 = None
         wdirAssistOsArm64 = None
         wdirStage4GentooAmd64 = None
@@ -742,13 +748,20 @@ class FmMain:
                                 return wdir
                     return None
 
-                wdirAssistOsAmd64 = __getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
-                wdirAssistOsArm64 = __getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
+                cacheDirAssistOsAmd64 = FmConst.stage4AssistOsAmd64CacheDir
+                cacheDirAssistOsArm64 = FmConst.stage4AssistOsArm64CacheDir
+                cacheDirStage4GentooAmd64 = FmConst.stage4GentooAmd64CacheDir
+                cacheDirStage4GentooArm64 = FmConst.stage4GentooArm64CacheDir
+                cacheDirStage4WinXp = FmConst.stage4WinXpCacheDir
+                cacheDirStage4Win7 = FmConst.stage4Win7CacheDir
+
+                wdirAssistOsAmd64 = __getStage4(cacheDirAssistOsAmd64, "amd64", gstage4.WorkDir)
+                wdirAssistOsArm64 = __getStage4(cacheDirAssistOsArm64, "arm64", gstage4.WorkDir)
                 if bWithStage4:
-                    wdirStage4GentooAmd64 = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
-                    wdirStage4GentooArm64 = __getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
-                    wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
-                    wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
+                    wdirStage4GentooAmd64 = __getStage4(cacheDirStage4GentooAmd64, "amd64", gstage4.WorkDir)
+                    wdirStage4GentooArm64 = __getStage4(cacheDirStage4GentooArm64, "arm64", gstage4.WorkDir)
+                    wdirStage4WinXp = __getStage4(cacheDirStage4WinXp, None, wstage4.WorkDir)
+                    wdirStage4Win7 = __getStage4(cacheDirStage4Win7, None, wstage4.WorkDir)
 
             print("")
 
