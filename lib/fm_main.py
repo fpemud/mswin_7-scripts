@@ -714,6 +714,12 @@ class FmMain:
         # prepare
         self.infoPrinter.printInfo(">> Preparing...")
         machine = None
+        wdirAssistOsAmd64 = None
+        wdirAssistOsArm64 = None
+        wdirStage4GentooAmd64 = None
+        wdirStage4GentooArm64 = None
+        wdirStage4WinXp = None
+        wdirStage4Win7 = None
         if True:
             self.param.basicCheck()
 
@@ -725,30 +731,26 @@ class FmMain:
             dcm.updateParallelism(machine)
             dcm.updateCcache()
 
+            if bUseCache:
+                os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
+
+                def __getStage4(path, arch, workDirClass):
+                    if os.path.exists(path):
+                        wdir = workDirClass(path)
+                        if wdir.is_build_finished():
+                            if arch is not None and wdir.get_arch() == arch:
+                                return wdir
+                    return None
+
+                wdirAssistOsAmd64 = __getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
+                wdirAssistOsArm64 = __getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
+                if bWithStage4:
+                    wdirStage4GentooAmd64 = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
+                    wdirStage4GentooArm64 = __getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
+                    wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
+                    wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
+
             print("")
-
-        wdirAssistOsAmd64 = None
-        wdirAssistOsArm64 = None
-        wdirStage4GentooAmd64 = None
-        wdirStage4GentooArm64 = None
-        wdirStage4WinXp = None
-        wdirStage4Win7 = None
-        if bUseCache:
-            def __getStage4(path, arch, workDirClass):
-                if os.path.exists(path):
-                    wdir = workDirClass(path)
-                    if wdir.is_build_finished():
-                        if arch is not None and wdir.get_arch() == arch:
-                            return wdir
-                return None
-
-            wdirAssistOsAmd64 = __getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
-            wdirAssistOsArm64 = __getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
-            if bWithStage4:
-                wdirStage4GentooAmd64 = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
-                wdirStage4GentooArm64 = __getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
-                wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
-                wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
 
         cloudDb = None
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
