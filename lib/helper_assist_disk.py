@@ -267,28 +267,31 @@ class AssistDiskBuilder:
         }
         self._diskLabel = diskLabel
         self._diskName = diskName
-        self._stage4GentooList = []
-        self._stage4WinXp = None
-        self._stage4Win7 = None
-        self._targetSysDict = {}            # dict<arch, obj>
+        self._wdirStage4GentooList = []
+        self._wdirStage4WinXp = None
+        self._wdirStage4Win7 = None
+        self._targetSysDict = {}            # dict<arch, wdir>
 
-    def addStage4(self, stage4WorkDir):
-        if isinstance(stage4WorkDir, gstage4.WorkDir):
-            assert stage4WorkDir.arch not in [x.arch for x in self._stage4GentooList]
-            self._stage4GentooList.append(stage4WorkDir)
-        elif isinstance(stage4WorkDir, wstage4.WorkDir):
-            assert self._stage4WinXp is None
-            self._stage4WinXp = stage4WorkDir
-        elif isinstance(stage4WorkDir, wstage4.WorkDir):
-            assert self._stage4Win7 is None
-            self._stage4Win7 = stage4WorkDir
+    def addStage4(self, wdir):
+        if isinstance(wdir, gstage4.WorkDir):
+            assert wdir.is_build_finished()
+            assert wdir.arch not in [x.arch for x in self._wdirStage4GentooList]
+            self._wdirStage4GentooList.append(wdir)
+        elif isinstance(wdir, wstage4.WorkDir):
+            assert wdir.is_build_finished()
+            assert self._wdirStage4WinXp is None
+            self._wdirStage4WinXp = wdir
+        elif isinstance(wdir, wstage4.WorkDir):
+            assert wdir.is_build_finished()
+            assert self._wdirStage4Win7 is None
+            self._wdirStage4Win7 = wdir
         else:
             assert False
 
-    def addAssistOs(self, assistOsWorkDir):
-        assert isinstance(assistOsWorkDir, gstage4.WorkDir)
-        assert assistOsWorkDir.arch not in self._targetSysDict
-        self._targetSysDict[assistOsWorkDir.arch] = assistOsWorkDir
+    def addAssistOs(self, wdir):
+        assert isinstance(wdir, gstage4.WorkDir) and wdir.is_build_finished()
+        assert wdir.arch not in self._targetSysDict
+        self._targetSysDict[wdir.arch] = wdir
 
     def exportToIsoFile(self, filePath):
         assert len(self._targetSysDict) > 0
@@ -332,24 +335,24 @@ class AssistDiskBuilder:
             os.mkdir(dataDir)
 
             # copy Gentoo Linux stage4 files
-            for stage4Gentoo in self._stage4GentooList:
-                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (stage4Gentoo.arch))
+            for wdir in self._wdirStage4GentooList:
+                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (wdir.arch))
                 with tarfile.open(dstFile, mode="x:bz2") as tf:
-                    tf.add(stage4Gentoo.wdir.path, arcname="/")
+                    tf.add(wdir.get_latest_action_dirpath(), arcname="/")
 
             # copy Windows XP stage4 files
-            if self._stage4WinXp is not None:
-                FmUtil.compressBz2(self._stage4WinXp.wdir.image_filepath,
+            if self._wdirStage4WinXp is not None:
+                FmUtil.compressBz2(self._wdirStage4WinXp.image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-xp.image.bz2"))
 
             # copy Windows 7 stage4 files
-            if self._stage4Win7 is not None:
-                FmUtil.compressBz2(self._stage4Win7.wdir.image_filepath,
+            if self._wdirStage4Win7 is not None:
+                FmUtil.compressBz2(self._wdirStage4Win7.image_filepath,
                                    os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
 
             # install target system files (amd64) into usb stick
             if "amd64" in self._targetSysDict:
-                sp = self._targetSysDict["amd64"].wdir.path
+                sp = self._targetSysDict["amd64"].get_latest_action_dirpath()
                 dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
                 os.mkdir(dstOsDir)
