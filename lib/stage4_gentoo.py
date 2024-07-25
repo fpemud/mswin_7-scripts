@@ -78,7 +78,7 @@ class Stage4GentooBuilder:
         # step
         self._p.printInfo("- Initializing...")
         c = CcacheLocalService()
-        wdir = gstage4.WorkDir(workDir)
+        wdir = gstage4.WorkDir(workDir, reset=True)
         builder = None
         if True:
             s = gstage4.Settings()

@@ -38,7 +38,7 @@ class Stage4WinXpBuilder:
     def build(self, workDir):
         # step
         self._p.printInfo("- Initializing...")
-        wdir = wstage4.WorkDir(workDir)
+        wdir = wstage4.WorkDir(workDir, reset=True)
         wdir.initialize()
 
         s = wstage4.Settings()
@@ -95,7 +95,7 @@ class Stage4Win7Builder:
     def build(self, workDir):
         # step
         self._p.printInfo("- Initializing...")
-        wdir = wstage4.WorkDir(workDir)
+        wdir = wstage4.WorkDir(workDir, reset=True)
         wdir.initialize()
 
         s = wstage4.Settings()
