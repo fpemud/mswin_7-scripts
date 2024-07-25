@@ -731,8 +731,8 @@ class FmMain:
             dcm.updateParallelism(machine)
             dcm.updateCcache()
 
+            # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
-
             if bUseCache:
                 def __getStage4(path, arch, workDirClass):
                     if os.path.exists(path):
