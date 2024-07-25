@@ -731,9 +731,9 @@ class FmMain:
             dcm.updateParallelism(machine)
             dcm.updateCcache()
 
-            if bUseCache:
-                os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
+            os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
 
+            if bUseCache:
                 def __getStage4(path, arch, workDirClass):
                     if os.path.exists(path):
                         wdir = workDirClass(path)
