@@ -738,7 +738,7 @@ class FmMain:
                     if os.path.exists(path):
                         wdir = workDirClass(path)
                         if wdir.is_build_finished():
-                            if arch is not None and wdir.get_arch() == arch:
+                            if arch is None or wdir.get_arch() == arch:
                                 return wdir
                     return None
 

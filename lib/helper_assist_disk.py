@@ -33,12 +33,9 @@ class AssistOsBuilder:
                 "variant": "openrc",
                 "stage3-file": None,
                 "releng-spec": None,
-                "work-dir": None,
             },
             # "arm64": {
             #     "subarch": "arm64",
-            #     "completed": False,
-            #     "work-dir": None,
             # },
         }
         self._p = infoPrinter
@@ -101,7 +98,7 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Initializing...")
         c = CcacheLocalService()
-        wdir = gstage4.WorkDir(workDir)
+        wdir = gstage4.WorkDir(workDir, reset=True)
         builder = None
         if True:
             s = gstage4.Settings()
