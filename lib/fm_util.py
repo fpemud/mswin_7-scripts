@@ -121,11 +121,11 @@ class FmUtil:
         return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
 
     @staticmethod
-    def makeSquashedRootfsFiles(rootfsDir, dstDir):
+    def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):
         sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
-        FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile))
+        FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
         FmUtil.shellCall("sha512sum %s > %s" % (sqfsFile, sqfsSumFile))
 
         # remove directory prefix in rootfs.sqfs.sha512, sha512sum sucks

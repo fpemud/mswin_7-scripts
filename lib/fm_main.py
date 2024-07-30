@@ -616,8 +616,8 @@ class FmMain:
                 os.makedirs(bbkiObj.rescue_os_spec.root_dir)
 
                 # place kernel and initramfs
-                shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), bbkiObj.rescue_os_spec.kernel_filepath)
-                shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), bbkiObj.rescue_os_spec.initrd_filepath)
+                shutil.copy(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), bbkiObj.rescue_os_spec.kernel_filepath)
+                shutil.copy(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), bbkiObj.rescue_os_spec.initrd_filepath)
 
                 # create livecd marker file, genkernel's initrd requires this file
                 markerFile = os.path.join(bbkiObj.rescue_os_spec.root_dir, "livecd")
@@ -625,7 +625,7 @@ class FmMain:
                     f.write("")
 
                 # generate rootfs squash image
-                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir)
+                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, ["boot/vmlinuz", "boot/initramfs.img"])
 
                 # generate kernel cmdline file
                 if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
