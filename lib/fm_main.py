@@ -625,7 +625,7 @@ class FmMain:
                     f.write("")
 
                 # generate rootfs squash image
-                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, ["boot/vmlinuz", "boot/initramfs.img"])
+                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
 
                 # generate kernel cmdline file
                 if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:

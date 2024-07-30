@@ -125,7 +125,10 @@ class FmUtil:
         sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
-        FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
+        if len(exclude) > 0:
+            FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
+        else:
+            FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile))
         FmUtil.shellCall("sha512sum %s > %s" % (sqfsFile, sqfsSumFile))
 
         # remove directory prefix in rootfs.sqfs.sha512, sha512sum sucks
