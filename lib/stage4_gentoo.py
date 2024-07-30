@@ -205,7 +205,7 @@ class TargetFeatureFpemudOs:
             s.append_host_file("/etc/machine-info")
         if os.path.exists("/etc/machine-hwcfg"):
             s.append_host_file("/etc/machine-hwcfg")
-        s.append_host_file("/etc/mrget/mrget.conf")
+        s.append_host_dir("/etc/mrget")
         custom_script_list.append(s)
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))

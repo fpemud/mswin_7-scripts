@@ -23,7 +23,6 @@ from stage4_mswin import Stage4Win7Builder
 from helper_dyncfg import DynCfgModifier
 from helper_assist_disk import AssistOsBuilder
 from helper_assist_disk import AssistDiskBuilder
-from helper_newhost import NewHost
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import EbuildRepositories
@@ -752,14 +751,15 @@ class FmMain:
 
             print("")
 
+        # update overlay database if needed
         cloudDb = None
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
-            # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
             cloudDb = CloudOverlayDb(allowMirror=False)
             cloudDb.update()
             print("")
 
+        # create neccessary builders
         assistOsBuilder = None
         stage4GentooBuilder = None
         stage4WinXpBuilder = None
@@ -773,6 +773,7 @@ class FmMain:
         if bWithStage4 and wdirStage4Win7 is None:
             stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd)
 
+        # download files if neccessary
         if assistOsBuilder is not None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
             with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
                 if stage4GentooBuilder is not None:
@@ -862,39 +863,108 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
+        # prepare
         self.infoPrinter.printInfo(">> Preparing...")
+        stage4GentooCacheDirDict = {
+            "amd64": FmConst.stage4GentooAmd64CacheDir,
+            "arm64": FmConst.stage4GentooArm64CacheDir,
+        }
+        wdirStage4Gentoo = None
+        wdirStage4WinXp = None
+        wdirStage4Win7 = None
         if True:
             self.param.basicCheck()
-            if True:
-                dcm = DynCfgModifier()
-                dcm.updateMirrors()
-                dcm.updateParallelism(strict_hwcfg.probe())
-                dcm.updateCcache()
+
+            machine = strict_hwcfg.probe()
+
+            # modify dynamic config
+            dcm = DynCfgModifier()
+            dcm.updateMirrors()
+            dcm.updateParallelism(machine)
+            dcm.updateCcache()
+
+            # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
+            os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
+            if bUseCache:
+                def __getStage4(path, arch, workDirClass):
+                    if os.path.exists(path):
+                        wdir = workDirClass(path)
+                        if wdir.is_build_finished():
+                            if arch is None or wdir.get_arch() == arch:
+                                return wdir
+                    return None
+
+                if osType == "gentoo":
+                    wdirStage4Gentoo = {
+                        "amd64": __getStage4(stage4GentooCacheDirDict["amd64"], "amd64", gstage4.WorkDir),
+                        "arm64": __getStage4(stage4GentooCacheDirDict["arm64"], "arm64", gstage4.WorkDir),
+                    }
+                elif osType == "mswin-xp":
+                    wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
+                elif osType == "mswin-7":
+                    wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
+                else:
+                    assert False
+
             print("")
 
-        kwargsDict = {}
+        # check and get target information
+        arch = None
+        with self.infoPrinter.printInfoAndIndent(">> accessing target host..."):
+            # FIXME
+            if osType == "gentoo":
+                wdirStage4Gentoo = wdirStage4Gentoo[arch]
+            elif osType == "mswin-xp":
+                pass
+            elif osType == "mswin-7":
+                pass
+            else:
+                assert False
+            print("")
 
-        # update overlay database
+        # update overlay database if needed
+        cloudDb = None
         if osType == "gentoo":
-            self.infoPrinter.printInfo(">> Updating overlay database...")
-            kwargsDict["cloudOverlayDb"] = CloudOverlayDb(allowMirror=False)                     # FIXME: why allowMirror=False
-            kwargsDict["cloudOverlayDb"].update()
+            if wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None:
+                self.infoPrinter.printInfo(">> Updating overlay database...")
+                cloudDb = CloudOverlayDb(allowMirror=False)
+                cloudDb.update()
+                print("")
+
+        # create neccessary builders
+        stage4GentooBuilder = None
+        stage4WinXpBuilder = None
+        stage4Win7Builder = None
+        if osType == "gentoo":
+            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine) if wdirStage4Gentoo is None else None
+        elif osType == "mswin-xp":
+            stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd) if wdirStage4WinXp is None else None
+        elif osType == "mswin-7":
+            stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd) if wdirStage4Win7 is None else None
+        else:
+            assert False
+
+        # download files if neccessary
+        if stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
+            with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
+                if stage4GentooBuilder is not None:
+                    stage4GentooBuilder.downloadFiles()
+                if stage4WinXpBuilder is not None:
+                    stage4WinXpBuilder.downloadFiles()
+                if stage4Win7Builder is not None:
+                    stage4Win7Builder.downloadFiles()
+                print("")
+
+        # build
+        if stage4GentooBuilder is not None:
+            self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch)))
+            print("")
+        else:
+            with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch))):
+                wdirStage4Gentoo = stage4GentooBuilder.build(arch, stage4GentooCacheDirDict[arch])
             print("")
 
-        builder = NewHost(osType, hostname, devPath, **kwargsDict)
-
-        with self.infoPrinter.printInfoAndIndent(">> checking target host..."):
-            builder.probeTarget(self.infoPrinter)
-            print("")
-
-        with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-            builder.downloadFiles(self.infoPrinter)
-            print("")
-
-        with self.infoPrinter.printInfoAndIndent(">> Building..."):
-            builder.build(self.infoPrinter)
-            print("")
-
+        # flush
         with self.infoPrinter.printInfoAndIndent(">> Flushing..."):
             builder.flush(self.infoPrinter)
             print("")
