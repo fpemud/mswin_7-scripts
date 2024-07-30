@@ -272,7 +272,7 @@ class AssistDiskBuilder:
     def addStage4(self, wdir):
         if isinstance(wdir, gstage4.WorkDir):
             assert wdir.is_build_finished()
-            assert wdir.arch not in [x.arch for x in self._wdirStage4GentooList]
+            assert wdir.get_arch() not in [x.get_arch() for x in self._wdirStage4GentooList]
             self._wdirStage4GentooList.append(wdir)
         elif isinstance(wdir, wstage4.WorkDir):
             assert wdir.is_build_finished()
@@ -287,8 +287,8 @@ class AssistDiskBuilder:
 
     def addAssistOs(self, wdir):
         assert isinstance(wdir, gstage4.WorkDir) and wdir.is_build_finished()
-        assert wdir.arch not in self._targetSysDict
-        self._targetSysDict[wdir.arch] = wdir
+        assert wdir.get_arch() not in self._targetSysDict
+        self._targetSysDict[wdir.get_arch()] = wdir
 
     def exportToIsoFile(self, filePath):
         assert len(self._targetSysDict) > 0
@@ -333,7 +333,7 @@ class AssistDiskBuilder:
 
             # copy Gentoo Linux stage4 files
             for wdir in self._wdirStage4GentooList:
-                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (wdir.arch))
+                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (wdir.get_arch()))
                 with tarfile.open(dstFile, mode="x:bz2") as tf:
                     tf.add(wdir.get_latest_action_dirpath(), arcname="/")
 
