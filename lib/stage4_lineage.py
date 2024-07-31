@@ -1,6 +1,12 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
+import lineage_stage4
+import multiprocessing
+from fm_util import FmUtil
+from fm_param import FmConst
+
+
 class Stage4LineageOs:
 
     def __init__(self, infoPrinter, machine, version):
@@ -25,7 +31,6 @@ class Stage4LineageOs:
             s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
 
             ts = lineage_stage4.TargetSettings()
-            ts.arch = arch
 
             builder = lineage_stage4.Builder(s, ts, wdir)
             
