@@ -610,6 +610,22 @@ class FmUtil:
         return FmUtil.devPathPartitionToDiskAndPartitionId(partitionDevPath)[0]
 
     @staticmethod
+    def devPathDiskOrPartitionToDisk(diskOrPartitionDevPath):
+        m = re.fullmatch("(/dev/sd[a-z])([0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        m = re.fullmatch("(/dev/xvd[a-z])([0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        m = re.fullmatch("(/dev/vd[a-z])([0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        m = re.fullmatch("(/dev/nvme[0-9]+n[0-9]+)(p[0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        assert False
+
+    @staticmethod
     def devPathDiskToPartition(diskDevPath, partitionId):
         m = re.fullmatch("/dev/sd[a-z]", diskDevPath)
         if m is not None:
