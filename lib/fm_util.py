@@ -59,6 +59,19 @@ class FmUtil:
         return _archNameDict[arch]
 
     @staticmethod
+    def compressMultiVolumeTarXz(srcDir, dstFile, volumeSize):
+        # compress
+        with TempChdir(srcDir):
+            subprocess.check_call("tar -cf - * | xz -c | split -b %s - %s." % (volumeSize, dstFile), shell=True)
+
+        # if there's only one volume, remove postfix
+        fullfnList = glob.glob(dstFile + ".*")
+        assert len(fullfnList) > 0
+        if len(fullfnList) == 1:
+            assert fullfnList.endswith(".aa")
+            os.rename(fullfnList[0], dstFile)
+
+    @staticmethod
     def compressBz2(srcFile, dstFile):
         with bz2.open(dstFile, "wb") as f:
             with open(srcFile, "rb") as f2:

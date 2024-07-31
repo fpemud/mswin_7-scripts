@@ -12,11 +12,9 @@ import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
 import wstage4
-import subprocess
 import grub_install
 import multiprocessing
 from fm_util import FmUtil
-from fm_util import TempChdir
 from fm_util import CloudCacheGentoo
 from fm_util import CloudCacheGentooReleng
 from fm_util import CcacheLocalService
@@ -336,10 +334,7 @@ class AssistDiskBuilder:
             # copy Gentoo Linux stage4 files
             for wdir in self._wdirStage4GentooList:
                 dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.xz" % (wdir.get_arch()))
-                with TempChdir(wdir.get_latest_action_dirpath()):
-                    # compress into multi volume tar.xz files
-                    # each volume must have size of 4G because we are using vfat file system
-                    subprocess.check_call("tar -cf - * | xz -c | split -b 4G - %s." % (dstFile), shell=True)
+                FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "4G")    # each volume must have size of 4G because we are using vfat file system
 
             # copy Windows XP stage4 files
             if self._wdirStage4WinXp is not None:
