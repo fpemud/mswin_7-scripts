@@ -232,13 +232,20 @@ class FmOtherHostManager:
     def __init__(self, param):
         self.param = param
         self.infoPrinter = self.param.infoPrinter
+        self.stage4GentooCacheDirDict = {
+            "amd64": FmConst.stage4GentooAmd64CacheDir,
+            "arm64": FmConst.stage4GentooArm64CacheDir,
+        }
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
         # check
         if devPath.endswith(".iso"):
             pass
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            diskMinSizeInGb = 10 if bWithStage4 else 1
+            if bWithStage4:
+                diskMinSizeInGb = 10
+            else:
+                diskMinSizeInGb = 3
             if not FmUtil.isBlkDevUsbStick(devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (devPath))
             if FmUtil.getBlkDevSize(devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
@@ -273,21 +280,13 @@ class FmOtherHostManager:
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
             if bUseCache:
-                def __getStage4(path, arch, workDirClass):
-                    if os.path.exists(path):
-                        wdir = workDirClass(path)
-                        if wdir.is_build_finished():
-                            if arch is None or wdir.get_arch() == arch:
-                                return wdir
-                    return None
-
-                wdirAssistOsAmd64 = __getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
-                wdirAssistOsArm64 = __getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
+                wdirAssistOsAmd64 = self.__getStage4(FmConst.stage4AssistOsAmd64CacheDir, "amd64", gstage4.WorkDir)
+                wdirAssistOsArm64 = self.__getStage4(FmConst.stage4AssistOsArm64CacheDir, "arm64", gstage4.WorkDir)
                 if bWithStage4:
-                    wdirStage4GentooAmd64 = __getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
-                    wdirStage4GentooArm64 = __getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
-                    wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
-                    wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
+                    wdirStage4GentooAmd64 = self.__getStage4(FmConst.stage4GentooAmd64CacheDir, "amd64", gstage4.WorkDir)
+                    wdirStage4GentooArm64 = self.__getStage4(FmConst.stage4GentooArm64CacheDir, "arm64", gstage4.WorkDir)
+                    wdirStage4WinXp = self.__getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
+                    wdirStage4Win7 = self.__getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
 
             print("")
 
@@ -399,10 +398,6 @@ class FmOtherHostManager:
     def newHost(self, osType, hostname, devPath, bUseCache):
         # prepare
         self.infoPrinter.printInfo(">> Preparing...")
-        stage4GentooCacheDirDict = {
-            "amd64": FmConst.stage4GentooAmd64CacheDir,
-            "arm64": FmConst.stage4GentooArm64CacheDir,
-        }
         wdirStage4Gentoo = None
         wdirStage4WinXp = None
         wdirStage4Win7 = None
@@ -420,23 +415,15 @@ class FmOtherHostManager:
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
             if bUseCache:
-                def __getStage4(path, arch, workDirClass):
-                    if os.path.exists(path):
-                        wdir = workDirClass(path)
-                        if wdir.is_build_finished():
-                            if arch is None or wdir.get_arch() == arch:
-                                return wdir
-                    return None
-
                 if osType == "gentoo":
                     wdirStage4Gentoo = {
-                        "amd64": __getStage4(stage4GentooCacheDirDict["amd64"], "amd64", gstage4.WorkDir),
-                        "arm64": __getStage4(stage4GentooCacheDirDict["arm64"], "arm64", gstage4.WorkDir),
+                        "amd64": self.__getStage4(self.stage4GentooCacheDirDict["amd64"], "amd64", gstage4.WorkDir),
+                        "arm64": self.__getStage4(self.stage4GentooCacheDirDict["arm64"], "arm64", gstage4.WorkDir),
                     }
                 elif osType == "mswin-xp":
-                    wdirStage4WinXp = __getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
+                    wdirStage4WinXp = self.__getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
                 elif osType == "mswin-7":
-                    wdirStage4Win7 = __getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
+                    wdirStage4Win7 = self.__getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
                 else:
                     assert False
 
@@ -444,7 +431,7 @@ class FmOtherHostManager:
 
         # check and get target information
         arch = None
-        with self.infoPrinter.printInfoAndIndent(">> accessing target host..."):
+        with self.infoPrinter.printInfoAndIndent(">> Accessing target host..."):
             # FIXME
             if osType == "gentoo":
                 wdirStage4Gentoo = wdirStage4Gentoo[arch]
@@ -457,32 +444,7 @@ class FmOtherHostManager:
             print("")
 
         if osType == "gentoo":
-            if wdirStage4Gentoo is not None:
-                # use cache directly
-                self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch)))
-                print("")
-            else:
-                # update overlay database
-                self.infoPrinter.printInfo(">> Updating overlay database...")
-                cloudDb = CloudOverlayDb(allowMirror=False)
-                cloudDb.update()
-                print("")
-
-                stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
-
-                # download files
-                with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-                    if stage4GentooBuilder is not None:
-                        stage4GentooBuilder.downloadFiles(False)
-                    print("")
-
-                # build
-                with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch))):
-                    wdirStage4Gentoo = stage4GentooBuilder.build(arch, stage4GentooCacheDirDict[arch])
-                print("")
-
-            # FIXME: flush
-            pass
+            self._buildAndFlushGentoo(machine, arch, wdirStage4Gentoo)
         elif osType == "mswin-xp":
             assert False
         elif osType == "mswin-7":
@@ -491,3 +453,40 @@ class FmOtherHostManager:
             assert False
 
         print("Done. Host \"%s\" should be usable after rebooting finishes." % (hostname))
+
+    def _buildAndFlushGentoo(self, machine, arch, wdirStage4Gentoo):
+        if wdirStage4Gentoo is not None:
+            # use cache directly
+            self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch)))
+            print("")
+        else:
+            # update overlay database
+            self.infoPrinter.printInfo(">> Updating overlay database...")
+            cloudDb = CloudOverlayDb(allowMirror=False)
+            cloudDb.update()
+            print("")
+
+            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
+
+            # download files
+            with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
+                if stage4GentooBuilder is not None:
+                    stage4GentooBuilder.downloadFiles(False)
+                print("")
+
+            # build
+            with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch))):
+                wdirStage4Gentoo = stage4GentooBuilder.build(arch, self.stage4GentooCacheDirDict[arch])
+            print("")
+
+        # FIXME: flush
+        pass
+
+    @staticmethod
+    def __getStage4(path, arch, workDirClass):
+        if os.path.exists(path):
+            wdir = workDirClass(path)
+            if wdir.is_build_finished():
+                if arch is None or wdir.get_arch() == arch:
+                    return wdir
+        return None
