@@ -336,9 +336,10 @@ class AssistDiskBuilder:
 
             # copy Gentoo Linux stage4 files
             for wdir in self._wdirStage4GentooList:
-                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (wdir.get_arch()))
+                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.xz" % (wdir.get_arch()))
                 with TempChdir(wdir.get_latest_action_dirpath()):
-                    subprocess.check_call("tar -cjf %s *" % (dstFile))
+                    # compress into multi volume tar.xz files
+                    subprocess.check_call("tar -cf - * | xz -c | split -b 4G - %s." % (dstFile))
 
             # copy Windows XP stage4 files
             if self._wdirStage4WinXp is not None:
