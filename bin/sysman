@@ -19,6 +19,7 @@ from fm_main import FmMain
 from sys_pkgman import FmPkgman
 from sys_misc import FmSwapManager
 from sys_misc import FmLoggingManager
+from sys_misc import FmRescueManager
 from sys_misc import FmOtherHostManager
 from sys_user_manager import FmUserManager
 from sys_checker import FmSysChecker
@@ -186,6 +187,7 @@ try:
         param.pkgManager = FmPkgman(param)
         param.swapManager = FmSwapManager(param)
         param.logManager = FmLoggingManager(param)
+        param.rescueManager = FmRescueManager(param)
         param.otherHostManager = FmOtherHostManager(param)
         param.userManager = FmUserManager(param)
         param.sysChecker = FmSysChecker(param)

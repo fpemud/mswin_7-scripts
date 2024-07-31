@@ -4,10 +4,7 @@
 import os
 import re
 import sys
-import shutil
 import pyudev
-import gstage4
-import wstage4
 import tarfile
 import strict_pgs
 import strict_fsh
@@ -17,13 +14,7 @@ from datetime import datetime
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_param import FmConst
-from stage4_gentoo import Stage4GentooBuilder
-from stage4_mswin import Stage4WinXpBuilder
-from stage4_mswin import Stage4Win7Builder
-from helper_dyncfg import DynCfgModifier
-from helper_assist_disk import AssistOsBuilder
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import CloudOverlayDb
@@ -575,88 +566,7 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.infoPrinter.printInfo(">> Preparing...")
-        machine = None
-        layout = None
-        bbkiObj = None
-        targetSysBuilder = None
-        if True:
-            self.param.basicCheck()
-
-            machine = strict_hwcfg.probe()
-
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
-
-            layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
-            targetSysBuilder = AssistOsBuilder(self.infoPrinter, machine, False, "Rescue OS")
-
-            print("")
-
-        self.infoPrinter.printInfo(">> Downloading files...")
-        targetSysBuilder.downloadFiles()
-        print("")
-
-        self.infoPrinter.printInfo(">> Building Rescue OS...")
-        tmpRootfsDir = os.path.join(self.param.tmpDirOnHdd, "rescue-os-rootfs")
-        targetSysBuilder.build(FmUtil.getCpuArch(), tmpRootfsDir)
-        print("")
-
-        with BootDirWriter(layout):
-            self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
-            if True:
-                # create os directory
-                FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
-                os.makedirs(bbkiObj.rescue_os_spec.root_dir)
-
-                # place kernel and initramfs
-                shutil.copy(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), bbkiObj.rescue_os_spec.kernel_filepath)
-                shutil.copy(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), bbkiObj.rescue_os_spec.initrd_filepath)
-
-                # create livecd marker file, genkernel's initrd requires this file
-                markerFile = os.path.join(bbkiObj.rescue_os_spec.root_dir, "livecd")
-                with open(markerFile, "w") as f:
-                    f.write("")
-
-                # generate rootfs squash image
-                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
-
-                # generate kernel cmdline file
-                if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                    assert sqfsFile.startswith("/boot")
-                    assert markerFile.startswith("/boot")
-                    kcmdSqfsFile = sqfsFile[len("/boot"):]
-                    kcmdMarkerFile = markerFile[len("/boot"):]
-                    # devPath = layout.dev_boot
-                elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                    kcmdSqfsFile = sqfsFile
-                    kcmdMarkerFile = markerFile
-                    # devPath = layout.dev_rootfs
-                else:
-                    assert False
-                with open(bbkiObj.rescue_os_spec.kernel_cmdline_filepath, "w") as f:
-                    f.write(" ".join([
-                        "root=/dev/ram0",
-                        "init=/linuxrc",
-                        "looptype=squashfs",
-                        "loop=%s" % (kcmdSqfsFile),
-                        "cdroot",
-                        "cdroot_marker=%s" % (kcmdMarkerFile),
-                        "dokeymap",
-                        "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                    ]))
-                    # "docache",
-                    # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
-            print("")
-
-            self.infoPrinter.printInfo(">> Updating boot-loader...")
-            bbkiObj.updateBootloaderAfterRescueOsChange()
-            print("")
-
+        self.param.rescueManager.installRescueOs()
         return 0
 
     def uninstallRescueOs(self):
@@ -664,28 +574,7 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.infoPrinter.printInfo(">> Preparing...")
-        layout = None
-        bbkiObj = None
-        if True:
-            self.param.basicCheck()
-            layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
-            print("")
-
-        if not bbkiObj.isRescueOsInstalled():
-            print("Rescue OS is not installed.", file=sys.stderr)
-            return 1
-
-        with BootDirWriter(layout):
-            self.infoPrinter.printInfo(">> Uninstalling Rescue OS...")
-            FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
-            print("")
-
-            self.infoPrinter.printInfo(">> Updating boot-loader...")
-            bbkiObj.updateBootloaderAfterRescueOsChange()
-            print("")
-
+        self.param.rescueManager.uninstallRescueOs()
         return 0
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
