@@ -243,7 +243,7 @@ class FmOtherHostManager:
             pass
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             if bWithStage4:
-                diskMinSizeInGb = 10
+                diskMinSizeInGb = 15
             else:
                 diskMinSizeInGb = 3
             if not FmUtil.isBlkDevUsbStick(devPath):

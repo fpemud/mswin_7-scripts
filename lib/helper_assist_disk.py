@@ -13,9 +13,11 @@ import gstage4.repositories
 import gstage4.custom_actions
 import gstage4.target_features
 import wstage4
+import subprocess
 import grub_install
 import multiprocessing
 from fm_util import FmUtil
+from fm_util import TempChdir
 from fm_util import CloudCacheGentoo
 from fm_util import CloudCacheGentooReleng
 from fm_util import CcacheLocalService
@@ -335,8 +337,8 @@ class AssistDiskBuilder:
             # copy Gentoo Linux stage4 files
             for wdir in self._wdirStage4GentooList:
                 dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.bz2" % (wdir.get_arch()))
-                with tarfile.open(dstFile, mode="x:bz2") as tf:
-                    tf.add(wdir.get_latest_action_dirpath(), arcname="/")
+                with TempChdir(wdir.get_latest_action_dirpath()):
+                    subprocess.check_call("tar -cjf %s *" % (dstFile))
 
             # copy Windows XP stage4 files
             if self._wdirStage4WinXp is not None:
