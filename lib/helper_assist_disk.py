@@ -44,8 +44,9 @@ class AssistOsBuilder:
         self._showName = showName
         self._snapshotFile = None
 
-    def downloadFiles(self):
-        self._p.printInfo("- Downloading %s files..." % (self._showName))
+    def downloadFiles(self, bTitle):
+        if bTitle:
+            self._p.printInfo("- Downloading %s files..." % (self._showName))
 
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()

@@ -38,8 +38,10 @@ class Stage4GentooBuilder:
         self._machine = machine
         self._snapshotFile = None
 
-    def downloadFiles(self):
-        self._p.printInfo("- Downloading Gentoo Linux files...")
+    def downloadFiles(self, bTitle):
+        if bTitle:
+            self._p.printInfo("- Downloading Gentoo Linux files...")
+
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
         for arch, v in self._stage4Info.items():

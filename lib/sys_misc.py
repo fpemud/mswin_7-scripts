@@ -144,7 +144,7 @@ class FmRescueManager:
             print("")
 
         self.infoPrinter.printInfo(">> Downloading files...")
-        targetSysBuilder.downloadFiles()
+        targetSysBuilder.downloadFiles(False)
         print("")
 
         self.infoPrinter.printInfo(">> Building Rescue OS...")
@@ -317,13 +317,13 @@ class FmOtherHostManager:
         if assistOsBuilder is not None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
             with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
                 if stage4GentooBuilder is not None:
-                    stage4GentooBuilder.downloadFiles()
+                    stage4GentooBuilder.downloadFiles(True)
                 if stage4WinXpBuilder is not None:
-                    stage4WinXpBuilder.downloadFiles()
+                    stage4WinXpBuilder.downloadFiles(True)
                 if stage4Win7Builder is not None:
-                    stage4Win7Builder.downloadFiles()
+                    stage4Win7Builder.downloadFiles(True)
                 if assistOsBuilder is not None:
-                    assistOsBuilder.downloadFiles()
+                    assistOsBuilder.downloadFiles(True)
                 print("")
 
         if bWithStage4:
@@ -456,51 +456,38 @@ class FmOtherHostManager:
                 assert False
             print("")
 
-        # update overlay database if needed
-        cloudDb = None
         if osType == "gentoo":
-            if wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None:
+            if wdirStage4Gentoo is not None:
+                # use cache directly
+                self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch)))
+                print("")
+            else:
+                # update overlay database
                 self.infoPrinter.printInfo(">> Updating overlay database...")
                 cloudDb = CloudOverlayDb(allowMirror=False)
                 cloudDb.update()
                 print("")
 
-        # create neccessary builders
-        stage4GentooBuilder = None
-        stage4WinXpBuilder = None
-        stage4Win7Builder = None
-        if osType == "gentoo":
-            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine) if wdirStage4Gentoo is None else None
-        elif osType == "mswin-xp":
-            stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd) if wdirStage4WinXp is None else None
-        elif osType == "mswin-7":
-            stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd) if wdirStage4Win7 is None else None
-        else:
-            assert False
+                stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
 
-        # download files if neccessary
-        if stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
-            with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
-                if stage4GentooBuilder is not None:
-                    stage4GentooBuilder.downloadFiles()
-                if stage4WinXpBuilder is not None:
-                    stage4WinXpBuilder.downloadFiles()
-                if stage4Win7Builder is not None:
-                    stage4Win7Builder.downloadFiles()
+                # download files
+                with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
+                    if stage4GentooBuilder is not None:
+                        stage4GentooBuilder.downloadFiles(False)
+                    print("")
+
+                # build
+                with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch))):
+                    wdirStage4Gentoo = stage4GentooBuilder.build(arch, stage4GentooCacheDirDict[arch])
                 print("")
 
-        # build
-        if stage4GentooBuilder is not None:
-            self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch)))
-            print("")
+            # FIXME: flush
+            pass
+        elif osType == "mswin-xp":
+            assert False
+        elif osType == "mswin-7":
+            assert False
         else:
-            with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch))):
-                wdirStage4Gentoo = stage4GentooBuilder.build(arch, stage4GentooCacheDirDict[arch])
-            print("")
-
-        # flush
-        with self.infoPrinter.printInfoAndIndent(">> Flushing..."):
-            builder.flush(self.infoPrinter)
-            print("")
+            assert False
 
         print("Done. Host \"%s\" should be usable after rebooting finishes." % (hostname))
