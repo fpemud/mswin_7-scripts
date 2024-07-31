@@ -68,7 +68,7 @@ class FmUtil:
         fullfnList = glob.glob(dstFile + ".*")
         assert len(fullfnList) > 0
         if len(fullfnList) == 1:
-            assert fullfnList.endswith(".aa")
+            assert fullfnList[0].endswith(".aa")
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
