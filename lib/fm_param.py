@@ -89,6 +89,7 @@ class FmParam:
         self.pkgManager = None
         self.swapManager = None
         self.logManager = None
+        self.otherHostManager = None
         self.userManager = None
         self.sysChecker = None
         self.sysUpdater = None
