@@ -4,7 +4,6 @@
 import os
 import io
 import shutil
-import tarfile
 import pycdlib
 import gstage4
 import gstage4.scripts
