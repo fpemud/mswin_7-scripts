@@ -10,6 +10,7 @@ import wstage4
 import strict_hdds
 import strict_hwcfg
 from fm_util import FmUtil
+from fm_util import PhysicalDiskMounts
 from fm_param import FmConst
 from stage4_gentoo import Stage4GentooBuilder
 from stage4_mswin import Stage4WinXpBuilder
