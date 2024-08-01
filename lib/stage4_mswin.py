@@ -73,6 +73,9 @@ class Stage4WinXpBuilder:
         self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
+        # finish
+        builder.finish()
+
         return wdir
 
 
@@ -131,5 +134,8 @@ class Stage4Win7Builder:
         # step
         self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
+
+        # finish
+        builder.finish()
 
         return wdir

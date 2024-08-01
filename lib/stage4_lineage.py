@@ -11,10 +11,10 @@ class Stage4LineageOs:
 
     def __init__(self, infoPrinter, machine, version):
         self._ver = version
-    
+
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading Lineage OS %s files..." % (self._ver))
+            self._p.printInfo("- Downloading %s %s files..." % (FmUtil.getOsName("lineage"), self._ver))
 
     def build(self, workDir):
         # step
@@ -33,4 +33,24 @@ class Stage4LineageOs:
             ts = lineage_stage4.TargetSettings()
 
             builder = lineage_stage4.Builder(s, ts, wdir)
-            
+            builder.action_initialize()
+
+        # step
+        self._p.printInfo("- Fetch...")
+        builder.action_fetch_source()
+
+        # step
+        self._p.printInfo("- Build...")
+        builder.action_build()
+
+        # step
+        self._p.printInfo("- Install core applications...")
+        builder.action_install_core_applications()
+
+        self._p.printInfo("- Cleaning up...")
+        builder.action_cleanup()
+
+        # finish
+        builder.finish()
+
+        return wdir

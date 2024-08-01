@@ -55,6 +55,7 @@ class FmUtil:
             "gentoo": "Gentoo Linux",
             "mswin-xp": "Microsoft Windows XP",
             "mswin-7": "Microsoft Windows 7",
+            "lineage": "Lineage OS",
         }
         return _osNameDict[osType]
 
