@@ -41,6 +41,10 @@ class Stage4WinXpBuilder:
             ts.version = wstage4.Version.WINDOWS_XP
             ts.edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
             ts.lang = wstage4.Lang.en_US
+            ts.product_key = "HCQ9D-TVCWX-X9QRG-J4B2Y-GR2TT"            # FIXME
+            ts.user_name = FmConst.mainUserName
+            ts.timezone_index = "085"                                   # FIXME
+            ts.keyboard_layout = "US"                                   # FIXME
 
             builder = wstage4.Builder(s, ts, wdir)
             builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
