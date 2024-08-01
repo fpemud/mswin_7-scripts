@@ -10,6 +10,7 @@ import wstage4
 import strict_hdds
 import strict_hwcfg
 from fm_util import FmUtil
+from fm_util import PhysicalDiskMounts
 from fm_param import FmConst
 from stage4_gentoo import Stage4GentooBuilder
 from stage4_mswin import Stage4WinXpBuilder
@@ -250,7 +251,7 @@ class FmOtherHostManager:
                 raise Exception("device %s does not seem to be an usb-stick." % (devPath))
             if FmUtil.getBlkDevSize(devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
                 raise Exception("device %s needs to be at least %d GB." % (devPath, diskMinSizeInGb))
-            if FmUtil.isMountPoint(devPath):
+            if len(PhysicalDiskMounts.find_entries_by_filter(lambda x: x.device.startswith(devPath) and FmUtil.devPathDiskOrPartitionToDisk(x.device) == devPath)) > 0:
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (devPath))
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             pass

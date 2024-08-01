@@ -68,6 +68,19 @@ class FmUtil:
         return _archNameDict[arch]
 
     @staticmethod
+    def compressMultiVolumeTarXz(srcDir, dstFile, volumeSize):
+        # compress
+        with TempChdir(srcDir):
+            subprocess.check_call("tar -cf - * | xz -c | split -b %s - %s." % (volumeSize, dstFile), shell=True)
+
+        # if there's only one volume, remove postfix
+        fullfnList = glob.glob(dstFile + ".*")
+        assert len(fullfnList) > 0
+        if len(fullfnList) == 1:
+            assert fullfnList[0].endswith(".aa")
+            os.rename(fullfnList[0], dstFile)
+
+    @staticmethod
     def compressBz2(srcFile, dstFile):
         with bz2.open(dstFile, "wb") as f:
             with open(srcFile, "rb") as f2:
@@ -604,6 +617,22 @@ class FmUtil:
     @staticmethod
     def devPathPartitionToDisk(partitionDevPath):
         return FmUtil.devPathPartitionToDiskAndPartitionId(partitionDevPath)[0]
+
+    @staticmethod
+    def devPathDiskOrPartitionToDisk(diskOrPartitionDevPath):
+        m = re.fullmatch("(/dev/sd[a-z])([0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        m = re.fullmatch("(/dev/xvd[a-z])([0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        m = re.fullmatch("(/dev/vd[a-z])([0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        m = re.fullmatch("(/dev/nvme[0-9]+n[0-9]+)(p[0-9]+)?", diskOrPartitionDevPath)
+        if m is not None:
+            return m.group(1)
+        assert False
 
     @staticmethod
     def devPathDiskToPartition(diskDevPath, partitionId):
