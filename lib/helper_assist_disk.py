@@ -335,7 +335,7 @@ class AssistDiskBuilder:
 
             # copy Gentoo Linux stage4 files
             for wdir in self._wdirStage4GentooList:
-                dstFile = os.path.join(dataDir, "gentoo-linux-%s.tar.xz" % (wdir.get_arch()))
+                dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
                 with TempChdir(wdir.get_latest_action_dirpath()):
                     # compress into multi volume tar.xz files
                     # each volume must have size of 4G because we are using vfat file system
@@ -344,12 +344,12 @@ class AssistDiskBuilder:
             # copy Windows XP stage4 files
             if self._wdirStage4WinXp is not None:
                 FmUtil.compressBz2(self._wdirStage4WinXp.image_filepath,
-                                   os.path.join(dataDir, "microsoft-windows-xp.image.bz2"))
+                                   os.path.join(dataDir, "mswin-xp.image.bz2"))
 
             # copy Windows 7 stage4 files
             if self._wdirStage4Win7 is not None:
                 FmUtil.compressBz2(self._wdirStage4Win7.image_filepath,
-                                   os.path.join(dataDir, "microsoft-windows-7.image.bz2"))
+                                   os.path.join(dataDir, "mswin-7.image.bz2"))
 
             # install target system files (amd64) into usb stick
             if "amd64" in self._targetSysDict:

@@ -327,7 +327,7 @@ class FmOtherHostManager:
 
         if bWithStage4:
             if wdirStage4GentooAmd64 is not None:
-                self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64")))
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("gentoo"), FmUtil.getArchName("amd64")))
             else:
                 with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64"))):
                     wdirStage4GentooAmd64 = stage4GentooBuilder.build("amd64", FmConst.stage4GentooAmd64CacheDir)
@@ -340,12 +340,12 @@ class FmOtherHostManager:
             #         stage4GentooArm64 = stage4GentooBuilder.build("arm64", FmConst.stage4GentooArm64CacheDir)
             # print("")
 
-            # if stage4WinXp is not None:
-            #     self.infoPrinter.printInfo(">> Using cache for Windows XP (%s) stage4..." % (FmUtil.getArchName("i386")))
-            # else:
-            #     with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
-            #         stage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
-            # print("")
+            if stage4WinXp is not None:
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin-xp"), FmUtil.getArchName("i386")))
+            else:
+                with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
+                    stage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
+            print("")
 
             # if stage4Win7 is not None:
             #     self.infoPrinter.printInfo(">> Using cache for Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64")))
@@ -383,7 +383,7 @@ class FmOtherHostManager:
         if bWithStage4:
             assistDiskBuilder.addStage4(wdirStage4GentooAmd64)
             # assistDiskBuilder.addStage4(stage4GentooArm64)            # FIXME
-            # assistDiskBuilder.addStage4(stage4WinXp)                  # FIXME
+            assistDiskBuilder.addStage4(stage4WinXp)
             # assistDiskBuilder.addStage4(stage4Win7)                   # FIXME
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)

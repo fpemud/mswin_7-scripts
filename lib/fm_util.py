@@ -50,6 +50,15 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def getOsName(osType):
+        _osNameDict = {
+            "gentoo": "Gentoo Linux",
+            "mswin-xp": "Microsoft Windows XP",
+            "mswin-7": "Microsoft Windows 7",
+        }
+        return _osNameDict[osType]
+
+    @staticmethod
     def getArchName(arch):
         _archNameDict = {
             "i386": "X86",

@@ -40,7 +40,7 @@ class Stage4GentooBuilder:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading Gentoo Linux files...")
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("gentoo")))
 
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
