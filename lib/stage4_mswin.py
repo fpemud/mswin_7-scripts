@@ -25,7 +25,7 @@ class Stage4WinXpBuilder:
             self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-xp")))
 
         os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
-        self._installIsoFile = wstage4.os_winxp.CloudInstallationMedia(self._arch, self._version, self._edition, self._lang, False, True,
+        self._installIsoFile = wstage4.os_winxp.CloudInstallationMedia(self._arch, self._version, self._edition, self._lang, False,
                                                                        local_iso_filepath=self._isoFullfn,
                                                                        local_virtio_win_iso_filepath=self._virtioIsoFulfn)
         self._installIsoFile.download()
