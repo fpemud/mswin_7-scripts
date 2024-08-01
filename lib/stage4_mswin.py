@@ -32,7 +32,7 @@ class Stage4WinXpBuilder:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("gentoo")))
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-xp")))
 
         # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         # for arch, v in self._stage4Info["windows-xp"].items():
@@ -91,7 +91,7 @@ class Stage4Win7Builder:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("gentoo")))
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-7")))
 
         # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         # for arch, v in self._stage4Info["windows-7"].items():
