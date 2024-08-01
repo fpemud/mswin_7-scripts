@@ -341,11 +341,11 @@ class FmOtherHostManager:
             #         stage4GentooArm64 = stage4GentooBuilder.build("arm64", FmConst.stage4GentooArm64CacheDir)
             # print("")
 
-            if stage4WinXp is not None:
+            if wdirStage4WinXp is not None:
                 self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin-xp"), FmUtil.getArchName("i386")))
             else:
                 with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
-                    stage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
+                    wdirStage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
             print("")
 
             # if stage4Win7 is not None:
@@ -384,7 +384,7 @@ class FmOtherHostManager:
         if bWithStage4:
             assistDiskBuilder.addStage4(wdirStage4GentooAmd64)
             # assistDiskBuilder.addStage4(stage4GentooArm64)            # FIXME
-            assistDiskBuilder.addStage4(stage4WinXp)
+            assistDiskBuilder.addStage4(wdirStage4WinXp)
             # assistDiskBuilder.addStage4(stage4Win7)                   # FIXME
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)
