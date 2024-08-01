@@ -12,19 +12,23 @@ from fm_param import FmConst
 class Stage4WinXpBuilder:
 
     def __init__(self, infoPrinter, tmpDir):
-        self._stage4Info = {
-            "product-id": "windows-xp-professional.x86.en-US",
-            "iso": os.path.join(tmpDir, "windows-xp-professional.x86.en-us.iso"),
-        }
+        self._arch = wstage4.Arch.X86
+        self._version = wstage4.Version.WINDOWS_XP
+        self._edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
+        self._lang = wstage4.Lang.en_US
+        self._isoFullfn = os.path.join(FmConst.mswinCacheDir, "windows-xp-professional.x86.en-us.iso")
+        self._virtioIsoFulfn = os.path.join(FmConst.mswinCacheDir, "virtio.iso")
         self._p = infoPrinter
 
     def downloadFiles(self, bTitle):
         if bTitle:
             self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-xp")))
 
-        # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
-        # for arch, v in self._stage4Info["windows-xp"].items():
-        #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
+        os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
+        self._installIsoFile = wstage4.os_winxp.CloudInstallationMedia(self._arch, self._version, self._edition, self._lang, False, True,
+                                                                       local_iso_filepath=self._isoFullfn,
+                                                                       local_virtio_win_iso_filepath=self._virtioIsoFulfn)
+        self._installIsoFile.download()
 
     def build(self, workDir):
         # step
@@ -37,17 +41,17 @@ class Stage4WinXpBuilder:
             s.verbose_level = 0
 
             ts = wstage4.os_winxp.TargetSettings()
-            ts.arch = wstage4.Arch.X86
-            ts.version = wstage4.Version.WINDOWS_XP
-            ts.edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
-            ts.lang = wstage4.Lang.en_US
+            ts.arch = self._arch
+            ts.version = self._version
+            ts.edition = self._edition
+            ts.lang = self._lang
             ts.product_key = "HCQ9D-TVCWX-X9QRG-J4B2Y-GR2TT"            # FIXME
             ts.user_name = FmConst.mainUserName
             ts.timezone_index = "085"                                   # FIXME
             ts.keyboard_layout = "US"                                   # FIXME
 
             builder = wstage4.Builder(s, ts, wdir)
-            builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
+            builder.action_prepare(self._installIsoFile)
 
         # step
         self._p.printInfo("- Installing windows...")

@@ -39,6 +39,7 @@ class FmConst:
     distDir = os.path.join(portageCacheDir, "distfiles")
     gentooLinuxCacheDir = os.path.join(portageCacheDir, "gentoo-linux")
     gentooRelengCacheDir = os.path.join(portageCacheDir, "gentoo-releng")
+    mswinCacheDir = os.path.join(portageCacheDir, "mswin")
 
     stage4CacheDir = os.path.join(portageCacheDir, "stage4")
     stage4AssistOsAmd64CacheDir = os.path.join(stage4CacheDir, "assist-os-amd64")
