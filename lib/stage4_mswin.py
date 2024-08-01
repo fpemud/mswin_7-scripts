@@ -9,18 +9,6 @@ from fm_util import FmUtil
 from fm_param import FmConst
 
 
-class Stage4WinXp:
-
-    def __init__(self, wdir):
-        self.wdir = wdir
-
-
-class Stage4Win7:
-
-    def __init__(self, wdir):
-        self.wdir = wdir
-
-
 class Stage4WinXpBuilder:
 
     def __init__(self, infoPrinter, tmpDir):
@@ -42,20 +30,20 @@ class Stage4WinXpBuilder:
         # step
         self._p.printInfo("- Initializing...")
         wdir = wstage4.WorkDir(workDir, reset=True)
-        wdir.initialize()
+        builder = None
+        if True:
+            s = wstage4.Settings()
+            s.program_name = FmConst.programName
+            s.verbose_level = 0
 
-        s = wstage4.Settings()
-        s.program_name = FmConst.programName
-        s.verbose_level = 0
+            ts = wstage4.os_winxp.TargetSettings()
+            ts.arch = wstage4.Arch.X86
+            ts.version = wstage4.Version.WINDOWS_XP
+            ts.edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
+            ts.lang = wstage4.Lang.en_US
 
-        ts = wstage4.os_winxp.TargetSettings()
-        ts.arch = wstage4.Arch.X86
-        ts.version = wstage4.Version.WINDOWS_XP
-        ts.edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
-        ts.lang = wstage4.Lang.en_US
-
-        builder = wstage4.Builder(s, ts, wdir)
-        builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
+            builder = wstage4.Builder(s, ts, wdir)
+            builder.action_prepare(wstage4.os_winxp.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
 
         # step
         self._p.printInfo("- Installing windows...")
@@ -77,7 +65,7 @@ class Stage4WinXpBuilder:
         self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
-        return Stage4WinXp(wdir)
+        return wdir
 
 
 class Stage4Win7Builder:
@@ -101,20 +89,20 @@ class Stage4Win7Builder:
         # step
         self._p.printInfo("- Initializing...")
         wdir = wstage4.WorkDir(workDir, reset=True)
-        wdir.initialize()
+        builder = None
+        if True:
+            s = wstage4.Settings()
+            s.program_name = FmConst.programName
+            s.verbose_level = 0
 
-        s = wstage4.Settings()
-        s.program_name = FmConst.programName
-        s.verbose_level = 0
+            ts = wstage4.os_win7.TargetSettings()
+            ts.arch = wstage4.Arch.X86_64
+            ts.version = wstage4.Version.WINDOWS_7
+            ts.edition = wstage4.Edition.WINDOWS_7_ULTIMATE
+            ts.lang = wstage4.Lang.en_US
 
-        ts = wstage4.os_win7.TargetSettings()
-        ts.arch = wstage4.Arch.X86_64
-        ts.version = wstage4.Version.WINDOWS_7
-        ts.edition = wstage4.Edition.WINDOWS_7_ULTIMATE
-        ts.lang = wstage4.Lang.en_US
-
-        builder = wstage4.Builder(s, ts, wdir)
-        builder.action_prepare(wstage4.os_win7.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
+            builder = wstage4.Builder(s, ts, wdir)
+            builder.action_prepare(wstage4.os_win7.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
 
         # step
         self._p.printInfo("- Installing windows...")
@@ -136,4 +124,4 @@ class Stage4Win7Builder:
         self._p.printInfo("- Cleaning up...")
         builder.action_cleanup()
 
-        return Stage4WinXp(wdir)
+        return wdir
