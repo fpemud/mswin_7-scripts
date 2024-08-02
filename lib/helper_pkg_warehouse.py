@@ -113,7 +113,7 @@ class PkgWarehouse:
         ret = []
         for fullfn in glob.glob("/var/lib/portage/overlay-fpemud/app-admin/fpemud-os-session-*-meta"):
             m = re.search(r"fpemud-os-session-(\S+)-(\S+)-(\S+)-meta$", fullfn)
-            ret.append(m.group(1), m.group(2), m.group(3))
+            ret.append((m.group(1), m.group(2), m.group(3)))
         return ret
 
     def isSessionMetaPackageInstalled(self, access, ui, business):
