@@ -108,6 +108,19 @@ class PkgWarehouse:
     def refreshLinguasUseFlags(self):
         self._operateLinguasUseFlags(False, "97", "linguas")
 
+    def getSessionMetaPackageList(self):
+        # FIXME: should search all repositories, not only overlay-fpemud
+        ret = []
+        for fullfn in glob.glob("/var/lib/portage/overlay-fpemud/app-admin/fpemud-os-session-*-meta"):
+            m = re.search(r"fpemud-os-session-(\S+)-(\S+)-(\S+)-meta$", fullfn)
+            ret.append(m.group(1), m.group(2), m.group(3))
+        return ret
+
+    def isSessionMetaPackageInstalled(self, access, ui, business):
+        pkgName = "app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)
+        ret = glob.glob(os.path.join("/var/db/pkg", pkgName + "-*"))
+        return len(ret) > 0
+
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
         cpu = FmUtil.hwcfgGetCpuComponent(machine)

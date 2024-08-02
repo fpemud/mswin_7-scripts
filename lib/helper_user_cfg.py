@@ -3,7 +3,6 @@
 
 import os
 import re
-import glob
 import hashlib
 import binascii
 # from gi.repository import Secret
@@ -117,24 +116,6 @@ class SambaPassdbFile:
         inStr += "create %s\n" % (self.filename)
         inStr += "quit\n"
         FmUtil.cmdCallWithInput("tdbtool", inStr)
-
-
-class SessionTypes:
-
-    @staticmethod
-    def getSessionTypeList():
-        # FIXME: should search all repositories, not only overlay-fpemud
-        ret = []
-        for fullfn in glob.glob("/var/lib/portage/overlay-fpemud/app-admin/fpemud-os-session-*-meta"):
-            m = re.search(r"fpemud-os-session-(\S+)-(\S+)-(\S+)-meta$", fullfn)
-            ret.append(m.group(1), m.group(2), m.group(3))
-        return ret
-
-    @staticmethod
-    def isSessionTypeUsable(access, ui, business):
-        pkgName = "app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)
-        ret = glob.glob(os.path.join("/var/db/pkg", pkgName + "-*"))
-        return len(ret) > 0
 
 
 class FpemudVpnServerAccountFile:

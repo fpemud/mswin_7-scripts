@@ -15,6 +15,7 @@ from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
+from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import CloudOverlayDb
@@ -55,8 +56,13 @@ class FmMain:
         Backend graphics devices:
             /dev/dri/card1 /dev/dri/card2 (total: 16GiB 14.3TFLOPs)
 
-        System users:       root, nobody
-        System groups:      root, nobody, nogroup, wheel, users
+        Users: fpemud, jaddy
+
+        Session types:
+            ACCESS    UI       BUSINESS         USABLE
+            seat      acli     workstation      yes
+            seat      gui      workstation      no
+            seat      gui      ecenter          no
 
         Repositories:
             fpemud-overlay    [Dirty]       (Last Update: 2016-01-01 00:00:00)
@@ -80,6 +86,7 @@ class FmMain:
             layout = strict_hdds.get_storage_layout()
             machine = strict_hwcfg.probe()
             bbkiObj = BbkiWrapper(layout)
+            pkgwh = PkgWarehouse()
 
             s = "System status: "
             if bbkiObj.isStable():
@@ -252,6 +259,20 @@ class FmMain:
         with strict_pgs.PasswdGroupShadow() as pgs:
             print("Users:       %s" % (", ".join(pgs.getNormalUserList())))
             print("")
+
+        print("Session types:")
+        print("    ACCESS    UI     BUSINESS       USABLE")
+        for access, ui, business in pkgwh.getSessionMetaPackageList():
+            s = "    "
+            s += access
+            s += " " * (10 - len(access))
+            s += ui
+            s += " " * (7 - len(ui))
+            s += business
+            s += " " * (15 - len(business))
+            s += "yes" if pkgwh.isSessionMetaPackageInstalled(access, ui, business) else "no"
+            print(s)
+        print("")
 
         print("Repositories:")
         repoman = EbuildRepositories()
