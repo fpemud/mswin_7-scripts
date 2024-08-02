@@ -46,7 +46,7 @@ class Stage4WinXpBuilder:
             ts.edition = self._edition
             ts.lang = self._lang
             ts.product_key = "HCQ9D-TVCWX-X9QRG-J4B2Y-GR2TT"            # FIXME
-            ts.user_name = FmConst.mainUserName
+            ts.user_name = "user0"
             ts.timezone_index = "085"                                   # FIXME
             ts.keyboard_layout = "US"                                   # FIXME
 
