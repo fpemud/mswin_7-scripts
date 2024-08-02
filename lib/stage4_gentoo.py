@@ -210,6 +210,7 @@ class TargetFeatureFpemudOs:
         s.append_host_dir("/etc/mrget")
         custom_script_list.append(s)
 
+        # basic setup
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
 
