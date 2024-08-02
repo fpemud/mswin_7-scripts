@@ -213,6 +213,9 @@ class TargetFeatureFpemudOs:
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
 
+        # install all session meta packages
+        custom_script_list.append(gstage4.scripts.ScriptFromBuffer(self._installSessionMetaPackagesScriptBuffer))
+
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
@@ -317,4 +320,9 @@ sys-power/ncpufreqd
 
 # it depends on libsdl2[X]
 games-fps/xonotic
+"""
+
+    _installSessionMetaPackagesScriptBuffer = """
+#!/bin/sh
+FPEMUD_OS_PREPARE=1 sysman install-package $(ls /var/lib/portage/overlay-fpemud/app-admin/fpemud-os-session-*-meta)
 """
