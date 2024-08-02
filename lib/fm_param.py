@@ -46,8 +46,8 @@ class FmConst:
     stage4AssistOsArm64CacheDir = os.path.join(stage4CacheDir, "assist-os-arm64")
     stage4GentooAmd64CacheDir = os.path.join(stage4CacheDir, "stage4-gentoo-amd64")
     stage4GentooArm64CacheDir = os.path.join(stage4CacheDir, "stage4-gentoo-arm64")
-    stage4WinXpCacheDir = os.path.join(stage4CacheDir, "stage4-winxp")
-    stage4Win7CacheDir = os.path.join(stage4CacheDir, "stage4-win7")
+    stage4WinXpCacheDir = os.path.join(stage4CacheDir, "stage4-mswin-xp")
+    stage4Win7CacheDir = os.path.join(stage4CacheDir, "stage4-mswin-7")
 
     bbkiCfgDir = "/etc/bbki"
     bbkiKernelFile = os.path.join(bbkiCfgDir, "bbki.kernel")
