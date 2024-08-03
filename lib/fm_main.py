@@ -16,7 +16,6 @@ from fm_util import TmpMount
 from fm_param import FmConst
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
-from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import CloudOverlayDb
@@ -87,7 +86,6 @@ class FmMain:
             layout = strict_hdds.get_storage_layout()
             machine = strict_hwcfg.probe()
             bbkiObj = BbkiWrapper(layout)
-            pkgwh = PkgWarehouse()
 
             s = "System status: "
             if bbkiObj.isStable():
@@ -271,7 +269,7 @@ class FmMain:
             s += " " * (7 - len(ui))
             s += business
             s += " " * (15 - len(business))
-            s += "yes" if pkgwh.isSessionMetaPackageInstalled(access, ui, business) else "no"
+            s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "No"
             print(s)
         print("")
 
