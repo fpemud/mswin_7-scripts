@@ -108,11 +108,6 @@ class PkgWarehouse:
     def refreshLinguasUseFlags(self):
         self._operateLinguasUseFlags(False, "97", "linguas")
 
-    def isSessionMetaPackageInstalled(self, access, ui, business):
-        pkgName = "app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)
-        ret = glob.glob(os.path.join("/var/db/pkg", pkgName + "-*"))
-        return len(ret) > 0
-
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
         cpu = FmUtil.hwcfgGetCpuComponent(machine)
