@@ -1310,7 +1310,7 @@ class FmUtil:
             assert not bUseTmpFile
             FmUtil.cmdExec("wget", "-q", "--show-progress", url)
         else:
-            tmpFile = localFile + ".tmp" if bUseTmpFile else localFile
+            tmpFile = localFile + ".__download__" if bUseTmpFile else localFile
             FmUtil.cmdExec("wget", "-q", "--show-progress", "-O", tmpFile, url)
             if bUseTmpFile:
                 os.rename(tmpFile, localFile)
