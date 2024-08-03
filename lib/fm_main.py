@@ -14,6 +14,7 @@ from datetime import datetime
 from fm_util import FmUtil
 from fm_util import TmpMount
 from fm_param import FmConst
+from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
@@ -262,7 +263,7 @@ class FmMain:
 
         print("Session types:")
         print("    ACCESS    UI     BUSINESS       USABLE")
-        for access, ui, business in pkgwh.getSessionMetaPackageList():
+        for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
             s = "    "
             s += access
             s += " " * (10 - len(access))

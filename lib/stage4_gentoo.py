@@ -189,6 +189,13 @@ class Stage4GentooBuilder:
 
 class TargetFeatureFpemudOs:
 
+    @staticmethod
+    def getSupportedSessionTypes():
+        return [
+            ("seat", "acli", "workstation"),
+            ("seat", "gui", "workstation"),
+        ]
+
     def update_target_settings(self, target_settings):
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
