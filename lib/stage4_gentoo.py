@@ -155,6 +155,8 @@ class Stage4GentooBuilder:
             ftSshServer.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
+            ftFpemudOs.update_world_set_by_session_type(worldSet, "seat", "acli", "workstation")
+            ftFpemudOs.update_world_set_by_session_type(worldSet, "seat", "gui", "workstation")
 
             builder.action_update_world(worldSet)
 
@@ -165,6 +167,9 @@ class Stage4GentooBuilder:
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
+            ftFpemudOs.update_service_list_by_session_type(serviceList, "seat", "acli", "workstation")
+            ftFpemudOs.update_service_list_by_session_type(serviceList, "seat", "gui", "workstation")
+
             builder.action_enable_services(service_list=serviceList)
 
         # step
@@ -196,6 +201,29 @@ class TargetFeatureFpemudOs:
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
+    def update_world_set_by_session_type(self, world_set, access, ui, business):
+        world_set.add("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business))
+
+        if access == "seat" and ui == "acli" and business == "workstation":
+            return
+
+        if access == "seat" and ui == "gui" and business == "workstation":
+            world_set.add("gimp")
+            return
+
+        assert False
+
+    def update_service_list_by_session_type(self, service_list, access, ui, business):
+        if access == "seat" and ui == "acli" and business == "workstation":
+            return
+
+        if access == "seat" and ui == "gui" and business == "workstation":
+            if "greetd" not in service_list:
+                service_list.append("greetd")
+            return
+
+        assert False
+
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
 
@@ -213,9 +241,6 @@ class TargetFeatureFpemudOs:
         # basic setup
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
-
-        # install all session meta packages
-        custom_script_list.append(gstage4.scripts.ScriptFromBuffer(self._installSessionMetaPackagesScriptBuffer))
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
@@ -321,9 +346,4 @@ sys-power/ncpufreqd
 
 # it depends on libsdl2[X]
 games-fps/xonotic
-"""
-
-    _installSessionMetaPackagesScriptBuffer = """
-#!/bin/sh
-FPEMUD_OS_PREPARE=1 sysman install-package $(ls /var/lib/portage/overlay-fpemud/app-admin/fpemud-os-session-*-meta)
 """
