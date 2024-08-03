@@ -155,8 +155,8 @@ class Stage4GentooBuilder:
             ftSshServer.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
-            ftFpemudOs.update_world_set_by_session_type(worldSet, "seat", "acli", "workstation")
-            ftFpemudOs.update_world_set_by_session_type(worldSet, "seat", "gui", "workstation")
+            for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
+                ftFpemudOs.update_world_set_by_session_type(worldSet, access, ui, business)
 
             builder.action_update_world(worldSet)
 
@@ -167,8 +167,8 @@ class Stage4GentooBuilder:
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
-            ftFpemudOs.update_service_list_by_session_type(serviceList, "seat", "acli", "workstation")
-            ftFpemudOs.update_service_list_by_session_type(serviceList, "seat", "gui", "workstation")
+            for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
+                ftFpemudOs.update_service_list_by_session_type(serviceList, access, ui, business)
 
             builder.action_enable_services(service_list=serviceList)
 
