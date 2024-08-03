@@ -1,4 +1,17 @@
 
+class TempCreateFile:
+
+    def __init__(self, dir=None):
+        f, self._fn = tempfile.mkstemp(dir=dir)
+        os.close(f)
+
+    def __enter__(self):
+        return self._fn
+
+    def __exit__(self, type, value, traceback):
+        os.unlink(self._fn)
+
+
     @staticmethod
     def githubGetFileContent(user, repo, filepath):
         with TempCreateFile() as tmpFile:

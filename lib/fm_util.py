@@ -1305,11 +1305,15 @@ class FmUtil:
         return FmUtil.cmdCallTestSuccess("wget", "--spider", url)
 
     @staticmethod
-    def wgetDownload(url, localFile=None):
+    def wgetDownload(url, localFile=None, bUseTmpFile=False):
         if localFile is None:
+            assert not bUseTmpFile
             FmUtil.cmdExec("wget", "-q", "--show-progress", url)
         else:
-            FmUtil.cmdExec("wget", "-q", "--show-progress", "-O", localFile, url)
+            tmpFile = localFile + ".tmp" if bUseTmpFile else localFile
+            FmUtil.cmdExec("wget", "-q", "--show-progress", "-O", tmpFile, url)
+            if bUseTmpFile:
+                os.rename(tmpFile, localFile)
 
     @staticmethod
     def downloadIfNewer(url, fullfn):
@@ -2296,19 +2300,6 @@ class TempChdir:
         os.chdir(self.olddir)
 
 
-class TempCreateFile:
-
-    def __init__(self, dir=None):
-        f, self._fn = tempfile.mkstemp(dir=dir)
-        os.close(f)
-
-    def __enter__(self):
-        return self._fn
-
-    def __exit__(self, type, value, traceback):
-        os.unlink(self._fn)
-
-
 class InfoPrinter:
 
     class _InfoPrinterInfoIndenter:
@@ -2654,7 +2645,7 @@ class CloudCacheGentoo:
             raise FileNotFoundError("the specified snapshot does not exist")
 
         url = self._cloudSnapshots.gen_snapshot_url(snapshot_version)
-        FmUtil.wgetDownload(url, fullfn)
+        FmUtil.wgetDownload(url, fullfn, True)
         return fullfn
 
     def get_latest_snapshot(self, cached_only=False):
@@ -2671,7 +2662,7 @@ class CloudCacheGentoo:
             if not cached_only:
                 url = self._cloudSnapshots.gen_snapshot_url(ver)
                 if FmUtil.wgetSpider(url):
-                    FmUtil.wgetDownload(url, fullfn)
+                    FmUtil.wgetDownload(url, fullfn, True)
                     return fullfn
 
         raise FileNotFoundError("no snapshot found")
