@@ -313,6 +313,7 @@ class FmSysChecker:
                     self._checkPortagePkgwhCfg()
                     self._checkRepositories()
                     self._checkOverlays()
+                    self._checkSessionTypeMetaPackages()
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
@@ -1351,6 +1352,13 @@ class FmSysChecker:
                     FmUtil.forceDelete(fullfn)
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
+
+    def _checkSessionTypeMetaPackages(self):
+        # FIXME:
+        # check all session types have meta packages
+        # check no redundant meta packages
+        for access, ui, business in self.ftFpemudOs.getSupportedSessionTypes():
+            pass
 
     def _checkNews(self):
         # check unread news
