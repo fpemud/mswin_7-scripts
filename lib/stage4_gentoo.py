@@ -271,17 +271,20 @@ class TargetFeatureFpemudOs:
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
 */*                                                                                                        -system-service
 
-# don't use gentoo branding
-*/*                                                                                                        -branding
-
 # lzo and lz4 is mutile exclusive for openvpn
 net-vpn/openvpn                                                                                            -lz4
+
+# don't use gentoo branding
+*/*                                                                                                        -branding
 
 # eliminate /etc/local.d and some other Gentoo features
 sys-apps/systemd                                                                                           vanilla
 
 # eliminate /usr/bin/poweroff and friends
 sys-apps/systemd                                                                                           -sysv-utils
+
+# we start fcitx using usrman-session
+app-i18n/fcitx                                                                                             -autostart
 
 # enable game expansion pack
 games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
