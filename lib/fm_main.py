@@ -269,7 +269,7 @@ class FmMain:
             s += " " * (7 - len(ui))
             s += business
             s += " " * (15 - len(business))
-            s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "No"
+            s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
             print(s)
         print("")
 
