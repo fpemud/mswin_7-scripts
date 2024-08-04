@@ -151,12 +151,6 @@ class Stage4GentooBuilder:
                 worldSet.add("dev-util/ccache")
             ftPortage.update_world_set(worldSet)
             ftSystemd.update_world_set(worldSet)
-            ftSupportAllTermType.update_world_set(worldSet)
-            ftSshServer.update_world_set(worldSet)
-            ftChrony.update_world_set(worldSet)
-            ftNetworkManager.update_world_set(worldSet)
-            for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
-                ftFpemudOs.update_world_set_by_session_type(worldSet, access, ui, business)
 
             builder.action_update_world(worldSet)
 
@@ -173,9 +167,20 @@ class Stage4GentooBuilder:
             builder.action_enable_services(service_list=serviceList)
 
         # step
-        self._p.printInfo("- Customizing...")
+        self._p.printInfo("- Initializing Fpemud OS...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
         builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
+
+        # step
+        self._p.printInfo("- Installing extra packages...")
+        worldSet = set()
+        ftSupportAllTermType.update_world_set(worldSet)
+        ftSshServer.update_world_set(worldSet)
+        ftChrony.update_world_set(worldSet)
+        ftNetworkManager.update_world_set(worldSet)
+        for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
+            ftFpemudOs.update_world_set_by_session_type(worldSet, access, ui, business)
+        builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages(worldSet))
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -250,6 +255,9 @@ class TargetFeatureFpemudOs:
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    def get_custom_action_install_extra_packages(self, packageSet):
+        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (" ".join(packageSet))))
 
     _useFileContent = """
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
