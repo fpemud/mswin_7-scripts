@@ -158,12 +158,6 @@ class Stage4GentooBuilder:
         self._p.printInfo("- Enabling services...")
         if True:
             serviceList = []
-            ftSshServer.update_service_list(serviceList)
-            ftChrony.update_service_list(serviceList)
-            ftNetworkManager.update_service_list(serviceList)
-            for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
-                ftFpemudOs.update_service_list_by_session_type(serviceList, access, ui, business)
-
             builder.action_enable_services(service_list=serviceList)
 
         # step
@@ -173,14 +167,24 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Installing extra packages...")
-        worldSet = set()
-        ftSupportAllTermType.update_world_set(worldSet)
-        ftSshServer.update_world_set(worldSet)
-        ftChrony.update_world_set(worldSet)
-        ftNetworkManager.update_world_set(worldSet)
-        for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
-            ftFpemudOs.update_world_set_by_session_type(worldSet, access, ui, business)
-        builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages(worldSet))
+        if True:
+            worldSet = set()
+            serviceList = []
+            if True:
+                ftSupportAllTermType.update_world_set(worldSet)
+            if True:
+                ftSshServer.update_world_set(worldSet)
+                ftSshServer.update_service_list(serviceList)
+            if True:
+                ftChrony.update_world_set(worldSet)
+                ftChrony.update_service_list(serviceList)
+            if True:
+                ftNetworkManager.update_world_set(worldSet)
+                ftNetworkManager.update_service_list(serviceList)
+            for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
+                ftFpemudOs.update_world_set_by_session_type(worldSet, access, ui, business)
+                ftFpemudOs.update_service_list_by_session_type(serviceList, access, ui, business)
+            builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages(worldSet, serviceList))
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -256,8 +260,12 @@ class TargetFeatureFpemudOs:
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
-    def get_custom_action_install_extra_packages(self, packageSet):
-        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (" ".join(packageSet))))
+    def get_custom_action_install_extra_packages(self, packageSet, serviceList):
+        custom_script_list = []
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (" ".join(packageSet))))
+        for s in serviceList:
+            custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
+        return gstage4.custom_actions.SimpleCustomAction(custom_script_list)
 
     _useFileContent = """
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
