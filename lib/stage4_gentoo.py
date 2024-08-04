@@ -271,6 +271,9 @@ class TargetFeatureFpemudOs:
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
 */*                                                                                                        -system-service
 
+# don't use gentoo branding
+*/*                                                                                                        -branding
+
 # lzo and lz4 is mutile exclusive for openvpn
 net-vpn/openvpn                                                                                            -lz4
 
