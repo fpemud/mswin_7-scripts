@@ -151,6 +151,7 @@ class Stage4GentooBuilder:
                 worldSet.add("dev-util/ccache")
             ftPortage.update_world_set(worldSet)
             ftSystemd.update_world_set(worldSet)
+            ftSupportAllTermType.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
 
@@ -170,8 +171,6 @@ class Stage4GentooBuilder:
         if True:
             worldSet = set()
             serviceList = []
-            if True:
-                ftSupportAllTermType.update_world_set(worldSet)
             if True:
                 ftSshServer.update_world_set(worldSet)
                 ftSshServer.update_service_list(serviceList)
