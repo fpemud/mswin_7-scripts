@@ -265,7 +265,7 @@ class TargetFeatureFpemudOs:
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (" ".join(packageSet))))
         for s in serviceList:
             custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
-        return gstage4.custom_actions.SimpleCustomAction(custom_script_list)
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
