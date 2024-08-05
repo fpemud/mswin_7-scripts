@@ -224,6 +224,7 @@ class TargetFeatureFpemudOs:
 
         if access == "seat" and ui == "gui" and business == "workstation":
             world_set.add("kitty")
+            # world_set.add("libreoffice")
             # world_set.add("gimp")
             return
 
