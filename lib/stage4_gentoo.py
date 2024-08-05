@@ -261,7 +261,8 @@ class TargetFeatureFpemudOs:
 
     def get_custom_action_install_extra_packages(self, packageSet, serviceList):
         custom_script_list = []
-        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (" ".join(packageSet))))
+        for p in packageSet:
+            custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))
         for s in serviceList:
             custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
