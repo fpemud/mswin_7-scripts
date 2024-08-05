@@ -223,7 +223,8 @@ class TargetFeatureFpemudOs:
             return
 
         if access == "seat" and ui == "gui" and business == "workstation":
-            world_set.add("gimp")
+            world_set.add("kitty")
+            # world_set.add("gimp")
             return
 
         assert False
