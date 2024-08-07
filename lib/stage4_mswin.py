@@ -58,16 +58,8 @@ class Stage4WinXpBuilder:
         builder.action_install_os()
 
         # step
-        self._p.printInfo("- Installing core applications...")
-        builder.action_install_core_applications()
-
-        # step
-        self._p.printInfo("- Installing extra applications...")
-        builder.action_install_extra_applications()
-
-        # step
-        self._p.printInfo("- Customizing...")
-        builder.action_customize_system()
+        self._p.printInfo("- Installing applications...")
+        builder.action_install_applications()
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -120,16 +112,8 @@ class Stage4Win7Builder:
         builder.action_install_os()
 
         # step
-        self._p.printInfo("- Installing core applications...")
-        builder.action_install_core_applications()
-
-        # step
-        self._p.printInfo("- Installing extra applications...")
-        builder.action_install_extra_applications()
-
-        # step
-        self._p.printInfo("- Customizing...")
-        builder.action_customize_system()
+        self._p.printInfo("- Installing applications...")
+        builder.action_install_applications()
 
         # step
         self._p.printInfo("- Cleaning up...")
