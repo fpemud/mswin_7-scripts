@@ -342,7 +342,7 @@ class FmOtherHostManager:
             # print("")
 
             if wdirStage4WinXp is not None:
-                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin-xp"), FmUtil.getArchName("i386")))
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386")))
             else:
                 with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
                     wdirStage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
@@ -421,9 +421,9 @@ class FmOtherHostManager:
                         "amd64": self.__getStage4(self.stage4GentooCacheDirDict["amd64"], "amd64", gstage4.WorkDir),
                         "arm64": self.__getStage4(self.stage4GentooCacheDirDict["arm64"], "arm64", gstage4.WorkDir),
                     }
-                elif osType == "mswin-xp":
+                elif osType == "mswin_xp":
                     wdirStage4WinXp = self.__getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
-                elif osType == "mswin-7":
+                elif osType == "mswin_7":
                     wdirStage4Win7 = self.__getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
                 else:
                     assert False
@@ -436,9 +436,9 @@ class FmOtherHostManager:
             # FIXME
             if osType == "gentoo":
                 wdirStage4Gentoo = wdirStage4Gentoo[arch]
-            elif osType == "mswin-xp":
+            elif osType == "mswin_xp":
                 pass
-            elif osType == "mswin-7":
+            elif osType == "mswin_7":
                 pass
             else:
                 assert False
@@ -446,9 +446,9 @@ class FmOtherHostManager:
 
         if osType == "gentoo":
             self._buildAndFlushGentoo(machine, arch, wdirStage4Gentoo)
-        elif osType == "mswin-xp":
+        elif osType == "mswin_xp":
             assert False
-        elif osType == "mswin-7":
+        elif osType == "mswin_7":
             assert False
         else:
             assert False

@@ -337,14 +337,14 @@ class AssistDiskBuilder:
                 dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
                 FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "4G")
 
-            # copy mswin-xp stage4 files
+            # copy mswin_xp stage4 files
             if self._wdirStage4WinXp is not None:
-                dstFile = os.path.join(dataDir, "mswin-xp.image.bz2")
+                dstFile = os.path.join(dataDir, "mswin_xp.image.bz2")
                 FmUtil.compressBz2(self._wdirStage4WinXp.image_filepath, dstFile)
 
-            # copy mswin-7 stage4 files
+            # copy mswin_7 stage4 files
             if self._wdirStage4Win7 is not None:
-                dstFile = os.path.join(dataDir, "mswin-7.image.bz2")
+                dstFile = os.path.join(dataDir, "mswin_7.image.bz2")
                 FmUtil.compressBz2(self._wdirStage4Win7.image_filepath, dstFile)
 
             # install target system files (amd64) into usb stick

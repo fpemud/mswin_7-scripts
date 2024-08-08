@@ -57,10 +57,10 @@ Basic Usage:
 
   sysman new-host <os> <hostname> <devpath|ip> [--use-cache]
      * Supports installing Gentoo Linux (X86_64, ARM64)         os: gentoo
-     * Supports installing Microsoft Windows XP (X86)           os: mswin-xp
-     * Supports installing Microsoft Windows 7 (X86_64)         os: mswin-7
-     * Supports installing Microsoft Windows 10 (X86_64)        os: mswin-10
-     * Supports installing Lineage OS 12.0 (All architectures)  os: lineage-12
+     * Supports installing Microsoft Windows XP (X86)           os: mswin_xp
+     * Supports installing Microsoft Windows 7 (X86_64)         os: mswin_7
+     * Supports installing Microsoft Windows 10 (X86_64)        os: mswin_10
+     * Supports installing Lineage OS 12.0 (All architectures)  os: lineage_12
      * rc-agent in assistant disk is needed for PC host
 
 

@@ -22,7 +22,7 @@ class Stage4WinXpBuilder:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-xp")))
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin_xp")))
 
         os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         self._installIsoFile = wstage4.os_winxp.CloudInstallationMedia(self._arch, self._version, self._edition, self._lang, False,
@@ -82,7 +82,7 @@ class Stage4Win7Builder:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-7")))
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin_7")))
 
         # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         # for arch, v in self._stage4Info["windows-7"].items():
