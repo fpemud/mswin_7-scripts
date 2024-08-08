@@ -335,7 +335,7 @@ class AssistDiskBuilder:
             for wdir in self._wdirStage4GentooList:
                 # each volume must have size of 4G because we are using vfat file system
                 dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
-                FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")
+                FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
 
             # copy mswin_xp stage4 files
             if self._wdirStage4WinXp is not None:
