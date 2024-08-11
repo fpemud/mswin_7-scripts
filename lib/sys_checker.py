@@ -1163,7 +1163,7 @@ class FmSysChecker:
             standardBuf = ""
             if True:
                 standardBuf += "iwd\n"
-                standardBuf += "ddcci_driver\n"
+                # standardBuf += "ddcci_driver\n"
                 standardBuf += "vhba_module\n"
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
