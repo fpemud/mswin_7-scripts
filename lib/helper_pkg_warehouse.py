@@ -477,6 +477,8 @@ class EbuildRepositories:
 
         if repoName == "gentoo":
             self._repoGentooCreate(self.getRepoDir("gentoo"))
+        elif repoName == "guru":
+            self._repoGuruCreate(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
                 robust_layer.simple_git.pull(self.getRepoDir(repoName), reclone_on_failure=True, url=self._repoGitUrlDict[repoName])
@@ -493,6 +495,8 @@ class EbuildRepositories:
 
         if repoName == "gentoo":
             self._repoGentooSync(self.getRepoDir("gentoo"))
+        elif repoName == "guru":
+            self._repoGuruSync(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
                 robust_layer.simple_git.pull(self.getRepoDir(repoName), reclone_on_failure=True, url=self._repoGitUrlDict[repoName])
@@ -508,6 +512,14 @@ class EbuildRepositories:
     def _repoGentooSync(self, repoDir):
         mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
         subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
+
+    def _repoGuruCreate(self, repoDir):
+        os.makedirs(repoDir, exist_ok=True)
+        self._repoGuruSync(repoDir)
+
+    def _repoGuruSync(self, repoDir):
+        robust_layer.simple_git.pull(repoDir, reclone_on_failure=True, url=self._repoGitUrlDict["guru"])
+        subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
 
     def __generateReposConfContent(self, repoName):
         repoDir = self.getRepoDir(repoName)
