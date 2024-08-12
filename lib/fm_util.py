@@ -82,13 +82,9 @@ class FmUtil:
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
-    def compressBz2(srcFile, dstFile):
-        with bz2.open(dstFile, "wb") as f:
-            with open(srcFile, "rb") as f2:
-                buf = f2.read(4096)
-                while len(buf) > 0:
-                    f.write(buf)
-                    buf = f2.read(4096)
+    def compress7z(srcDir, dstFile):
+        with TempChdir(srcDir):
+            subprocess.check_call("7z a %s *" % (dstFile), shell=True)
 
     @staticmethod
     def generateAllZeroMachineId():
