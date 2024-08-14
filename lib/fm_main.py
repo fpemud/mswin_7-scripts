@@ -256,7 +256,8 @@ class FmMain:
             assert False
 
         with strict_pgs.PasswdGroupShadow() as pgs:
-            print("Users:       %s" % (", ".join(pgs.getNormalUserList())))
+            print("Users:")
+            print("    %s" % (", ".join(pgs.getNormalUserList())))
             print("")
 
         print("Session types:")

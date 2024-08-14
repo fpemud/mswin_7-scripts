@@ -64,7 +64,7 @@ if kernelBuildNeeded:
         with BootDirWriter(layout):
             bbkiKernelBuilder.install_kernel()
 else:
-    print("        - Same kernel and initramfs, no need for building and installing...")
+    print("        - Same kernel, no need for building and installing...")
 
 if kernelBuildNeeded:
     bbkiKernelBuilder.dispose()
