@@ -50,13 +50,10 @@ if not kernelBuildNeeded:
     if not bootEntry.has_kernel_files():
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if bootEntry != bbkiKernelBuilder.get_target_boot_entry():
+    if bootEntry.spec != bbkiKernelBuilder.spec:
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
     if not bbki.util.compare_kernel_config_files(bootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
-        kernelBuildNeeded = True
-if not kernelBuildNeeded:
-    if bootEntry.spec != bbkiKernelBuilder.spec:
         kernelBuildNeeded = True
 
 if kernelBuildNeeded:
