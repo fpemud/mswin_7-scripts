@@ -84,7 +84,7 @@ class FmUtil:
     @staticmethod
     def compress7z(srcDir, dstFile):
         with TempChdir(srcDir):
-            subprocess.check_call("7z a %s *" % (dstFile), shell=True)
+            subprocess.check_call("7z a %s *" % (dstFile), shell=True, stdout=subprocess.DEVNULL)
 
     @staticmethod
     def generateAllZeroMachineId():
