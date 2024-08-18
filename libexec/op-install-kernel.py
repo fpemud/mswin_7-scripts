@@ -16,8 +16,9 @@ from helper_bbki import BootDirWriter
 
 
 runMode = sys.argv[1]
-bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[2]))
-resultFile = sys.argv[3]
+bSync = (sys.argv[2] == "1")
+bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
+resultFile = sys.argv[4]
 
 if runMode in ["normal", "setup"]:
     layout = strict_hdds.get_storage_layout()
@@ -43,6 +44,9 @@ bbkiKernelBuilder.generate_kernel_config_file()
 # is build needed?
 bootEntry = bbkiObj.getPendingBootEntry()
 kernelBuildNeeded = False
+if not kernelBuildNeeded:
+    if bSync:
+        kernelBuildNeeded = True
 if not kernelBuildNeeded:
     if bootEntry is None:
         kernelBuildNeeded = True

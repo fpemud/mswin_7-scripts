@@ -180,7 +180,7 @@ class FmSysUpdater:
             with BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, json.dumps(bootEntrySpec.to_dict_data()), resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, "1" if bSync else "0", json.dumps(bootEntrySpec.to_dict_data()), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 
