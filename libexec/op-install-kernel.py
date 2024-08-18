@@ -64,6 +64,7 @@ if kernelBuildNeeded:
     with PrintLoadAvgThread("        - Building and installing..."):
         with BootDirWriter(layout):
             bbkiKernelBuilder.install_kernel()
+    bootEntry = bbkiKernelBuilder.get_target_boot_entry()
 else:
     print("        - Same kernel, no need for building and installing...")
 
@@ -73,4 +74,4 @@ if kernelBuildNeeded:
 os.makedirs(os.path.dirname(resultFile), exist_ok=True)
 with open(resultFile, "w", encoding="iso8859-1") as f:
     f.write("%d\n" % (kernelBuildNeeded))
-    f.write("%s\n" % (bbkiKernelBuilder.get_target_boot_entry().postfix))
+    f.write("%s\n" % (bootEntry.postfix))
