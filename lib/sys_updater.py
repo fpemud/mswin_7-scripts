@@ -37,7 +37,7 @@ class FmSysUpdater:
             layout = strict_hdds.get_storage_layout()
         else:
             layout = None
-        bbkiObj = BbkiWrapper(layout, not bSync)
+        bbkiObj = BbkiWrapper(layout)
 
         # set system to unstable status
         if self.param.runMode in ["normal", "setup"]:
