@@ -106,7 +106,7 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, layout):
+    def __init__(self, layout, bUseCache=True):
         cfgdir = "/etc/bbki"
 
         if layout is not None:
@@ -120,6 +120,8 @@ class BbkiConfig(bbki.ConfigBase):
         else:
             self._mpList = None
             self._bootMode = None
+
+        self._bUseCache = bUseCache
 
         self._profileDir = os.path.join(cfgdir, "profile")
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
@@ -141,6 +143,10 @@ class BbkiConfig(bbki.ConfigBase):
             return bbki.Flags.BIOS | bbki.Flags.BOOTLOADER | bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
         else:
             return bbki.Flags.KERNEL
+
+    @property
+    def use_cache(self):
+        return self._bUseCache
 
     def get_build_variable(self, var_name):
         self._filltOptions()

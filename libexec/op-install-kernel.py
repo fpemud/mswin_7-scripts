@@ -24,7 +24,7 @@ if runMode in ["normal", "setup"]:
     layout = strict_hdds.get_storage_layout()
 else:
     layout = None
-bbkiObj = BbkiWrapper(layout)
+bbkiObj = BbkiWrapper(layout, not bSync)
 bbkiKernelBuilder = bbkiObj.getKernelInstaller(bootEntrySpec)
 
 print("        - Fetching...")
