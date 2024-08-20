@@ -8,7 +8,8 @@ Basic Usage:
      * Show system information
 
   sysman init
-     * initialize package warehouse
+     * Initialize package warehouse
+     * Create initramfs and boot-loader
 
   sysman update [--use-cache]
      * Synchronize repoisotries and overlays

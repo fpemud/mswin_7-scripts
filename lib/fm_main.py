@@ -350,8 +350,33 @@ class FmMain:
         return 0
 
     def doInitialize(self):
-        self.param.sysChecker.basicCheck(True)
-        return 0
+        if self.param.runMode == "normal":
+            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
+            return 1
+
+        if self.param.runMode == "setup":
+            self.infoPrinter.printInfo(">> Preparing...")
+
+            self.param.basicCheck()
+
+            layout = strict_hdds.get_storage_layout()
+            bbkiObj = BbkiWrapper(layout)
+
+            self.infoPrinter.printInfo(">> Creating initramfs...")
+            bbkiObj.updateInitramfs()
+            print("")
+
+            self.infoPrinter.printInfo(">> Updating boot-loader...")
+            bbkiObj.updateBootloader()
+            print("")
+
+            return 0
+
+        if self.param.runMode == "prepare":
+            self.param.sysChecker.basicCheck(True)
+            return 0
+
+        assert False
 
     def doUpdate(self, bUseCache):
         self.param.sysUpdater.update(not bUseCache)
