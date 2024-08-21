@@ -59,8 +59,8 @@ class FmConst:
     cfgDispatchConf = "/etc/dispatch-conf.conf"
     machineInfoFile = "/etc/machine-info"
 
-    userUsrmanCfgDir = ".config/usrman"
-    userUsrmanCacheDir = ".cache/usrman"
+    userUsrmanCfgDir = ".config/usrman"     # FIXME: decouple with usrman?
+    userUsrmanCacheDir = ".cache/usrman"    # FIXME: decouple with usrman?
     userDefaultPassword = "123456"
 
     assistDiskName = "Fpemud OS Assistant Disk"

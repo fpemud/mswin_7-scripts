@@ -9,6 +9,12 @@ import binascii
 from fm_util import FmUtil
 
 
+class UsrSessionManager:
+
+    def __init__(self):
+        pass
+
+
 class WinprSamFile:
 
     def __init__(self):
