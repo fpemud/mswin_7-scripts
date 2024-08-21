@@ -9,7 +9,7 @@ Basic Usage:
 
   sysman init
      * Initialize package warehouse
-     * Create initramfs and boot-loader
+     * Create initramfs and boot-loader when doing "setup"
      * Only supported in run mode "prepare" and "setup"
 
   sysman update [--use-cache]
