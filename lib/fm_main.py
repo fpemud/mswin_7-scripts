@@ -16,6 +16,7 @@ from fm_util import TmpMount
 from fm_param import FmConst
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
+from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import CloudOverlayDb
@@ -355,21 +356,12 @@ class FmMain:
             return 1
 
         if self.param.runMode == "setup":
-            self.infoPrinter.printInfo(">> Preparing...")
-
             self.param.basicCheck()
-
             layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(layout)
-
-            self.infoPrinter.printInfo(">> Creating initramfs...")
-            bbkiObj.updateInitramfs()
-            print("")
-
-            self.infoPrinter.printInfo(">> Updating boot-loader...")
-            bbkiObj.updateBootloader()
-            print("")
-
+            with BootDirWriter(layout):
+                bbkiObj.updateInitramfs()
+                bbkiObj.updateBootloader()
             return 0
 
         if self.param.runMode == "prepare":
