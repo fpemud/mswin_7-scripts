@@ -1126,11 +1126,7 @@ class FmSysChecker:
 
             # /etc/bbki/bbki.kernel_addon/20-cpu
             standardBuf = ""
-            if self.param.runMode in ["setup", "prepare"]:
-                standardBuf += "x86_32\n"
-                standardBuf += "x86_intel\n"
-                standardBuf += "x86_amd\n"
-            elif self.param.runMode == "normal":
+            if self.param.runMode == "normal":
                 cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
                 if cpu.get_vendor() == "intel":
                     standardBuf += "x86_32\n"
@@ -1142,6 +1138,10 @@ class FmSysChecker:
                         standardBuf += "zenpower3\n"
                 else:
                     assert False
+            elif self.param.runMode in ["setup", "prepare"]:
+                standardBuf += "x86_32\n"
+                standardBuf += "x86_intel\n"
+                standardBuf += "x86_amd\n"
             else:
                 assert False
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
