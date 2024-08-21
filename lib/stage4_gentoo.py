@@ -239,7 +239,12 @@ class TargetFeatureFpemudOs:
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
 
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
+        pkgList = [
+            "app-admin/fpemud-os-sysman",
+            "app-admin/fpemud-os-usrman",
+            "app-admin/fpemud-os-in-focus-db",
+        ]
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("mv /etc/mrget /etc/mrget.bak"))
 
