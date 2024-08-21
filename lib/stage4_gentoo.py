@@ -187,6 +187,7 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Cleaning up...")
+        builder.add_and_run_custom_action("revert_etc_dir", ftFpemudOs.get_custom_action_revert_etc_dir())
         builder.action_cleanup()
 
         # finish
@@ -247,7 +248,8 @@ class TargetFeatureFpemudOs:
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
 
-        # FIXME: these files needs to be reverted after install
+        custom_script_list.append(gstage4.scripts.OneLinerScript("mv /etc/mrget /etc/mrget.bak"))
+
         s = gstage4.scripts.PlacingFilesScript()
         if os.path.exists("/etc/machine-info"):
             s.append_host_file("/etc/machine-info")
@@ -268,6 +270,14 @@ class TargetFeatureFpemudOs:
             custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))
         for s in serviceList:
             custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    def get_custom_action_revert_etc_dir(self):
+        custom_script_list = [
+            gstage4.scripts.OneLinerScript("rm -f /etc/machine-info"),
+            gstage4.scripts.OneLinerScript("rm -f /etc/machine-hwcfg"),
+            gstage4.scripts.OneLinerScript("rm -rf /etc/mrget ; mv /etc/mrget.bak /etc/mrget"),
+        ]
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
