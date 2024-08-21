@@ -61,7 +61,6 @@ class FmMain:
 
         Session types:
             ACCESS    UI       BUSINESS         USABLE
-            seat      acli     workstation      yes
             seat      gui      workstation      no
             seat      gui      ecenter          no
 
