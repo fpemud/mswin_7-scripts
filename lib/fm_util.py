@@ -2828,3 +2828,49 @@ class CcacheLocalService:
     def get_ccache_dir(self):
         assert self._ccacheDir is not None
         return self._ccacheDir
+
+
+class PortagePythonExecConfFile:
+
+    def __init__(self):
+        self._pythonExecConf = "/etc/python-exec/python-exec.conf"
+
+        self._verList = []
+
+        # check file existence
+        if not os.path.exists(self._pythonExecConf):
+            raise Exception("File %s does not exist.")
+
+        # get all python versions
+        allPythonVerList = subprocess.check_output(["python-exec2c", "-l"]).split("\n")
+        allPythonVerList = [x for x in allPythonVerList if x != ""]
+
+        # parse file
+        i = 0
+        for line in pathlib.Path(self._pythonExecConf).read_text().split("\n"):
+            line = line.strip()
+
+            if line == "" or line.startswith("#"):
+                i += 1
+                continue
+
+            # ignore disabled
+            if line.startswith("-"):
+                i += 1
+                continue
+
+            m = re.fullmatch(r"python([0-9\.]+)", line)
+            if m is None:
+                raise Exception("Invalid line %d in file %s." % (i + 1, self._pythonExecConf))
+
+            if m.group(1) in self._verList:
+                raise Exception("Duplicate version %s found in file %s line %d." % (m.group(1), self._pythonExecConf, i + 1))
+
+            if m.group(1) not in allPythonVerList:
+                raise Exception("Version %s is not supported in file %s line %d." % (m.group(1), self._pythonExecConf, i + 1))
+
+            self._verList.append(m.group(1))
+            i += 1
+
+    def get_pyhton_version_list(self):
+        return self._verList

@@ -230,6 +230,8 @@ class FmSysChecker:
         try:
             self._checkNotSystemdFirstBoot()
 
+            self._checkSeatCfg()
+
             try:
                 self._checkPortageCfg(bFullCheck=False)
             except FmCheckException:
@@ -355,6 +357,21 @@ class FmSysChecker:
                     f.write(FmUtil.generateRandomMachineId() + "\n")
             else:
                 raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
+
+    def _checkSeatCfg(self):
+        rulesDir = "/etc/udev/rules.d"
+        if not os.path.exists(rulesDir):
+            if self.bAutoFix:
+                os.makedirs(rulesDir)
+            else:
+                raise Exception("no seat udev rules file exists.")
+
+        if all([not fn.startswith("72-") for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir)]):
+            if self.bAutoFix:
+                with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
+                    f.write('TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
+            else:
+                raise Exception("no seat udev rules file exists.")
 
     def _checkHarddisks(self, diskList, deepCheck):
         # hardware check
