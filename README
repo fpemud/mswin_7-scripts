@@ -107,7 +107,7 @@ Storage Management:
 
 User and Group Management:
 
-  sysman add-user
+  sysman add-user [--wheel]
      * Add user to /etc/{passwd,shadow}, with a random initial password
      * Create per-user group
      * Add user to /etc/winpr/SAM

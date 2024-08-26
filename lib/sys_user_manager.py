@@ -50,7 +50,11 @@ class FmUserManager:
         os.mkdir("/home/%s" % (username))
         os.chown("/home/%s" % (username), pwd.getpwnam(username).pw_uid, grp.getgrnam(username).gr_gid)
 
-        print("User added. username: %s, password: %s" % (username, passwd))
+        return passwd
+
+    def addUserToGroup(self, username, groupname):
+        with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
+            pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "wheel")
 
     def removeUser(self, username):
         """do nothing if the user doesn't exist

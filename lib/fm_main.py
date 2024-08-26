@@ -486,8 +486,11 @@ class FmMain:
         self.param.swapManager.disableSwap(layout)
         return 0
 
-    def doAddUser(self, username):
-        self.param.userManager.addUser(username)
+    def doAddUser(self, username, bWheel):
+        passwd = self.param.userManager.addUser(username)
+        if bWheel:
+            self.param.userManager.addUserToGroup(username, "wheel")
+        print("User added. username: %s, password: %s" % (username, passwd))
         return 0
 
     def doRemoveUser(self, username):
