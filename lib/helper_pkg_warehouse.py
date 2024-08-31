@@ -109,7 +109,7 @@ class PkgWarehouse:
         self._operateLinguasUseFlags(True, "97", "linguas")
 
     def refreshLinguasUseFlags(self):
-        self._operateLinguasUseFlags(False, "97", "linguas")
+        return self._operateLinguasUseFlags(False, "97", "linguas")
 
     def checkUseFlagDeps(self):
         pass
@@ -157,25 +157,22 @@ class PkgWarehouse:
         ret["graphics"] = buf
 
         fnContent = self.__generateUseFlagsFileContent(ret)
-        bModify = False
 
+        bModify = False
         if not os.path.exists(usefn):
             if checkOrRefresh:
                 raise Exception("\"%s\" does not exist" % (usefn))
             else:
                 bModify = True
-
         with open(usefn, "r") as f:
             if f.read() != fnContent:
                 if checkOrRefresh:
                     raise Exception("\"%s\" has invalid content" % (usefn))
                 else:
                     bModify = True
-
         if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
-
         return bModify
 
     def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag):
@@ -231,24 +228,20 @@ class PkgWarehouse:
 
             # operate configuration file
             bModify = False
-
             if not os.path.exists(usefn):
                 if checkOrRefresh:
                     raise Exception("\"%s\" does not exist" % (usefn))
                 else:
                     bModify = True
-
             with open(usefn, "r") as f:
                 if f.read() != fnContent:
                     if checkOrRefresh:
                         raise Exception("\"%s\" has invalid content" % (usefn))
                     else:
                         bModify = True
-
             if bModify:
                 with open(usefn, "w") as f:
                     f.write(fnContent)
-
             return bModify
 
     def _operateLinguasUseFlags(self, checkOrRefresh, id, name):
@@ -275,15 +268,22 @@ class PkgWarehouse:
         fnContent = "*/*     L10N: %s" % (" ".join(useList))
 
         # file operation
-        if checkOrRefresh:
-            if not os.path.exists(usefn):
+        bModify = False
+        if not os.path.exists(usefn):
+            if checkOrRefresh:
                 raise Exception("\"%s\" does not exist" % (usefn))
-            with open(usefn, "r") as f:
-                if fnContent != f.read():
+            else:
+                bModify = True
+        with open(usefn, "r") as f:
+            if f.read() != fnContent:
+                if checkOrRefresh:
                     raise Exception("\"%s\" has invalid content" % (usefn))
-        else:
+                else:
+                    bModify = True
+        if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
+        return bModify
 
     def __generateUseFlagsFileContent(self, *kargs):
         ret = ""
