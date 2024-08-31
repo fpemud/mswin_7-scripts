@@ -32,7 +32,7 @@ from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
 from helper_pkg_warehouse import CloudOverlayDb
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 from stage4_gentoo import TargetFeatureFpemudOs
 
 

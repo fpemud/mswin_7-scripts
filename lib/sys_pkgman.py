@@ -4,7 +4,7 @@
 import strict_hwcfg
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 from helper_dyncfg import DynCfgModifier
 
 

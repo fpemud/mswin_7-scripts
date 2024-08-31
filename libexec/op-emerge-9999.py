@@ -6,7 +6,7 @@ import sys
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import FmUtil
 from fm_param import FmConst
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 
 
 # get all installed packages with version "-9999"

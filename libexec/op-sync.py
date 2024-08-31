@@ -6,7 +6,7 @@ sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 
 runMode = sys.argv[1]
 item = sys.argv[2]
