@@ -1408,6 +1408,12 @@ class FmSysChecker:
         else:
             pkgwh.checkLinguasUseFlags()
 
+        # depencencies for USE flags
+        if self.bAutoFix:
+            pkgwh.refreshUseFlagDeps()
+        else:
+            pkgwh.checkUseFlagDeps()
+
     def _checkWorldFile(self):
         realWorldFile = os.path.join(FmConst.portageDataDir, "world")
 

@@ -77,7 +77,7 @@ class PkgWarehouse:
         self._operateHardwareUseFlags(True, "30", "hardware", machine)
 
     def refreshHardwareUseFlags(self, machine):
-        self._operateHardwareUseFlags(False, "30", "hardware", machine)
+        return self._operateHardwareUseFlags(False, "30", "hardware", machine)
 
     def checkTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
@@ -92,22 +92,30 @@ class PkgWarehouse:
                                      self.__rubyCheckMainPackageOfTargetUseFlag)
 
     def refreshTargetUseFlags(self):
-        self._operateTargetsUseFlags(False,
-                                     "90", "python",
-                                     self.__pythonGetDefaultTargetsUseFlag,
-                                     self.__pythonCompareTargetsUseFlag,
-                                     self.__pythonCheckMainPackageOfTargetUseFlag)
-        self._operateTargetsUseFlags(False,
-                                     "91", "ruby",
-                                     self.__rubyGetDefaultTargetsUseFlag,
-                                     self.__rubyCompareDefaultTargetsUseFlag,
-                                     self.__rubyCheckMainPackageOfTargetUseFlag)
+        bModified = False
+        bModified |= self._operateTargetsUseFlags(False,
+                                                  "90", "python",
+                                                  self.__pythonGetDefaultTargetsUseFlag,
+                                                  self.__pythonCompareTargetsUseFlag,
+                                                  self.__pythonCheckMainPackageOfTargetUseFlag)
+        bModified |= self._operateTargetsUseFlags(False,
+                                                  "91", "ruby",
+                                                  self.__rubyGetDefaultTargetsUseFlag,
+                                                  self.__rubyCompareDefaultTargetsUseFlag,
+                                                  self.__rubyCheckMainPackageOfTargetUseFlag)
+        return bModified
 
     def checkLinguasUseFlags(self):
         self._operateLinguasUseFlags(True, "97", "linguas")
 
     def refreshLinguasUseFlags(self):
         self._operateLinguasUseFlags(False, "97", "linguas")
+
+    def checkUseFlagDeps(self):
+        pass
+
+    def refreshUseFlagDeps(self):
+        pass
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
@@ -149,15 +157,26 @@ class PkgWarehouse:
         ret["graphics"] = buf
 
         fnContent = self.__generateUseFlagsFileContent(ret)
-        if checkOrRefresh:
-            if not os.path.exists(usefn):
+        bModify = False
+
+        if not os.path.exists(usefn):
+            if checkOrRefresh:
                 raise Exception("\"%s\" does not exist" % (usefn))
-            with open(usefn, "r") as f:
-                if f.read() != fnContent:
+            else:
+                bModify = True
+
+        with open(usefn, "r") as f:
+            if f.read() != fnContent:
+                if checkOrRefresh:
                     raise Exception("\"%s\" has invalid content" % (usefn))
-        else:
+                else:
+                    bModify = True
+
+        if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
+
+        return bModify
 
     def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s-targets" % (id, name))
@@ -165,11 +184,14 @@ class PkgWarehouse:
         # default use flag
         defaultUse = getDefaultTargetsUseFlag()
         if defaultUse is None:
-            if checkOrRefresh:
-                if os.path.exists(usefn):
+            if os.path.exists(usefn):
+                if checkOrRefresh:
                     raise Exception("\"%s\" should not exist" % (usefn))
+                else:
+                    FmUtil.forceDelete(usefn)
+                    return True
             else:
-                FmUtil.forceDelete(usefn)
+                return False
         else:
             ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse)
             if not ret:
@@ -208,15 +230,26 @@ class PkgWarehouse:
                         fnContent += "\n"
 
             # operate configuration file
-            if checkOrRefresh:
-                if not os.path.exists(usefn):
+            bModify = False
+
+            if not os.path.exists(usefn):
+                if checkOrRefresh:
                     raise Exception("\"%s\" does not exist" % (usefn))
-                with open(usefn, "r") as f:
-                    if fnContent != f.read():
+                else:
+                    bModify = True
+
+            with open(usefn, "r") as f:
+                if f.read() != fnContent:
+                    if checkOrRefresh:
                         raise Exception("\"%s\" has invalid content" % (usefn))
-            else:
+                    else:
+                        bModify = True
+
+            if bModify:
                 with open(usefn, "w") as f:
                     f.write(fnContent)
+
+            return bModify
 
     def _operateLinguasUseFlags(self, checkOrRefresh, id, name):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
