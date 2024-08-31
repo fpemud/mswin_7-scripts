@@ -112,10 +112,10 @@ class PkgWarehouse:
         return self._operateLinguasUseFlags(False, "97", "linguas")
 
     def checkUseFlagDeps(self):
-        pass
+        self._operateUseFlagDeps(True)
 
     def refreshUseFlagDeps(self):
-        return False
+        return self._operateUseFlagDeps(False)
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
@@ -284,6 +284,9 @@ class PkgWarehouse:
             with open(usefn, "w") as f:
                 f.write(fnContent)
         return bModify
+
+    def _operateUseFlagDeps(self):
+        pass
 
     def __generateUseFlagsFileContent(self, *kargs):
         ret = ""

@@ -1408,7 +1408,7 @@ class FmSysChecker:
         else:
             pkgwh.checkLinguasUseFlags()
 
-        # depencencies for USE flags
+        # depencencies for USE flags, should be the last one in this function
         if self.bAutoFix:
             pkgwh.refreshUseFlagDeps()
         else:
