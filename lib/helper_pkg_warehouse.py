@@ -115,7 +115,7 @@ class PkgWarehouse:
         pass
 
     def refreshUseFlagDeps(self):
-        pass
+        return False
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
@@ -1388,7 +1388,9 @@ class PkgMerger:
             with open(self.fnAutoUse, "w") as f:
                 f.write(buf)
 
-        return len(listAutoUse) > 0 or len(listBreakCycle) > 0
+        bModified = PkgWarehouse().refreshUseFlagDeps()
+
+        return len(listAutoUse) > 0 or len(listBreakCycle) > 0 or bModified
 
 
 class _FakeUsrSrcLinuxDirectory:
