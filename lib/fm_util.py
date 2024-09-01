@@ -1548,7 +1548,7 @@ class FmUtil:
                     if x not in useFlagList2:
                         useFlagList2.append(x)
                 return
-        useFlagList.append((pkgName, useFlagList))
+        useFlagList.append((pkgName, useFlags))
 
     @staticmethod
     def portageGenerateCfgUseFileByUseFlagList(useFlagList):
