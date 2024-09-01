@@ -223,8 +223,8 @@ class TargetFeatureFpemudOs:
             world_set.add("x11-terms/kitty")
             world_set.add("app-editors/vscode")
             world_set.add("gimp")
-            # world_set.add("chromium")
-            # world_set.add("libreoffice")
+            world_set.add("chromium")
+            world_set.add("libreoffice")
             return
 
         assert False
