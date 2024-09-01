@@ -1618,8 +1618,25 @@ class FmUtil:
 
     @staticmethod
     def portageReadWorldFile(worldFile):
-        pkgList = pathlib.Path(worldFile).read_text().split("\n")
-        return [x for x in pkgList if x != ""]
+        try:
+            pkgList = pathlib.Path(worldFile).read_text().split("\n")
+            return [x for x in pkgList if x != ""]
+        except FileNotFoundError:
+            return []
+
+    @staticmethod
+    def portageWriteWorldFile(worldFile, pkgList):
+        with open(worldFile, "w") as f:
+            for pkg in pkgList:
+                f.write(pkg + "\n")
+
+    @staticmethod
+    def portageAppendWorldFile(worldFile, pkgList):
+        pkgList2 = FmUtil.portageReadWorldFile(worldFile)
+        for pkg in pkgList:
+            if pkg not in pkgList2:
+                pkgList2.append(pkg)
+        FmUtil.portageWriteWorldFile(worldFile, pkgList2)
 
     @staticmethod
     def portageGetVcsTypeAndUrlFromReposConfFile(reposConfFile):

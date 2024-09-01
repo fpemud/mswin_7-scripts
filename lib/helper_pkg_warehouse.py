@@ -291,7 +291,7 @@ class PkgWarehouse:
     def _operateUseFlagDeps(self, checkOrRefresh):
         fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
         if not os.path.exists(fnAutoUse):
-            return False
+            return []
 
         buf = pathlib.Path(fnAutoUse).read_text()
         useFlagList = FmUtil.portageParseCfgUseFile(buf)
@@ -302,7 +302,7 @@ class PkgWarehouse:
             FmUtil.portageUseFlagListAddUseFlags(extraUseFlagList, "dev-cpp/cairomm", ["X"])
 
         if len(extraUseFlagList) == 0:
-            return False
+            return []
 
         if checkOrRefresh:
             raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
@@ -310,7 +310,8 @@ class PkgWarehouse:
         buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, extraUseFlagList)
         with open(fnAutoUse, "w") as f:
             f.write(buf)
-        return True
+
+        return list(extraUseFlagList.keys())
 
     def __generateUseFlagsFileContent(self, *kargs):
         ret = ""
@@ -1327,14 +1328,23 @@ class PkgMerger:
             FmUtil.forceDelete(self.fnBreakCycle)
 
     def doEmerge(self, cmd, autouse=True):
+        assert cmd.startswith("-1 ")
+
         with _FakeUsrSrcLinuxDirectory():
             while autouse and self._updateUseFlag("emerge -p %s" % (cmd)):
-                pass
+                for pkgName in PkgWarehouse().refreshUseFlagDeps():
+                    # we need to update packages that are modified by refreshUseFlagDeps() together
+                    if FmUtil.portageIsPkgInstalled(pkgName):
+                        cmd += " %s" % (pkgName)
+
             FmUtil.shellExec("emerge %s" % (cmd))
+
             if os.path.exists(self.fnBreakCycle):
                 FmUtil.forceDelete(self.fnBreakCycle)
                 FmUtil.shellExec("emerge %s" % (cmd))
-            FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+
+            # sometimes emerge leaves /var/tmp/portage behind
+            FmUtil.forceDelete("/var/tmp/portage")
 
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
@@ -1415,9 +1425,7 @@ class PkgMerger:
             with open(self.fnAutoUse, "w") as f:
                 f.write(buf)
 
-        bModified = PkgWarehouse().refreshUseFlagDeps()
-
-        return len(listAutoUse) > 0 or len(listBreakCycle) > 0 or bModified
+        return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
 
 class _FakeUsrSrcLinuxDirectory:
