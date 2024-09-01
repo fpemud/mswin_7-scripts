@@ -299,7 +299,7 @@ class PkgWarehouse:
 
         # do the real work
         if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
-            FmUtil.portageUseFlagListAddUseFlags(extraUseFlagList, "x11-libs/cairomm", ["X"])
+            FmUtil.portageUseFlagListAddUseFlags(extraUseFlagList, "dev-cpp/cairomm", ["X"])
 
         if len(extraUseFlagList) == 0:
             return False
