@@ -164,12 +164,13 @@ class PkgWarehouse:
                 raise Exception("\"%s\" does not exist" % (usefn))
             else:
                 bModify = True
-        with open(usefn, "r") as f:
-            if f.read() != fnContent:
-                if checkOrRefresh:
-                    raise Exception("\"%s\" has invalid content" % (usefn))
-                else:
-                    bModify = True
+        else:
+            with open(usefn, "r") as f:
+                if f.read() != fnContent:
+                    if checkOrRefresh:
+                        raise Exception("\"%s\" has invalid content" % (usefn))
+                    else:
+                        bModify = True
         if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
@@ -233,12 +234,13 @@ class PkgWarehouse:
                     raise Exception("\"%s\" does not exist" % (usefn))
                 else:
                     bModify = True
-            with open(usefn, "r") as f:
-                if f.read() != fnContent:
-                    if checkOrRefresh:
-                        raise Exception("\"%s\" has invalid content" % (usefn))
-                    else:
-                        bModify = True
+            else:
+                with open(usefn, "r") as f:
+                    if f.read() != fnContent:
+                        if checkOrRefresh:
+                            raise Exception("\"%s\" has invalid content" % (usefn))
+                        else:
+                            bModify = True
             if bModify:
                 with open(usefn, "w") as f:
                     f.write(fnContent)
@@ -274,12 +276,13 @@ class PkgWarehouse:
                 raise Exception("\"%s\" does not exist" % (usefn))
             else:
                 bModify = True
-        with open(usefn, "r") as f:
-            if f.read() != fnContent:
-                if checkOrRefresh:
-                    raise Exception("\"%s\" has invalid content" % (usefn))
-                else:
-                    bModify = True
+        else:
+            with open(usefn, "r") as f:
+                if f.read() != fnContent:
+                    if checkOrRefresh:
+                        raise Exception("\"%s\" has invalid content" % (usefn))
+                    else:
+                        bModify = True
         if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
