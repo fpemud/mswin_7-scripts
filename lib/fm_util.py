@@ -1534,6 +1534,23 @@ class FmUtil:
         return ret
 
     @staticmethod
+    def portageUseFlagListHasUseFlag(useFlagList, pkgName, useFlag):
+        for pkgName2, useFlagList2 in useFlagList:
+            if pkgName == pkgName2:
+                return useFlag in useFlagList2
+        return False
+
+    @staticmethod
+    def portageUseFlagListAddUseFlags(useFlagList, pkgName, useFlags):
+        for pkgName2, useFlagList2 in useFlagList:
+            if pkgName == pkgName2:
+                for x in useFlags:
+                    if x not in useFlagList2:
+                        useFlagList2.append(x)
+                return
+        useFlagList.append(pkgName, useFlagList)
+
+    @staticmethod
     def portageGenerateCfgUseFileByUseFlagList(useFlagList):
         buf = ""
         for pkgAtom, useList in useFlagList:

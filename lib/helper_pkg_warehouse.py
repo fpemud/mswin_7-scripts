@@ -285,8 +285,29 @@ class PkgWarehouse:
                 f.write(fnContent)
         return bModify
 
-    def _operateUseFlagDeps(self):
-        pass
+    def _operateUseFlagDeps(self, checkOrRefresh):
+        fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
+        if not os.path.exists(fnAutoUse):
+            return False
+
+        buf = pathlib.Path(fnAutoUse).read_text()
+        useFlagList = FmUtil.portageParseCfgUseFile(buf)
+        extraUseFlagList = []
+
+        # do the real work
+        if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
+            FmUtil.portageUseFlagListAddUseFlags(extraUseFlagList, "x11-libs/cairomm", ["X"])
+
+        if len(extraUseFlagList) == 0:
+            return False
+
+        if checkOrRefresh:
+            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
+
+        buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, extraUseFlagList)
+        with open(fnAutoUse, "w") as f:
+            f.write(buf)
+        return True
 
     def __generateUseFlagsFileContent(self, *kargs):
         ret = ""
