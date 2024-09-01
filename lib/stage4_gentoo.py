@@ -222,9 +222,9 @@ class TargetFeatureFpemudOs:
         if access == "seat" and ui == "gui" and business == "workstation":
             world_set.add("x11-terms/kitty")
             world_set.add("app-editors/vscode")
-            world_set.add("gimp")
-            world_set.add("chromium")
-            world_set.add("libreoffice")
+            world_set.add("media-gfx/gimp")
+            world_set.add("www-client/chromium")
+            world_set.add("app-office/libreoffice")
             return
 
         assert False
