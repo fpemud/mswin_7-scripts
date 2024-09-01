@@ -1544,11 +1544,14 @@ class FmUtil:
     def portageUseFlagListAddUseFlags(useFlagList, pkgName, useFlags):
         for pkgName2, useFlagList2 in useFlagList:
             if pkgName == pkgName2:
+                bFound = False
                 for x in useFlags:
                     if x not in useFlagList2:
+                        bFound = True
                         useFlagList2.append(x)
-                return
+                return bFound
         useFlagList.append((pkgName, useFlags))
+        return True
 
     @staticmethod
     def portageGenerateCfgUseFileByUseFlagList(useFlagList):

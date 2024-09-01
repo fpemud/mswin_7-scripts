@@ -295,24 +295,29 @@ class PkgWarehouse:
 
         buf = pathlib.Path(fnAutoUse).read_text()
         useFlagList = FmUtil.portageParseCfgUseFile(buf)
-        extraUseFlagList = []
+        pkgAffected = []
 
         # do the real work
         if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
-            FmUtil.portageUseFlagListAddUseFlags(extraUseFlagList, "dev-cpp/cairomm", ["X"])
-            FmUtil.portageUseFlagListAddUseFlags(extraUseFlagList, "x11-libs/gtk+", ["X"])
+            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/cairomm", ["X"]):
+                pkgAffected.append("dev-cpp/cairomm")
+            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "x11-libs/gtk+", ["X"]):
+                pkgAffected.append("x11-libs/gtk+")
+        if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/gtk+", "X"):
+            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/gtkmm", ["X"]):
+                pkgAffected.append("dev-cpp/gtkmm")
 
-        if len(extraUseFlagList) == 0:
+        if len(pkgAffected) == 0:
             return []
 
         if checkOrRefresh:
             raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
 
-        buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, extraUseFlagList)
+        buf = FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
         with open(fnAutoUse, "w") as f:
             f.write(buf)
 
-        return [x[0] for x in extraUseFlagList]
+        return pkgAffected
 
     def __generateUseFlagsFileContent(self, *kargs):
         ret = ""
