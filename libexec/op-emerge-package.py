@@ -4,7 +4,7 @@
 import sys
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import FmUtil
-from fm_const import FmConst
+from fm_param import FmConst
 from helper_pkg_warehouse import PkgMerger
 
 
