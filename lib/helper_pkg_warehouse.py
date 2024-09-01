@@ -311,7 +311,7 @@ class PkgWarehouse:
         with open(fnAutoUse, "w") as f:
             f.write(buf)
 
-        return list(extraUseFlagList.keys())
+        return [x[0] for x in extraUseFlagList]
 
     def __generateUseFlagsFileContent(self, *kargs):
         ret = ""
