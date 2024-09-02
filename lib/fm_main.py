@@ -272,7 +272,7 @@ class FmMain:
         print("Users:")
         with strict_pgs.PasswdGroupShadow() as pgs:
             print("    %s" % (", ".join(pgs.getNormalUserList())))
-            print("")
+        print("")
 
         print("Repositories:")
         repoman = EbuildRepositories()
