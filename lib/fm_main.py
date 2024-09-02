@@ -255,11 +255,6 @@ class FmMain:
         else:
             assert False
 
-        with strict_pgs.PasswdGroupShadow() as pgs:
-            print("Users:")
-            print("    %s" % (", ".join(pgs.getNormalUserList())))
-            print("")
-
         print("Session types:")
         print("    ACCESS    UI     BUSINESS       USABLE")
         for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
@@ -273,6 +268,11 @@ class FmMain:
             s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
             print(s)
         print("")
+
+        print("Users:")
+        with strict_pgs.PasswdGroupShadow() as pgs:
+            print("    %s" % (", ".join(pgs.getNormalUserList())))
+            print("")
 
         print("Repositories:")
         repoman = EbuildRepositories()
