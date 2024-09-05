@@ -244,8 +244,6 @@ class FmSysChecker:
                 else:
                     raise
 
-            self._checkBbkiCfg(bFullCheck=False)
-
             self._checkRepositories(bFullCheck=False)
 
             self._checkOverlays(bFullCheck=False)
@@ -303,7 +301,6 @@ class FmSysChecker:
                     self._checkEtcUdevRuleFiles()
                     self._checkCcacheFilesAndDirectories()
                     self._checkPortageCfg()
-                    self._checkBbkiCfg()
                     self._checkSystemServiceEnablement()
                     self._checkSystemService()
                     self._checkSystemTime()                 # dynamic system status
@@ -1210,35 +1207,16 @@ class FmSysChecker:
             else:
                 raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
 
-        # check /etc/portage/*-
-        if bFullCheck:
-            flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
-            if len(flist) > 0:
-                if self.bAutoFix:
-                    for fn in flist:
-                        FmUtil.forceDelete(fn)
-                else:
-                    for fn in flist:
-                        self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
-
-    def _checkBbkiCfg(self, bFullCheck=True):
-        # check /etc/bbki
-        if not os.path.isdir(FmConst.bbkiCfgDir):
-            if self.bAutoFix:
-                os.makedirs(FmConst.bbkiCfgDir, exist_ok=True)
-            else:
-                raise FmCheckException("\"%s\" is not a directory" % (FmConst.bbkiCfgDir))
-
-        # check /etc/bbki/bbki.kernel
+        # check /etc/portage/bbki.kernel
         # FIXME: version constraint is because "virtualbox_modules"
         self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
 
-        # check /etc/bbki/bbki.kernel_addon directory
+        # check /etc/portage/bbki.kernel_addon directory
         self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-            # /etc/bbki/bbki.kernel_addon/10-base
+            # /etc/portage/bbki.kernel_addon/10-base
             standardBuf = ""
             standardBuf += "pnp\n"
             standardBuf += "noatime_default\n"
@@ -1246,7 +1224,7 @@ class FmSysChecker:
             standardBuf += "wireless_regdb\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/20-cpu
+            # /etc/portage/bbki.kernel_addon/20-cpu
             standardBuf = ""
             if self.param.runMode == "normal":
                 cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
@@ -1268,20 +1246,20 @@ class FmSysChecker:
                 assert False
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/20-bluetooth
+            # /etc/portage/bbki.kernel_addon/20-bluetooth
             # standardBuf = ""
             # if True:
             #     standardBuf += "rtl8761\n"
             # self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/30-can-be-virtual-machine
+            # /etc/portage/bbki.kernel_addon/30-can-be-virtual-machine
             standardBuf = ""
             if True:
                 standardBuf += "vm_as_guest\n"
                 standardBuf += "virtualbox_modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/30-desktop
+            # /etc/portage/bbki.kernel_addon/30-desktop
             standardBuf = ""
             if True:
                 standardBuf += "iwd\n"
@@ -1295,9 +1273,9 @@ class FmSysChecker:
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-        # check /etc/bbki/*-
+        # check /etc/portage/*-
         if bFullCheck:
-            flist = glob.glob(os.path.join(FmConst.bbkiCfgDir, "*-"))
+            flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
             if len(flist) > 0:
                 if self.bAutoFix:
                     for fn in flist:

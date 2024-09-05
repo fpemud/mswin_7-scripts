@@ -6,6 +6,7 @@ import re
 import sys
 import pyudev
 import tarfile
+import subprocess
 import strict_pgs
 import strict_fsh
 import strict_hdds

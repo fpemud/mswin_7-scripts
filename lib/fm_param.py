@@ -30,6 +30,9 @@ class FmConst:
     portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
     portageCfgRepoPostsyncDir = os.path.join(portageCfgDir, "repo.postsync.d")
 
+    bbkiKernelFile = os.path.join(portageCfgDir, "bbki.kernel")
+    bbkiKernelAddonDir = os.path.join(portageCfgDir, "bbki.kernel_addon")
+
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
     worldFile = os.path.join(portageDataDir, "world")
 
@@ -48,11 +51,6 @@ class FmConst:
     stage4GentooArm64CacheDir = os.path.join(stage4CacheDir, "stage4-gentoo-arm64")
     stage4WinXpCacheDir = os.path.join(stage4CacheDir, "stage4-mswin_xp")
     stage4Win7CacheDir = os.path.join(stage4CacheDir, "stage4-mswin_7")
-
-    bbkiCfgDir = "/etc/bbki"
-    bbkiKernelFile = os.path.join(bbkiCfgDir, "bbki.kernel")
-    bbkiKernelAddonDir = os.path.join(bbkiCfgDir, "bbki.kernel_addon")
-    bbkiOptionsFile = os.path.join(bbkiCfgDir, "bbki.options")
 
     ccacheDir = "/var/cache/ccache"
 
