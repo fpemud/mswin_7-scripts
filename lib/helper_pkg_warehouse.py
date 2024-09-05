@@ -1336,7 +1336,7 @@ class PkgMerger:
         with _FakeUsrSrcLinuxDirectory():
             # update USE flag
             while autouse:
-                self._pretendEmerge(cmd)
+                self._pretendEmerge("emerge -p %s" % (cmd))
                 if not self._updateUseFlag():
                     break
                 for pkgName in PkgWarehouse().refreshUseFlagDeps():
@@ -1346,33 +1346,38 @@ class PkgMerger:
 
             # do merge
             self._trickRemoveSomePackages()
-            subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
+            subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
             # do merge again
             if os.path.exists(self._fnBreakCycle):
                 FmUtil.forceDelete(self._fnBreakCycle)
-                self._pretendEmerge(cmd)
-                subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
+                self._pretendEmerge("emerge -p %s" % (cmd))
+                subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
+
+            # perl-cleaner
+            if os.path.exists("/usr/bin/perl-cleaner"):
+                self._pretendEmerge("perl-cleaner -p --all")
+                subprocess.check_call(["perl-cleaner", "--all"], env=self._prepareEnvVar())
 
         FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
 
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
-            subprocess.run("emerge", "-1", "=%s" % (pkgNameVer), env=self._prepareEnvVar())
+            subprocess.run(["emerge", "-1", "=%s" % (pkgNameVer)], env=self._prepareEnvVar())
 
         FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
 
     def reInstallWorld(self):
         with _FakeUsrSrcLinuxDirectory():
-            subprocess.run("emerge", "-e", "@world", env=self._prepareEnvVar())
+            subprocess.run(["emerge", "-e", "@world"], env=self._prepareEnvVar())
 
         FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
 
     def _pretendEmerge(self, cmd):
-        rc, out = FmUtil.shellCallWithRetCode("emerge -p %s" % (cmd))
+        rc, out = FmUtil.shellCallWithRetCode(cmd)
         self._pretendOutput = out
 
     def _updateUseFlag(self):
