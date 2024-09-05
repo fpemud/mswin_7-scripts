@@ -1,7 +1,6 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-import subprocess
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
 from helper_dyncfg import DynCfgModifier
