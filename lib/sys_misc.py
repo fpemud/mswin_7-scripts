@@ -139,7 +139,7 @@ class FmRescueManager:
             dcm.updateCcache()
 
             layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
+            bbkiObj = BbkiWrapper(machine, layout)
             targetSysBuilder = AssistOsBuilder(self.infoPrinter, machine, False, "Rescue OS")
 
             print("")
@@ -206,12 +206,14 @@ class FmRescueManager:
 
     def uninstallRescueOs(self):
         self.infoPrinter.printInfo(">> Preparing...")
+        machine = None
         layout = None
         bbkiObj = None
         if True:
             self.param.basicCheck()
+            machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
+            bbkiObj = BbkiWrapper(machine, layout)
             print("")
 
         if not bbkiObj.isRescueOsInstalled():

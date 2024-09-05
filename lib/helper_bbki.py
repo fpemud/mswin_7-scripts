@@ -14,8 +14,8 @@ from fm_util import FmUtil
 
 class BbkiWrapper:
 
-    def __init__(self, layout):
-        self._cfg = BbkiConfig(layout)
+    def __init__(self, machine, layout):
+        self._cfg = BbkiConfig(machine, layout)
         self._bbkiObj = bbki.Bbki(self._cfg)
 
     def dispose(self):
@@ -106,8 +106,10 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, layout):
+    def __init__(self, machine, layout):
         cfgdir = "/etc/bbki"
+
+        self._machine = machine
 
         if layout is not None:
             self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_commands()]

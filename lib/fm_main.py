@@ -85,7 +85,7 @@ class FmMain:
         if self.param.runMode in ["normal", "setup"]:
             machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
+            bbkiObj = BbkiWrapper(machine, layout)
 
             s = "System status: "
             if bbkiObj.isStable():
@@ -242,7 +242,7 @@ class FmMain:
                     print("    %s (total: %s)" % (" ".join(ret), totalStr))
                     print("")
         elif self.param.runMode == "prepare":
-            bbkiObj = BbkiWrapper(None)
+            bbkiObj = BbkiWrapper(None, None)
 
             print("Main OS:")
             be = bbkiObj.get_newest_boot_entry()
@@ -356,8 +356,9 @@ class FmMain:
 
         if self.param.runMode == "setup":
             self.param.basicCheck()
+            machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
+            bbkiObj = BbkiWrapper(machine, layout)
             with BootDirWriter(layout):
                 bbkiObj.updateInitramfs()
                 bbkiObj.updateBootloader()
@@ -404,6 +405,8 @@ class FmMain:
         self.infoPrinter.printInfo(">> Preparing...")
         print("")
 
+        machine = strict_hwcfg.probe()
+
         layout = strict_hdds.get_storage_layout()
         if layout is None:
             print("Invalid storage layout.", file=sys.stderr)
@@ -417,7 +420,7 @@ class FmMain:
         layout.add_disk(devpath)
         print("")
 
-        self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(layout))
+        self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
 
         return 0
 
@@ -428,6 +431,8 @@ class FmMain:
 
         self.infoPrinter.printInfo(">> Preparing...")
         print("")
+
+        machine = strict_hwcfg.probe()
 
         layout = strict_hdds.get_storage_layout()
         if layout is None:
@@ -442,7 +447,7 @@ class FmMain:
         layout.remove_disk(devpath)
         print("")
 
-        self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(layout))
+        self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
 
         return 0
 

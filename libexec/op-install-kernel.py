@@ -4,10 +4,10 @@
 import os
 import sys
 import json
-import filecmp
-import strict_hdds
 import bbki
 import bbki.util
+import strict_hdds
+import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import PrintLoadAvgThread
@@ -20,6 +20,7 @@ bSync = (sys.argv[2] == "1")
 bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 resultFile = sys.argv[4]
 
+machine = strict_hwcfg.probe()
 if runMode in ["normal", "setup"]:
     layout = strict_hdds.get_storage_layout()
 else:

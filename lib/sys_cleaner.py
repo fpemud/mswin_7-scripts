@@ -27,10 +27,17 @@ class FmSysCleaner:
         self.param.basicCheck()
 
         # modify dynamic config
+        machine = strict_hwcfg.probe()
+        layout = None
         if True:
+            if self.param.runMode in ["normal", "setup"]:
+                layout = strict_hdds.get_storage_layout()
+            else:
+                layout = None
+
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(strict_hwcfg.probe())
+            dcm.updateParallelism(machine)
             dcm.updateCcache()
         print("")
 
@@ -52,11 +59,7 @@ class FmSysCleaner:
         # clean old kernel files
         self.infoPrinter.printInfo(">> Removing old kernel files...")
         if True:
-            if self.param.runMode in ["normal", "setup"]:
-                layout = strict_hdds.get_storage_layout()
-            else:
-                layout = None
-            bbkiObj = BbkiWrapper(layout)
+            bbkiObj = BbkiWrapper(machine, layout)
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
             bFileRemoved = False
 

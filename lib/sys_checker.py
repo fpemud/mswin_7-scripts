@@ -280,7 +280,7 @@ class FmSysChecker:
                     self._checkPreMountRootfsLayout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking BIOS, bootloader, kernel and initramfs..."):
-                bbkiObj = BbkiWrapper(layout)
+                bbkiObj = BbkiWrapper(self.machine, layout)
                 with self.infoPrinter.printInfoAndIndent("- Check config..."):
                     bbkiObj.check_config(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                 with self.infoPrinter.printInfoAndIndent("- Check boot entries..."):

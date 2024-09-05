@@ -30,29 +30,29 @@ class FmSysUpdater:
 
     def update(self, bSync):
         self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        machine = strict_hwcfg.probe()
-        if self.param.runMode in ["normal", "setup"]:
-            layout = strict_hdds.get_storage_layout()
-        else:
-            layout = None
-        bbkiObj = BbkiWrapper(layout)
-
-        # set system to unstable status
-        if self.param.runMode in ["normal", "setup"]:
-            if bbkiObj.isStable():
-                with BootDirWriter(layout):
-                    bbkiObj.setStable(False)
-
-        # modify dynamic config
+        machine = None
+        layout = None
         if True:
+            self.param.basicCheck()
+
+            machine = strict_hwcfg.probe()
+            if self.param.runMode in ["normal", "setup"]:
+                layout = strict_hdds.get_storage_layout()
+            bbkiObj = BbkiWrapper(machine, layout)
+
+            # set system to unstable status
+            if self.param.runMode in ["normal", "setup"]:
+                if bbkiObj.isStable():
+                    with BootDirWriter(layout):
+                        bbkiObj.setStable(False)
+
+            # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
             dcm.updateParallelism(machine)
             dcm.updateCcache()
-        print("")
+
+            print("")
 
         # get build server
         if BuildServerSelector.hasBuildServerCfgFile():
@@ -73,7 +73,7 @@ class FmSysUpdater:
             # sync BBKI information
             if bSync:
                 self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
-                with bbkiObj.getKernelInstaller(BbkiConfig(layout).get_spec()) as kernelInstaller:
+                with bbkiObj.getKernelInstaller(BbkiConfig(machine, layout).get_spec()) as kernelInstaller:
                     kernelInstaller.sync()
                 print("")
 
@@ -165,11 +165,11 @@ class FmSysUpdater:
 
             bootEntrySpec = None
             if bSync:
-                bootEntrySpec = BbkiConfig(layout).get_spec()
+                bootEntrySpec = BbkiConfig(machine, layout).get_spec()
             else:
                 be = bbkiObj.getPendingBootEntry()
                 if be is None:
-                    bootEntrySpec = BbkiConfig(layout).get_spec()
+                    bootEntrySpec = BbkiConfig(machine, layout).get_spec()
                 else:
                     bootEntrySpec = be.spec
 
@@ -244,8 +244,9 @@ class FmSysUpdater:
             buildServer.dispose()
 
     def stablize(self):
+        machine = strict_hwcfg.probe()
         layout = strict_hdds.get_storage_layout()
-        bbkiObj = BbkiWrapper(layout)
+        bbkiObj = BbkiWrapper(machine, layout)
 
         self.infoPrinter.printInfo(">> Stablizing...")
         with BootDirWriter(layout):
