@@ -36,44 +36,6 @@ class DynCfgModifier:
         else:
             FmUtil.forceDelete(FmConst.portageMirrorsFile)
 
-    def updateParallelism(self, machine):
-        # for BBKI
-        if True:
-            # determine parallelism parameters
-            if FmUtil.hwcfgGetFanComponent(machine) is None:
-                jobcountMake = 1
-                loadavg = 1
-            else:
-                jobcountMake = multiprocessing.cpu_count() + 2
-                loadavg = max(1, multiprocessing.cpu_count())
-
-            # check/fix MAKEOPTS variable
-            data = {}
-            if True:
-                if os.path.exists(FmConst.bbkiOptionsFile):
-                    with open(FmConst.bbkiOptionsFile) as f:
-                        data = json.load(f)
-                if "make" not in data:
-                    data["make"] = {}
-                if "MAKEOPTS" not in data["make"]:
-                    data["make"]["MAKEOPTS"] = ""
-            if True:
-                m = re.search("\\B--jobs(=([0-9]+))?\\b", data["make"]["MAKEOPTS"])
-                if m is None:
-                    data["make"]["MAKEOPTS"] += " --jobs=%d" % (jobcountMake)
-                elif m.group(2) is None or int(m.group(2)) != jobcountMake:
-                    data["make"]["MAKEOPTS"] = data["make"]["MAKEOPTS"].replace(m.group(0), "--jobs=%d" % (jobcountMake))
-            if True:
-                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", data["make"]["MAKEOPTS"])
-                if m is None:
-                    data["make"]["MAKEOPTS"] += " --load-average=%d" % (loadavg)
-                elif m.group(2) is None or int(m.group(2)) != loadavg:
-                    data["make"]["MAKEOPTS"] = data["make"]["MAKEOPTS"].replace(m.group(0), "--load-average=%d" % (loadavg))
-            if True:
-                data["make"]["MAKEOPTS"] = data["make"]["MAKEOPTS"].lstrip()
-                with open(FmConst.bbkiOptionsFile, "w") as f:
-                    json.dump(data, f)
-
     def updateCcache(self):
         value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES")
         if value != "":

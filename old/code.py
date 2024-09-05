@@ -1074,7 +1074,6 @@ if True:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(machine)
             dcm.updateCcache()
         print("")
 

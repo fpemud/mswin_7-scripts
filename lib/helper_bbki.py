@@ -8,6 +8,7 @@ import json
 import pathlib
 import platform
 import strict_hdds
+import multiprocessing
 from fm_param import FmConst
 from fm_util import FmUtil
 
@@ -304,7 +305,15 @@ class BbkiConfig(bbki.ConfigBase):
                 self._tOptions["bootloader"].update(data.get("bootloader", {}))
                 self._tOptions["kernel"].update(data.get("kernel", {}))
                 self._tOptions["system"].update(data.get("system", {}))
-                self._tOptions["make"].update(data.get("make", {}))
+
+        # determine parallelism parameters
+        if FmUtil.hwcfgGetFanComponent(self._machine) is None:
+            jobcountMake = 1
+            loadavg = 1
+        else:
+            jobcountMake = multiprocessing.cpu_count() + 2
+            loadavg = max(1, multiprocessing.cpu_count())
+        self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
 
         # check
         try:
