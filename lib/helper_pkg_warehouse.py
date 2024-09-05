@@ -1344,10 +1344,8 @@ class PkgMerger:
                     if FmUtil.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
-            # prepare
-            self._removeSomePackages()
-
             # do merge
+            self._trickRemoveSomePackages()
             subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
 
             # do merge again
@@ -1376,10 +1374,6 @@ class PkgMerger:
     def _pretendEmerge(self, cmd):
         rc, out = FmUtil.shellCallWithRetCode("emerge -p %s" % (cmd))
         self._pretendOutput = out
-
-    def _removeSomePackages(self):
-        # [ebuild   R    ] dev-lang/perl-5.40.0 
-        pass
 
     def _updateUseFlag(self):
         listBreakCycle = []
@@ -1445,6 +1439,13 @@ class PkgMerger:
                 f.write(buf)
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
+
+    def _trickRemoveSomePackages(self):
+        # [ebuild   U    ] dev-lang/perl-5.40.0
+        m = re.search("\\[ebuild\\s+.*U.*\\s+\\] dev-lang/perl-[0-9]+", self._pretendOutput, re.M)
+        if m is not None:
+            # I found that remove dev-lang/perl can make the update process smooth
+            subprocess.check_call("emerge", "-C", "dev-lang/perl")
 
     def _prepareEnvVar(self):
         envVarDict = os.environ.copy()
