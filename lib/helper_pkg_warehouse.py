@@ -1344,7 +1344,7 @@ class PkgMerger:
                     if FmUtil.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
-            # I found that remove dev-lang/perl instead of update it can make the update process smooth
+            # I found that removing dev-lang/perl instead of updating it can make the update process smooth
             perlRemoved = self._trickRemovePerl()
 
             # do merge
