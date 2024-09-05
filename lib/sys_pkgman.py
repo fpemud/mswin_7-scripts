@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-import strict_hwcfg
+import subprocess
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
 from helper_pkg_warehouse import PkgMerger
@@ -58,4 +58,4 @@ class FmPkgman:
             buildServer.dispose()
 
     def uninstallPackage(self, pkgName):
-        PkgMerger(strict_hwcfg.probe()).unInstallPkg(pkgName)
+        subprocess.check_call("emerge", "-C", pkgName)

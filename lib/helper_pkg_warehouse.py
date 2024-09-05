@@ -1324,48 +1324,126 @@ class CloudOverlayDb:
 class PkgMerger:
 
     def __init__(self, machine):
-        self.fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        self.fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
-        self._machine = machine
+        self._fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
+        self._fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
 
-    def fetchPkg(self, pkgName):
-        with _FakeUsrSrcLinuxDirectory():
-            while self._updateUseFlag("emerge -p %s" % (pkgName)):
-                pass
-            subprocess.check_call("emerge", "--fetchonly", pkgName)
-            FmUtil.forceDelete(self.fnBreakCycle)
+        self._machine = machine
+        self._pretendOutput = ""
 
     def doEmerge(self, cmd, autouse=True):
         assert cmd.startswith("-1 ")
 
         with _FakeUsrSrcLinuxDirectory():
-            while autouse and self._updateUseFlag("emerge -p %s" % (cmd)):
+            # update USE flag
+            while autouse:
+                self._pretendEmerge(cmd)
+                if not self._updateUseFlag():
+                    break
                 for pkgName in PkgWarehouse().refreshUseFlagDeps():
                     # we need to update packages that are modified by refreshUseFlagDeps() together
                     if FmUtil.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
+            # prepare
+            self._removeSomePackages()
+
+            # do merge
             subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
 
-            if os.path.exists(self.fnBreakCycle):
-                FmUtil.forceDelete(self.fnBreakCycle)
+            # do merge again
+            if os.path.exists(self._fnBreakCycle):
+                FmUtil.forceDelete(self._fnBreakCycle)
+                self._pretendEmerge(cmd)
                 subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
 
-            # sometimes emerge leaves /var/tmp/portage behind
-            FmUtil.forceDelete("/var/tmp/portage")
+        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        self._pretendOutput = ""
 
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
-            subprocess.run("emerge", "-1", "=%s" % (pkgNameVer), shell=True, text=True, env=self._prepareEnvVar())
-            FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+            subprocess.run("emerge", "-1", "=%s" % (pkgNameVer), env=self._prepareEnvVar())
+
+        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        self._pretendOutput = ""
 
     def reInstallWorld(self):
         with _FakeUsrSrcLinuxDirectory():
-            subprocess.run("emerge", "-e", "@world", shell=True, text=True, env=self._prepareEnvVar())
-            FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+            subprocess.run("emerge", "-e", "@world", env=self._prepareEnvVar())
 
-    def unInstallPkg(self, pkgName):
-        subprocess.check_call("emerge", "-C", pkgName)
+        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        self._pretendOutput = ""
+
+    def _pretendEmerge(self, cmd):
+        rc, out = FmUtil.shellCallWithRetCode("emerge -p %s" % (cmd))
+        self._pretendOutput = out
+
+    def _removeSomePackages(self):
+        pass
+
+    def _updateUseFlag(self):
+        listBreakCycle = []
+        listAutoUse = []
+
+        bStart = False
+        for line in self._pretendOutput.split("\n"):
+            if not bStart:
+                if line == "It might be possible to break this cycle":
+                    bStart = True
+                continue
+            if line == "":
+                bStart = False
+                break
+            m = re.fullmatch(r"- (\S+/\S+) \(Change USE: (\S+)\)", line)
+            if m is not None:
+                useFlagList = m.group(2).split(" ")
+                useFlagList = [x[1:] if x.startswith("+") else x for x in useFlagList]      # +minimal -> minimal
+                listBreakCycle.append((m.group(1), useFlagList))
+
+        bStart = False
+        for line in self._pretendOutput.split("\n"):
+            if not bStart:
+                if line == "The following USE changes are necessary to proceed:":
+                    bStart = True
+                continue
+            if line == "":
+                bStart = False
+                break
+            if line.startswith(" ") or line.startswith("#"):
+                continue
+            tlist = line.split(" ")
+            pkgAtom = tlist[0]
+            useList = tlist[1:]
+            if any(x.startswith("-") for x in useList):
+                # unable to process USE flag "-*"
+                # return False so that error can be reported to user
+                return False
+            listAutoUse.append((tlist[0], tlist[1:]))
+
+        if len(listBreakCycle) > 0:
+            pkgAtom, useFlagList = listBreakCycle[0]
+            newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
+
+            if os.path.exists(self._fnBreakCycle):
+                buf = pathlib.Path(self._fnBreakCycle).read_text()
+                if newLine in buf:
+                    # duplicate hint found, it should not happen
+                    # return False so that error can be reported to user
+                    FmUtil.forceDelete(self._fnBreakCycle)
+                    return False
+                buf += newLine
+            else:
+                buf = newLine
+
+            with open(self._fnBreakCycle, "w") as f:
+                f.write(buf)
+
+        if len(listAutoUse) > 0:
+            buf = pathlib.Path(self._fnAutoUse).read_text()
+            buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
+            with open(self._fnAutoUse, "w") as f:
+                f.write(buf)
+
+        return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
     def _prepareEnvVar(self):
         envVarDict = os.environ.copy()
@@ -1416,74 +1494,6 @@ class PkgMerger:
         envVarDict["EMERGE_DEFAULT_OPTS"] = value + " --jobs=%d --load-average=%d" % (jobcountEmerge, loadavg)
 
         return envVarDict
-
-    def _updateUseFlag(self, pretendCmd):
-        listBreakCycle = []
-        listAutoUse = []
-
-        rc, out = FmUtil.shellCallWithRetCode(pretendCmd)
-        if True:
-            bStart = False
-            for line in out.split("\n"):
-                if not bStart:
-                    if line == "It might be possible to break this cycle":
-                        bStart = True
-                    continue
-                if line == "":
-                    bStart = False
-                    break
-                m = re.fullmatch(r"- (\S+/\S+) \(Change USE: (\S+)\)", line)
-                if m is not None:
-                    useFlagList = m.group(2).split(" ")
-                    useFlagList = [x[1:] if x.startswith("+") else x for x in useFlagList]      # +minimal -> minimal
-                    listBreakCycle.append((m.group(1), useFlagList))
-
-        if True:
-            bStart = False
-            for line in out.split("\n"):
-                if not bStart:
-                    if line == "The following USE changes are necessary to proceed:":
-                        bStart = True
-                    continue
-                if line == "":
-                    bStart = False
-                    break
-                if line.startswith(" ") or line.startswith("#"):
-                    continue
-                tlist = line.split(" ")
-                pkgAtom = tlist[0]
-                useList = tlist[1:]
-                if any(x.startswith("-") for x in useList):
-                    # unable to process USE flag "-*"
-                    # return False so that error can be reported to user
-                    return False
-                listAutoUse.append((tlist[0], tlist[1:]))
-
-        if len(listBreakCycle) > 0:
-            pkgAtom, useFlagList = listBreakCycle[0]
-            newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
-
-            if os.path.exists(self.fnBreakCycle):
-                buf = pathlib.Path(self.fnBreakCycle).read_text()
-                if newLine in buf:
-                    # duplicate hint found, it should not happen
-                    # return False so that error can be reported to user
-                    FmUtil.forceDelete(self.fnBreakCycle)
-                    return False
-                buf += newLine
-            else:
-                buf = newLine
-
-            with open(self.fnBreakCycle, "w") as f:
-                f.write(buf)
-
-        if len(listAutoUse) > 0:
-            buf = pathlib.Path(self.fnAutoUse).read_text()
-            buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
-            with open(self.fnAutoUse, "w") as f:
-                f.write(buf)
-
-        return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
 
 class _FakeUsrSrcLinuxDirectory:

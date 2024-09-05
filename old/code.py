@@ -269,6 +269,21 @@ class _InterProcessCounter:
 
 
 
+def fetchPkg(self, pkgName):
+    with _FakeUsrSrcLinuxDirectory():
+        # update USE flag
+        while True:
+            self._pretendEmerge(pkgName)
+            if not self._updateUseFlag():
+                break
+
+        # do fetch
+        subprocess.check_call("emerge", "--fetchonly", pkgName)
+        if os.path.exists(self._fnBreakCycle):
+            FmUtil.forceDelete(self._fnBreakCycle)
+    
+    self._pretendOutput = ""
+
 
 
                 # atop
