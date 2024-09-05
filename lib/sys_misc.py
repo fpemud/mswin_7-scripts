@@ -399,6 +399,7 @@ class FmOtherHostManager:
     def newHost(self, osType, hostname, devPath, bUseCache):
         # prepare
         self.infoPrinter.printInfo(">> Preparing...")
+        machine = None
         wdirStage4Gentoo = None
         wdirStage4WinXp = None
         wdirStage4Win7 = None

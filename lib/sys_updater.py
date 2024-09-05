@@ -33,6 +33,7 @@ class FmSysUpdater:
 
         self.param.basicCheck()
 
+        machine = strict_hwcfg.probe()
         if self.param.runMode in ["normal", "setup"]:
             layout = strict_hdds.get_storage_layout()
         else:
@@ -49,7 +50,7 @@ class FmSysUpdater:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(strict_hwcfg.probe())
+            dcm.updateParallelism(machine)
             dcm.updateCcache()
         print("")
 

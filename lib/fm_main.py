@@ -83,8 +83,8 @@ class FmMain:
         self.param.basicCheck()
 
         if self.param.runMode in ["normal", "setup"]:
-            layout = strict_hdds.get_storage_layout()
             machine = strict_hwcfg.probe()
+            layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(layout)
 
             s = "System status: "
