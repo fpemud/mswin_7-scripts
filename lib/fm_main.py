@@ -603,7 +603,7 @@ class FmMain:
     def uninstallPackage(self, packageName):
         self.param.basicCheck()
 
-        self.param.pkgManager.uninstallPackage(packageName)
+        subprocess.check_call(["emerge", "-C", packageName])
         return 0
 
     def installRescueOs(self):

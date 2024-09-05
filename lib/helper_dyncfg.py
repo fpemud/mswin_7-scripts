@@ -1,11 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-import os
-import re
-import json
 import mrget
-import multiprocessing
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst

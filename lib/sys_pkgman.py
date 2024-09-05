@@ -4,7 +4,6 @@
 import subprocess
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
-from helper_pkg_warehouse import PkgMerger
 from helper_dyncfg import DynCfgModifier
 
 
@@ -55,6 +54,3 @@ class FmPkgman:
         # end remote build
         if buildServer is not None:
             buildServer.dispose()
-
-    def uninstallPackage(self, pkgName):
-        subprocess.check_call(["emerge", "-C", pkgName])
