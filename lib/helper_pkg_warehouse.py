@@ -1344,8 +1344,10 @@ class PkgMerger:
                     if FmUtil.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
+            # I found that remove dev-lang/perl instead of update it can make the update process smooth
+            perlRemoved = self._trickRemovePerl()
+
             # do merge
-            self._trickRemoveSomePackages()
             subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
             # do merge again
@@ -1355,7 +1357,7 @@ class PkgMerger:
                 subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
             # perl-cleaner
-            if os.path.exists("/usr/bin/perl-cleaner"):
+            if perlRemoved:
                 self._pretendEmerge("perl-cleaner -p --all")
                 subprocess.check_call(["perl-cleaner", "--all"], env=self._prepareEnvVar())
 
@@ -1445,12 +1447,14 @@ class PkgMerger:
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
-    def _trickRemoveSomePackages(self):
+    def _trickRemovePerl(self):
         # [ebuild   U    ] dev-lang/perl-5.40.0
         m = re.search("^\\[ebuild\\s+.*U.*\\s+\\] dev-lang/perl-[0-9]+", self._pretendOutput, re.M)
         if m is not None:
-            # I found that remove dev-lang/perl can make the update process smooth
             subprocess.check_call(["emerge", "-C", "dev-lang/perl"], stdout=subprocess.DEVNULL)
+            return True
+        else:
+            return False
 
     def _prepareEnvVar(self):
         envVarDict = os.environ.copy()
