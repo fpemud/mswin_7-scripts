@@ -58,4 +58,4 @@ class FmPkgman:
             buildServer.dispose()
 
     def uninstallPackage(self, pkgName):
-        subprocess.check_call("emerge", "-C", pkgName)
+        subprocess.check_call(["emerge", "-C", pkgName])

@@ -1442,10 +1442,10 @@ class PkgMerger:
 
     def _trickRemoveSomePackages(self):
         # [ebuild   U    ] dev-lang/perl-5.40.0
-        m = re.search("\\[ebuild\\s+.*U.*\\s+\\] dev-lang/perl-[0-9]+", self._pretendOutput, re.M)
+        m = re.search("^\\[ebuild\\s+.*U.*\\s+\\] dev-lang/perl-[0-9]+", self._pretendOutput, re.M)
         if m is not None:
             # I found that remove dev-lang/perl can make the update process smooth
-            subprocess.check_call("emerge", "-C", "dev-lang/perl")
+            subprocess.check_call(["emerge", "-C", "dev-lang/perl"], stdout=subprocess.DEVNULL)
 
     def _prepareEnvVar(self):
         envVarDict = os.environ.copy()
@@ -1456,10 +1456,20 @@ class PkgMerger:
             jobcountEmerge = 1
             loadavg = 1
         else:
-            # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
-            jobcountMake = int(FmUtil.getPhysicalMemorySize() / 1.6)
-            jobcountMake = min(jobcountMake, multiprocessing.cpu_count() + 2)
-            assert jobcountMake >= 1
+            jobcountMake = multiprocessing.cpu_count() + 2
+            if True:
+                def __match(pkgName):
+                    # [ebuild   R    ] net-libs/webkit-gtk-2.14.0
+                    return re.search("^\\[ebuild\\s+.*\\] %s-[0-9]+" % (pkgName), self._pretendOutput, re.M) is not None
+
+                if __match("net-libs/webkit-gtk"):
+                    # each CPU consumes 1.6G memory on average when compiling
+                    jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1.6), jobcountMake)
+                if __match("sci-libs/composable-kernel"):
+                    # each CPU consumes 1G memory on average when compiling
+                    jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1), jobcountMake)
+
+                assert jobcountMake >= 1
 
             jobcountEmerge = min(10, multiprocessing.cpu_count())
 
