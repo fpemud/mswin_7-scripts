@@ -15,6 +15,7 @@ import pathlib
 import fileinput
 import subprocess
 import configparser
+import multiprocessing
 import robust_layer.git
 import robust_layer.simple_git
 import robust_layer.subversion
@@ -116,6 +117,9 @@ class PkgWarehouse:
 
     def refreshUseFlagDeps(self):
         return self._operateUseFlagDeps(False)
+
+    def touchPortageTree(self):
+        FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
@@ -1319,12 +1323,10 @@ class CloudOverlayDb:
 
 class PkgMerger:
 
-    def __init__(self):
+    def __init__(self, machine):
         self.fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
         self.fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
-
-    def touchPortageTree(self):
-        FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
+        self._machine = machine
 
     def fetchPkg(self, pkgName):
         with _FakeUsrSrcLinuxDirectory():
@@ -1343,27 +1345,78 @@ class PkgMerger:
                     if FmUtil.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
-            FmUtil.shellExec("emerge %s" % (cmd))
+            subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
 
             if os.path.exists(self.fnBreakCycle):
                 FmUtil.forceDelete(self.fnBreakCycle)
-                FmUtil.shellExec("emerge %s" % (cmd))
+                subprocess.check_call("emerge %s" % (cmd), shell=True, text=True, env=self._prepareEnvVar())
 
             # sometimes emerge leaves /var/tmp/portage behind
             FmUtil.forceDelete("/var/tmp/portage")
 
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
-            FmUtil.cmdCallIgnoreResult("emerge", "-1", "=%s" % (pkgNameVer))
+            subprocess.run("emerge", "-1", "=%s" % (pkgNameVer), shell=True, text=True, env=self._prepareEnvVar())
             FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
 
     def reInstallWorld(self):
         with _FakeUsrSrcLinuxDirectory():
-            FmUtil.cmdCallIgnoreResult("emerge", "-e", "@world")
+            subprocess.run("emerge", "-e", "@world", shell=True, text=True, env=self._prepareEnvVar())
             FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
 
     def unInstallPkg(self, pkgName):
         FmUtil.cmdExec("emerge", "-C", pkgName)
+
+    def _prepareEnvVar(self):
+        envVarDict = os.environ.copy()
+
+        assert "MAKEOPTS" not in envVarDict
+        assert "EMERGE_DEFAULT_OPTS" not in envVarDict
+
+        # determine parallelism parameters
+        if FmUtil.hwcfgGetFanComponent(self._machine) is None:
+            jobcountMake = 1
+            jobcountEmerge = 1
+            loadavg = 1
+        else:
+            # each CPU consumes 1.6G memory on average, net-libs/wehkit-gtk needs this much, faint
+            jobcountMake = int(FmUtil.getPhysicalMemorySize() / 1.6)
+            jobcountMake = min(jobcountMake, multiprocessing.cpu_count() + 2)
+            assert jobcountMake >= 1
+
+            jobcountEmerge = min(10, multiprocessing.cpu_count())
+
+            loadavg = max(1, multiprocessing.cpu_count())
+
+        # MAKEOPTS
+        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+        if True:
+            m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+            m = re.search("(.*)\\B--load-average(=[0-9\\.]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+            m = re.search("(.*)\\B-j([0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+            m = re.search("(.*)\\B-l([0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+        envVarDict["MAKEOPTS"] = value + " --jobs=%d --load-average=%d -j%d -l%d" % (jobcountMake, loadavg, jobcountMake, loadavg)
+
+        # EMERGE_DEFAULT_OPTS
+        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+        if True:
+            m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+            m = re.search("(.*)\\B--load-average(=[0-9\\.]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+        envVarDict["EMERGE_DEFAULT_OPTS"] = value + " --jobs=%d --load-average=%d" % (jobcountEmerge, loadavg)
+
+        return envVarDict
 
     def _updateUseFlag(self, pretendCmd):
         listBreakCycle = []

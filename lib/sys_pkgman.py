@@ -58,4 +58,4 @@ class FmPkgman:
             buildServer.dispose()
 
     def uninstallPackage(self, pkgName):
-        PkgMerger().unInstallPkg(pkgName)
+        PkgMerger(strict_hwcfg.probe()).unInstallPkg(pkgName)

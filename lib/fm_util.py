@@ -901,7 +901,7 @@ class FmUtil:
 
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             # for scenario 1, caller's signal handler has the oppotunity to get executed during sleep
             time.sleep(1.0)
@@ -914,7 +914,7 @@ class FmUtil:
     def cmdCallWithRetCode(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode, ret.stdout.rstrip())
@@ -923,7 +923,7 @@ class FmUtil:
     def cmdCallWithInput(cmd, inStr, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             input=inStr, universal_newlines=True)
+                             input=inStr, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         if ret.returncode != 0:
@@ -935,7 +935,7 @@ class FmUtil:
     def cmdCallIgnoreResult(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
 
@@ -943,7 +943,7 @@ class FmUtil:
     def cmdCallTestSuccess(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode == 0)
@@ -954,7 +954,7 @@ class FmUtil:
         # scenarios are the same as FmUtil.cmdCall
 
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, universal_newlines=True)
+                             shell=True, text=True)
         if ret.returncode > 128:
             # for scenario 1, caller's signal handler has the oppotunity to get executed during sleep
             time.sleep(1.0)
@@ -966,7 +966,7 @@ class FmUtil:
     @staticmethod
     def shellCallWithRetCode(cmd):
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, universal_newlines=True)
+                             shell=True, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode, ret.stdout.rstrip())
@@ -974,7 +974,7 @@ class FmUtil:
     @staticmethod
     def shellCallIgnoreResult(cmd):
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, universal_newlines=True)
+                             shell=True, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
 
@@ -995,14 +995,14 @@ class FmUtil:
 
         # FIXME, the above condition is not met, FmUtil.shellExec has the same problem
 
-        ret = subprocess.run([cmd] + list(kargs), universal_newlines=True)
+        ret = subprocess.run([cmd] + list(kargs), text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         ret.check_returncode()
 
     @staticmethod
     def shellExec(cmd):
-        ret = subprocess.run(cmd, shell=True, universal_newlines=True)
+        ret = subprocess.run(cmd, shell=True, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         ret.check_returncode()
@@ -2210,7 +2210,7 @@ class TmpMount:
                 cmd.append(self._opts)
             cmd.append(self._path)
             cmd.append(self._tmppath)
-            subprocess.run(cmd, check=True, universal_newlines=True)
+            subprocess.run(cmd, check=True, text=True)
         except:
             os.rmdir(self._tmppath)
             raise
@@ -2238,7 +2238,7 @@ class TmpMount:
         return self._opts
 
     def close(self):
-        subprocess.run(["umount", self._tmppath], check=True, universal_newlines=True)
+        subprocess.run(["umount", self._tmppath], check=True, text=True)
         os.rmdir(self._tmppath)
 
 
