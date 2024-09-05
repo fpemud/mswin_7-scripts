@@ -1360,3 +1360,48 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
 
 
 # f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+
+
+
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is None:
+                    if self.bAutoFix:
+                        value += " --jobs=%d" % (jobcountEmerge)
+                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
+                elif m.group(2) is None or int(m.group(2)) != jobcountEmerge:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "--jobs=%d" % (jobcountEmerge))
+                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
+            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is None:
+                    if self.bAutoFix:
+                        value += " --load-average=%d" % (loadavg)
+                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
+                elif m.group(2) is None or int(m.group(2)) != loadavg:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
+
+        # EMERGE_DEFAULT_OPTS
+        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+        if True:
+            m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+            m = re.search("(.*)\\B--load-average(=[0-9\\.]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(2)
+        assert "EMERGE_DEFAULT_OPTS" not in envVarDict
+        envVarDict["EMERGE_DEFAULT_OPTS"] = value + " --jobs=%d --load-average=%d" % (jobcountEmerge, loadavg)

@@ -808,12 +808,10 @@ class FmSysChecker:
             # determine parallelism parameters
             # this is for emerge executed by user, not for emerge executed by fpemud-os-sysman
             if FmUtil.hwcfgGetFanComponent(self.machine) is None:
-                jobcountMake = 1
-                jobcountEmerge = 1
+                jobcount = 1
                 loadavg = 1
             else:
-                jobcountMake = multiprocessing.cpu_count() + 2
-                jobcountEmerge = min(10, multiprocessing.cpu_count())
+                jobcount = multiprocessing.cpu_count() + 2
                 loadavg = max(1, multiprocessing.cpu_count())
 
             # check CHOST variable
@@ -851,17 +849,16 @@ class FmSysChecker:
                 m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
                 if m is None:
                     if self.bAutoFix:
-                        value += " --jobs=%d" % (jobcountMake)
+                        value += " --jobs=%d" % (jobcount)
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(2) is None or int(m.group(2)) != jobcountMake:
+                elif m.group(2) is None or int(m.group(2)) != jobcount:
                     if self.bAutoFix:
-                        value = value.replace(m.group(0), "--jobs=%d" % (jobcountMake))
+                        value = value.replace(m.group(0), "--jobs=%d" % (jobcount))
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
             if True:
                 m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
                 if m is None:
@@ -876,22 +873,20 @@ class FmSysChecker:
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
             if True:
                 m = re.search("\\B-j([0-9]+)?\\b", value)
                 if m is None:
                     if self.bAutoFix:
-                        value += " -j%d" % (jobcountMake)
+                        value += " -j%d" % (jobcount)
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s should contain -j argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(1) is None or int(m.group(1)) != jobcountMake:
+                elif m.group(1) is None or int(m.group(1)) != jobcount:
                     if self.bAutoFix:
-                        value = value.replace(m.group(0), "-j%d" % (jobcountMake))
+                        value = value.replace(m.group(0), "-j%d" % (jobcount))
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -j argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
             if True:
                 m = re.search("\\B-l([0-9]+)?\\b", value)
                 if m is None:
@@ -915,7 +910,6 @@ class FmSysChecker:
                     FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
                 else:
                     raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --quiet-build argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
             if True:
                 m = re.search("--backtrack(=([0-9]+))?\\b", value)
                 if m is None:
@@ -930,36 +924,22 @@ class FmSysChecker:
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value)
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
-            # value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-            # if True:
-            #     m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
-            #     if m is None:
-            #         if self.bAutoFix:
-            #             value += " --jobs=%d" % (jobcountEmerge)
-            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-            #         else:
-            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
-            #     elif m.group(2) is None or int(m.group(2)) != jobcountEmerge:
-            #         if self.bAutoFix:
-            #             value = value.replace(m.group(0), "--jobs=%d" % (jobcountEmerge))
-            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-            #         else:
-            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
-            # value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-            # if True:
-            #     m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
-            #     if m is None:
-            #         if self.bAutoFix:
-            #             value += " --load-average=%d" % (loadavg)
-            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-            #         else:
-            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
-            #     elif m.group(2) is None or int(m.group(2)) != loadavg:
-            #         if self.bAutoFix:
-            #             value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-            #         else:
-            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is not None:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "").replace("  ", " ")
+                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --jobs argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is not None:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "").replace("  ", " ")
+                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --load-average argument" % (FmConst.portageCfgMakeConf))
 
         # check /etc/portage/repos.conf directory
         self.__checkAndFixEtcDir(FmConst.portageCfgReposDir)

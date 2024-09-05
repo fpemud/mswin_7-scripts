@@ -1462,7 +1462,6 @@ class PkgMerger:
         # determine parallelism parameters
         if FmUtil.hwcfgGetFanComponent(self._machine) is None:
             jobcountMake = 1
-            jobcountEmerge = 1
             loadavg = 1
         else:
             jobcountMake = multiprocessing.cpu_count() + 2
@@ -1479,8 +1478,6 @@ class PkgMerger:
                     jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1), jobcountMake)
 
                 assert jobcountMake >= 1
-
-            jobcountEmerge = min(10, multiprocessing.cpu_count())
 
             loadavg = max(1, multiprocessing.cpu_count())
 
@@ -1501,18 +1498,6 @@ class PkgMerger:
                 value = m.group(1) + m.group(2)
         assert "MAKEOPTS" not in envVarDict
         envVarDict["MAKEOPTS"] = value + " --jobs=%d --load-average=%d -j%d -l%d" % (jobcountMake, loadavg, jobcountMake, loadavg)
-
-        # EMERGE_DEFAULT_OPTS
-        # value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-        # if True:
-        #     m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
-        #     if m is not None:
-        #         value = m.group(1) + m.group(2)
-        #     m = re.search("(.*)\\B--load-average(=[0-9\\.]+)?\\b(.*)", value)
-        #     if m is not None:
-        #         value = m.group(1) + m.group(2)
-        # assert "EMERGE_DEFAULT_OPTS" not in envVarDict
-        # envVarDict["EMERGE_DEFAULT_OPTS"] = value + " --jobs=%d --load-average=%d" % (jobcountEmerge, loadavg)
 
         return envVarDict
 
