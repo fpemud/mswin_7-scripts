@@ -1378,6 +1378,7 @@ class PkgMerger:
         self._pretendOutput = out
 
     def _removeSomePackages(self):
+        # [ebuild   R    ] dev-lang/perl-5.40.0 
         pass
 
     def _updateUseFlag(self):

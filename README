@@ -291,8 +291,3 @@ Notes:
   The following commands are deprecated:
     /bin/passwd, /sbin/useradd, /sbin/usermod, /sbin/userdel
     /sbin/groupadd, /sbin/groupmod, /sbin/groupdel, /sbin/groupmems
-
-
-
-
-[ebuild   R    ] dev-lang/perl-5.40.0 
