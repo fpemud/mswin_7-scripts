@@ -135,7 +135,6 @@ class FmRescueManager:
             # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(machine)
             dcm.updateCcache()
 
             layout = strict_hdds.get_storage_layout()
@@ -277,7 +276,6 @@ class FmOtherHostManager:
             # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(machine)
             dcm.updateCcache()
 
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
@@ -413,7 +411,6 @@ class FmOtherHostManager:
             # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(machine)
             dcm.updateCcache()
 
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"

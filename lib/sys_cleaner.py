@@ -37,7 +37,6 @@ class FmSysCleaner:
 
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(machine)
             dcm.updateCcache()
         print("")
 

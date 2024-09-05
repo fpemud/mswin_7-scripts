@@ -49,7 +49,6 @@ class FmSysUpdater:
             # modify dynamic config
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(machine)
             dcm.updateCcache()
 
             print("")

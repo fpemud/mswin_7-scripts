@@ -20,7 +20,6 @@ class FmPkgman:
         if True:
             dcm = DynCfgModifier()
             dcm.updateMirrors()
-            dcm.updateParallelism(strict_hwcfg.probe())
             dcm.updateCcache()
         print("")
 
