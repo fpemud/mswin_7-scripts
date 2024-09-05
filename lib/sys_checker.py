@@ -930,36 +930,36 @@ class FmSysChecker:
                         FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value)
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-            if True:
-                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
-                if m is None:
-                    if self.bAutoFix:
-                        value += " --jobs=%d" % (jobcountEmerge)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(2) is None or int(m.group(2)) != jobcountEmerge:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "--jobs=%d" % (jobcountEmerge))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
-            if True:
-                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
-                if m is None:
-                    if self.bAutoFix:
-                        value += " --load-average=%d" % (loadavg)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(2) is None or int(m.group(2)) != loadavg:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
+            # value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            # if True:
+            #     m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+            #     if m is None:
+            #         if self.bAutoFix:
+            #             value += " --jobs=%d" % (jobcountEmerge)
+            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+            #         else:
+            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
+            #     elif m.group(2) is None or int(m.group(2)) != jobcountEmerge:
+            #         if self.bAutoFix:
+            #             value = value.replace(m.group(0), "--jobs=%d" % (jobcountEmerge))
+            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+            #         else:
+            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
+            # value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            # if True:
+            #     m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+            #     if m is None:
+            #         if self.bAutoFix:
+            #             value += " --load-average=%d" % (loadavg)
+            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+            #         else:
+            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
+            #     elif m.group(2) is None or int(m.group(2)) != loadavg:
+            #         if self.bAutoFix:
+            #             value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+            #             FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+            #         else:
+            #             raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
 
         # check /etc/portage/repos.conf directory
         self.__checkAndFixEtcDir(FmConst.portageCfgReposDir)

@@ -1612,7 +1612,7 @@ class FmUtil:
 
     @staticmethod
     def portageGetJobCount(makeConf):
-        s = FmUtil.getMakeConfVar(makeConf, "EMERGE_DEFAULT_OPTS")
+        s = FmUtil.getMakeConfVar(makeConf, "MAKEOPTS")
         m = re.search("--jobs=([0-9]+)", s)
         if m is not None:
             return int(m.group(1))
