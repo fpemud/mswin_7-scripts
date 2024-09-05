@@ -1332,7 +1332,7 @@ class PkgMerger:
         with _FakeUsrSrcLinuxDirectory():
             while self._updateUseFlag("emerge -p %s" % (pkgName)):
                 pass
-            FmUtil.cmdExec("emerge", "--fetchonly", pkgName)
+            subprocess.check_call("emerge", "--fetchonly", pkgName)
             FmUtil.forceDelete(self.fnBreakCycle)
 
     def doEmerge(self, cmd, autouse=True):
@@ -1365,7 +1365,7 @@ class PkgMerger:
             FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
 
     def unInstallPkg(self, pkgName):
-        FmUtil.cmdExec("emerge", "-C", pkgName)
+        subprocess.check_call("emerge", "-C", pkgName)
 
     def _prepareEnvVar(self):
         envVarDict = os.environ.copy()
