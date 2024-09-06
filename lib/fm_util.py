@@ -2034,6 +2034,14 @@ class FmUtil:
                 return c
         return None
 
+    @staticmethod
+    def hwcfgGetGraphicsCardComponents(machine):
+        ret = []
+        for c in machine.get_components():
+            if c.get_type() == strict_hwcfg.ComponentType.GRAPHICS_CARD:
+                ret.append(c)
+        return ret
+
 
 class AvahiServiceBrowser:
 

@@ -124,6 +124,7 @@ class PkgWarehouse:
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
         cpu = FmUtil.hwcfgGetCpuComponent(machine)
+        gpuCards = FmUtil.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
 
         buf = ""
@@ -142,10 +143,11 @@ class PkgWarehouse:
 
         buf = ""
         if cpu.get_vendor() in ["intel", "amd"]:
-            # we enable all cpu flags for x86, applications will find out what is really supported by themselves
+            buf += "# we enable all cpu flags for x86, applications will find out what is really supported by themselves\n"
             buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
             if cpu.get_vendor() == "amd" and cpu.get_model() == "ryzen-2990wx":
-                # opecv does not detect? or it only fails on this cpu model?
+                buf += "\n"
+                buf += '# for cpu "%s %s"\n' % (cpu.get_vendor(), cpu.get_model())
                 buf += "media-libs/opencv CPU_FLAGS_X86: -avx512f\n"
         ret["cpu flags"] = buf
 
@@ -158,6 +160,10 @@ class PkgWarehouse:
         if True:
             buf += "# support all the common video cards\n"
             buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"            # FIXME: amdgpu disappeared?
+            if any([x.get_vendor() == "amd" for x in gpuCards]):
+                buf += "\n"
+                buf += "# for amd graphics card\n"
+                buf += "*/* rocm\n"
         ret["graphics"] = buf
 
         fnContent = self.__generateUseFlagsFileContent(ret)
