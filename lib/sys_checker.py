@@ -105,6 +105,9 @@ from stage4_gentoo import TargetFeatureFpemudOs
 
 # *. validate all user written desktop files using desktop-file-validate executable
 
+# bash should not be login shell (--login), login shell means bash is session manager
+# we should only use usrman-session as session manager
+
 #
 # exception rules:
 # 1. use "printError" than "raise exception" if possible
