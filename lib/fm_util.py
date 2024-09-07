@@ -2773,9 +2773,6 @@ class CloudCacheGentooReleng:
 
     def sync(self):
         robust_layer.simple_git.pull(self._dir, reclone_on_failure=True, url=self._baseUrl)
-        # FIXME
-        with TempChdir(self._dir):
-            subprocess.check_call(["git", "checkout", "7891fcf8d4fe6cafd37a7d83c860d11d7d9a801d"])
 
     def get_arch_list(self):
         assert self._isSynced()

@@ -1405,3 +1405,51 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
                 value = m.group(1) + m.group(2)
         assert "EMERGE_DEFAULT_OPTS" not in envVarDict
         envVarDict["EMERGE_DEFAULT_OPTS"] = value + " --jobs=%d --load-average=%d" % (jobcountEmerge, loadavg)
+
+        # ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
+        #                                                 kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
+        #                                                 check_kernel_config_version=True)
+        # FIXME
+        with TempChdir(self._dir):
+            subprocess.check_call(["git", "checkout", "7891fcf8d4fe6cafd37a7d83c860d11d7d9a801d"])
+
+
+# distkmerge_get_image_path() {
+#     case ${clst_basearch} in
+#         amd64|x86)
+#             echo arch/x86/boot/bzImage
+#             ;;
+#         arm64)
+#             echo arch/arm64/boot/Image.gz
+#             ;;
+#         arm)
+#             echo arch/arm/boot/zImage
+#             ;;
+#         hppa|ppc|ppc64)
+#             echo ./vmlinux
+#             ;;
+#         riscv)
+#             echo arch/riscv/boot/Image.gz
+#             ;;
+#         *)
+#             die "unsupported ARCH=${clst_basearch}"
+#             ;;
+#     esac
+# }
+
+
+#   dracut "${DRACUT_ARGS[@]}" || exit 1
+
+
+#             # USE="-initramfs" run_merge --update "${ksource}"
+
+#   # Kernel already built, let's run dracut to make initramfs
+#   distkernel_source_path=$(equery -Cq f ${ksource} | grep "/usr/src/linux-" -m1)
+#   distkernel_image_path=$(distkmerge_get_image_path)
+#   distkernel_version=${distkernel_source_path##"/usr/src/linux-"}
+
+#   DRACUT_ARGS=(
+#     --force
+#     --kernel-image="${distkernel_source_path}/${distkernel_image_path}"
+#     --kver="${distkernel_version}"
+#   )

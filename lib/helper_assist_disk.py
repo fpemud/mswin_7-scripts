@@ -69,9 +69,7 @@ class AssistOsBuilder:
 
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
-                                                        kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
-                                                        check_kernel_config_version=True)
+        ftKernel = gstage4.target_features.UseDistKernel()
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -203,7 +201,6 @@ class AssistOsBuilder:
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",
-                "sys-kernel/gentoo-sources",
                 "sys-process/bpytop",
                 "sys-process/lsof",
                 "sys-process/iotop",
