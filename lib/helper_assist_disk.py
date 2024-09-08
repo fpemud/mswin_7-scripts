@@ -69,7 +69,7 @@ class AssistOsBuilder:
 
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftKernel = gstage4.target_features.UseDistKernel()
+        ftKernel = gstage4.target_features.UseDistKernel(dracut_args=self._targetSystemInfo[arch]["releng-spec"].dracut_args)
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
