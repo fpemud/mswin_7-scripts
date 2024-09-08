@@ -2739,7 +2739,8 @@ class CloudCacheGentooReleng:
             self.arch = arch
             self.subarch = subarch
             self.profile = None
-            self.kernel_sources_pkg_atom = None
+            self.dist_kernel = None
+            self.dracut_args = None
             self.kernel_config = None
 
             for line in buf.split("\n"):
@@ -2747,12 +2748,13 @@ class CloudCacheGentooReleng:
                 if m is not None:
                     self.profile = m.group(1)
                     continue
-                m = re.fullmatch(r"boot/kernel/gentoo/sources:\s+(.*)", line)
+                m = re.fullmatch(r"boot/kernel/gentoo/distkernel:\s+(.*)", line)
                 if m is not None:
-                    if m.group(1).startswith("sys-kernel/"):
-                        self.kernel_sources_pkg_atom = m.group(1)
-                    else:
-                        self.kernel_sources_pkg_atom = "sys-kernel/" + m.group(1)
+                    self.dist_kernel = m.group(1)
+                    continue
+                m = re.fullmatch(r"boot/kernel/gentoo/dracut_args:\s+(.*)", line)
+                if m is not None:
+                    self.dracut_args = m.group(1)
                     continue
                 m = re.fullmatch(r"boot/kernel/gentoo/config:\s+(.*)", line)
                 if m is not None:
@@ -2762,8 +2764,10 @@ class CloudCacheGentooReleng:
 
             if self.profile is None:
                 raise Exception("no key \"profile\" in \"%s\"" % (fullfn))
-            if self.kernel_sources_pkg_atom is None:
-                raise Exception("no key \"boot/kernel/gentoo/sources\" in \"%s\"" % (fullfn))
+            if self.dist_kernel != "yes":
+                raise Exception("no key or invalid value for key \"boot/kernel/gentoo/distkernel\" in \"%s\"" % (fullfn))
+            if self.dracut_args is None:
+                raise Exception("no key \"boot/kernel/gentoo/dracut_args\" in \"%s\"" % (fullfn))
             if self.kernel_config is None:
                 raise Exception("no key \"boot/kernel/gentoo/config\" in \"%s\"" % (fullfn))
 
