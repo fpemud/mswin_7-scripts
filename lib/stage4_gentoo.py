@@ -75,6 +75,7 @@ class Stage4GentooBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
+        ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -164,6 +165,7 @@ class Stage4GentooBuilder:
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
+        builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
         builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
 
         # step

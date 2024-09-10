@@ -578,9 +578,9 @@ class FmSysChecker:
             try:
                 context.verify_service(sn)
             except strict_pam.ParseError as e:
-                self.infoPrinter.printError(e)
+                self.infoPrinter.printError(str(e))
             except strict_pam.VerifyError as e:
-                self.infoPrinter.printError(e)
+                self.infoPrinter.printError(str(e))
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
