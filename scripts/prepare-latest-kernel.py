@@ -38,8 +38,16 @@ def download(version, kernelFile):
     assert subdir is not None
 
     urlKernelFile = os.path.join(subdir, kernelFile)
-    url = mrget.target_urls("mirror://kernel-org-pub/linux/kernel/%s" % (urlKernelFile), protocols=["http", "https", "ftp"])[0]
-    subprocess.run(["wget", "-c", url])
+    excp = None
+    for url in mrget.target_urls("mirror://kernel-org-pub/linux/kernel/%s" % (urlKernelFile), protocols=["http", "https", "ftp"]):
+        try:
+            subprocess.check_call(["wget", "-c", url])
+            excp = None
+            break
+        except subprocess.CalledProcessError as e:
+            excp = e
+    if excp is not None:
+        raise excp
 
 
 if __name__ == "__main__":

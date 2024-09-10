@@ -16,6 +16,7 @@ import gstage4
 import subprocess
 import strict_pgs
 import strict_fsh
+import strict_pam
 import strict_hdds
 import strict_hwcfg
 import configparser
@@ -298,7 +299,7 @@ class FmSysChecker:
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
-                    # self._checkPamCfgFiles()
+                    self._checkPamCfgFiles()                # config in /etc
                     self._checkEtcOnlyUserCreatedFiles()
                     self._checkEtcLmSensorsCfgFiles()
                     self._checkEtcUdevRuleFiles()
@@ -572,43 +573,14 @@ class FmSysChecker:
         pass
 
     def _checkPamCfgFiles(self):
-        # FIXME: change to INSTALL_MASK?
-        modBlackList = [
-            "pam_group.so",         # so that uid/gid relationship is always clear
-        ]
-
-        # PAM-free system?
-        if not os.path.exists("/etc/pam.d"):
-            return
-
-        for fn in os.listdir("/etc/pam.d"):
-            fullfn = os.path.join("/etc/pam.d", fn)
-            cfgDict = FmUtil.pamParseCfgFile(fullfn)
-
-            # check module
-            for modIntf, items in cfgDict.items():
-                for ctrlFlag, modArgs in items:
-                    if ctrlFlag == "include":
-                        continue
-                    mod = modArgs.split(" ")[0]
-                    if not os.path.exists("/lib64/security/" + mod):
-                        self.infoPrinter.printError("Non-exist module \"%s\" in PAM config file \"%s\"." % (mod, fullfn))
-                    if mod in modBlackList:
-                        self.infoPrinter.printError("Prohibited module \"%s\" in PAM config file \"%s\"." % (mod, fullfn))
-                    if modIntf.replace("-", "") not in FmUtil.pamGetModuleTypesProvided(mod):
-                        self.infoPrinter.printError("Module \"%s\" is not suitable for %s in PAM config file \"%s\"." % (mod, modIntf, fullfn))
-
-            # check order
-            # FIXME
-            for items in cfgDict.values():
-                ctrlFlagCur = None
-                for ctrlFlag, modArgs in items:
-                    if ctrlFlag == "include":
-                        if not (ctrlFlagCur is None or ctrlFlagCur == "include"):
-                            self.infoPrinter.printError("Inappropriate \"include\" control flag order in PAM config file \"%s\"." % (fullfn))
-                    if ctrlFlag != "optional" and ctrlFlagCur == "optional":
-                        self.infoPrinter.printError("Inappropriate \"optional\" control flag order in PAM config file \"%s\"." % (fullfn))
-                    ctrlFlagCur = ctrlFlag
+        context = strict_pam.Context()
+        for sn in context.get_service_names():
+            try:
+                context.verify_service(sn)
+            except strict_pam.ParseError as e:
+                self.infoPrinter.printError(e)
+            except strict_pam.VerifyError as e:
+                self.infoPrinter.printError(e)
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
