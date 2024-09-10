@@ -294,67 +294,6 @@ class FmUtil:
         return ", ".join(("%%.%df" % (digits)) % x for x in avg)
 
     @staticmethod
-    def pamParseCfgFile(filename):
-        # PAM configuration file consists of directives having the following syntax:
-        #   module_interface     control_flag     module_name module_arguments
-        # For example:
-        #   auth                 required         pam_wheel.so use_uid
-        modIntfList = ["auth", "-auth", "account", "-account", "password", "-password", "session", "-session"]
-
-        ret = dict()
-        cur = None
-        i = 0
-
-        for line in pathlib.Path(filename).read_text().split("\n"):
-            i += 1
-            line = line.strip()
-            if line == "" or line.startswith("#"):
-                continue
-            m = re.fullmatch("(\\S+)\\s+(\\S+)\\s+(.*)", line)
-            if m is None:
-                raise Exception("Error in PAM config \"%s\" (line %d): invalid line format" % (filename, i))
-            try:
-                i = modIntfList.index(m.group(1))
-                if not (cur is None or cur in modIntfList[:i+1]):
-                    raise Exception("Error in PAM config \"%s\" (line %d): invalid order" % (filename, i))
-            except ValueError:
-                raise Exception("Error in PAM config \"%s\" (line %d): invalid group" % (filename, i))
-            cur = m.group(1)
-            if cur not in ret:
-                ret[cur] = []
-            ret[cur].append((m.group(2), m.group(3)))
-        return ret
-
-    @staticmethod
-    def pamGetModuleTypesProvided(pamModuleName):
-        # read information from man pages
-        # eg: read information from "/usr/share/man/man8/pam_securetty.8.bz2" for PAM module "pam_securetty.so"
-
-        # sucks: no man page
-        if pamModuleName == "pam_gnome_keyring.so":
-            return ["password"]
-        if pamModuleName == "pam_cracklib.so":
-            return ["password"]
-
-        # normal process
-        manFile = os.path.join("/usr/share/man/man8", pamModuleName.replace(".so", ".8.bz2"))
-        if not os.path.exists(manFile):
-            raise Exception("man page file for %s does not exist" % (pamModuleName))
-        with bz2.open(manFile, "rt") as f:
-            ret = []
-            bFlag = False
-            for line in f.read().split("\n"):
-                if not bFlag:
-                    if re.fullmatch(r'\.SH "MODULE TYPES? PROVIDED"', line):    # chapter entered
-                        bFlag = True
-                else:
-                    if line.startswith(".SH "):                                 # next chapter
-                        break
-                    ret += [x.group(1) for x in re.finditer(r'\\fB(.*?)\\fR', line)]
-                    ret += [x.group(1) for x in re.finditer(r'\\fI(.*?)\\fR', line)]
-            return ret
-
-    @staticmethod
     def formatSize(value):
         # value is in bytes
         if value > 1024 * 1024 * 1024 * 1024:
