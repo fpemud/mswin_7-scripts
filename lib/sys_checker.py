@@ -577,8 +577,6 @@ class FmSysChecker:
         for sn in context.get_service_names():
             try:
                 context.verify_service(sn)
-            except strict_pam.ParseError as e:
-                self.infoPrinter.printError(str(e))
             except strict_pam.VerifyError as e:
                 self.infoPrinter.printError(str(e))
 
