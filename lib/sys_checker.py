@@ -604,17 +604,16 @@ class FmSysChecker:
 
         for serviceName, sobj in __sDict(["su", "su-l"]):
             clazz = strict_pam.features.auth_acc.RootOk
-            if not sobj.has_feature(clazz):
+            if sobj.get_feature(clazz) is None:
                 if self.bAutoFix:
                     sobj.add_feature(clazz)
                 else:
                     self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
 
             clazz = strict_pam.features.auth_acc.WheelOk
-            if not sobj.has_feature(clazz):
+            if sobj.get_feature(clazz) is None:
                 if self.bAutoFix:
-                    if sobj.has_feature(strict_pam.features.auth_acc.MustBeWheel):
-                        sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
+                    sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
                     sobj.add_feature(clazz)
                 else:
                     self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
