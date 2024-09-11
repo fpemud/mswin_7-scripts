@@ -590,6 +590,27 @@ class FmSysChecker:
             except strict_pam.VerifyError as e:
                 self.infoPrinter.printError(str(e))
 
+        for serviceName in ["su", "su-l"]:
+            if serviceName not in context.get_service_names():
+                continue
+            sobj = context.verify_and_get_service(serviceName)
+            if True:
+                clazz = strict_pam.features.auth_acc.RootOk
+                if not sobj.has_feature(clazz):
+                    if self.bAutoFix:
+                        sobj.add_feature(clazz)
+                    else:
+                        self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name))
+            if True:
+                clazz = strict_pam.features.auth_acc.WheelOk
+                if not sobj.has_feature(clazz):
+                    if self.bAutoFix:
+                        if sobj.has_feature(strict_pam.features.auth_acc.MustBeWheel):
+                            sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
+                        sobj.add_feature(clazz)
+                    else:
+                        self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name))
+
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
         dirList = [
