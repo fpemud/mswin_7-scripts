@@ -581,12 +581,12 @@ class FmSysChecker:
         pass
 
     def _checkPamCfgFiles(self):
+        context = strict_pam.Context()
         sdict = {
             "su": None,
             "su-l": None,
         }
 
-        context = strict_pam.Context()
         for serviceName in context.get_service_names():
             try:
                 sobj = context.verify_and_get_service(serviceName)
@@ -597,28 +597,27 @@ class FmSysChecker:
             except strict_pam.VerifyError as e:
                 self.infoPrinter.printError(str(e))
 
-        for serviceName in ["su", "su-l"]:
-            if sdict[serviceName] is None:
-                continue
+        def __sDict(tlist):
+            for k, v in sdict.items():
+                if k in tlist and v is not None:
+                    yield k, v
 
+        for serviceName, sobj in __sDict(["su", "su-l"]):
             clazz = strict_pam.features.auth_acc.RootOk
-            if not sdict[serviceName].has_feature(clazz):
+            if not sobj.has_feature(clazz):
                 if self.bAutoFix:
-                    sdict[serviceName].add_feature(clazz)
+                    sobj.add_feature(clazz)
                 else:
                     self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
 
             clazz = strict_pam.features.auth_acc.WheelOk
-            if not sdict[serviceName].has_feature(clazz):
+            if not sobj.has_feature(clazz):
                 if self.bAutoFix:
-                    if sdict[serviceName].has_feature(strict_pam.features.auth_acc.MustBeWheel):
-                        sdict[serviceName].remove_feature(strict_pam.features.auth_acc.MustBeWheel)
-                    sdict[serviceName].add_feature(clazz)
+                    if sobj.has_feature(strict_pam.features.auth_acc.MustBeWheel):
+                        sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
+                    sobj.add_feature(clazz)
                 else:
                     self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
-
-
-
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
