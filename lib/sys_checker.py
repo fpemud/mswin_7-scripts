@@ -581,35 +581,44 @@ class FmSysChecker:
         pass
 
     def _checkPamCfgFiles(self):
+        sdict = {
+            "su": None,
+            "su-l": None,
+        }
+
         context = strict_pam.Context()
         for serviceName in context.get_service_names():
             try:
-                context.verify_service(serviceName)
+                sobj = context.verify_and_get_service(serviceName)
+                if sobj.name in sdict:
+                    sdict[sobj.name] = sobj
             except strict_pam.ParseError as e:
                 raise FmCheckException(str(e))
             except strict_pam.VerifyError as e:
                 self.infoPrinter.printError(str(e))
 
         for serviceName in ["su", "su-l"]:
-            if serviceName not in context.get_service_names():
+            if sdict[serviceName] is None:
                 continue
-            sobj = context.verify_and_get_service(serviceName)
-            if True:
-                clazz = strict_pam.features.auth_acc.RootOk
-                if not sobj.has_feature(clazz):
-                    if self.bAutoFix:
-                        sobj.add_feature(clazz)
-                    else:
-                        self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name))
-            if True:
-                clazz = strict_pam.features.auth_acc.WheelOk
-                if not sobj.has_feature(clazz):
-                    if self.bAutoFix:
-                        if sobj.has_feature(strict_pam.features.auth_acc.MustBeWheel):
-                            sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
-                        sobj.add_feature(clazz)
-                    else:
-                        self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name))
+
+            clazz = strict_pam.features.auth_acc.RootOk
+            if not sdict[serviceName].has_feature(clazz):
+                if self.bAutoFix:
+                    sdict[serviceName].add_feature(clazz)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
+
+            clazz = strict_pam.features.auth_acc.WheelOk
+            if not sdict[serviceName].has_feature(clazz):
+                if self.bAutoFix:
+                    if sdict[serviceName].has_feature(strict_pam.features.auth_acc.MustBeWheel):
+                        sdict[serviceName].remove_feature(strict_pam.features.auth_acc.MustBeWheel)
+                    sdict[serviceName].add_feature(clazz)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
+
+
+
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them

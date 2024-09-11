@@ -4,7 +4,6 @@
 import os
 import re
 import sys
-import bz2
 import pwd
 import grp
 import spwd
@@ -211,39 +210,6 @@ class FmUtil:
         return partDevPath
 
     @staticmethod
-    def getKernelVerStr(kernelDir):
-        version = None
-        patchlevel = None
-        sublevel = None
-        extraversion = None
-        with open(os.path.join(kernelDir, "Makefile")) as f:
-            buf = f.read()
-
-            m = re.search("VERSION = ([0-9]+)", buf, re.M)
-            if m is None:
-                raise Exception("illegal kernel source directory")
-            version = int(m.group(1))
-
-            m = re.search("PATCHLEVEL = ([0-9]+)", buf, re.M)
-            if m is None:
-                raise Exception("illegal kernel source directory")
-            patchlevel = int(m.group(1))
-
-            m = re.search("SUBLEVEL = ([0-9]+)", buf, re.M)
-            if m is None:
-                raise Exception("illegal kernel source directory")
-            sublevel = int(m.group(1))
-
-            m = re.search("EXTRAVERSION = (\\S+)", buf, re.M)
-            if m is not None:
-                extraversion = m.group(1)
-
-        if extraversion is not None:
-            return "%d.%d.%d%s" % (version, patchlevel, sublevel, extraversion)
-        else:
-            return "%d.%d.%d" % (version, patchlevel, sublevel)
-
-    @staticmethod
     def syncDirs(srcList, dstDir):
         for fn in os.listdir(dstDir):
             if fn not in srcList:
@@ -260,6 +226,24 @@ class FmUtil:
             if len(lname) > maxLen:
                 maxLen = len(lname)
         return maxLen
+
+    @staticmethod
+    def listRemoveDuplication(theList):
+        ret = []
+        theSet = set()
+        for k in theList:
+            if k not in theSet:
+                ret.append(k)
+                theSet.add(k)
+        return ret
+
+    @staticmethod
+    def pad(string, length):
+        '''Pad a string with spaces.'''
+        if len(string) <= length:
+            return string + ' ' * (length - len(string))
+        else:
+            return string[:length - 3] + '...'
 
     @staticmethod
     def getDirLastUpdateTime(dirpath):
@@ -314,13 +298,6 @@ class FmUtil:
             return "%.1fTFLOPs" % (value / 1024)
         else:
             return "%.1fGFLOPs" % (value)
-
-    @staticmethod
-    def wipeHarddisk(devpath, fast=True):
-        assert not re.fullmatch(".*[0-9]+", devpath)
-        assert False
-        # with open(devpath, 'wb') as f:
-        #     f.write(bytearray(1024))
 
     @staticmethod
     def path2SwapServiceName(path):
@@ -419,14 +396,6 @@ class FmUtil:
         return None
 
     @staticmethod
-    def is_int(s):
-        try:
-            int(s)
-            return True
-        except ValueError:
-            return False
-
-    @staticmethod
     def testZipFile(filename):
         with zipfile.ZipFile(filename, 'r', zipfile.ZIP_DEFLATED) as z:
             return (z.testzip() is None)
@@ -456,24 +425,6 @@ class FmUtil:
     @staticmethod
     def md5hash(s):
         return hashlib.md5(s.encode('utf-8')).hexdigest()
-
-    @staticmethod
-    def removeDuplication(theList):
-        ret = []
-        theSet = set()
-        for k in theList:
-            if k not in theSet:
-                ret.append(k)
-                theSet.add(k)
-        return ret
-
-    @staticmethod
-    def pad(string, length):
-        '''Pad a string with spaces.'''
-        if len(string) <= length:
-            return string + ' ' * (length - len(string))
-        else:
-            return string[:length - 3] + '...'
 
     @staticmethod
     def terminal_width():
@@ -587,17 +538,6 @@ class FmUtil:
         assert False
 
     @staticmethod
-    def devPathTrivialToByUuid(devPath):
-        ret = FmUtil.cmdCall("blkid", devPath)
-        m = re.search("UUID=\"(\\S*)\"", ret, re.M)
-        if m is None:
-            raise Exception("the specified device has no UUID")
-        ret = os.path.join("/dev/disk/by-uuid", m.group(1))
-        if not os.path.exists(ret):
-            raise Exception("no corresponding device node in /dev/disk/by-uuid")
-        return ret
-
-    @staticmethod
     def isBlkDevUsbStick(devPath):
         devName = os.path.basename(devPath)
 
@@ -639,18 +579,6 @@ class FmUtil:
             return ""
 
     @staticmethod
-    def getBlkDevPartitionTableType(devPath):
-        if not FmUtil.devPathIsDiskOrPartition(devPath):
-            devPath = FmUtil.devPathPartitionToDisk(devPath)
-
-        ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
-        m = re.search("^PTTYPE=(\\S+)$", ret, re.M)
-        if m is not None:
-            return m.group(1)
-        else:
-            return ""
-
-    @staticmethod
     def getBlkDevFsType(devPath):
         ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
         m = re.search("^TYPE=(\\S+)$", ret, re.M)
@@ -658,28 +586,6 @@ class FmUtil:
             return m.group(1).lower()
         else:
             return ""
-
-    @staticmethod
-    def scsiGetHostControllerPath(devPath):
-        ctx = pyudev.Context()
-        dev = pyudev.Device.from_device_file(ctx, devPath)
-
-        hostPath = "/sys" + dev["DEVPATH"]
-        while True:
-            m = re.search("^host[0-9]+$", os.path.basename(hostPath), re.M)
-            if m is not None:
-                break
-            hostPath = os.path.dirname(hostPath)
-            assert hostPath != "/"
-        return hostPath
-
-    @staticmethod
-    def isValidKernelArch(archStr):
-        return True
-
-    @staticmethod
-    def isValidKernelVer(verStr):
-        return True
 
     @staticmethod
     def getHostArch():
@@ -909,13 +815,6 @@ class FmUtil:
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode, ret.stdout.rstrip())
-
-    @staticmethod
-    def shellCallIgnoreResult(cmd):
-        ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, text=True)
-        if ret.returncode > 128:
-            time.sleep(1.0)
 
     @staticmethod
     def cmdExec(cmd, *kargs):
@@ -1640,13 +1539,6 @@ class FmUtil:
             assert not os.path.isabs(pathList[i])
             pathList2.append(os.path.join(dirname, pathList[i]))
         return pathList2
-
-    @staticmethod
-    def archConvert(arch):
-        if arch == "x86_64":
-            return "amd64"
-        else:
-            return arch
 
     @staticmethod
     def getFileList(dirName, level, typeList):
