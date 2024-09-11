@@ -203,6 +203,14 @@ class FmSysChecker:
             "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
             "old-group-operations",
         ])
+        ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
+            "pam_access",           # it uses /etc/security
+            "pam_faillock",         # it uses /etc/security
+            "pam_group",            # it uses /etc/security
+            "pam_limits",           # it uses /etc/security
+            "pam_pwhistory",        # it uses /etc/security
+            "pam_time",             # it uses /etc/security
+        ])
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
             "auto-activation",
         ])
@@ -707,6 +715,7 @@ class FmSysChecker:
         self.ftTailorBaselayout.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(ts)
         self.ftTailorShadow.update_target_settings(ts)
+        self.ftTailorPam.update_target_settings(ts)
         self.ftTailorAvahi.update_target_settings(ts)
         self.ftTailorEselect.update_target_settings(ts)
         self.ftTailorGit.update_target_settings(ts)
