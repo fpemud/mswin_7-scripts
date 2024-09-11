@@ -65,6 +65,14 @@ class Stage4GentooBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
+            "pam_access",           # it uses /etc/security
+            "pam_faillock",         # it uses /etc/security
+            "pam_group",            # it uses /etc/security
+            "pam_limits",           # it uses /etc/security
+            "pam_pwhistory",        # it uses /etc/security
+            "pam_time",             # it uses /etc/security
+        ])
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -107,6 +115,7 @@ class Stage4GentooBuilder:
             ftPreferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            ftTailorPam.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
