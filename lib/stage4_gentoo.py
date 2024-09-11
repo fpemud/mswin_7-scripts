@@ -227,6 +227,7 @@ class TargetFeatureFpemudOs:
             world_set.add("media-gfx/gimp")
             world_set.add("www-client/chromium")
             world_set.add("app-office/libreoffice")
+            world_set.add("media-fonts/noto")
             return
 
         assert False
