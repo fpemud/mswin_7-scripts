@@ -574,9 +574,11 @@ class FmSysChecker:
 
     def _checkPamCfgFiles(self):
         context = strict_pam.Context()
-        for sn in context.get_service_names():
+        for serviceName in context.get_service_names():
             try:
-                context.verify_service(sn)
+                context.verify_service(serviceName)
+            except strict_pam.ParseError as e:
+                raise FmCheckException(str(e))
             except strict_pam.VerifyError as e:
                 self.infoPrinter.printError(str(e))
 
