@@ -203,7 +203,7 @@ class TargetFeatureFpemudOs:
     @staticmethod
     def getSupportedSessionTypes():
         return [
-            ("seat", "gui", "workstation"),
+            ("physical", "gui", "workstation"),
         ]
 
     def update_target_settings(self, target_settings):
@@ -221,7 +221,7 @@ class TargetFeatureFpemudOs:
     def update_world_set_by_session_type(self, world_set, access, ui, business):
         world_set.add("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business))
 
-        if access == "seat" and ui == "gui" and business == "workstation":
+        if access == "physical" and ui == "gui" and business == "workstation":
             world_set.add("x11-terms/kitty")
             world_set.add("app-editors/vscode")
             world_set.add("media-gfx/gimp")
@@ -233,7 +233,7 @@ class TargetFeatureFpemudOs:
         assert False
 
     def update_service_list_by_session_type(self, service_list, access, ui, business):
-        if access == "seat" and ui == "gui" and business == "workstation":
+        if access == "physical" and ui == "gui" and business == "workstation":
             if "greetd" not in service_list:
                 service_list.append("greetd")
             return

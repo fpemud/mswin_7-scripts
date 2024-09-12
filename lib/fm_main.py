@@ -62,8 +62,8 @@ class FmMain:
 
         Session types:
             ACCESS    UI       BUSINESS         USABLE
-            seat      gui      workstation      no
-            seat      gui      ecenter          no
+            physical  gui      workstation      no
+            physical  gui      ecenter          no
 
         Repositories:
             fpemud-overlay    [Dirty]       (Last Update: 2016-01-01 00:00:00)
