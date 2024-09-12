@@ -203,7 +203,7 @@ class FmSysChecker:
             "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
             "old-group-operations",
         ])
-        ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
+        self.ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
             "pam_access",           # it uses /etc/security
             "pam_faillock",         # it uses /etc/security
             "pam_group",            # it uses /etc/security
