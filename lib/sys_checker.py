@@ -585,17 +585,18 @@ class FmSysChecker:
         sdict = {
             "su": None,
             "su-l": None,
+            "runuser": None,
+            "runuser-l": None,
         }
 
         for serviceName in context.get_service_names():
-            try:
-                sobj = context.verify_and_get_service(serviceName)
-                if sobj.name in sdict:
-                    sdict[sobj.name] = sobj
-            except strict_pam.ParseError as e:
-                raise FmCheckException(str(e))
-            except strict_pam.VerifyError as e:
-                self.infoPrinter.printError(str(e))
+            if serviceName in sdict:
+                try:
+                    sdict[serviceName] = context.verify_and_get_service(serviceName)
+                except strict_pam.ParseError as e:
+                    raise FmCheckException(str(e))
+                except strict_pam.VerifyError as e:
+                    self.infoPrinter.printError(str(e))
 
         def __sDict(tlist):
             for k, v in sdict.items():
@@ -630,6 +631,33 @@ class FmSysChecker:
                     sobj.add_feature(clazz)
                 else:
                     self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
+
+            # base on
+            if serviceName == "su-l":
+                if sobj.get_based_on() != "su":
+                    # no way to auto-fix
+                    self.infoPrinter.printError("PAM service \"%s\" should base on \"su\"" % (serviceName))
+
+        # check specific PAM services
+        for serviceName, sobj in __sDict(["runuser", "runuser-l"]):
+            # pam_rootok.so
+            clazz = strict_pam.features.auth_acc.RootOk
+            if sobj.get_features(need_cls=True) != set([clazz]):
+                if self.bAutoFix:
+                    sobj.remove_all_features()
+                    sobj.add_feature(clazz)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" should have one feature \"%s\"" % (serviceName, clazz.name()))
+
+            # base on
+            if serviceName == "runuser-l":
+                if sobj.get_based_on() != "runuser":
+                    # no way to auto-fix
+                    self.infoPrinter.printError("PAM service \"%s\" should base on \"runuser\"" % (serviceName))
+
+        if self.bAutoFix:
+            for sobj in sdict.values():
+                sobj.save()
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
