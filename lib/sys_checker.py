@@ -582,55 +582,50 @@ class FmSysChecker:
 
     def _checkPamCfgFiles(self):
         context = strict_pam.Context()
-        sdict = {
-            "su": None,
-            "su-l": None,
-            "runuser": None,
-            "runuser-l": None,
-        }
 
+        goodDict = {}
         for serviceName in context.get_service_names():
-            if serviceName in sdict:
-                try:
-                    sdict[serviceName] = context.verify_and_get_service(serviceName)
-                except strict_pam.ParseError as e:
-                    raise FmCheckException(str(e))
-                except strict_pam.VerifyError as e:
-                    self.infoPrinter.printError(str(e))
+            try:
+                goodDict[serviceName] = context.get_service(serviceName)
+            except strict_pam.ParseError as e:
+                raise FmCheckException(str(e))
+            except strict_pam.VerifyError as e:
+                self.infoPrinter.printError(str(e))
 
         def __sDict(tlist):
-            for k, v in sdict.items():
-                if k in tlist and v is not None:
-                    yield k, v
+            for serviceName, sobj in goodDict.items():
+                if serviceName in tlist:
+                    yield serviceName, sobj
+
+        clsRootOk = strict_pam.features.auth_acc.RootOk
+        clsWheelOk = strict_pam.features.auth_acc.WheelOk
+        clsXAuth = strict_pam.features.session.XAuth
 
         # check all PAM services
-        for serviceName, sobj in sdict.items():
+        for serviceName, sobj in goodDict.items():
             # check pam_xauth.so
-            clazz = strict_pam.features.session.XAuth
-            if sobj.get_feature(clazz) is not None:
+            if sobj.get_feature(clsXAuth) is not None:
                 if self.bAutoFix:
-                    sobj.remove_feature(clazz)
+                    sobj.remove_feature(clsXAuth)
                 else:
-                    self.infoPrinter.printError("PAM service \"%s\" should not have feature \"%s\"" % (serviceName, clazz.name()))
+                    self.infoPrinter.printError("PAM service \"%s\" should not have feature \"%s\"" % (serviceName, clsXAuth.name()))
 
         # check specific PAM services
         for serviceName, sobj in __sDict(["su", "su-l"]):
             # pam_rootok.so
-            clazz = strict_pam.features.auth_acc.RootOk
-            if sobj.get_feature(clazz) is None:
+            if sobj.get_feature(clsRootOk) is None:
                 if self.bAutoFix:
-                    sobj.add_feature(clazz)
+                    sobj.add_feature(clsRootOk)
                 else:
-                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
+                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clsRootOk.name()))
 
             # pam_wheel.so
-            clazz = strict_pam.features.auth_acc.WheelOk
-            if sobj.get_feature(clazz) is None:
+            if sobj.get_feature(clsWheelOk) is None:
                 if self.bAutoFix:
                     sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
-                    sobj.add_feature(clazz)
+                    sobj.add_feature(clsWheelOk)
                 else:
-                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clazz.name()))
+                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clsWheelOk.name()))
 
             # base on
             if serviceName == "su-l":
@@ -641,13 +636,12 @@ class FmSysChecker:
         # check specific PAM services
         for serviceName, sobj in __sDict(["runuser", "runuser-l"]):
             # pam_rootok.so
-            clazz = strict_pam.features.auth_acc.RootOk
-            if sobj.get_features(need_cls=True) != set([clazz]):
+            if sobj.get_features(need_cls=True) != set([clsRootOk]):
                 if self.bAutoFix:
                     sobj.remove_all_features()
-                    sobj.add_feature(clazz)
+                    sobj.add_feature(clsRootOk)
                 else:
-                    self.infoPrinter.printError("PAM service \"%s\" should have one feature \"%s\"" % (serviceName, clazz.name()))
+                    self.infoPrinter.printError("PAM service \"%s\" should have one feature \"%s\"" % (serviceName, clsRootOk.name()))
 
             # base on
             if serviceName == "runuser-l":
@@ -656,7 +650,7 @@ class FmSysChecker:
                     self.infoPrinter.printError("PAM service \"%s\" should base on \"runuser\"" % (serviceName))
 
         if self.bAutoFix:
-            for sobj in sdict.values():
+            for serviceName, sobj in goodDict.items():
                 sobj.save()
 
     def _checkEtcOnlyUserCreatedFiles(self):
