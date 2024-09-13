@@ -308,13 +308,13 @@ class FmSysChecker:
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
                     self._checkPamCfgFiles()                # config in /etc
-                    self._checkEtcOnlyUserCreatedFiles()
-                    self._checkEtcLmSensorsCfgFiles()
-                    self._checkEtcUdevRuleFiles()
-                    self._checkCcacheFilesAndDirectories()
-                    self._checkPortageCfg()
-                    self._checkSystemServiceEnablement()
-                    self._checkSystemService()
+                    self._checkEtcOnlyUserCreatedFiles()    # config in /etc
+                    self._checkEtcLmSensorsCfgFiles()       # config in /etc
+                    self._checkEtcUdevRuleFiles()           # config in /etc
+                    self._checkCcacheFilesAndDirectories()  # config in /etc
+                    self._checkPortageCfg()                 # config in /etc
+                    self._checkSystemServiceEnablement()    # config in /etc
+                    self._checkSystemService()              # config in /etc
                     self._checkSystemTime()                 # dynamic system status
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
