@@ -603,7 +603,7 @@ class FmSysChecker:
                     yield k, v
 
         # check all PAM services
-        for serviceName, sobj in sdict:
+        for serviceName, sobj in sdict.items():
             # check pam_xauth.so
             clazz = strict_pam.features.session.XAuth
             if sobj.get_feature(clazz) is None:
