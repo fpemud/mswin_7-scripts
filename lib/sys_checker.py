@@ -602,6 +602,17 @@ class FmSysChecker:
                 if k in tlist and v is not None:
                     yield k, v
 
+        # check all PAM services
+        for serviceName, sobj in sdict:
+            # check pam_xauth.so
+            clazz = strict_pam.features.session.XAuth
+            if sobj.get_feature(clazz) is None:
+                if self.bAutoFix:
+                    sobj.remove_feature(clazz)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" should not have feature \"%s\"" % (serviceName, clazz.name()))
+
+        # check specific PAM services
         for serviceName, sobj in __sDict(["su", "su-l"]):
             clazz = strict_pam.features.auth_acc.RootOk
             if sobj.get_feature(clazz) is None:
