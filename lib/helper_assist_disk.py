@@ -156,7 +156,7 @@ class AssistOsBuilder:
         builder.action_create_overlays([
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/gentoo-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
         ])
 
         # step
