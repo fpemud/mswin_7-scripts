@@ -19,7 +19,7 @@ class DynCfgModifier:
         # update /etc/portage/mirrors
         # FIXME: portage's solution is not good
         buf = ""
-        for name in ["gog", "hb", "hf-co"]:
+        for name in ["gog", "hb", "hf-co", "myabandonware-game"]:
             try:
                 mlist = mrget.target_urls("mirror://%s" % (name), protocols=["http", "https", "ftp"], max_count=3)
                 if len(mlist) > 0:
