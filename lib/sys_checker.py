@@ -162,6 +162,9 @@ class FmSysChecker:
         self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
         ])
+        self.ftTailorUtilLinux = gstage4.target_features.TailorUtilLinux(remove_items=[
+            "runuser",
+        ])
         self.ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
                 "systemd-udevd-socket-activation",
@@ -776,6 +779,7 @@ class FmSysChecker:
         self.ftNoLogrotate.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorBaselayout.update_target_settings(ts)
+        self.ftTailorUtilLinux.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(ts)
         self.ftTailorShadow.update_target_settings(ts)
         self.ftTailorPam.update_target_settings(ts)
