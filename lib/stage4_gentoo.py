@@ -223,11 +223,12 @@ class TargetFeatureFpemudOs:
 
         if access == "physical" and ui == "gui" and business == "workstation":
             world_set.add("x11-terms/kitty")
-            world_set.add("app-editors/vscode")
-            world_set.add("media-gfx/gimp")
+            world_set.add("media-fonts/noto")
             world_set.add("www-client/chromium")
             world_set.add("app-office/libreoffice")
-            world_set.add("media-fonts/noto")
+            world_set.add("media-gfx/meld")
+            world_set.add("app-editors/vscode")
+            world_set.add("media-gfx/gimp")
             return
 
         assert False
