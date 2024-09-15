@@ -164,15 +164,15 @@ class FmSysChecker:
         if "net-dns/avahi" in worldFile.get_packages():
             self.ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
         else:
-            self.ftZeroConf = None
+            self.ftZeroConf = gstage4.target_features.DisableZeroConf()
         if "net-wireless/bluez" in worldFile.get_packages():
             self.ftBluetooth = gstage4.target_features.EnableBluetooth(service="bluez")
         else:
-            self.ftBluetooth = None
+            self.ftBluetooth = gstage4.target_features.DisableBluetooth()
         if "net-print/cups" in worldFile.get_packages():
             self.ftPrinting = gstage4.target_features.EnablePrinting(service="cups")
         else:
-            self.ftPrinting = None
+            self.ftPrinting = gstage4.target_features.DisablePrinting()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
@@ -736,11 +736,11 @@ class FmSysChecker:
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
-        if self.ftZeroConf is not None:
+        if hasattr(self.ftZeroConf, "update_service_list"):
             self.ftZeroConf.update_service_list(mustEnableServiceList)
-        if self.ftBluetooth is not None:
+        if hasattr(self.ftBluetooth, "update_service_list"):
             self.ftBluetooth.update_service_list(mustEnableServiceList)
-        if self.ftPrinting is not None:
+        if hasattr(self.ftPrinting, "update_service_list"):
             self.ftPrinting.update_service_list(mustEnableServiceList)
 
         for s in mustEnableServiceList:
@@ -779,12 +779,9 @@ class FmSysChecker:
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
-        if self.ftZeroConf is not None:
-            self.ftZeroConf.update_target_settings(ts)
-        if self.ftBluetooth is not None:
-            self.ftBluetooth.update_target_settings(ts)
-        if self.ftPrinting is not None:
-            self.ftPrinting.update_target_settings(ts)
+        self.ftZeroConf.update_target_settings(ts)
+        self.ftBluetooth.update_target_settings(ts)
+        self.ftPrinting.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoLogrotate.update_target_settings(ts)
@@ -1550,11 +1547,11 @@ class FmSysChecker:
         self.ftSupportAllTermType.update_world_set(worldSet)
         self.ftChrony.update_world_set(worldSet)
         self.ftNetworkManager.update_world_set(worldSet)
-        if self.ftZeroConf is not None:
+        if hasattr(self.ftZeroConf, "update_world_set"):
             self.ftZeroConf.update_world_set(worldSet)
-        if self.ftBluetooth is not None:
+        if hasattr(self.ftBluetooth, "update_world_set"):
             self.ftBluetooth.update_world_set(worldSet)
-        if self.ftPrinting is not None:
+        if hasattr(self.ftPrinting, "update_world_set"):
             self.ftPrinting.update_world_set(worldSet)
 
         realWorldSet = set()
