@@ -873,49 +873,51 @@ class FmSysChecker:
                 jobcount = multiprocessing.cpu_count() + 2
                 loadavg = max(1, multiprocessing.cpu_count())
 
+            makeConf = portage_cfg.MakeConf(path=FmConst.portageCfgMakeConf)
+
             # check CHOST variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "CHOST") != "":
+            if makeConf.get_var("CHOST") != "":
                 raise FmCheckException("variable CHOST should not exist in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix ACCEPT_LICENSE variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_LICENSE") != "*":
+            if makeConf.get_var("ACCEPT_LICENSE") != "*":
                 if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_LICENSE", "*")
+                    makeConf.set_var("ACCEPT_LICENSE", "*")
                 else:
                     raise FmCheckException("invalid value of variable ACCEPT_LICENSE in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix DISTDIR variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "DISTDIR") != FmConst.distDir:
+            if makeConf.get_var("DISTDIR") != FmConst.distDir:
                 if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "DISTDIR", FmConst.distDir)
+                    makeConf.set_var("DISTDIR", FmConst.distDir)
                 else:
                     raise FmCheckException("invalid value of variable DISTDIR in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix ACCEPT_KEYWORDS variable
             pkgwh = PkgWarehouse()
             keywordList = ["~%s" % (x) for x in pkgwh.getKeywordList()]
-            tlist = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_KEYWORDS").split(" ")
+            tlist = makeConf.get_var("ACCEPT_KEYWORDS").split(" ")
             if set(tlist) != set(keywordList):
                 if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_KEYWORDS", " ".join(keywordList))
+                    makeConf.set_var("ACCEPT_KEYWORDS", " ".join(keywordList))
                 else:
                     raise FmCheckException("invalid value of variable ACCEPT_KEYWORDS in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix MAKEOPTS variable
             # for bug 559064 and 592660, we need to add -j and -l, it sucks
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS")
+            value = makeConf.get_var("MAKEOPTS")
             if True:
                 m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
                 if m is None:
                     if self.bAutoFix:
                         value += " --jobs=%d" % (jobcount)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
                 elif m.group(2) is None or int(m.group(2)) != jobcount:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "--jobs=%d" % (jobcount))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
             if True:
@@ -923,13 +925,13 @@ class FmSysChecker:
                 if m is None:
                     if self.bAutoFix:
                         value += " --load-average=%d" % (loadavg)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
                 elif m.group(2) is None or int(m.group(2)) != loadavg:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
             if True:
@@ -937,13 +939,13 @@ class FmSysChecker:
                 if m is None:
                     if self.bAutoFix:
                         value += " -j%d" % (jobcount)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s should contain -j argument" % (FmConst.portageCfgMakeConf))
                 elif m.group(1) is None or int(m.group(1)) != jobcount:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "-j%d" % (jobcount))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -j argument" % (FmConst.portageCfgMakeConf))
             if True:
@@ -951,22 +953,22 @@ class FmSysChecker:
                 if m is None:
                     if self.bAutoFix:
                         value += " -l%d" % (loadavg)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s should contain -l argument" % (FmConst.portageCfgMakeConf))
                 elif m.group(1) is None or int(m.group(1)) != loadavg:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "-l%d" % (loadavg))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "MAKEOPTS", value.lstrip())
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -l argument" % (FmConst.portageCfgMakeConf))
 
             # check/fix EMERGE_DEFAULT_OPTS variable
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            value = makeConf.get_var("EMERGE_DEFAULT_OPTS")
             if re.search("--quiet-build\\b", value) is None:
                 if self.bAutoFix:
                     value += " --quiet-build"
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                 else:
                     raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --quiet-build argument" % (FmConst.portageCfgMakeConf))
             if True:
@@ -974,13 +976,13 @@ class FmSysChecker:
                 if m is None:
                     if self.bAutoFix:
                         value += " --backtrack=%d" % (30)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --backtrack argument" % (FmConst.portageCfgMakeConf))
                 elif m.group(2) is None or int(m.group(2)) < 30:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "--backtrack=%d" % (30))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value)
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value)
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
             if True:
@@ -988,7 +990,7 @@ class FmSysChecker:
                 if m is not None:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "").replace("  ", " ")
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --jobs argument" % (FmConst.portageCfgMakeConf))
             if True:
@@ -996,7 +998,7 @@ class FmSysChecker:
                 if m is not None:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "").replace("  ", " ")
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --load-average argument" % (FmConst.portageCfgMakeConf))
 
