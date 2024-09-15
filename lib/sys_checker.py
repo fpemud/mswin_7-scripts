@@ -164,15 +164,15 @@ class FmSysChecker:
         if "net-dns/avahi" in worldFile.get_packages():
             self.ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
         else:
-            self.ftZeroConf = gstage4.target_features.DisableZeroConf()
+            self.ftZeroConf = gstage4.target_features.DisableZeroConf(strict=False)
         if "net-wireless/bluez" in worldFile.get_packages():
             self.ftBluetooth = gstage4.target_features.EnableBluetooth(service="bluez")
         else:
-            self.ftBluetooth = gstage4.target_features.DisableBluetooth()
+            self.ftBluetooth = gstage4.target_features.DisableBluetooth(strict=False)
         if "net-print/cups" in worldFile.get_packages():
             self.ftPrinting = gstage4.target_features.EnablePrinting(service="cups")
         else:
-            self.ftPrinting = gstage4.target_features.DisablePrinting()
+            self.ftPrinting = gstage4.target_features.DisablePrinting(strict=False)
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
