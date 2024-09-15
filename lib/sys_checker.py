@@ -1718,6 +1718,7 @@ class FmSysChecker:
 
     def _checkShouldNotInstalledPackages(self):
         tset = set()
+
         if self.ftZeroConf.__class__ == gstage4.target_features.DisableZeroConf:
             for pkg in self.ftZeroConf.get_packages():
                 if FmUtil.portageIsPkgInstalled(pkg):
