@@ -18,6 +18,7 @@ import strict_pgs
 import strict_fsh
 import strict_pam
 import strict_hdds
+import portage_cfg
 import strict_hwcfg
 import configparser
 import multiprocessing
@@ -123,6 +124,8 @@ class FmSysChecker:
         self.infoPrinter = None
         self.bAutoFix = False
 
+        worldFile = portage_cfg.World()
+
         self.ftFixbug = gstage4.target_features.FixBugs()
         self.ftKernel = gstage4.target_features.UseBbki()
         self.ftPackageManager = gstage4.target_features.UsePortage()
@@ -154,7 +157,22 @@ class FmSysChecker:
         self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        self.ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        if "net-wireless/iwd" in worldFile.get_packages():
+            self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
+        else:
+            self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=False, exclusive=True)
+        if "net-dns/avahi" in worldFile.get_packages():
+            self.ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
+        else:
+            self.ftZeroConf = gstage4.target_features.DisableZeroConf()
+        if "net-wireless/bluez" in worldFile.get_packages():
+            self.ftBluetooth = gstage4.target_features.EnableBluetooth(service="bluez")
+        else:
+            self.ftBluetooth = gstage4.target_features.DisableBluetooth()
+        if "net-print/cups" in worldFile.get_packages():
+            self.ftPrinting = gstage4.target_features.EnablePrinting(service="cups")
+        else:
+            self.ftPrinting = gstage4.target_features.DisablePrinting()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
@@ -729,14 +747,17 @@ class FmSysChecker:
             "kmod-static-nodes.service",
             "kmod-no-static-nodes.service",
         ]
-        mustEnableServiceList += [
-            "bluetooth.service",            # userspace daemon for bluetooth hardware
-            "cups.service",                 # multiplex daemon for printer
+        mustEnableServiceList += [          # FIXME
             "iio-sensor-proxy.service",     # multiplex daemon for iio-sensor
-            "iwd.service",                  # userspace daemon for WiFi/802.1X hardware
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
+        if hasattr(self.ftZeroConf, "update_service_list"):
+            self.ftZeroConf.update_service_list(mustEnableServiceList)
+        if hasattr(self.ftBluetooth, "update_service_list"):
+            self.ftBluetooth.update_service_list(mustEnableServiceList)
+        if hasattr(self.ftPrinting, "update_service_list"):
+            self.ftPrinting.update_service_list(mustEnableServiceList)
 
         for s in mustEnableServiceList:
             libFn = os.path.join("/lib/systemd/system", s)
@@ -774,6 +795,9 @@ class FmSysChecker:
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
+        self.ftZeroConf.update_target_settings(ts)
+        self.ftBluetooth.update_target_settings(ts)
+        self.ftPrinting.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoLogrotate.update_target_settings(ts)
@@ -1537,6 +1561,12 @@ class FmSysChecker:
         self.ftSupportAllTermType.update_world_set(worldSet)
         self.ftChrony.update_world_set(worldSet)
         self.ftNetworkManager.update_world_set(worldSet)
+        if hasattr(self.ftZeroConf, "update_world_set"):
+            self.ftZeroConf.update_world_set(worldSet)
+        if hasattr(self.ftBluetooth, "update_world_set"):
+            self.ftBluetooth.update_world_set(worldSet)
+        if hasattr(self.ftPrinting, "update_world_set"):
+            self.ftPrinting.update_world_set(worldSet)
 
         realWorldSet = set()
         for line in pathlib.Path(realWorldFile).read_text().split("\n"):
