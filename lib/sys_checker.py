@@ -8,6 +8,7 @@ import glob
 import time
 import stat
 import shutil
+import gstage4.target_features
 import procfs
 import ntplib
 import pathlib
@@ -351,6 +352,8 @@ class FmSysChecker:
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
+                with self.infoPrinter.printInfoAndIndent("- Check installed packages..."):
+                    self._checkShouldNotInstalledPackages()
                 with self.infoPrinter.printInfoAndIndent("- Check users and groups..."):
                     self._checkSysUsers()
                     self._checkUsersAndGroups()
@@ -1712,6 +1715,26 @@ class FmSysChecker:
                             line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
                             if not any([line.startswith(x + "/") for x in prefixList]):
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
+
+    def _checkShouldNotInstalledPackages(self):
+        tset = set()
+        if self.ftZeroConf.__class__ == gstage4.target_features.DisableZeroConf:
+            for pkg in self.ftZeroConf.get_packages():
+                if FmUtil.portageIsPkgInstalled(pkg):
+                    tset.add(pkg)
+
+        if self.ftBluetooth.__class__ == gstage4.target_features.DisableZeroConf:
+            for pkg in self.ftBluetooth.get_packages():
+                if FmUtil.portageIsPkgInstalled(pkg):
+                    tset.add(pkg)
+
+        if self.ftPrinting.__class__ == gstage4.target_features.DisableZeroConf:
+            for pkg in self.ftPrinting.get_packages():
+                if FmUtil.portageIsPkgInstalled(pkg):
+                    tset.add(pkg)
+
+        for pkg in tset:
+            self.infoPrinter.printError("Package \"%s\" should not be installed." % (pkg))
 
     def _checkSysUsers(self):
         # we don't use runtime sysusers configuration, it's too complex
