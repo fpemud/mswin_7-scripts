@@ -287,6 +287,9 @@ class TargetFeatureFpemudOs:
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
 */*                                                                                                        -system-service
 
+# no lvm
+sys-boot/grub                                                                                              -device-mapper
+
 # lzo and lz4 is mutile exclusive for openvpn
 net-vpn/openvpn                                                                                            -lz4
 
