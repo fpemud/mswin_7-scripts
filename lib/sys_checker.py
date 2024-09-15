@@ -328,7 +328,7 @@ class FmSysChecker:
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
-                    self._checkPamCfgFiles()                # config in /etc
+                    # self._checkPamCfgFiles()                # config in /etc
                     self._checkEtcOnlyUserCreatedFiles()    # config in /etc
                     self._checkEtcLmSensorsCfgFiles()       # config in /etc
                     self._checkEtcUdevRuleFiles()           # config in /etc
