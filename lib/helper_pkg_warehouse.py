@@ -153,11 +153,6 @@ class PkgWarehouse:
 
         buf = ""
         if True:
-            buf += "*/* bluetooth\n"
-        ret["bluetooth"] = buf
-
-        buf = ""
-        if True:
             buf += "# support all the common video cards\n"
             buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"            # FIXME: amdgpu disappeared?
             if any([x.get_vendor() == "amd" for x in gpuCards]):
