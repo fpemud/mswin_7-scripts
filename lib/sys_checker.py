@@ -654,22 +654,6 @@ class FmSysChecker:
                     # no way to auto-fix
                     self.infoPrinter.printError("PAM service \"%s\" should base on \"su\"" % (serviceName))
 
-        # check specific PAM services
-        for serviceName, sobj in __sDict(["runuser", "runuser-l"]):
-            # pam_rootok.so
-            if sobj.get_features(need_cls=True) != set([clsRootOk]):
-                if self.bAutoFix:
-                    sobj.remove_all_features()
-                    sobj.add_feature(clsRootOk)
-                else:
-                    self.infoPrinter.printError("PAM service \"%s\" should have one feature \"%s\"" % (serviceName, clsRootOk.name()))
-
-            # base on
-            if serviceName == "runuser-l":
-                if sobj.get_based_on() != "runuser":
-                    # no way to auto-fix
-                    self.infoPrinter.printError("PAM service \"%s\" should base on \"runuser\"" % (serviceName))
-
         if self.bAutoFix:
             for serviceName, sobj in goodDict.items():
                 sobj.save()
