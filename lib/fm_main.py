@@ -10,6 +10,7 @@ import subprocess
 import strict_pgs
 import strict_fsh
 import strict_hdds
+import portage_cfg
 import strict_hwcfg
 from datetime import datetime
 from fm_util import FmUtil
@@ -33,10 +34,9 @@ class FmMain:
         '''
         >>> Example:
 
-        System status: unstable
+        System status:
+            unstable
 
-        Hardware:
-            Unknown hardware
         Main OS:
             Linux (kernel-x86_64-4.4.6)
         Rescue OS:
@@ -55,11 +55,17 @@ class FmMain:
         Logging:
             To harddisk (/var/log)
 
+        Hardware:
+            Unknown hardware
         Backend graphics devices:
             /dev/dri/card1 /dev/dri/card2 (total: 16GiB 14.3TFLOPs)
+        Bluetooth:
+            Enabled
+        Printing:
+            Enabled
 
-        Users: fpemud, jaddy
-
+        Users:
+            fpemud, jaddy
         Session types:
             ACCESS    UI       BUSINESS         USABLE
             physical  gui      workstation      no
@@ -86,165 +92,45 @@ class FmMain:
         if self.param.runMode in ["normal", "setup"]:
             machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(machine, layout)
-
-            s = "System status: "
-            if bbkiObj.isStable():
-                s += "stable"
-            else:
-                s += "unstable"
-            print(s)
-            print("")
-
-            print("Hardware:")
-            if machine.get_vendor() is not None:
-                print("    %s %s" % (machine.get_vendor(), machine.get_model()))
-            else:
-                print("    DIY PC")
-            print("")
-
-            if True:
-                print("Main OS:")
-                be = bbkiObj.getPendingBootEntry()
-                if be is None:
-                    be = "None"
-                else:
-                    be = "Linux (%s)" % (be.postfix)
-                print("    %s" % (be))
-
-                print("Rescue OS:")
-                if bbkiObj.isRescueOsInstalled():
-                    print("    Installed")
-                else:
-                    print("    Not installed")
-
-                auxOsInfo = bbkiObj.getAuxOsInfo()
-                if len(auxOsInfo) > 0:
-                    print("Auxillary OSes:")
-                    for item in auxOsInfo:
-                        sys.stdout.write("    %s:" % (item.name))
-                        for i in range(0, 20 - len(item.name)):
-                            sys.stdout.write(" ")
-                        print(item.partition_path)
-
-                print("")
-
-            if True:
-                def __partSize(devpath):
-                    sz = FmUtil.getBlkDevSize(devpath)
-                    return FmUtil.formatSize(sz)
-
-                print("Storage layout:")
-                print("    Name: %s" % (layout.name))
-                if layout.name == "bios-ext4":
-                    print("    Boot disk: %s" % (layout.boot_disk))
-                    print("    Root partititon: %s (%s)" % (layout.dev_rootfs, __partSize(layout.dev_rootfs)))
-                elif layout.name == "efi-ext4":
-                    print("    Boot disk: %s" % (layout.boot_disk))
-                    print("    Root partititon: %s (%s)" % (layout.dev_rootfs, __partSize(layout.dev_rootfs)))
-                elif layout.name in ["efi-btrfs"]:
-                    print("    Boot disk: %s" % (layout.boot_disk))
-                    totalSize = 0
-                    pvStrList = []
-                    for hddDevPath in layout.get_hdd_list():
-                        parti = layout.get_hdd_data_partition(hddDevPath)
-                        pvStrList.append("%s" % (parti))
-                        totalSize += FmUtil.getBlkDevSize(parti)
-                    print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
-                elif layout.name == "efi-bcache-btrfs":
-                    if layout.get_ssd() is not None:
-                        print("    SSD: %s (boot disk)" % (layout.get_ssd()))
-                        if layout.get_ssd_swap_partition() is not None:
-                            print("    Swap partition: %s (%s)" % (layout.get_ssd_swap_partition(), __partSize(layout.get_ssd_swap_partition())))
-                        else:
-                            print("    Swap partition: None")
-                        print("    Cache partition: %s (%s)" % (layout.get_ssd_cache_partition(), __partSize(layout.get_ssd_cache_partition())))
-                    else:
-                        print("    SSD: None")
-                        print("    Boot disk: %s" % (layout.boot_disk))
-                    totalSize = 0
-                    pvStrList = []
-                    for hddDevPath in layout.get_hdd_list():
-                        bcacheDevPath = layout.get_hdd_bcache_dev(hddDevPath)
-                        pvStrList.append("%s,%s" % (hddDevPath, bcacheDevPath.replace("/dev/", "")))
-                        totalSize += FmUtil.getBlkDevSize(bcacheDevPath)
-                    print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
-                elif layout.name == "efi-bcachefs":
-                    if layout.get_ssd() is not None:
-                        print("    SSD: %s (boot disk)" % (layout.get_ssd()))
-                        if layout.get_ssd_swap_partition() is not None:
-                            print("    Swap partition: %s (%s)" % (layout.get_ssd_swap_partition(), __partSize(layout.get_ssd_swap_partition())))
-                        else:
-                            print("    Swap partition: None")
-                        print("    Cache partition: %s (%s)" % (layout.get_ssd_cache_partition(), __partSize(layout.get_ssd_cache_partition())))
-                    else:
-                        print("    SSD: None")
-                        print("    Boot disk: %s" % (layout.boot_disk))
-                    totalSize = 0
-                    pvStrList = []
-                    for hddDevPath in layout.get_hdd_list():
-                        parti = layout.get_hdd_data_partition(hddDevPath)
-                        pvStrList.append("%s" % (parti))
-                        totalSize += FmUtil.getBlkDevSize(parti)
-                    print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
-                else:
-                    assert False
-
-                print("Swap:")
-                if self.param.runMode == "normal":
-                    if layout.dev_swap is None:
-                        print("    Disabled")
-                    else:
-                        serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
-                        if serviceName is None or not FmUtil.systemdIsServiceEnabled(serviceName):
-                            print("    Disabled")
-                        else:
-                            print("    Enabled (%s)" % (FmUtil.formatSize(layout.get_swap_size())))
-                elif self.param.runMode == "setup":
-                    print("    Disabled")
-                else:
-                    assert False
-
-                # FIXME
-                print("Logging:")
-                if True:
-                    print("    To harddisk (/var/log)")
-
-                print("")
-
-            if True:
-                ret = FmUtil.findBackendGraphicsDevices()
-                if len(ret) > 0:
-                    totalMem = 0
-                    totalFlopsForFp32 = 0
-                    for path in ret:
-                        rc = FmUtil.getVendorIdAndDeviceIdByDevNode(path)
-                        if rc is None:
-                            totalMem = None
-                            break
-                        info = DevHwInfoDb.getDevHwInfo(rc[0], rc[1])
-                        if info is None:
-                            totalMem = None
-                            break
-                        if "mem" not in info or not isinstance(info["mem"], int):
-                            totalMem = None
-                            break
-                        if "fp32" not in info or not isinstance(info["fp32"], int):
-                            totalMem = None
-                            break
-                        totalMem += info["mem"]
-                        totalFlopsForFp32 += info["fp32"]
-
-                    totalStr = "unknown"
-                    if totalMem is not None:
-                        totalStr = "%s %s" % (FmUtil.formatSize(totalMem), FmUtil.formatFlops(totalFlopsForFp32))
-
-                    print("Backend graphics devices:")
-                    print("    %s (total: %s)" % (" ".join(ret), totalStr))
-                    print("")
         elif self.param.runMode == "prepare":
-            bbkiObj = BbkiWrapper(None, None)
+            machine = None
+            layout = None
+        else:
+            assert False
+        bbkiObj = BbkiWrapper(machine, layout)
 
+        if self.param.runMode in ["normal", "setup"]:
+            print("System status:")
+            if bbkiObj.isStable():
+                print("    stable")
+            else:
+                print("    unstable")
+            print("")
+
+        if self.param.runMode in ["normal", "setup"]:
+            print("Main OS:")
+            be = bbkiObj.getPendingBootEntry()
+            if be is None:
+                be = "None"
+            else:
+                be = "Linux (%s)" % (be.postfix)
+            print("    %s" % (be))
+
+            print("Rescue OS:")
+            if bbkiObj.isRescueOsInstalled():
+                print("    Installed")
+            else:
+                print("    Not installed")
+
+            auxOsInfo = bbkiObj.getAuxOsInfo()
+            if len(auxOsInfo) > 0:
+                print("Auxillary OSes:")
+                for item in auxOsInfo:
+                    sys.stdout.write("    %s:" % (item.name))
+                    for i in range(0, 20 - len(item.name)):
+                        sys.stdout.write(" ")
+                    print(item.partition_path)
+        elif self.param.runMode == "prepare":
             print("Main OS:")
             be = bbkiObj.get_newest_boot_entry()
             if be is None:
@@ -252,28 +138,150 @@ class FmMain:
             else:
                 be = "Linux (%s)" % (be.postfix)
             print("    %s" % (be))
-            print("")
         else:
             assert False
-
-        print("Session types:")
-        print("    ACCESS    UI     BUSINESS       USABLE")
-        for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
-            s = "    "
-            s += access
-            s += " " * (10 - len(access))
-            s += ui
-            s += " " * (7 - len(ui))
-            s += business
-            s += " " * (15 - len(business))
-            s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
-            print(s)
         print("")
 
-        print("Users:")
-        with strict_pgs.PasswdGroupShadow() as pgs:
-            print("    %s" % (", ".join(pgs.getNormalUserList())))
-        print("")
+        if self.param.runMode in ["normal", "setup"]:
+            def __partSize(devpath):
+                sz = FmUtil.getBlkDevSize(devpath)
+                return FmUtil.formatSize(sz)
+
+            print("Storage layout:")
+            print("    Name: %s" % (layout.name))
+            if layout.name == "bios-ext4":
+                print("    Boot disk: %s" % (layout.boot_disk))
+                print("    Root partititon: %s (%s)" % (layout.dev_rootfs, __partSize(layout.dev_rootfs)))
+            elif layout.name == "efi-ext4":
+                print("    Boot disk: %s" % (layout.boot_disk))
+                print("    Root partititon: %s (%s)" % (layout.dev_rootfs, __partSize(layout.dev_rootfs)))
+            elif layout.name in ["efi-btrfs"]:
+                print("    Boot disk: %s" % (layout.boot_disk))
+                totalSize = 0
+                pvStrList = []
+                for hddDevPath in layout.get_hdd_list():
+                    parti = layout.get_hdd_data_partition(hddDevPath)
+                    pvStrList.append("%s" % (parti))
+                    totalSize += FmUtil.getBlkDevSize(parti)
+                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
+            elif layout.name == "efi-bcache-btrfs":
+                if layout.get_ssd() is not None:
+                    print("    SSD: %s (boot disk)" % (layout.get_ssd()))
+                    if layout.get_ssd_swap_partition() is not None:
+                        print("    Swap partition: %s (%s)" % (layout.get_ssd_swap_partition(), __partSize(layout.get_ssd_swap_partition())))
+                    else:
+                        print("    Swap partition: None")
+                    print("    Cache partition: %s (%s)" % (layout.get_ssd_cache_partition(), __partSize(layout.get_ssd_cache_partition())))
+                else:
+                    print("    SSD: None")
+                    print("    Boot disk: %s" % (layout.boot_disk))
+                totalSize = 0
+                pvStrList = []
+                for hddDevPath in layout.get_hdd_list():
+                    bcacheDevPath = layout.get_hdd_bcache_dev(hddDevPath)
+                    pvStrList.append("%s,%s" % (hddDevPath, bcacheDevPath.replace("/dev/", "")))
+                    totalSize += FmUtil.getBlkDevSize(bcacheDevPath)
+                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
+            elif layout.name == "efi-bcachefs":
+                if layout.get_ssd() is not None:
+                    print("    SSD: %s (boot disk)" % (layout.get_ssd()))
+                    if layout.get_ssd_swap_partition() is not None:
+                        print("    Swap partition: %s (%s)" % (layout.get_ssd_swap_partition(), __partSize(layout.get_ssd_swap_partition())))
+                    else:
+                        print("    Swap partition: None")
+                    print("    Cache partition: %s (%s)" % (layout.get_ssd_cache_partition(), __partSize(layout.get_ssd_cache_partition())))
+                else:
+                    print("    SSD: None")
+                    print("    Boot disk: %s" % (layout.boot_disk))
+                totalSize = 0
+                pvStrList = []
+                for hddDevPath in layout.get_hdd_list():
+                    parti = layout.get_hdd_data_partition(hddDevPath)
+                    pvStrList.append("%s" % (parti))
+                    totalSize += FmUtil.getBlkDevSize(parti)
+                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
+            else:
+                assert False
+
+            if self.param.runMode == "normal":
+                if layout.dev_swap is not None:
+                    serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
+                    if serviceName is not None and FmUtil.systemdIsServiceEnabled(serviceName):
+                        print("Swap:")
+                        print("    Enabled (%s)" % (FmUtil.formatSize(layout.get_swap_size())))
+
+            # FIXME
+            print("Logging:")
+            if True:
+                print("    To harddisk (/var/log)")
+
+            print("")
+
+        if self.param.runMode in ["normal", "setup"]:
+            print("Hardware:")
+            if machine.get_vendor() is not None:
+                print("    %s %s" % (machine.get_vendor(), machine.get_model()))
+            else:
+                print("    DIY PC")
+
+            ret = FmUtil.findBackendGraphicsDevices()
+            if len(ret) > 0:
+                totalMem = 0
+                totalFlopsForFp32 = 0
+                for path in ret:
+                    rc = FmUtil.getVendorIdAndDeviceIdByDevNode(path)
+                    if rc is None:
+                        totalMem = None
+                        break
+                    info = DevHwInfoDb.getDevHwInfo(rc[0], rc[1])
+                    if info is None:
+                        totalMem = None
+                        break
+                    if "mem" not in info or not isinstance(info["mem"], int):
+                        totalMem = None
+                        break
+                    if "fp32" not in info or not isinstance(info["fp32"], int):
+                        totalMem = None
+                        break
+                    totalMem += info["mem"]
+                    totalFlopsForFp32 += info["fp32"]
+
+                totalStr = "unknown"
+                if totalMem is not None:
+                    totalStr = "%s %s" % (FmUtil.formatSize(totalMem), FmUtil.formatFlops(totalFlopsForFp32))
+
+                print("Backend graphics devices:")
+                print("    %s (total: %s)" % (" ".join(ret), totalStr))
+
+            if "net-wireless/bluez" in portage_cfg.World().get_packages():
+                print("Bluetooth:")
+                print("    Enabled")
+
+            if "net-print/cups" in portage_cfg.World().get_packages():
+                print("Printing:")
+                print("    Enabled")
+
+            print("")
+
+        if True:
+            print("Users:")
+            with strict_pgs.PasswdGroupShadow() as pgs:
+                print("    %s" % (", ".join(pgs.getNormalUserList())))
+
+            print("Session types:")
+            print("    ACCESS    UI     BUSINESS       USABLE")
+            for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
+                s = "    "
+                s += access
+                s += " " * (10 - len(access))
+                s += ui
+                s += " " * (7 - len(ui))
+                s += business
+                s += " " * (15 - len(business))
+                s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
+                print(s)
+
+            print("")
 
         print("Repositories:")
         repoman = EbuildRepositories()
