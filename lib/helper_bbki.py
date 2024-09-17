@@ -108,8 +108,6 @@ class BbkiWrapper:
 class BbkiConfig(bbki.ConfigBase):
 
     def __init__(self, machine, layout):
-        cfgdir = "/etc/bbki"
-
         self._machine = machine
 
         if layout is not None:
@@ -124,14 +122,14 @@ class BbkiConfig(bbki.ConfigBase):
             self._mpList = None
             self._bootMode = None
 
-        self._profileDir = os.path.join(cfgdir, "profile")
+        self._profileDir = os.path.join(FmConst.portageCfgDir, "profile")
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
         self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
         self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
 
-        self._cfgKernelFile = os.path.join(cfgdir, "bbki.kernel")
-        self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
-        self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
+        self._cfgKernelFile = os.path.join(FmConst.portageCfgDir, "bbki.kernel")
+        self._cfgKernelAddonDir = os.path.join(FmConst.portageCfgDir, "bbki.kernel_addon")
+        self._cfgOptionsFile = os.path.join(FmConst.portageCfgDir, "bbki.options")
 
         self._tKernelType = None
         self._tKernelParams = None
