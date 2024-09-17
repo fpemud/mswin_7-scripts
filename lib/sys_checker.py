@@ -362,7 +362,7 @@ class FmSysChecker:
             with self.infoPrinter.printInfoAndIndent(">> Checking software packages..."):
                 for pkgNameVer in sorted(FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
                     with self.infoPrinter.printInfoAndIndent("- Package %s:" % (pkgNameVer), bRecallable=True):
-                        self._checkPackageContentFile(pkgNameVer)
+                        # self._checkPackageContentFile(pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
                         self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
