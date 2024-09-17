@@ -1286,7 +1286,7 @@ class CloudOverlayDb:
         assert self.isUpdateComplete()
         ret = self._getOverlayVcsTypeAndUrl(overlayName)
         assert ret is not None
-        return ret
+        return tuple(ret)
 
     def _getOverlayVcsTypeAndUrl(self, overlayName):
         # expand overlay name
