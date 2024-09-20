@@ -875,7 +875,7 @@ class FmSysChecker:
                 jobcount = multiprocessing.cpu_count() + 2
                 loadavg = max(1, multiprocessing.cpu_count())
 
-            makeConf = portage_cfg.MakeConf(portage_config_dir_path=FmConst.portageCfgDir)
+            makeConf = portage_cfg.MakeConf()
 
             # check CHOST variable
             if makeConf.get_var("CHOST") != "":

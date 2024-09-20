@@ -339,7 +339,7 @@ class FmMain:
 
         print("Selected packages:")
         if True:
-            pkgList = FmUtil.portageReadWorldFile(FmConst.worldFile)
+            pkgList = portage_cfg.World().get_package_names()
             maxLen = max([len(x) for x in pkgList])
 
             for repoName in repoman.getRepositoryList():
