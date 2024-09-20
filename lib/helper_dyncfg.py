@@ -64,7 +64,7 @@ class DynCfgModifier:
     @staticmethod
     def _updateMaintPkgSets():
         fnList = set()
-        for fullfn in glob.glob("/home/*/maint/*/@set"):
+        for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
             tlist = FmUtil.realPathSplit(fullfn)
             setName = "maint-" + tlist[2] + "-" + tlist[4]
             fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
