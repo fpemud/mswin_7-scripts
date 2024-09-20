@@ -124,8 +124,6 @@ class FmSysChecker:
         self.infoPrinter = None
         self.bAutoFix = False
 
-        worldFile = portage_cfg.World()
-
         self.ftFixbug = gstage4.target_features.FixBugs()
         self.ftKernel = gstage4.target_features.UseBbki()
         self.ftPackageManager = gstage4.target_features.UsePortage()
@@ -157,19 +155,19 @@ class FmSysChecker:
         self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        if "net-wireless/iwd" in worldFile.get_packages():
+        if "net-wireless/iwd" in portage_cfg.World().get_package_names():
             self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
         else:
             self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=False, exclusive=True)
-        if "net-dns/avahi" in worldFile.get_packages():
+        if "net-dns/avahi" in portage_cfg.World().get_package_names():
             self.ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
         else:
             self.ftZeroConf = gstage4.target_features.DisableZeroConf(strict=False)
-        if "net-wireless/bluez" in worldFile.get_packages():
+        if "net-wireless/bluez" in portage_cfg.World().get_package_names():
             self.ftBluetooth = gstage4.target_features.EnableBluetooth(service="bluez")
         else:
             self.ftBluetooth = gstage4.target_features.DisableBluetooth(strict=False)
-        if "net-print/cups" in worldFile.get_packages():
+        if "net-print/cups" in portage_cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.EnablePrinting(service="cups")
         else:
             self.ftPrinting = gstage4.target_features.DisablePrinting(strict=False)
@@ -1575,7 +1573,7 @@ class FmSysChecker:
             self.infoPrinter.printError("There should be no package set in @world.")
 
         realWorldSet = set()
-        for pkg in portage_cfg.World().get_packages():
+        for pkg in portage_cfg.World().get_package_names():
             if not FmUtil.portageIsPkgInstallable(pkg):
                 self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (pkg, worldFile.world_filepath))
             realWorldSet.add(pkg)

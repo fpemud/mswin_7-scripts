@@ -253,18 +253,18 @@ class FmMain:
                 print("Backend graphics devices:")
                 print("    %s (total: %s)" % (" ".join(ret), totalStr))
 
-            if "net-misc/networkmanager" in portage_cfg.World().get_packages():
+            if "net-misc/networkmanager" in portage_cfg.World().get_package_names():
                 print("Network:")
-                if "net-wireless/iwd" in portage_cfg.World().get_packages():
+                if "net-wireless/iwd" in portage_cfg.World().get_package_names():
                     print("    Enabled (wired+wireless)")
                 else:
                     print("    Enabled (wired)")
 
-            if "net-wireless/bluez" in portage_cfg.World().get_packages():
+            if "net-wireless/bluez" in portage_cfg.World().get_package_names():
                 print("Bluetooth:")
                 print("    Enabled")
 
-            if "net-print/cups" in portage_cfg.World().get_packages():
+            if "net-print/cups" in portage_cfg.World().get_package_names():
                 print("Printing:")
                 print("    Enabled")
 
