@@ -8,7 +8,6 @@ import glob
 import time
 import stat
 import shutil
-import gstage4.target_features
 import procfs
 import ntplib
 import pathlib
