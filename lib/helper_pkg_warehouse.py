@@ -1373,8 +1373,12 @@ class PkgMerger:
         self._pretendOutput = ""
 
     def reInstallWorld(self):
+        maintPkgSets = []
+        for fn in os.listdir(FmConst.portageCfgSetsDir):
+            maintPkgSets.append("@" + fn)
+
         with _FakeUsrSrcLinuxDirectory():
-            subprocess.run(["emerge", "-e", "@world"], env=self._prepareEnvVar())
+            subprocess.run(["emerge", "-e", "@world", *maintPkgSets], env=self._prepareEnvVar())
 
         FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
