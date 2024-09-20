@@ -15,7 +15,7 @@ class DynCfgModifier:
 
     @classmethod
     def update(cls):
-        cls._updateMirror()
+        cls._updateMirrors()
         cls._updateCcache()
         cls._updateMaintPkgSets()
 
