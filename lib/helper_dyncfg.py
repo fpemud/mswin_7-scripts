@@ -69,9 +69,12 @@ class DynCfgModifier:
             setName = "maint-" + tlist[2] + "-" + tlist[4]
             fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
             if not os.path.exists(fullfn2) or not filecmp.cmp(fullfn, fullfn2):
+                os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
                 shutil.copy(fullfn, fullfn2)
             fnList.append(setName)
 
         for fn in os.listdir(FmConst.portageCfgSetsDir):
             if fn.startswith("maint-") and fn not in fnList:
                 FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, setName))
+        if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
+            os.rmdir(FmConst.portageCfgSetsDir)

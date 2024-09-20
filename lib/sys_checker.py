@@ -1520,6 +1520,7 @@ class FmSysChecker:
                         self.infoPrinter.printError("Invalid content for package set \"%s\"" % (fullfn2))
             else:
                 if self.bAutoFix:
+                    os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
                     shutil.copy(fullfn, fullfn2)
                 else:
                     self.infoPrinter.printError("Package set \"%s\" does not exist" % (fullfn2))
@@ -1532,6 +1533,9 @@ class FmSysChecker:
                     FmUtil.forceDelete(fullfn)
                 else:
                     self.infoPrinter.printError("Package set \"%s\" should not exist" % (fullfn))
+        if self.bAutoFix:
+            if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
+                os.rmdir(FmConst.portageCfgSetsDir)
 
     def _checkNews(self):
         # check unread news
