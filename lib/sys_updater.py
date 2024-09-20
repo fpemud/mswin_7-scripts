@@ -35,6 +35,8 @@ class FmSysUpdater:
         if True:
             self.param.basicCheck()
 
+            DynCfgModifier.update()
+
             machine = strict_hwcfg.probe()
             if self.param.runMode in ["normal", "setup"]:
                 layout = strict_hdds.get_storage_layout()
@@ -45,11 +47,6 @@ class FmSysUpdater:
                 if bbkiObj.isStable():
                     with BootDirWriter(layout):
                         bbkiObj.setStable(False)
-
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
 
             print("")
 

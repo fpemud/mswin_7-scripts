@@ -23,22 +23,10 @@ class FmSysCleaner:
 
     def clean(self, bPretend):
         self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        # modify dynamic config
-        machine = strict_hwcfg.probe()
-        layout = None
         if True:
-            if self.param.runMode in ["normal", "setup"]:
-                layout = strict_hdds.get_storage_layout()
-            else:
-                layout = None
-
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
-        print("")
+            self.param.basicCheck()
+            DynCfgModifier.update()
+            print("")
 
         # get build server
         if BuildServerSelector.hasBuildServerCfgFile():
@@ -58,6 +46,11 @@ class FmSysCleaner:
         # clean old kernel files
         self.infoPrinter.printInfo(">> Removing old kernel files...")
         if True:
+            machine = strict_hwcfg.probe()
+            if self.param.runMode in ["normal", "setup"]:
+                layout = strict_hdds.get_storage_layout()
+            else:
+                layout = None
             bbkiObj = BbkiWrapper(machine, layout)
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
             bFileRemoved = False

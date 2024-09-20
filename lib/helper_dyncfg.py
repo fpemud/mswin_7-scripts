@@ -1,7 +1,11 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
+import os
+import glob
 import mrget
+import shutil
+import filecmp
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst
@@ -9,7 +13,14 @@ from fm_param import FmConst
 
 class DynCfgModifier:
 
-    def updateMirrors(self):
+    @classmethod
+    def update(cls):
+        cls._updateMirror()
+        cls._updateCcache()
+        cls._updateMaintPkgSets()
+
+    @staticmethod
+    def _updateMirrors():
         # update /etc/portage/make.conf
         gentooMirrors = mrget.target_urls("mirror://gentoo", protocols=["http", "https", "ftp"], max_count=3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"], max_count=3)
@@ -32,7 +43,8 @@ class DynCfgModifier:
         else:
             FmUtil.forceDelete(FmConst.portageMirrorsFile)
 
-    def updateCcache(self):
+    @staticmethod
+    def _updateCcache():
         value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES")
         if value != "":
             valueList = value.split(" ")
@@ -48,3 +60,18 @@ class DynCfgModifier:
             if "ccache" in valueList:
                 valueList.remove("ccache")
                 FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES", " ".join(valueList))
+
+    @staticmethod
+    def _updateMaintPkgSets():
+        fnList = set()
+        for fullfn in glob.glob("/home/*/maint/*/@set"):
+            tlist = FmUtil.realPathSplit(fullfn)
+            setName = "maint-" + tlist[2] + "-" + tlist[4]
+            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
+            if not os.path.exists(fullfn2) or not filecmp.cmp(fullfn, fullfn2):
+                shutil.copy(fullfn, fullfn2)
+            fnList.append(setName)
+
+        for fn in os.listdir(FmConst.portageCfgSetsDir):
+            if fn.startswith("maint-") and fn not in fnList:
+                FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, setName))

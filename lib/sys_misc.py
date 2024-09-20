@@ -129,18 +129,11 @@ class FmRescueManager:
         targetSysBuilder = None
         if True:
             self.param.basicCheck()
-
+            DynCfgModifier.update()
             machine = strict_hwcfg.probe()
-
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
-
             layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(machine, layout)
             targetSysBuilder = AssistOsBuilder(self.infoPrinter, machine, False, "Rescue OS")
-
             print("")
 
         self.infoPrinter.printInfo(">> Downloading files...")
@@ -271,12 +264,9 @@ class FmOtherHostManager:
         if True:
             self.param.basicCheck()
 
-            machine = strict_hwcfg.probe()
+            DynCfgModifier.update()
 
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
+            machine = strict_hwcfg.probe()
 
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
@@ -406,12 +396,9 @@ class FmOtherHostManager:
         if True:
             self.param.basicCheck()
 
-            machine = strict_hwcfg.probe()
+            DynCfgModifier.update()
 
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
+            machine = strict_hwcfg.probe()
 
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)

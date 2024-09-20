@@ -16,10 +16,8 @@ class FmPkgman:
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
         if True:
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
-        print("")
+            DynCfgModifier.update()
+            print("")
 
         # get build server
         if BuildServerSelector.hasBuildServerCfgFile():
