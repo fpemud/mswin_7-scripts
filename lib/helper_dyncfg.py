@@ -63,7 +63,7 @@ class DynCfgModifier:
 
     @staticmethod
     def _updateMaintPkgSets():
-        fnList = set()
+        fnList = []
         for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
             tlist = FmUtil.realPathSplit(fullfn)
             setName = "maint-" + tlist[2] + "-" + tlist[4]
