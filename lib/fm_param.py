@@ -29,6 +29,7 @@ class FmConst:
     portageCfgAcceptKeywordsDir = os.path.join(portageCfgDir, "package.accept_keywords")
     portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
     portageCfgRepoPostsyncDir = os.path.join(portageCfgDir, "repo.postsync.d")
+    portageCfgSetsDir = os.path.join(portageCfgDir, "sets")
 
     bbkiKernelFile = os.path.join(portageCfgDir, "bbki.kernel")
     bbkiKernelAddonDir = os.path.join(portageCfgDir, "bbki.kernel_addon")

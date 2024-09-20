@@ -350,6 +350,7 @@ class FmSysChecker:
                     self._checkRepositories()
                     self._checkOverlays()
                     self._checkSessionTypeMetaPackages()
+                    self._checkMaintPkgSets()
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
@@ -1508,6 +1509,30 @@ class FmSysChecker:
         for access, ui, business in self.ftFpemudOs.getSupportedSessionTypes():
             pass
 
+    def _checkMaintPkgSets(self):
+        fnList = set()
+        for fullfn in glob.glob("/home/*/maint/*/@set"):
+            tlist = FmUtil.realPathSplit(fullfn)
+            setName = "maint-" + tlist[2] + "-" + tlist[4]
+            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
+            if os.path.exists(fullfn2):
+                if not filecmp.cmp(fullfn, fullfn2):
+                    if self.bAutoFix:
+                        shutil.copy(fullfn, fullfn2)
+                    else:
+                        self.infoPrinter.printError("Invalid content for package set \"%s\"" % (fullfn2))
+            else:
+                if self.bAutoFix:
+                    shutil.copy(fullfn, fullfn2)
+                else:
+                    self.infoPrinter.printError("Package set \"%s\" does not exist" % (fullfn2))
+            fnList.append(setName)
+
+        for fn in os.listdir(FmConst.portageCfgSetsDir):
+            if fn.startswith("maint-") and fn not in fnList:
+                fullfn = os.path.join(FmConst.portageCfgSetsDir, setName)
+                self.infoPrinter.printError("Package set \"%s\" should not exist" % (fullfn))
+
     def _checkNews(self):
         # check unread news
         if FmUtil.cmdCall("eselect", "news", "count") != "0":
@@ -1543,7 +1568,14 @@ class FmSysChecker:
             pkgwh.checkUseFlagDeps()
 
     def _checkWorldFile(self):
-        realWorldFile = os.path.join(FmConst.portageDataDir, "world")
+        if len(portage_cfg.World().get_sets()) > 0:
+            self.infoPrinter.printError("There should be no package set in @world.")
+
+        realWorldSet = set()
+        for pkg in portage_cfg.World().get_packages():
+            if not FmUtil.portageIsPkgInstallable(pkg):
+                self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (line, realWorldFile))
+            realWorldSet.add(pkg)
 
         worldSet = set()
         self.ftPackageManager.update_world_set(worldSet)
@@ -1558,18 +1590,8 @@ class FmSysChecker:
         if hasattr(self.ftPrinting, "update_world_set"):
             self.ftPrinting.update_world_set(worldSet)
 
-        realWorldSet = set()
-        for line in pathlib.Path(realWorldFile).read_text().split("\n"):
-            line = line.strip()
-            if line == "":
-                continue
-            if not FmUtil.portageIsPkgInstallable(line):
-                self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (line, realWorldFile))
-            realWorldSet.add(line)
-
-        for pkg in worldSet:
-            if pkg not in realWorldSet:
-                self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (pkg, realWorldFile))
+        for pkg in worldSet - realWorldSet:
+            self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (pkg, realWorldFile))
 
     def _checkUsersAndGroups(self):
         # make sure passwd/group/shadow are tidy
