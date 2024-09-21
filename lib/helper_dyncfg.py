@@ -74,8 +74,9 @@ class DynCfgModifier:
                 shutil.copy(fullfn, fullfn2)
             fnList.append(fn2)
 
-        for fn in os.listdir(FmConst.portageCfgSetsDir):
-            if fn.startswith("maint-") and fn not in fnList:
-                FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, fn))
-        if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
-            os.rmdir(FmConst.portageCfgSetsDir)
+        if os.path.exists(FmConst.portageCfgSetsDir):
+            for fn in os.listdir(FmConst.portageCfgSetsDir):
+                if fn.startswith("maint-") and fn not in fnList:
+                    FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, fn))
+            if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
+                os.rmdir(FmConst.portageCfgSetsDir)
