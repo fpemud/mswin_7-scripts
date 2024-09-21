@@ -1526,16 +1526,17 @@ class FmSysChecker:
                     self.infoPrinter.printError("Package set \"%s\" does not exist" % (fullfn2))
             fnList.append(setName)
 
-        for fn in os.listdir(FmConst.portageCfgSetsDir):
-            if fn.startswith("maint-") and fn not in fnList:
-                fullfn = os.path.join(FmConst.portageCfgSetsDir, setName)
-                if self.bAutoFix:
-                    FmUtil.forceDelete(fullfn)
-                else:
-                    self.infoPrinter.printError("Package set \"%s\" should not exist" % (fullfn))
-        if self.bAutoFix:
-            if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
-                os.rmdir(FmConst.portageCfgSetsDir)
+        if os.path.exists(FmConst.portageCfgSetsDir):
+            for fn in os.listdir(FmConst.portageCfgSetsDir):
+                if fn.startswith("maint-") and fn not in fnList:
+                    fullfn = os.path.join(FmConst.portageCfgSetsDir, setName)
+                    if self.bAutoFix:
+                        FmUtil.forceDelete(fullfn)
+                    else:
+                        self.infoPrinter.printError("Package set \"%s\" should not exist" % (fullfn))
+            if self.bAutoFix:
+                if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
+                    os.rmdir(FmConst.portageCfgSetsDir)
 
     def _checkNews(self):
         # check unread news
