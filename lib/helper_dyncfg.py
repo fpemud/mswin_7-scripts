@@ -1,14 +1,11 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-import os
-import glob
 import mrget
-import shutil
-import filecmp
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_param import FmConst
+from helper_pkg_warehouse import PkgWarehouse
 
 
 class DynCfgModifier:
@@ -17,7 +14,7 @@ class DynCfgModifier:
     def update(cls):
         cls._updateMirrors()
         cls._updateCcache()
-        cls._updateMaintPkgSets()
+        PkgWarehouse().checkMaintPkgSets(True)
 
     @staticmethod
     def _updateMirrors():
@@ -60,22 +57,3 @@ class DynCfgModifier:
             if "ccache" in valueList:
                 valueList.remove("ccache")
                 FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES", " ".join(valueList))
-
-    @staticmethod
-    def _updateMaintPkgSets():
-        fnList = []
-        for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
-            tlist = FmUtil.realPathSplit(fullfn)
-            fn2 = "maint-" + tlist[2] + "-" + tlist[4]
-            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, fn2)
-            if not os.path.exists(fullfn2) or not filecmp.cmp(fullfn, fullfn2):
-                os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
-                shutil.copy(fullfn, fullfn2)
-            fnList.append(fn2)
-
-        if os.path.exists(FmConst.portageCfgSetsDir):
-            for fn in os.listdir(FmConst.portageCfgSetsDir):
-                if fn.startswith("maint-") and fn not in fnList:
-                    FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, fn))
-            if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
-                os.rmdir(FmConst.portageCfgSetsDir)

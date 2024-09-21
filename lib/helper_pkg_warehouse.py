@@ -9,6 +9,7 @@ import stat
 import gzip
 import mrget
 import shutil
+import filecmp
 import gstage4
 import portage
 import pathlib
@@ -74,6 +75,13 @@ class PkgWarehouse:
         else:
             assert False
 
+    def getMaintPkgSets(self):
+        maintPkgSets = []
+        for fn in os.listdir(FmConst.portageCfgSetsDir):
+            if fn.startswith("maint-"):
+                maintPkgSets.append("@" + fn)
+        return maintPkgSets
+
     def checkHardwareUseFlags(self, machine):
         self._operateHardwareUseFlags(True, "30", "hardware", machine)
 
@@ -117,6 +125,41 @@ class PkgWarehouse:
 
     def refreshUseFlagDeps(self):
         return self._operateUseFlagDeps(False)
+
+    def checkMaintPkgSets(self, bAutoFix, errorCallback):
+        if not bAutoFix:
+            assert errorCallback is not None
+
+        fnList = []
+        for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
+            tlist = FmUtil.realPathSplit(fullfn)
+            setName = "maint-" + tlist[2] + "-" + tlist[4]
+            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
+            if os.path.exists(fullfn2):
+                if not filecmp.cmp(fullfn, fullfn2):
+                    if bAutoFix:
+                        shutil.copy(fullfn, fullfn2)
+                    else:
+                        errorCallback("Invalid content for package set \"%s\"" % (fullfn2))
+            else:
+                if bAutoFix:
+                    os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
+                    shutil.copy(fullfn, fullfn2)
+                else:
+                    errorCallback("Package set \"%s\" does not exist" % (fullfn2))
+            fnList.append(setName)
+
+        if os.path.exists(FmConst.portageCfgSetsDir):
+            for fn in os.listdir(FmConst.portageCfgSetsDir):
+                if fn.startswith("maint-") and fn not in fnList:
+                    fullfn = os.path.join(FmConst.portageCfgSetsDir, setName)
+                    if bAutoFix:
+                        FmUtil.forceDelete(fullfn)
+                    else:
+                        errorCallback("Package set \"%s\" should not exist" % (fullfn))
+            if bAutoFix:
+                if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
+                    os.rmdir(FmConst.portageCfgSetsDir)
 
     def touchPortageTree(self):
         FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
