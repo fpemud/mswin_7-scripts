@@ -15,7 +15,6 @@ import strict_hwcfg
 from datetime import datetime
 from fm_util import FmUtil
 from fm_util import TmpMount
-from fm_param import FmConst
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter

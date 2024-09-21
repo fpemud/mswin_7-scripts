@@ -66,15 +66,16 @@ class DynCfgModifier:
         fnList = []
         for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
             tlist = FmUtil.realPathSplit(fullfn)
-            setName = "maint-" + tlist[2] + "-" + tlist[4]
-            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
+            fn2 = "maint-" + tlist[2] + "-" + tlist[4]
+            print(fn2)
+            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, fn2)
             if not os.path.exists(fullfn2) or not filecmp.cmp(fullfn, fullfn2):
                 os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
                 shutil.copy(fullfn, fullfn2)
-            fnList.append(setName)
+            fnList.append(fn2)
 
         for fn in os.listdir(FmConst.portageCfgSetsDir):
             if fn.startswith("maint-") and fn not in fnList:
-                FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, setName))
+                FmUtil.forceDelete(os.path.join(FmConst.portageCfgSetsDir, fn))
         if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
             os.rmdir(FmConst.portageCfgSetsDir)
