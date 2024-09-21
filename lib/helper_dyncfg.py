@@ -67,7 +67,6 @@ class DynCfgModifier:
         for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
             tlist = FmUtil.realPathSplit(fullfn)
             fn2 = "maint-" + tlist[2] + "-" + tlist[4]
-            print(fn2)
             fullfn2 = os.path.join(FmConst.portageCfgSetsDir, fn2)
             if not os.path.exists(fullfn2) or not filecmp.cmp(fullfn, fullfn2):
                 os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
