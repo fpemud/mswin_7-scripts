@@ -449,7 +449,7 @@ class FmUtil:
     def realPathSplit(path):
         """os.path.split() only split a path into 2 component, I believe there are reasons, but it is really inconvenient.
            So I write this function to split a unix path into basic components.
-           Reference: http://stackoverflow.com/questions/3167154/how-to-split-a-dos-path-into-its-components-in-python"""
+           For example: /home/abc/bcd/def -> ["/", "home", "abc", "bcd", "def"]"""
 
         folders = []
         while True:
@@ -460,8 +460,6 @@ class FmUtil:
                 if path != "":
                     folders.append(path)
                 break
-        if path.startswith("/"):
-            folders.append("")
         folders.reverse()
         return folders
 
