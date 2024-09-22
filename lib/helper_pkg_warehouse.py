@@ -76,11 +76,8 @@ class PkgWarehouse:
             assert False
 
     def getMaintPkgSets(self):
-        maintPkgSets = []
-        for fn in os.listdir(FmConst.portageCfgSetsDir):
-            if fn.startswith("maint-"):
-                maintPkgSets.append("@" + fn)
-        return maintPkgSets
+        ret = glob.glob(os.path.join(FmConst.portageCfgSetsDir, "maint-*"))
+        return ["@" + x for x in ret]
 
     def checkHardwareUseFlags(self, machine):
         self._operateHardwareUseFlags(True, "30", "hardware", machine)
