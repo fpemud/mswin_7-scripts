@@ -1547,7 +1547,7 @@ class FmSysChecker:
 
     def _checkWorldFile(self):
         worldFile = portage_cfg.World()
-        if len(worldFile.get_sets()) > 0:
+        if len(worldFile.get_set_names()) > 0:
             self.infoPrinter.printError("There should be no package set in @world.")
 
         realWorldSet = set()
