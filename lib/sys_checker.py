@@ -1265,6 +1265,7 @@ class FmSysChecker:
             standardBuf += "wireless_regdb\n"
             if True:
                 standardBuf += "linux_firmware\n"
+                standardBuf += "alsa_firmware\n"
                 standardBuf += "ipw2100_firmware\n"
                 standardBuf += "ipw2200_firmware\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
