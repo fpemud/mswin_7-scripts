@@ -150,7 +150,7 @@ class FmSysChecker:
             gstage4.target_features.SupportAllImageFormat(),
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
-            gstage4.target_features.SupportAllGraphicsApi(),
+            gstage4.target_features.SupportAllGraphicsApi(prefer_wayland=True),
         ]
         self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         self.ftMemTest = gstage4.target_features.MemTest()
