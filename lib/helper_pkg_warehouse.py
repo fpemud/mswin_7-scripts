@@ -77,7 +77,7 @@ class PkgWarehouse:
 
     def getMaintPkgSets(self):
         ret = glob.glob(os.path.join(FmConst.portageCfgSetsDir, "maint-*"))
-        return ["@" + x for x in ret]
+        return ["@" + os.path.basename(x) for x in ret]
 
     def checkHardwareUseFlags(self, machine):
         self._operateHardwareUseFlags(True, "30", "hardware", machine)
