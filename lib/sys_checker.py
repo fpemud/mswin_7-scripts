@@ -136,7 +136,7 @@ class FmSysChecker:
         self.ftUseFcitx = gstage4.target_features.UseFcitx()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
-        self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
+        self.ftPreferWayland = gstage4.target_features.PreferWayland()
         self.ftPreferPipewire = gstage4.target_features.PreferPipewire()
         self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
