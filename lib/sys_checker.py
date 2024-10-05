@@ -972,6 +972,12 @@ class FmSysChecker:
                     makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                 else:
                     raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --quiet-build argument" % (FmConst.portageCfgMakeConf))
+            if re.search("--verbose-conflicts\\b", value) is None:
+                if self.bAutoFix:
+                    value += " --verbose-conflicts"
+                    makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                else:
+                    raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --verbose-conflicts argument" % (FmConst.portageCfgMakeConf))
             if True:
                 m = re.search("--backtrack(=([0-9]+))?\\b", value)
                 if m is None:
