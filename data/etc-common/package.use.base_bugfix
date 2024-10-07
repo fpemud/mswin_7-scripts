@@ -5,4 +5,3 @@ media-libs/mesa                                                     -opencl     
 media-video/mpv                                                     -vulkan
 net-libs/nodejs                                                     -lto
 www-client/chromium                                                 -system-png          # chromium needs libpng[-apng]
-www-client/chromium                                                 -system-toolchain    # chromium needs it or build fail
