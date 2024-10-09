@@ -221,7 +221,7 @@ class TargetFeatureFpemudOs:
             world_set.add("media-fonts/noto")
             world_set.add("www-client/chromium")
             world_set.add("app-office/libreoffice")
-            world_set.add("media-gfx/meld")
+            world_set.add("dev-util/meld")
             world_set.add("app-editors/vscode")
             world_set.add("media-gfx/gimp")
             return
