@@ -418,24 +418,26 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
-        print("")
+        machine = None
+        layout = None
+        if True:
+            machine = strict_hwcfg.probe()
 
-        machine = strict_hwcfg.probe()
+            layout = strict_hdds.get_storage_layout()
+            if layout is None:
+                print("Invalid storage layout.", file=sys.stderr)
+                return 1
 
-        layout = strict_hdds.get_storage_layout()
-        if layout is None:
-            print("Invalid storage layout.", file=sys.stderr)
-            return 1
+            if layout.name in ["bios-ext4", "efi-ext4"]:
+                raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
+            assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
 
-        if layout.name in ["bios-ext4", "efi-ext4"]:
-            raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
-        assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
+            print("")
 
         self.infoPrinter.printInfo(">> Adding harddisk...")
         layout.add_disk(devpath)
-        print("")
-
         self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
+        print("")
 
         return 0
 
@@ -445,24 +447,26 @@ class FmMain:
             return 1
 
         self.infoPrinter.printInfo(">> Preparing...")
-        print("")
+        machine = None
+        layout = None
+        if True:
+            machine = strict_hwcfg.probe()
 
-        machine = strict_hwcfg.probe()
+            layout = strict_hdds.get_storage_layout()
+            if layout is None:
+                print("Invalid storage layout.", file=sys.stderr)
+                return 1
 
-        layout = strict_hdds.get_storage_layout()
-        if layout is None:
-            print("Invalid storage layout.", file=sys.stderr)
-            return 1
+            if layout.name in ["bios-ext4", "efi-ext4"]:
+                raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
+            assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
 
-        if layout.name in ["bios-ext4", "efi-ext4"]:
-            raise Exception("storage layout \"%s\" does not support this operation" % (layout.name))
-        assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
+            print("")
 
         self.infoPrinter.printInfo(">> Removing harddisk...")
         layout.remove_disk(devpath)
-        print("")
-
         self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
+        print("")
 
         return 0
 
@@ -530,8 +534,8 @@ class FmMain:
 
     def doAddOverlay(self, overlayName, vcsType, url):
         self.infoPrinter.printInfo(">> Preparing...")
-
         self.param.basicCheck()
+        print("")
 
         layman = EbuildOverlays()
         if layman.isOverlayExist(overlayName):

@@ -1060,66 +1060,6 @@ if True:
 
 
 
-    def buildRescueDisk(self, devPath):
-        if self.param.runMode not in ["normal"]:
-            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
-            return 1
-
-        self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        # modify dynamic config
-        machine = strict_hwcfg.probe()
-        if True:
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateCcache()
-        print("")
-
-        # build
-        if devPath.endswith(".iso"):
-            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_ISO,
-                                      self.param.tmpDirOnHdd, machine,
-                                      file_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_USB_STICK,
-                                      self.param.tmpDirOnHdd, machine,
-                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        elif re.fullmatch("/dev/sr.*", devPath) is not None:
-            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_CDROM,
-                                      self.param.tmpDirOnHdd, machine,
-                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        else:
-            raise Exception("target is not supported")
-
-        self.infoPrinter.printInfo(">> Downloading files...")
-        builder.downloadFiles()
-        print("")
-
-        self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("amd64")))
-        builder.buildTargetSystem("amd64")
-        print("")
-
-        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("arm64")))
-        # builder.buildTargetSystem("arm64")
-        # print("")
-
-        if builder.getDevType() == RescueOsBuilder.DEV_TYPE_ISO:
-            self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
-        elif builder.getDevType() == RescueOsBuilder.DEV_TYPE_USB_STICK:
-            self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
-        elif builder.getDevType() == RescueOsBuilder.DEV_TYPE_CDROM:
-            self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
-        else:
-            assert False
-        builder.exportTargetSystem()
-        print("")
-
-        return 0
-
-
-
 
     def _exportToIsoFile(self):
         # all targets have been built
