@@ -75,7 +75,7 @@ class AssistOsBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
-        ftAvahi = gstage4.target_features.Avahi()
+        ftZeroConf = gstage4.target_features.EnableZeroConf()
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -212,7 +212,7 @@ class AssistOsBuilder:
             ftSshServer.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
-            ftAvahi.update_world_set(worldSet)
+            ftZeroConf.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
 
@@ -227,7 +227,7 @@ class AssistOsBuilder:
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
-            ftAvahi.update_service_list(serviceList)
+            ftZeroConf.update_service_list(serviceList)
 
             builder.action_enable_services(serviceList)
 
