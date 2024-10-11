@@ -162,6 +162,7 @@ class Stage4GentooBuilder:
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
         builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
         builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
+        builder.add_and_run_custom_action("robustify_by_barkspider", ftFpemudOs.get_custom_action_robustify_by_barkspider())
 
         # step
         self._p.printInfo("- Installing extra packages...")
@@ -259,6 +260,20 @@ class TargetFeatureFpemudOs:
         # basic setup
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    def get_custom_action_robustify_by_barkspider(self):
+        custom_script_list = []
+
+        # FIXME: now the package is dev-python/robust_layer, it is depended by other package
+        # custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
+
+        # re-install packages so that they can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 net-misc/wget"))
+
+        # change configure so that the applications can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
