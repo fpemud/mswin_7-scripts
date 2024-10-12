@@ -95,7 +95,7 @@ sys-auth/pambase                                                                
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
-sys-apps/systemd                                                    -gcrypt -resolvconf
+sys-apps/systemd                                                    -gcrypt -resolvconf -kernel-install
 app-emulation/qemu                                                  usb
 gnome-base/gvfs                                                     afp archive fuse gphoto2 mtp samba
 net-fs/cifs-utils                                                   -acl
