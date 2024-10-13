@@ -606,10 +606,10 @@ class FmSysChecker:
 
         # hosts
         slist = obj.get_services("hosts")
-        if slist[-1] != "dns":
+        if slist[-1].name != "dns":
             self.infoPrinter.printError("%s database \"hosts\": \"dns\" should be the last service" % (obj.path))
         if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
-            if len(slist) < 2 or slist[-2] != "mdns_minimal":
+            if len(slist) < 2 or slist[-2].name != "mdns_minimal":
                 self.infoPrinter.printError("%s database \"hosts\": \"mdns_minimal\" should be the service before \"dns\"" % (obj.path))
 
     def _checkPamCfgFiles(self):
