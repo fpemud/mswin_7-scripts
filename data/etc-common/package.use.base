@@ -105,6 +105,7 @@ app-misc/hivex                                                      -perl       
 media-libs/mesa                                                     gbm osmesa
 net-misc/freerdp                                                    cups ffmpeg smartcard usb
 net-misc/xrdp                                                       fuse
+sys-fs/e2fsprogs                                                    fuse
 sys-block/gparted                                                   f2fs fat hfs jfs ntfs reiserfs udf xfs
 media-libs/libcanberra                                              -udev
 */*                                                                 glamor -xa -xv -xvmc				# xorg related
