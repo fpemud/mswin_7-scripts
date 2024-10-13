@@ -22,6 +22,7 @@ import portage_cfg
 import strict_hwcfg
 import configparser
 import multiprocessing
+import strict_nsswitch
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_util import PhysicalDiskMounts
@@ -339,7 +340,7 @@ class FmSysChecker:
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
                     self._checkTmpFiles()
-                    self._checkEnvironmentVariables()       # dynamic system status
+                    # self._checkEnvironmentVariables()       # dynamic system status
                     self._checkPkgConfig()
                     self._checkBarkspider()
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
@@ -600,7 +601,16 @@ class FmSysChecker:
 
     def _checkNsswitchFile(self):
         """Check /etc/nsswitch.conf"""
-        pass
+
+        obj = strict_nsswitch.NSSwitchConf()
+
+        # hosts
+        slist = obj.get_services("hosts")
+        if slist[-1] != "dns":
+            self.infoPrinter.printError("%s database \"hosts\": \"dns\" should be the last service" % (obj.path))
+        if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
+            if len(slist) < 2 or slist[-2] != "mdns_minimal":
+                self.infoPrinter.printError("%s database \"hosts\": \"mdns_minimal\" should be the service before \"dns\"" % (obj.path))
 
     def _checkPamCfgFiles(self):
         context = strict_pam.Context()
