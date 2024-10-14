@@ -161,15 +161,15 @@ class FmSysChecker:
         else:
             self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=False, exclusive=True)
         if "net-dns/avahi" in portage_cfg.World().get_package_names():
-            self.ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
+            self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
         else:
             self.ftZeroConf = None
         if "net-wireless/bluez" in portage_cfg.World().get_package_names():
-            self.ftBluetooth = gstage4.target_features.EnableBluetooth(service="bluez")
+            self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
         else:
             self.ftBluetooth = None
         if "net-print/cups" in portage_cfg.World().get_package_names():
-            self.ftPrinting = gstage4.target_features.EnablePrinting(service="cups")
+            self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
             self.ftPrinting = None
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
