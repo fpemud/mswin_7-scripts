@@ -604,15 +604,32 @@ class FmSysChecker:
 
         obj = strict_nsswitch.NSSwitchConf()
 
-        obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+        bFixed = obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
         # hosts
-        if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
-            if obj.format_line("hosts") != "hosts: files myhostname mdns_minimal dns":
-                self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
-        else:
-            if obj.format_line("hosts") != "hosts: files myhostname dns":
-                self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
+        while True:
+            if not obj.has_database("hosts"):
+                if self.bAutoFix:
+                    obj.add_database("hosts")
+                else:
+                    self.infoPrinter.printError("no database \"hosts\" in \"%s\"" % (obj.path))
+                    break
+
+            if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
+                line = "hosts: files myhostname mdns_minimal dns"
+            else:
+                line = "hosts: files myhostname dns"
+            if obj.format_line("hosts") != line:
+                if self.bAutoFix:
+                    obj.set_database_by_line(line)
+                    bFixed = True
+                else:
+                    self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
+
+            break
+
+        if bFixed:
+            obj.save()
 
     def _checkPamCfgFiles(self):
         context = strict_pam.Context()
