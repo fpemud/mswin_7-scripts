@@ -614,18 +614,17 @@ class FmSysChecker:
                 else:
                     self.infoPrinter.printError("no database \"hosts\" in \"%s\"" % (obj.path))
                     break
-
             if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
                 line = "hosts: files myhostname mdns_minimal dns"
             else:
                 line = "hosts: files myhostname dns"
+            print(obj.format_line("hosts"))
             if obj.format_line("hosts") != line:
                 if self.bAutoFix:
                     obj.set_database_by_line(line)
                     bFixed = True
                 else:
                     self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
-
             break
 
         if bFixed:
@@ -809,7 +808,7 @@ class FmSysChecker:
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
-        if self._ftZeroConf is not None:
+        if self.ftZeroConf is not None:
             self.ftZeroConf.update_target_settings(ts)
         if self.ftBluetooth is not None:
             self.ftBluetooth.update_target_settings(ts)
