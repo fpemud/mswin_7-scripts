@@ -163,15 +163,15 @@ class FmSysChecker:
         if "net-dns/avahi" in portage_cfg.World().get_package_names():
             self.ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
         else:
-            self.ftZeroConf = gstage4.target_features.DisableZeroConf(strict=False)
+            self.ftZeroConf = None
         if "net-wireless/bluez" in portage_cfg.World().get_package_names():
             self.ftBluetooth = gstage4.target_features.EnableBluetooth(service="bluez")
         else:
-            self.ftBluetooth = gstage4.target_features.DisableBluetooth(strict=False)
+            self.ftBluetooth = None
         if "net-print/cups" in portage_cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.EnablePrinting(service="cups")
         else:
-            self.ftPrinting = gstage4.target_features.DisablePrinting(strict=False)
+            self.ftPrinting = None
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
@@ -747,11 +747,11 @@ class FmSysChecker:
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
-        if hasattr(self.ftZeroConf, "update_service_list"):
+        if self.ftZeroConf is not None:
             self.ftZeroConf.update_service_list(mustEnableServiceList)
-        if hasattr(self.ftBluetooth, "update_service_list"):
+        if self.ftBluetooth is not None:
             self.ftBluetooth.update_service_list(mustEnableServiceList)
-        if hasattr(self.ftPrinting, "update_service_list"):
+        if self.ftPrinting is not None:
             self.ftPrinting.update_service_list(mustEnableServiceList)
 
         for s in mustEnableServiceList:
@@ -790,9 +790,12 @@ class FmSysChecker:
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
-        self.ftZeroConf.update_target_settings(ts)
-        self.ftBluetooth.update_target_settings(ts)
-        self.ftPrinting.update_target_settings(ts)
+        if self._ftZeroConf is not None:
+            self.ftZeroConf.update_target_settings(ts)
+        if self.ftBluetooth is not None:
+            self.ftBluetooth.update_target_settings(ts)
+        if self.ftPrinting is not None:
+            self.ftPrinting.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoLogrotate.update_target_settings(ts)
@@ -1738,25 +1741,18 @@ class FmSysChecker:
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
 
     def _checkShouldNotInstalledPackages(self):
-        tset = set()
+        tSet = set()
 
-        if self.ftZeroConf.__class__ == gstage4.target_features.DisableZeroConf:
-            for pkg in self.ftZeroConf.get_packages():
-                if FmUtil.portageIsPkgInstalled(pkg):
-                    tset.add(pkg)
+        if self.ftZeroConf is None:
+            tSet |= set(gstage4.target_features.EnableZeroConf.get_all_related_packages())
+        if self.ftBluetooth is None:
+            tSet |= set(gstage4.target_features.EnableZeroConf.get_all_related_packages())
+        if self.ftPrinting is None:
+            tSet |= set(gstage4.target_features.EnablePrinting.get_all_related_packages())
 
-        if self.ftBluetooth.__class__ == gstage4.target_features.DisableZeroConf:
-            for pkg in self.ftBluetooth.get_packages():
-                if FmUtil.portageIsPkgInstalled(pkg):
-                    tset.add(pkg)
-
-        if self.ftPrinting.__class__ == gstage4.target_features.DisableZeroConf:
-            for pkg in self.ftPrinting.get_packages():
-                if FmUtil.portageIsPkgInstalled(pkg):
-                    tset.add(pkg)
-
-        for pkg in tset:
-            self.infoPrinter.printError("Package \"%s\" should not be installed." % (pkg))
+        for pkg in tSet:
+            if FmUtil.portageIsPkgInstalled(pkg):
+                self.infoPrinter.printError("Package \"%s\" should not be installed." % (pkg))
 
     def _checkSysUsers(self):
         # we don't use runtime sysusers configuration, it's too complex
