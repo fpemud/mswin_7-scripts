@@ -614,11 +614,11 @@ class FmSysChecker:
                 else:
                     self.infoPrinter.printError("no database \"hosts\" in \"%s\"" % (obj.path))
                     break
+
             if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
                 line = "hosts: files myhostname mdns_minimal dns"
             else:
                 line = "hosts: files myhostname dns"
-            print(obj.format_line("hosts"))
             if obj.format_line("hosts") != line:
                 if self.bAutoFix:
                     obj.set_database_by_line(line)
