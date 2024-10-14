@@ -3,8 +3,6 @@
 
 import os
 import wstage4
-import wstage4.os_winxp
-import wstage4.os_win7
 from fm_util import FmUtil
 from fm_param import FmConst
 
