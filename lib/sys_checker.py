@@ -604,13 +604,15 @@ class FmSysChecker:
 
         obj = strict_nsswitch.NSSwitchConf()
 
+        obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+
         # hosts
-        slist = obj.get_services("hosts")
-        if slist[-1].name != "dns":
-            self.infoPrinter.printError("%s database \"hosts\": \"dns\" should be the last service" % (obj.path))
         if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
-            if len(slist) < 2 or slist[-2].name != "mdns_minimal":
-                self.infoPrinter.printError("%s database \"hosts\": \"mdns_minimal\" should be the service before \"dns\"" % (obj.path))
+            if obj.format_line("hosts") != "hosts: files myhostname mdns_minimal dns":
+                self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
+        else:
+            if obj.format_line("hosts") != "hosts: files myhostname dns":
+                self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
 
     def _checkPamCfgFiles(self):
         context = strict_pam.Context()
