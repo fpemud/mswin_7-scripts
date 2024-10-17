@@ -219,8 +219,8 @@ class BbkiConfig(bbki.ConfigBase):
             return ret
 
         fullfnList = [
-            self._profileKernelFile,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgKernelFile,       # step2: use /etc/bbki/bbki.*
+            self._profileKernelFile,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgKernelFile,       # step2: use /etc/portage/bbki.*
         ]
         for fullfn in fullfnList:
             if os.path.exists(fullfn):
@@ -257,8 +257,8 @@ class BbkiConfig(bbki.ConfigBase):
             return ret
 
         dirList = [
-            self._profileKernelAddonDir,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgKernelAddonDir,       # step2: use /etc/bbki/bbki.*
+            self._profileKernelAddonDir,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgKernelAddonDir,       # step2: use /etc/portage/bbki.*
         ]
         self._tKernelAddonDict = {}
         for dirPath in dirList:
@@ -292,8 +292,8 @@ class BbkiConfig(bbki.ConfigBase):
 
         # read from config file
         fileList = [
-            self._profileOptionsFile,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgOptionsFile,       # step2: use /etc/bbki/bbki.*
+            self._profileOptionsFile,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgOptionsFile,       # step2: use /etc/portage/bbki.*
         ]
         for filePath in fileList:
             if not os.path.exists(filePath):
@@ -326,21 +326,22 @@ class BbkiConfig(bbki.ConfigBase):
 
         for item in s.split(" "):
             tlist = item.split("=")
-            if len(tlist) != 2:
-                raise Exception("invalid %s parameter" % (myName))
-
-            if tlist[1].startswith("\"") or tlist[1].endswith("\""):
-                if not (tlist[1].startswith("\"") and tlist[1].endswith("\"")):
-                    raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
-                tlist[1] = tlist[1][1:-1]
-            elif tlist[1].startswith("\'") and tlist[1].endswith("\'"):
-                if not (tlist[1].startswith("\'") and tlist[1].endswith("\'")):
-                    raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
-                tlist[1] = tlist[1][1:-1]
+            if len(tlist) == 1:
+                ret[item] = None
+            elif len(tlist) == 2:
+                if tlist[1].startswith("\"") or tlist[1].endswith("\""):
+                    if not (tlist[1].startswith("\"") and tlist[1].endswith("\"")):
+                        raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
+                    tlist[1] = tlist[1][1:-1]
+                elif tlist[1].startswith("\'") and tlist[1].endswith("\'"):
+                    if not (tlist[1].startswith("\'") and tlist[1].endswith("\'")):
+                        raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
+                    tlist[1] = tlist[1][1:-1]
+                else:
+                    pass
+                ret[tlist[0]] = tlist[1]
             else:
-                pass
-
-            ret[tlist[0]] = tlist[1]
+                raise Exception("invalid %s parameter" % (myName))
 
         return ret
 

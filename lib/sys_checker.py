@@ -1302,7 +1302,7 @@ class FmSysChecker:
             standardBuf += "wireless_regdb\n"
             if True:
                 standardBuf += "linux_firmware\n"
-                standardBuf += "alsa_firmware\n"
+                standardBuf += "alsa_firmware fedora\n"
                 standardBuf += "riptide_firmware\n"
                 standardBuf += "ipw2100_firmware\n"
                 standardBuf += "ipw2200_firmware\n"
