@@ -1762,11 +1762,11 @@ class FmSysChecker:
         tSet = set()
 
         if self.ftZeroConf is None:
-            tSet |= set(gstage4.target_features.EnableZeroConf.get_all_related_packages())
+            tSet |= set(gstage4.target_features.UseZeroConf.get_all_related_packages())
         if self.ftBluetooth is None:
-            tSet |= set(gstage4.target_features.EnableZeroConf.get_all_related_packages())
+            tSet |= set(gstage4.target_features.UseBluetooth.get_all_related_packages())
         if self.ftPrinting is None:
-            tSet |= set(gstage4.target_features.EnablePrinting.get_all_related_packages())
+            tSet |= set(gstage4.target_features.UsePrinting.get_all_related_packages())
 
         for pkg in tSet:
             if FmUtil.portageIsPkgInstalled(pkg):

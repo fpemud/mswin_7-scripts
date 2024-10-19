@@ -75,7 +75,7 @@ class AssistOsBuilder:
         ftSshServer = gstage4.target_features.SshServer()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
-        ftZeroConf = gstage4.target_features.EnableZeroConf(service="avahi")
+        ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
