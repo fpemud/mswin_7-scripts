@@ -111,7 +111,6 @@ class Stage4GentooBuilder:
                 ts.build_opts.ccache = True
 
             builder = gstage4.Builder(s, ts, wdir)
-            ftKernel.remove_actions(builder)
 
         # step
         self._p.printInfo("- Extracting seed stage...")
@@ -150,6 +149,9 @@ class Stage4GentooBuilder:
             ftSupportAllTermType.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
+
+        # step: this step does nothing
+        builder.action_install_kernel()
 
         # step
         self._p.printInfo("- Enabling services...")
