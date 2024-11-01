@@ -263,7 +263,7 @@ class FmMain:
                 print("Bluetooth:")
                 print("    Enabled")
 
-            if "net-print/cups" in portage_cfg.World().get_package_names():
+            if "net-print/cups-meta" in portage_cfg.World().get_package_names():
                 print("Printing:")
                 print("    Enabled")
 

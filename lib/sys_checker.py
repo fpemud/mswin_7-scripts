@@ -168,7 +168,7 @@ class FmSysChecker:
             self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
         else:
             self.ftBluetooth = None
-        if "net-print/cups" in portage_cfg.World().get_package_names():
+        if "net-print/cups-meta" in portage_cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
             self.ftPrinting = None
