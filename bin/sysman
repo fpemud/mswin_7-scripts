@@ -5,7 +5,9 @@ import os
 import sys
 import argparse
 import functools
+import setproctitle
 
+setproctitle.setproctitle("sysman")
 if os.getuid() != 0:
     print("You must run this command as root!")
     sys.exit(1)
