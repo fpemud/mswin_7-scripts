@@ -233,14 +233,17 @@ class FmOtherHostManager:
         }
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
+        if bWithStage4:
+            diskMinSizeInGb = 15
+        else:
+            diskMinSizeInGb = 3
+
         # check
         if devPath.endswith(".iso"):
             pass
+        elif devPath.endswith(".img"):
+            pass
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            if bWithStage4:
-                diskMinSizeInGb = 15
-            else:
-                diskMinSizeInGb = 3
             if not FmUtil.isBlkDevUsbStick(devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (devPath))
             if FmUtil.getBlkDevSize(devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
@@ -378,6 +381,8 @@ class FmOtherHostManager:
             # assistDiskBuilder.addStage4(stage4Win7)                   # FIXME
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)
+        elif devPath.endswith(".img"):
+            assistDiskBuilder.exportToDiskImageFile(devPath, diskMinSizeInGb * 1024 * 1024 * 1024)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             assistDiskBuilder.exportToUsbStick(devPath)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:

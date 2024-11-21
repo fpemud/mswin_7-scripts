@@ -1849,6 +1849,88 @@ class FmUtil:
                 ret.append(c)
         return ret
 
+    @staticmethod
+    def loopMount(filepath, loopFile, offset=None, length=None):
+        FmUtil.touchFile(loopFile)
+        try:
+            cmdList = [
+                "fuseloop",
+                "-O", str(offset),
+                "-S", str(length),
+                filepath,
+                loopFile,
+            ]
+            subprocess.run(cmdList, stderr=subprocess.DEVNULL)         # fuseloop prints errors about /etc/mtab
+        except BaseException:
+            os.unlink(loopFile)
+            raise
+
+    @staticmethod
+    def loopUnMount(loopFile):
+        while True:
+            try:
+                subprocess.check_call(["umount", loopFile])
+                break
+            except subprocess.CalledProcessError as e:
+                if e.returncode == 32:
+                    # means device is busy, it sucks that fuseloop umount can return this result instead of waiting until operation is done
+                    print("__wait2__")
+                    time.sleep(1)
+                else:
+                    # as a cleanup operation, we must go on even if there's error
+                    break
+        os.unlink(loopFile)
+
+    @staticmethod
+    def createAndMountHarddiskImage(filepath, imageSize, partitionTableType, partitionType, loopFile, mntDir):
+        assert partitionTableType in ["mbr", "gpt"]
+        assert partitionType in ["vfat", "exfat"]
+
+        with open(filepath, 'wb') as f:
+            f.truncate(imageSize)
+
+        if partitionTableType == "mbr":
+            partitionTableType = "msdos"
+
+        if partitionType == "vfat":
+            pType = "fat32"
+        else:
+            pType = partitionType
+
+        disk = parted.freshDisk(parted.getDevice(filepath), partitionTableType)
+
+        assert len(disk.getFreeSpaceRegions()) == 1
+        freeRegion = disk.getFreeSpaceRegions()[0]
+
+        pStart = disk.device.optimalAlignedConstraint.startAlign.alignUp(freeRegion, freeRegion.start)
+        pEnd = disk.device.optimalAlignedConstraint.endAlign.alignDown(freeRegion, freeRegion.end)
+        region = parted.Geometry(device=disk.device, start=pStart, end=pEnd)
+
+        if pType == "":
+            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL, geometry=region)
+        else:
+            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
+                                         fs=parted.FileSystem(type=pType, geometry=region),
+                                         geometry=region)
+
+        if not disk.addPartition(partition=partition, constraint=disk.device.optimalAlignedConstraint):
+            # it sucks that disk.addPartition() won't do the job of restricting region INSIDE constraint
+            # so we must calculate pStart and pEnd manually beforehand
+            raise Exception("failed to create %s" % (filepath))
+        if not disk.commit():
+            # experiments show that disk.commit() blocks until /dev is updated
+            raise Exception("failed to create %s" % (filepath))
+
+        FmUtil.loopMount(filepath, loopFile)
+        try:
+            FmUtil.cmdCall("mkfs.vfat", "-F", "32", loopFile)
+            subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
+                                  stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
+                                  stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
+        except BaseException:
+            FmUtil.loopUnMount(loopFile)
+            raise
+
 
 class AvahiServiceBrowser:
 

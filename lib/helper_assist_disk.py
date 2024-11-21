@@ -7,6 +7,8 @@ import shutil
 import pycdlib
 import gstage4
 import wstage4
+import tempfile
+import subprocess
 import grub_install
 import multiprocessing
 from fm_util import FmUtil
@@ -302,6 +304,18 @@ class AssistDiskBuilder:
         finally:
             iso.close()
 
+    def exportToDiskImageFile(self, filePath, imageSize):
+        loopFile = tempfile.mkstemp()
+        mntDir = tempfile.mdstemp()
+        try:
+            FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
+            self._exportToDir(mntDir)
+            subprocess.check_call(["umount", mntDir])
+            FmUtil.loopUnMount(loopFile)
+        finally:
+            os.rmdir(mntDir)
+            os.unlink(loopFile)
+
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
@@ -312,133 +326,136 @@ class AssistDiskBuilder:
             raise Exception("can not get FS-UUID for %s" % (partDevPath))
 
         with TmpMount(partDevPath) as mp:
-            osDir = os.path.join(mp.mountpoint, "os")
-            os.mkdir(osDir)
-            dataDir = os.path.join(mp.mountpoint, "data")
-            os.mkdir(dataDir)
+            self._exportToDir(mp.mountpoint)
 
-            # copy gentoo stage4 files
-            for wdir in self._wdirStage4GentooList:
-                # each volume must have size of 4G because we are using vfat file system
-                dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
-                FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
+    def _exportToDir(self, dstDir):
+        osDir = os.path.join(dstDir, "os")
+        os.mkdir(osDir)
+        dataDir = os.path.join(dstDir, "data")
+        os.mkdir(dataDir)
 
-            # copy mswin_xp stage4 files
-            if self._wdirStage4WinXp is not None:
-                with self._wdirStage4WinXp.mount_image_file() as m:
-                    FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
+        # copy gentoo stage4 files
+        for wdir in self._wdirStage4GentooList:
+            # each volume must have size of 4G because we are using vfat file system
+            dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
+            FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
 
-            # copy mswin_7 stage4 files
-            if self._wdirStage4Win7 is not None:
-                with self._wdirStage4Win7.mount_image_file() as m:
-                    FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
+        # copy mswin_xp stage4 files
+        if self._wdirStage4WinXp is not None:
+            with self._wdirStage4WinXp.mount_image_file() as m:
+                FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
 
-            # install target system files (amd64) into usb stick
-            if "amd64" in self._targetSysDict:
-                sp = self._targetSysDict["amd64"].get_latest_action_dirpath()
-                dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
+        # copy mswin_7 stage4 files
+        if self._wdirStage4Win7 is not None:
+            with self._wdirStage4Win7.mount_image_file() as m:
+                FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
 
-                os.mkdir(dstOsDir)
-                shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
-                shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
-                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
-                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-                FmUtil.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+        # install target system files (amd64) into usb stick
+        if "amd64" in self._targetSysDict:
+            sp = self._targetSysDict["amd64"].get_latest_action_dirpath()
+            dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
-            # install target system files (arm64) into usb stick
-            if "arm64" in self._targetSysDict:
+            os.mkdir(dstOsDir)
+            shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
+            shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
+            shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+            shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
+            FmUtil.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+
+        # install target system files (arm64) into usb stick
+        if "arm64" in self._targetSysDict:
+            # FIXME
+            assert False
+
+        # install grub
+        s = grub_install.Source(sp)
+        t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
+        if "amd64" in self._targetSysDict:
+            t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
+            t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
+        if "arm64" in self._targetSysDict:
+            # FIXME
+            assert False
+        t.install_data_files(s, locales="*", fonts="*", themes="*")
+
+        # create grub.cfg
+        with open(os.path.join(dstDir, "grub", "grub.cfg"), "w") as f:
+            f.write("set default=0\n")
+            f.write("set timeout=90\n")
+            f.write("set gfxmode=auto\n")
+            f.write("\n")
+
+            f.write("insmod efi_gop\n")
+            f.write("insmod efi_uga\n")
+            f.write("insmod gfxterm\n")
+            f.write("insmod all_video\n")
+            f.write("insmod videotest\n")
+            f.write("insmod videoinfo\n")
+            f.write("terminal_output gfxterm\n")
+            f.write("\n")
+
+            if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
-
-            # install grub
-            s = grub_install.Source(sp)
-            t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
-            if "amd64" in self._targetSysDict:
-                t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
-                t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
-            if "arm64" in self._targetSysDict:
+            elif "amd64" in self._targetSysDict:
+                osArchDir = os.path.join("/os", self._archDirDict["amd64"])
+                f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
+                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    initrd %s/initramfs.img\n" % (osArchDir))
+                f.write("}\n")
+            elif "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
-            t.install_data_files(s, locales="*", fonts="*", themes="*")
+            else:
+                assert False
+            f.write("\n")
 
-            # create grub.cfg
-            with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
-                f.write("set default=0\n")
-                f.write("set timeout=90\n")
-                f.write("set gfxmode=auto\n")
-                f.write("\n")
+            f.write("menuentry \"Boot existing OS\" --class os {\n")
+            f.write("    set root=(hd0)\n")
+            f.write("    chainloader +1\n")
+            f.write("}\n")
+            f.write("\n")
 
-                f.write("insmod efi_gop\n")
-                f.write("insmod efi_uga\n")
-                f.write("insmod gfxterm\n")
-                f.write("insmod all_video\n")
-                f.write("insmod videotest\n")
-                f.write("insmod videoinfo\n")
-                f.write("terminal_output gfxterm\n")
-                f.write("\n")
+            if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
+                # FIXME
+                assert False
+            elif "amd64" in self._targetSysDict:
+                osArchDir = os.path.join("/os", self._archDirDict["amd64"])
+                f.write('if [ "${grub_platform}" == "efi" ]; then\n')
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
+                f.write("    }\n")
+                f.write('elif [ "${grub_platform}" == "pc"]; then\n')
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
+                f.write("    }\n")
+                f.write('fi\n')
+            elif "arm64" in self._targetSysDict:
+                # FIXME
+                assert False
+            else:
+                assert False
+            f.write("\n")
 
-                if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                elif "amd64" in self._targetSysDict:
-                    osArchDir = os.path.join("/os", self._archDirDict["amd64"])
-                    f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                    f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                    f.write("    initrd %s/initramfs.img\n" % (osArchDir))
-                    f.write("}\n")
-                elif "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                else:
-                    assert False
-                f.write("\n")
+            # menuentry "Hardware Information (HDT)" {
+            #     linux /os/%ARCH%/hdt
+            # }
 
-                f.write("menuentry \"Boot existing OS\" --class os {\n")
-                f.write("    set root=(hd0)\n")
-                f.write("    chainloader +1\n")
-                f.write("}\n")
-                f.write("\n")
+            # Menu
+            f.write("menuentry \"Restart\" {\n")
+            f.write("    reboot\n")
+            f.write("}\n")
+            f.write("\n")
 
-                if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                elif "amd64" in self._targetSysDict:
-                    osArchDir = os.path.join("/os", self._archDirDict["amd64"])
-                    f.write('if [ "${grub_platform}" == "efi" ]; then\n')
-                    f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                    f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
-                    f.write("    }\n")
-                    f.write('elif [ "${grub_platform}" == "pc"]; then\n')
-                    f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                    f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
-                    f.write("    }\n")
-                    f.write('fi\n')
-                elif "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                else:
-                    assert False
-                f.write("\n")
+            # Menu
+            f.write("menuentry \"Power Off\" {\n")
+            f.write("    halt\n")
+            f.write("}\n")
 
-                # menuentry "Hardware Information (HDT)" {
-                #     linux /os/%ARCH%/hdt
-                # }
-
-                # Menu
-                f.write("menuentry \"Restart\" {\n")
-                f.write("    reboot\n")
-                f.write("}\n")
-                f.write("\n")
-
-                # Menu
-                f.write("menuentry \"Power Off\" {\n")
-                f.write("    halt\n")
-                f.write("}\n")
-
-            # create livecd
-            # FIXME: it sucks that genkernel's initrd requires this file
-            with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
-                f.write("")
+        # create livecd
+        # FIXME: it sucks that genkernel's initrd requires this file
+        with open(os.path.join(dstDir, "livecd"), "w") as f:
+            f.write("")
 
 
 class AssistDiskRemote:
