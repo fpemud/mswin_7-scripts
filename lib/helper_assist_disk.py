@@ -14,6 +14,7 @@ import multiprocessing
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
+from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
 from fm_param import FmConst
@@ -26,8 +27,7 @@ class AssistOsBuilder:
             "amd64": {
                 "subarch": "amd64",
                 "variant": "openrc",
-                "profile": "default/linux/amd64/23.0/no-multilib",
-                "dracut_args": "--xz --no-hostonly -a dmsquash-live -a mdraid -o btrfs -o crypt -o i18n -o usrmount -o lunmask -o qemu -o qemu-net -o nvdimm -o multipath -i /lib/keymaps /lib/keymaps -I busybox",
+                "releng-spec": None,
                 "stage3-file": None,
             },
             # "arm64": {
@@ -56,9 +56,14 @@ class AssistOsBuilder:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
+        cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
+        cache.sync()
+        for arch, v in self._targetSystemInfo.items():
+            v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
+
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftKernel = gstage4.target_features.UseDistKernel(dracut_args=self._targetSystemInfo[arch]["dracut_args"])
+        ftKernel = gstage4.target_features.UseDistKernel(dracut_args=self._targetSystemInfo[arch]["releng-spec"].dracut_args)
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -103,7 +108,7 @@ class AssistOsBuilder:
 
             ts = gstage4.TargetSettings()
             ts.arch = arch
-            ts.profile = self._targetSystemInfo[arch]["profile"]
+            ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
