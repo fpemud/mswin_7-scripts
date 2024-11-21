@@ -365,6 +365,8 @@ class FmOtherHostManager:
         # export to target
         if devPath.endswith(".iso"):
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
+        elif devPath.endswith(".img"):
+            self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
