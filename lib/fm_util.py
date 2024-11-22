@@ -2029,6 +2029,10 @@ class AvahiServiceBrowser:
         self._mainloop.quit()
 
 
+class DynObject:
+    pass
+
+
 class PhysicalDiskMounts:
 
     """This class is a better psutil.disk_partitions()"""

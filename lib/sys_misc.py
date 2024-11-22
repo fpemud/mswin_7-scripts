@@ -337,16 +337,16 @@ class FmOtherHostManager:
             if wdirStage4WinXp is not None:
                 self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386")))
             else:
-                with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
+                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386"))):
                     wdirStage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
             print("")
 
-            # if stage4Win7 is not None:
-            #     self.infoPrinter.printInfo(">> Using cache for Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64")))
-            # else:
-            #     with self.infoPrinter.printInfoAndIndent(">> Building Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64"))):
-            #         stage4Win7 = stage4Win7Builder.build(FmConst.stage4Win7CacheDir)
-            # print("")
+            if stage4Win7 is not None:
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_7"), FmUtil.getArchName("amd64")))
+            else:
+                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (FmUtil.getOsName("mswin_7"), FmUtil.getArchName("amd64"))):
+                    stage4Win7 = stage4Win7Builder.build(FmConst.stage4Win7CacheDir)
+            print("")
 
         if wdirAssistOsAmd64 is not None:
             self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
@@ -380,7 +380,7 @@ class FmOtherHostManager:
             assistDiskBuilder.addStage4(wdirStage4GentooAmd64)
             # assistDiskBuilder.addStage4(stage4GentooArm64)            # FIXME
             assistDiskBuilder.addStage4(wdirStage4WinXp)
-            # assistDiskBuilder.addStage4(stage4Win7)                   # FIXME
+            assistDiskBuilder.addStage4(stage4Win7)
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)
         elif devPath.endswith(".img"):

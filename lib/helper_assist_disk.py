@@ -3,6 +3,7 @@
 
 import os
 import io
+import socket
 import shutil
 import pycdlib
 import gstage4
@@ -17,6 +18,7 @@ from fm_util import CcacheLocalService
 from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
+from fm_util import DynObject
 from fm_param import FmConst
 
 
@@ -311,10 +313,17 @@ class AssistDiskBuilder:
 
     def exportToDiskImageFile(self, filePath, imageSize):
         loopFile = tempfile.mkstemp()
-        mntDir = tempfile.mdstemp()
+        mntDir = tempfile.mkdtemp()
         try:
             FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
-            self._exportToDir(mntDir)
+
+            mp = DynObject()
+            mp.device = loopFile
+            mp.mountpoint = mntDir
+            mp.fstype = "vfac"
+            mp.opts = ""
+            self._exportToDir(mp)
+
             subprocess.check_call(["umount", mntDir])
             FmUtil.loopUnMount(loopFile)
         finally:
@@ -331,12 +340,12 @@ class AssistDiskBuilder:
             raise Exception("can not get FS-UUID for %s" % (partDevPath))
 
         with TmpMount(partDevPath) as mp:
-            self._exportToDir(mp.mountpoint)
+            self._exportToDir(mp, uuid)
 
-    def _exportToDir(self, dstDir):
-        osDir = os.path.join(dstDir, "os")
+    def _exportToDir(self, mp, uuid):
+        osDir = os.path.join(mp.mountpoint, "os")
         os.mkdir(osDir)
-        dataDir = os.path.join(dstDir, "data")
+        dataDir = os.path.join(mp.mountpoint, "data")
         os.mkdir(dataDir)
 
         # copy gentoo stage4 files
@@ -384,7 +393,7 @@ class AssistDiskBuilder:
         t.install_data_files(s, locales="*", fonts="*", themes="*")
 
         # create grub.cfg
-        with open(os.path.join(dstDir, "grub", "grub.cfg"), "w") as f:
+        with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
             f.write("set default=0\n")
             f.write("set timeout=90\n")
             f.write("set gfxmode=auto\n")
@@ -459,7 +468,7 @@ class AssistDiskBuilder:
 
         # create livecd
         # FIXME: it sucks that genkernel's initrd requires this file
-        with open(os.path.join(dstDir, "livecd"), "w") as f:
+        with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
             f.write("")
 
 
