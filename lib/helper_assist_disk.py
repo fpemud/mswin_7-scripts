@@ -318,9 +318,10 @@ class AssistDiskBuilder:
             FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
 
             mp = DynObject()
+            mp.disk = filePath
             mp.device = loopFile
             mp.mountpoint = mntDir
-            mp.fstype = "vfac"
+            mp.fstype = "vfat"
             mp.opts = ""
             self._exportToDir(mp)
 

@@ -2123,6 +2123,10 @@ class TmpMount:
         self.close()
 
     @property
+    def disk(self):
+        return Util.devPathDiskOrPartitionToDisk(self._path)
+
+    @property
     def device(self):
         return self._path
 
