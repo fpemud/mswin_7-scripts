@@ -1851,7 +1851,7 @@ class FmUtil:
 
     @staticmethod
     def loopMount(filepath, loopFile, offset=None, length=None):
-        FmUtil.touchFile(loopFile)
+        assert os.path.exists(loopFile)
         try:
             cmdList = [
                 "fuseloop",
