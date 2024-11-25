@@ -1924,7 +1924,9 @@ class FmUtil:
         FmUtil.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
         try:
             FmUtil.cmdCall("mkfs.vfat", "-F", "32", loopFile)
-            subprocess.check_call(["mount", loopFile, mntDir])
+            subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
+                                  stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
+                                  stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
         except BaseException:
             FmUtil.loopUnMount(loopFile)
             raise
