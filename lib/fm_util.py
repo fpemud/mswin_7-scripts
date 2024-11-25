@@ -1860,7 +1860,8 @@ class FmUtil:
                 filepath,
                 loopFile,
             ]
-            subprocess.run(cmdList, stderr=subprocess.DEVNULL)         # fuseloop prints errors about /etc/mtab
+            print(cmdList)
+            subprocess.check_call(cmdList, stderr=subprocess.DEVNULL)         # fuseloop prints errors about /etc/mtab
         except BaseException:
             os.unlink(loopFile)
             raise
