@@ -312,9 +312,13 @@ class AssistDiskBuilder:
             iso.close()
 
     def exportToDiskImageFile(self, filePath, imageSize):
-        loopFile = tempfile.mkstemp()
-        mntDir = tempfile.mkdtemp()
+        tDir = tempfile.mkdtemp()
         try:
+            mntDir = os.path.join(tDir, "mnt")
+            os.mkdir(mntDir)
+
+            loopFile = os.path.join(tDir, "loop")
+
             FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
 
             mp = DynObject()
@@ -328,8 +332,7 @@ class AssistDiskBuilder:
             subprocess.check_call(["umount", mntDir])
             FmUtil.loopUnMount(loopFile)
         finally:
-            os.rmdir(mntDir)
-            os.unlink(loopFile)
+            shutil.rmtree(tDir)
 
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
