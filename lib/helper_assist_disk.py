@@ -315,9 +315,9 @@ class AssistDiskBuilder:
         try:
             mntDir = os.path.join(tDir, "mnt")
             os.mkdir(mntDir)
-
             loopFile = os.path.join(tDir, "loop")
 
+            # create disk image file
             FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
 
             mp = grub_install.RootfsPartitionOrBootPartitionMountPoint(filePath, loopFile, mntDir, "vfat", "", True)
@@ -331,17 +331,18 @@ class AssistDiskBuilder:
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
-        # format USB stick and get its UUID
+        # format USB stick
         partDevPath = FmUtil.formatDisk(devPath, partitionType="vfat", partitionLabel=self._diskLabel)
-        uuid = FmUtil.getBlkDevUuid(partDevPath)
-        if uuid == "":
-            raise Exception("can not get FS-UUID for %s" % (partDevPath))
 
         with TmpMount(partDevPath) as mp:
             mp = grub_install.RootfsPartitionOrBootPartitionMountPoint(FmUtil.devPathDiskOrPartitionToDisk(mp.device), mp.device, mp.mountpoint, mp.fstype, mp.opts, True)
-            self._exportToDir(mp, uuid)
+            self._exportToDir(mp)
 
-    def _exportToDir(self, mp, uuid):
+    def _exportToDir(self, mp):
+        uuid = FmUtil.getBlkDevUuid(mp.partition)
+        if uuid == "":
+            raise Exception("can not get FS-UUID for %s" % (mp.partition))
+
         osDir = os.path.join(mp.mountpoint, "os")
         os.mkdir(osDir)
         dataDir = os.path.join(mp.mountpoint, "data")
