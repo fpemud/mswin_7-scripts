@@ -2029,10 +2029,6 @@ class AvahiServiceBrowser:
         self._mainloop.quit()
 
 
-class DynObject:
-    pass
-
-
 class PhysicalDiskMounts:
 
     """This class is a better psutil.disk_partitions()"""
@@ -2121,10 +2117,6 @@ class TmpMount:
 
     def __exit__(self, type, value, traceback):
         self.close()
-
-    @property
-    def disk(self):
-        return Util.devPathDiskOrPartitionToDisk(self._path)
 
     @property
     def device(self):

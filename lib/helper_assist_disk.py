@@ -18,7 +18,6 @@ from fm_util import CcacheLocalService
 from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
-from fm_util import DynObject
 from fm_param import FmConst
 
 
@@ -321,12 +320,7 @@ class AssistDiskBuilder:
 
             FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
 
-            mp = DynObject()
-            mp.disk = filePath
-            mp.device = loopFile
-            mp.mountpoint = mntDir
-            mp.fstype = "vfat"
-            mp.opts = ""
+            mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", True)
             self._exportToDir(mp)
 
             subprocess.check_call(["umount", mntDir])
@@ -344,6 +338,7 @@ class AssistDiskBuilder:
             raise Exception("can not get FS-UUID for %s" % (partDevPath))
 
         with TmpMount(partDevPath) as mp:
+            mp = grub_install.RootfsOrBootMountPoint(FmUtil.devPathDiskOrPartitionToDisk(mp.device), mp.device, mp.mountpoint, mp.fstype, mp.opts, True)
             self._exportToDir(mp, uuid)
 
     def _exportToDir(self, mp, uuid):
