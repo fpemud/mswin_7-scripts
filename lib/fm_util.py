@@ -1850,7 +1850,7 @@ class FmUtil:
         return ret
 
     @staticmethod
-    def loopMount(filepath, loopFile, offset=None, length=None):
+    def loopMount(filepath, loopFile, offset, length):
         FmUtil.touchFile(loopFile)
         try:
             cmdList = [
@@ -1860,7 +1860,6 @@ class FmUtil:
                 filepath,
                 loopFile,
             ]
-            print(cmdList)
             subprocess.check_call(cmdList, stderr=subprocess.DEVNULL)         # fuseloop prints errors about /etc/mtab
         except BaseException:
             os.unlink(loopFile)
@@ -1922,7 +1921,7 @@ class FmUtil:
             # experiments show that disk.commit() blocks until /dev is updated
             raise Exception("failed to create %s" % (filepath))
 
-        FmUtil.loopMount(filepath, loopFile)
+        FmUtil.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
         try:
             FmUtil.cmdCall("mkfs.vfat", "-F", "32", loopFile)
             subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
