@@ -506,7 +506,7 @@ class FmUtil:
     @staticmethod
     def devPathDiskOrPartitionToDisk(diskOrPartitionDevPath):
         if re.fullmatch(".*[0-9]+", diskOrPartitionDevPath):
-            return Util.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
+            return FmUtil.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
         else:
             return diskOrPartitionDevPath
 
