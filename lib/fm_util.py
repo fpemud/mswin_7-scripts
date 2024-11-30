@@ -133,9 +133,8 @@ class FmUtil:
 
     @staticmethod
     def shutilCopyRobust(*kargs, **kwargs):
-        shutil.copyfile(*kargs, **kwargs)
         try:
-            shutil.copymode(*kargs, **kwargs)
+            shutil.copy(*kargs, **kwargs)
         except OSError as e:
             if e.errno == 38:
                 # target filesystem does not support chmod operation
