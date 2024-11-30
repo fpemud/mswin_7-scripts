@@ -140,7 +140,7 @@ class FmUtil:
 
     @staticmethod
     def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):
-        sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
+        sqfsFile = os.path.join(dstDir, "rootfs.sqfs");
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
         if len(exclude) > 0:
@@ -1548,71 +1548,6 @@ class FmUtil:
                 ret.append(root[prefixLen:])
 
         return ret
-
-    @staticmethod
-    def updateDir(oriDir, newDir, keepList=[]):
-        """Update oriDir by newDir, meta-data is also merged
-           Elements in keepList are glob patterns, and they should not appear in newDir"""
-
-        assert os.path.isabs(oriDir) and os.path.isabs(newDir)
-        keepList = FmUtil.getAbsPathList(oriDir, keepList)
-
-        # call assistant
-        dirCmpObj = filecmp.dircmp(oriDir, newDir)
-        FmUtil._updateDirImpl(oriDir, newDir, keepList, dirCmpObj)
-
-    @staticmethod
-    def _updateDirImpl(oriDir, newDir, keepAbsList, dirCmpObj):
-        # fixme: should consider acl, sparse file, the above is same
-
-        assert len(dirCmpObj.common_funny) == 0
-        assert len(dirCmpObj.funny_files) == 0
-
-        # delete files
-        for fb in dirCmpObj.left_only:
-            of = os.path.join(oriDir, fb)
-            if any(x for x in keepAbsList if fnmatch.fnmatch(of, x)):
-                continue
-            if os.path.isdir(of):
-                shutil.rmtree(of)
-            else:
-                os.remove(of)
-
-        # add new directories and files
-        for fb in dirCmpObj.right_only:
-            of = os.path.join(oriDir, fb)
-            nf = os.path.join(newDir, fb)
-            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
-            if os.path.isdir(of):
-                shutil.copytree(nf, of)
-            else:
-                shutil.copy2(nf, of)
-            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
-
-        # copy stat info for common directories
-        for fb in dirCmpObj.common_dirs:
-            of = os.path.join(oriDir, fb)
-            nf = os.path.join(newDir, fb)
-            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
-            shutil.copystat(nf, of)
-            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
-
-        # copy common files
-        for fb in dirCmpObj.common_files:
-            of = os.path.join(oriDir, fb)
-            nf = os.path.join(newDir, fb)
-            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
-            shutil.copy2(nf, of)
-            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
-
-        # recursive operation
-        for fb2, dirCmpObj2 in list(dirCmpObj.subdirs().items()):
-            of2 = os.path.join(oriDir, fb2)
-            nf2 = os.path.join(newDir, fb2)
-            FmUtil._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
 
     @staticmethod
     def hashDir(dirname):
