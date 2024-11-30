@@ -124,11 +124,24 @@ class FmUtil:
         else:
             pass                        # path does not exist, do nothing
 
+    @staticmethod
     def forceSymlink(target, link_path):
         if os.path.islink(link_path) and os.readlink(link_path) == target:      # already exist
             return
         FmUtil.forceDelete(link_path)                   # os.symlink won't overwrite anything, so we delete it first
         os.symlink(target, link_path)
+
+    @staticmethod
+    def shutilCopyRobust(*kargs, **kwargs):
+        shutil.copyfile(*kargs, **kwargs)
+        try:
+            shutil.copymode(*kargs, **kwargs)
+        except OSError as e:
+            if e.errno == 38:
+                # target filesystem does not support chmod operation
+                pass
+            else:
+                raise
 
     @staticmethod
     def isKernelThread(pid):

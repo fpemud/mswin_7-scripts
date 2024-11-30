@@ -370,10 +370,10 @@ class AssistDiskBuilder:
             dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
 
             os.mkdir(dstOsDir)
-            shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
-            shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
-            shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
-            shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
+            FmUtil.shutilCopyRobust(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
+            FmUtil.shutilCopyRobust(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
+            FmUtil.shutilCopyRobust(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+            FmUtil.shutilCopyRobust(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
             FmUtil.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
 
         # install target system files (arm64) into usb stick
