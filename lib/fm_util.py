@@ -133,6 +133,7 @@ class FmUtil:
 
     @staticmethod
     def shutilCopyRobust(*kargs, **kwargs):
+        # FIXME: this is because fusefat does not support chmod, maybe we should modify fusefat
         try:
             shutil.copy(*kargs, **kwargs)
         except OSError as e:
