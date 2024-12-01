@@ -320,7 +320,7 @@ class AssistDiskBuilder:
             # create disk image file
             FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
             try:
-                mp = grub_install.RootfsPartitionOrBootPartitionMountPoint(filePath, loopFile, mntDir, "vfat", "", False)
+                mp = grub_install.RootfsPartitionOrBootPartitionMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
                 self._exportToDir(mp)
             finally:
                 subprocess.check_call(["umount", mntDir])
@@ -335,7 +335,7 @@ class AssistDiskBuilder:
         partDevPath = FmUtil.formatDisk(devPath, partitionType="vfat", partitionLabel=self._diskLabel)
 
         with TmpMount(partDevPath) as mp:
-            mp = grub_install.RootfsPartitionOrBootPartitionMountPoint(FmUtil.devPathDiskOrPartitionToDisk(mp.device), mp.device, mp.mountpoint, mp.fstype, mp.opts, False)
+            mp = grub_install.RootfsPartitionOrBootPartitionMountPoint(FmUtil.devPathDiskOrPartitionToDisk(mp.device), mp.device, mp.mountpoint, mp.fstype, mp.opts, False, True)
             self._exportToDir(mp)
 
     def _exportToDir(self, mp):
