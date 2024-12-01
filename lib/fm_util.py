@@ -518,10 +518,10 @@ class FmUtil:
 
     @staticmethod
     def devPathDiskOrPartitionToDisk(diskOrPartitionDevPath):
-        if re.fullmatch(".*[0-9]+", diskOrPartitionDevPath):
-            return FmUtil.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
-        else:
+        if FmUtil.devPathIsDiskOrPartition(diskOrPartitionDevPath):
             return diskOrPartitionDevPath
+        else:
+            return FmUtil.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
 
     @staticmethod
     def devPathDiskToPartition(diskDevPath, partitionId):
