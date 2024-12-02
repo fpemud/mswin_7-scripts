@@ -24,7 +24,6 @@ import socket
 import struct
 import pyudev
 import random
-import filecmp
 import fnmatch
 import termios
 import hashlib
@@ -132,18 +131,6 @@ class FmUtil:
         os.symlink(target, link_path)
 
     @staticmethod
-    def shutilCopyRobust(*kargs, **kwargs):
-        # FIXME: this is because fusefat does not support chmod, maybe we should modify fusefat
-        try:
-            shutil.copy(*kargs, **kwargs)
-        except OSError as e:
-            if e.errno == 38:
-                # target filesystem does not support chmod operation
-                pass
-            else:
-                raise
-
-    @staticmethod
     def isKernelThread(pid):
         pass
 
@@ -153,7 +140,7 @@ class FmUtil:
 
     @staticmethod
     def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):
-        sqfsFile = os.path.join(dstDir, "rootfs.sqfs");
+        sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
         if len(exclude) > 0:
