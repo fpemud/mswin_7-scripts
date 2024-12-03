@@ -384,6 +384,9 @@ net-analyzer/snort
 
 # of course we should not use rpm
 app-arch/rpm
+
+# we use sys-fs/fusefat from your-own-os overlay
+sys-fs/libfat
 """
 
     _maskDeprecatedFileContent = """
