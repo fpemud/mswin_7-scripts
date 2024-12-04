@@ -173,6 +173,7 @@ class AssistOsBuilder:
                 "app-text/tree",
                 "dev-debug/strace",
                 "dev-lang/python",
+                "dev-python/bbki",              # used for building kernel
                 "dev-vcs/git",
                 "dev-vcs/subversion",
                 "net-misc/rsync",
@@ -198,6 +199,7 @@ class AssistOsBuilder:
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",
+                "sys-kernel/genkernel",         # used for building initramfs
                 "sys-process/bpytop",
                 "sys-process/lsof",
                 "sys-process/iotop",
