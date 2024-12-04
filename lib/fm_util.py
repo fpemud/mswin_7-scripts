@@ -1141,12 +1141,12 @@ class FmUtil:
     @staticmethod
     def downloadIfNewer(url, fullfn):
         if os.path.exists(fullfn):
-            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=robust_layer.TIMEOUT) as resp:
+            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60) as resp:
                 remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
                 localTm = datetime.utcfromtimestamp(os.path.getmtime(fullfn))
                 if remoteTm <= localTm:
                     return localTm
-        with urllib.request.urlopen(url, timeout=robust_layer.TIMEOUT) as resp:
+        with urllib.request.urlopen(url, timeout=60) as resp:
             with open(fullfn, "wb") as f:
                 f.write(resp.read())
             remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
