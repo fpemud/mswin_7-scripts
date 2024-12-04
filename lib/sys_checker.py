@@ -1302,6 +1302,7 @@ class FmSysChecker:
             standardBuf += "wireless_regdb\n"
             if True:
                 standardBuf += "linux_firmware\n"
+                standardBuf += "debian_nonfree_firmware_amd_graphics\n"
                 standardBuf += "fedora_alsa_firmware\n"
                 standardBuf += "riptide_firmware\n"
                 standardBuf += "ipw2100_firmware\n"
