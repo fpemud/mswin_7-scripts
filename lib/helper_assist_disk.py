@@ -64,7 +64,7 @@ class AssistOsBuilder:
 
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftKernel = gstage4.target_features.UseDistKernel(dracut_args=self._targetSystemInfo[arch]["releng-spec"].dracut_args)
+        # ftKernel = gstage4.target_features.UseDistKernel(dracut_args=self._targetSystemInfo[arch]["releng-spec"].dracut_args)
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -111,7 +111,6 @@ class AssistOsBuilder:
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
             ftFixbug.update_target_settings(ts)
-            ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
@@ -208,7 +207,6 @@ class AssistOsBuilder:
                 ftMemTest.update_world_set(worldSet)
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftKernel.update_world_set(worldSet)
             ftPackageManager.update_world_set(worldSet)
             ftServiceManager.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
