@@ -187,20 +187,20 @@ class AssistOsBuilder:
                 "sys-boot/grub",
                 "sys-apps/file",
                 "sys-apps/hdparm",
-                "sys-apps/nvme-cli",
-                "sys-apps/sdparm",
+                "sys-apps/nvme-cli",            # manipulate nvme device
+                "sys-apps/sdparm",              # manipulate sata device
                 "sys-block/parted",
                 "sys-boot/os-prober",
                 "sys-devel/bc",
-                "sys-fs/bcache-tools",
-                "sys-fs/btrfs-progs",
-                "sys-fs/dosfstools",
-                "sys-fs/e2fsprogs",
-                "sys-fs/exfat-utils",
+                "sys-fs/bcache-tools",          # manipulate bcache
+                "sys-fs/btrfs-progs",           # manipulate btrfs filesystem
+                "sys-fs/dosfstools",            # manipulate fat filesystem
+                "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
+                "sys-fs/exfat-utils",           # manipulate exfat filesystem
                 # "sys-fs/f2fs-tools",      # FIXME: /sbin/sg_write_buffer from sys-fs/f2fs-tools collides with /usr/sbin/sg_write_buffer from sys-apps/sg3_utils under usr-merge
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
-                "sys-fs/ntfs3g",
+                "sys-fs/ntfs3g",                # manipulate ntfs filesystem
                 "sys-kernel/genkernel",         # used for building initramfs
                 "sys-process/bpytop",
                 "sys-process/lsof",
