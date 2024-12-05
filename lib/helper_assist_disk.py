@@ -302,6 +302,8 @@ class TargetFeatureAssistOs:
         custom_script_list = [
             gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))),
             gstage4.scripts.OneLinerScript("genkernel initramfs --kerneldir=%s" % ("/var/tmp/bbki/kernel/work")),
+
+            * Current kernel's LOCALVERSION is set to ''; Will ignore set --kernel-localversion value '-x86_64' because kernel was not built ...
         ]
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
