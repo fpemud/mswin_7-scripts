@@ -89,6 +89,7 @@ class AssistOsBuilder:
         ])
         ftMemTest = gstage4.target_features.MemTest()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
+        ftAssistOs = TargetFeatureAssistOs()
 
         # step
         self._p.printInfo("- Initializing...")
@@ -125,6 +126,7 @@ class AssistOsBuilder:
             ftTailorRsync.update_target_settings(ts)
             if self._bHasMemTest:
                 ftMemTest.update_target_settings(ts)
+            ftAssistOs.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
@@ -220,36 +222,8 @@ class AssistOsBuilder:
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
-            bbkiParam = {
-                "flags": "k",                                       # only build kernel
-                "kernel": {
-                    "linux": {},
-                },
-                "kernel_addons": {
-                    "pnp": {},
-                    "noatime_default": {},
-                    "wireless_regdb": {},
-                    "linux_firmware": {"strict": None},
-                    "fedora_alsa_firmware": {"strict": None},
-                    "riptide_firmware": {"strict": None},
-                    "ipw2100_firmware": {"strict": None},
-                    "ipw2200_firmware": {"strict": None},
-                    "x86_32": {},
-                    "x86_intel": {},
-                    "x86_amd": {},
-                    "iwd": {},
-                },
-                "boot_mode": "bios",                                # not important when only build kernel
-                "system_init": "openrc",                            # not important when only build kernel
-            }
-
-            custom_script_list = [
-                gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))),
-                gstage4.scripts.OneLinerScript("genkernel initramfs"),
-            ]
-
             builder.action_install_kernel()
-            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", gstage4.custom_actions.SimpleCustomAction(*custom_script_list))
+            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs())
 
         # step
         self._p.printInfo("- Enabling services...")
@@ -277,6 +251,50 @@ class AssistOsBuilder:
         builder.finish()
 
         return wdir
+
+
+class TargetFeatureAssistOs:
+
+    def update_target_settings(self, target_settings):
+        assert "80-assist-os" not in target_settings.pkg_use_files
+
+        target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
+
+    def get_custom_action_build_kernel_and_initramfs(self):
+        bbkiParam = {
+            "flags": "k",                                       # only build kernel
+            "kernel": {
+                "linux": {},
+            },
+            "kernel_addons": {
+                "pnp": {},
+                "noatime_default": {},
+                "wireless_regdb": {},
+                "linux_firmware": {"strict": None},
+                "fedora_alsa_firmware": {"strict": None},
+                "riptide_firmware": {"strict": None},
+                "ipw2100_firmware": {"strict": None},
+                "ipw2200_firmware": {"strict": None},
+                "x86_32": {},
+                "x86_intel": {},
+                "x86_amd": {},
+                "iwd": {},
+            },
+            "boot_mode": "bios",                                # not important when only build kernel
+            "system_init": "openrc",                            # not important when only build kernel
+        }
+
+        custom_script_list = [
+            gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))),
+            gstage4.scripts.OneLinerScript("genkernel initramfs"),
+        ]
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    _useFileContent = """
+# we use genkernel to build initramfs only
+sys-kernel/genkernel                            -firmware
+"""
 
 
 class AssistDiskBuilder:
