@@ -89,7 +89,7 @@ class AssistOsBuilder:
         ])
         ftMemTest = gstage4.target_features.MemTest()
         # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
-        ftAssistOs = TargetFeatureAssistOs()
+        ftAssistOs = TargetFeatureAssistOs(self._machine)
 
         # step
         self._p.printInfo("- Initializing...")
@@ -255,12 +255,23 @@ class AssistOsBuilder:
 
 class TargetFeatureAssistOs:
 
+    def __init__(self, machine):
+        self._machine = machine
+
     def update_target_settings(self, target_settings):
         assert "80-assist-os" not in target_settings.pkg_use_files
 
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
 
     def get_custom_action_build_kernel_and_initramfs(self):
+        # determine parallelism parameters
+        if FmUtil.hwcfgGetFanComponent(self._machine) is None:
+            jobcountMake = 1
+            loadavg = 1
+        else:
+            jobcountMake = multiprocessing.cpu_count() + 2
+            loadavg = max(1, multiprocessing.cpu_count())
+
         bbkiParam = {
             "flags": "k",                                       # only build kernel
             "kernel": {
@@ -280,9 +291,9 @@ class TargetFeatureAssistOs:
                 "x86_amd": {},
                 "iwd": {},
             },
-            "options": {
-                "jobs": 4,
-                "loadavg": 4,
+            "build_options": {
+                "jobs": jobcountMake,
+                "loadavg": loadavg,
             },
             "boot_mode": "bios",                                # not important when only build kernel
             "system_init": "openrc",                            # not important when only build kernel
