@@ -221,9 +221,7 @@ class AssistOsBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
             bbkiParam = {
-                "flags": "ki",
-                "boot_mode": "bios",
-                "system_init": "openrc",
+                "flags": "k",                                       # only build kernel
                 "kernel": {
                     "linux": {},
                 },
@@ -241,6 +239,8 @@ class AssistOsBuilder:
                     "x86_amd": {},
                     "iwd": {},
                 },
+                "boot_mode": "bios",                                # not important when only build kernel
+                "system_init": "openrc",                            # not important when only build kernel
             }
 
             custom_script_list = [
