@@ -3,6 +3,8 @@
 
 import os
 import io
+import json
+import shlex
 import socket
 import shutil
 import pycdlib
@@ -64,7 +66,6 @@ class AssistOsBuilder:
 
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        # ftKernel = gstage4.target_features.UseDistKernel(dracut_args=self._targetSystemInfo[arch]["releng-spec"].dracut_args)
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseOpenrc()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
@@ -219,7 +220,36 @@ class AssistOsBuilder:
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
+            bbkiParam = {
+                "flags": "ki",
+                "boot_mode": "bios",
+                "system_init": "openrc",
+                "kernel": {
+                    "linux": {},
+                },
+                "kernel_addons": {
+                    "pnp": {},
+                    "noatime_default": {},
+                    "wireless_regdb": {},
+                    "linux_firmware": {"strict": None},
+                    "fedora_alsa_firmware": {"strict": None},
+                    "riptide_firmware": {"strict": None},
+                    "ipw2100_firmware": {"strict": None},
+                    "ipw2200_firmware": {"strict": None},
+                    "x86_32": {},
+                    "x86_intel": {},
+                    "x86_amd": {},
+                    "iwd": {},
+                },
+            }
+
+            custom_script_list = [
+                gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))),
+                gstage4.scripts.OneLinerScript("genkernel initramfs"),
+            ]
+
             builder.action_install_kernel()
+            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", gstage4.custom_actions.SimpleCustomAction(*custom_script_list))
 
         # step
         self._p.printInfo("- Enabling services...")
