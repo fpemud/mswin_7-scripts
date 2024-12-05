@@ -280,6 +280,10 @@ class TargetFeatureAssistOs:
                 "x86_amd": {},
                 "iwd": {},
             },
+            "options": {
+                "jobs": 4,
+                "loadavg": 4,
+            },
             "boot_mode": "bios",                                # not important when only build kernel
             "system_init": "openrc",                            # not important when only build kernel
         }
