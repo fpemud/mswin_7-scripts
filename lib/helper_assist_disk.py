@@ -301,7 +301,7 @@ class TargetFeatureAssistOs:
 
         custom_script_list = [
             gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))),
-            gstage4.scripts.OneLinerScript("genkernel initramfs"),
+            gstage4.scripts.OneLinerScript("genkernel initramfs --kerneldir=%s" % ("/var/tmp/bbki/kernel/work")),
         ]
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
