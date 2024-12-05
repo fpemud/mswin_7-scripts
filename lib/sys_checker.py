@@ -1301,11 +1301,11 @@ class FmSysChecker:
             standardBuf += "noatime_default\n"
             standardBuf += "wireless_regdb\n"
             if True:
-                standardBuf += "linux_firmware\n"
-                standardBuf += "fedora_alsa_firmware\n"
-                standardBuf += "riptide_firmware\n"
-                standardBuf += "ipw2100_firmware\n"
-                standardBuf += "ipw2200_firmware\n"
+                standardBuf += "linux_firmware strict\n"
+                standardBuf += "fedora_alsa_firmware strict\n"
+                standardBuf += "riptide_firmware strict\n"
+                standardBuf += "ipw2100_firmware strict\n"
+                standardBuf += "ipw2200_firmware strict\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
 
             # /etc/portage/bbki.kernel_addon/20-cpu
