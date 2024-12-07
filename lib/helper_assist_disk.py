@@ -105,7 +105,7 @@ class AssistOsBuilder:
 
             ts = gstage4.TargetSettings()
             ts.arch = arch
-            ts.profile = self._targetSystemInfo[arch].profile
+            ts.profile = self._targetSystemInfo[arch]["profile"]
             ftFixbug.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
