@@ -29,7 +29,7 @@ class AssistOsBuilder:
             "amd64": {
                 "subarch": "amd64",
                 "variant": "openrc",
-                "profile": None,
+                "profile": "default/linux/amd64/23.0/no-multilib",
                 "stage3-file": None,
             },
             # "arm64": {
