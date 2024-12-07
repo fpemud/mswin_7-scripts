@@ -21,7 +21,6 @@ from fm_main import FmMain
 from sys_pkgman import FmPkgman
 from sys_misc import FmSwapManager
 from sys_misc import FmLoggingManager
-from sys_misc import FmRescueManager
 from sys_misc import FmOtherHostManager
 from sys_user_manager import FmUserManager
 from sys_checker import FmSysChecker
@@ -141,12 +140,6 @@ def getArgParser():
 
     ###########################################################################
 
-    parser2 = subparsers.add_parser("install-rescue-os", help="Install rescue operating system")
-    parser2.set_defaults(op="install-rescue-os")
-
-    parser2 = subparsers.add_parser("uninstall-rescue-os", help="Uninstall rescue operating system")
-    parser2.set_defaults(op="uninstall-rescue-os")
-
     parser2 = subparsers.add_parser("backup", help="Do backup")
     parser2.set_defaults(op="backup")
     parser2.add_argument("devpath")
@@ -190,7 +183,6 @@ try:
         param.pkgManager = FmPkgman(param)
         param.swapManager = FmSwapManager(param)
         param.logManager = FmLoggingManager(param)
-        param.rescueManager = FmRescueManager(param)
         param.otherHostManager = FmOtherHostManager(param)
         param.userManager = FmUserManager(param)
         param.sysChecker = FmSysChecker(param)
@@ -241,10 +233,6 @@ try:
             ret = FmMain(param).installPackage(args.package_name, args.test)
         elif args.op == "uninstall-package":
             ret = FmMain(param).uninstallPackage(args.package_name)
-        elif args.op == "install-rescue-os":
-            ret = FmMain(param).installRescueOs()
-        elif args.op == "uninstall-rescue-os":
-            ret = FmMain(param).uninstallRescueOs()
         elif args.op == "build-assist-disk":
             ret = FmMain(param).buildAssistDisk(args.devpath, args.with_stage4, args.use_cache)
         elif args.op == "new-host":

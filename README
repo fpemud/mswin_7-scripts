@@ -65,6 +65,10 @@ Basic Usage:
      * Supports installing Lineage OS 12.0 (All architectures)  os: lineage_12
      * rc-agent in assistant disk is needed for PC host
 
+  sysman backup
+     * Create a full backup using the configured backup facility
+     * How to restore?
+
 
 Storage Management:
 
@@ -165,19 +169,6 @@ Cluster Management:
   sysman build-cluster-disk <devpath>
      * Build a disk than can be used by cluster node
      * Support harddisk, usb-stick, sd-card
-
-
-Rescue Facility:
-
-  sysman install-rescue-os
-     * Install a rescue operation system into /boot
-
-  sysman uninstall-rescue-os
-     * Uninstall the rescue operation system
-
-  sysman backup
-     * Create a full backup using the configured backup facility
-     * How to restore?
 
 
 Storage layout:

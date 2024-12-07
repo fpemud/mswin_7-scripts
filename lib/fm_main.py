@@ -38,8 +38,6 @@ class FmMain:
 
         Main OS:
             Linux (kernel-x86_64-4.4.6)
-        Rescue OS:
-            Installed
         Auxillary OSes:
             None
 
@@ -114,12 +112,6 @@ class FmMain:
             else:
                 be = "Linux (%s)" % (be.postfix)
             print("    %s" % (be))
-
-            print("Rescue OS:")
-            if bbkiObj.isRescueOsInstalled():
-                print("    Installed")
-            else:
-                print("    Not installed")
 
             auxOsInfo = bbkiObj.getAuxOsInfo()
             if len(auxOsInfo) > 0:
@@ -623,22 +615,6 @@ class FmMain:
         self.param.basicCheck()
 
         subprocess.check_call(["emerge", "-C", packageName])
-        return 0
-
-    def installRescueOs(self):
-        if self.param.runMode not in ["normal", "setup"]:
-            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
-            return 1
-
-        self.param.rescueManager.installRescueOs()
-        return 0
-
-    def uninstallRescueOs(self):
-        if self.param.runMode not in ["normal", "setup"]:
-            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
-            return 1
-
-        self.param.rescueManager.uninstallRescueOs()
         return 0
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):

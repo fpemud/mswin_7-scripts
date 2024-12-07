@@ -26,13 +26,6 @@ class BbkiWrapper:
     def cfg(self):
         return self._cfg
 
-    @property
-    def rescue_os_spec(self):
-        return self._bbkiObj.rescue_os_spec
-
-    def isRescueOsInstalled(self):
-        return os.path.exists(self._bbkiObj.rescue_os_spec.root_dir)
-
     def isStable(self):
         return self._bbkiObj.get_stable_flag()
 
@@ -64,9 +57,6 @@ class BbkiWrapper:
 
     def setStable(self, value):
         self._bbkiObj.set_stable_flag(value)
-
-    def updateBootloaderAfterRescueOsChange(self):
-        self._bbkiObj.update_bootloader()
 
     def updateBootloaderAfterCleaning(self):
         self._bbkiObj.update_bootloader()
