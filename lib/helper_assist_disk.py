@@ -17,7 +17,6 @@ import multiprocessing
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
-from fm_util import CloudCacheGentooReleng
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
 from fm_param import FmConst
@@ -30,7 +29,7 @@ class AssistOsBuilder:
             "amd64": {
                 "subarch": "amd64",
                 "variant": "openrc",
-                "releng-spec": None,
+                "profile": None,
                 "stage3-file": None,
             },
             # "arm64": {
@@ -58,11 +57,6 @@ class AssistOsBuilder:
             except FileNotFoundError:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
-
-        cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
-        cache.sync()
-        for arch, v in self._targetSystemInfo.items():
-            v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
 
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
@@ -111,7 +105,7 @@ class AssistOsBuilder:
 
             ts = gstage4.TargetSettings()
             ts.arch = arch
-            ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
+            ts.profile = self._targetSystemInfo[arch].profile
             ftFixbug.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
