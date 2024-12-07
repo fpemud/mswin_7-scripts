@@ -28,13 +28,16 @@ class AssistOsBuilder:
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
-                "variant": "openrc",
+                "variant": "systemd",
                 "profile": "default/linux/amd64/23.0/no-multilib",
                 "stage3-file": None,
             },
-            # "arm64": {
-            #     "subarch": "arm64",
-            # },
+            "arm64": {
+                "subarch": "arm64",
+                "variant": "systemd",
+                "profile": None,
+                "stage3-file": None,
+            },
         }
         self._p = infoPrinter
         self._machine = machine
@@ -60,17 +63,71 @@ class AssistOsBuilder:
 
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftPackageManager = gstage4.target_features.UsePortage()
-        ftServiceManager = gstage4.target_features.UseOpenrc()
+        ftPortage = gstage4.target_features.UsePortage()
+        ftSystemd = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftUseCapability = gstage4.target_features.UseCapability()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
         ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
+        ftPreferWayland = gstage4.target_features.PreferWayland()
+        ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
+        ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
+        ftNoVt = gstage4.target_features.NotUseVT()
+        ftDisableFstab = gstage4.target_features.DisableFstab()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         ftSshServer = gstage4.target_features.SshServer()
+        if self._bHasMemTest:
+            ftMemTest = gstage4.target_features.MemTest()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
         ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
+        ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
+        ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
+        ftNoSudo = gstage4.target_features.NotUseSudo()
+        ftTailorUtilLinux = gstage4.target_features.TailorUtilLinux(remove_items=[
+            "runuser",
+        ])
+        ftTailorSystemd = gstage4.target_features.TailorSystemd(
+            disable_items=[
+                "systemd-udevd-socket-activation",
+                "kmod-static-nodes",
+            ],
+            remove_items=[
+                "systemd-battery-check",
+                "systemd-boot",
+                "systemd-coredump",                         # diagnosing things are beyound us
+                "systemd-dissect",
+                "systemd-hostnamed",                        # we don't change hostname dynamically
+                "systemd-firstboot",
+                "systemd-kexec",
+                "systemd-localed",                          # eselect is enough
+                "systemd-machined",
+                "systemd-networkd",
+                "systemd-oomd",
+                "systemd-portabled",
+                "systemd-pstore",
+                "systemd-resolvd",
+                "systemd-storagetm",
+                "systemd-sysext",
+                "systemd-sysupdate",
+                "systemd-sysusers",
+                "systemd-timedated",                        # eselect is enough
+                "systemd-timesyncd",                        # chrony is better
+                "systemd-update",
+                "systemd-userdbd",
+                "fstab",
+                "fs-operations",
+                "ldconfig.service",                         # we update ld cache during package install, not system boot
+            ]
+        )
+        ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
+            "auto-activation",
+        ])
+        ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
+            "kernel-module",
+            "rc-module",
+        ])
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -81,8 +138,6 @@ class AssistOsBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        ftMemTest = gstage4.target_features.MemTest()
-        # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
         ftAssistOs = TargetFeatureAssistOs(self._machine)
 
         # step
@@ -107,19 +162,19 @@ class AssistOsBuilder:
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["profile"]
             ftFixbug.update_target_settings(ts)
-            ftPackageManager.update_target_settings(ts)
-            ftServiceManager.update_target_settings(ts)
+            ftPortage.update_target_settings(ts)
+            ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
             ftPreferBinPkg.update_target_settings(ts)
             ftPreferSystemComponent.update_target_settings(ts)
+            if self._bHasMemTest:
+                ftMemTest.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
-            if self._bHasMemTest:
-                ftMemTest.update_target_settings(ts)
             ftAssistOs.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
@@ -200,14 +255,14 @@ class AssistOsBuilder:
                 "sys-process/lsof",
                 "sys-process/iotop",
             }
-            if self._bHasMemTest:
-                ftMemTest.update_world_set(worldSet)
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftPackageManager.update_world_set(worldSet)
-            ftServiceManager.update_world_set(worldSet)
+            ftPortage.update_world_set(worldSet)
+            ftSystemd.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
+            if self._bHasMemTest:
+                ftMemTest.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
             ftZeroConf.update_world_set(worldSet)
