@@ -267,7 +267,7 @@ class TargetFeatureAssistOs:
             loadavg = max(1, multiprocessing.cpu_count())
 
         bbkiParam = {
-            "flags": "k",                                       # only build kernel
+            "flags": "ki",                                       # only build kernel and initramfs
             "kernel": {
                 "linux": {},
             },
@@ -284,6 +284,8 @@ class TargetFeatureAssistOs:
                 "x86_intel": {},
                 "x86_amd": {},
                 "iwd": {},
+                "vm_as_guest": {},
+                "desktop_functions": {},
             },
             "build_options": {
                 "jobs": jobcountMake,
