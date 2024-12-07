@@ -353,11 +353,16 @@ class TargetFeatureAssistOs:
 
         return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
 
-    def get_custom_action_create_udev_rule_for_seat_main(self):
+    def get_custom_action_generate_machine_id(self):
+                with open("/etc/machine-id", "w") as f:
+                    f.write(FmUtil.generateRandomMachineId() + "\n")
+
+    def get_custom_action_establish_seat_main(self):
                 with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
                     f.write('TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
 
         return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
+
 
     _useFileContent = """
 """
