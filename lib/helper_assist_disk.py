@@ -321,6 +321,7 @@ class TargetFeatureAssistOs:
             jobcountMake = multiprocessing.cpu_count() + 2
             loadavg = max(1, multiprocessing.cpu_count())
 
+        # create bbki parameters
         bbkiParam = {
             "flags": "ki",                                       # only build kernel and initramfs
             "kernel": {
@@ -350,18 +351,15 @@ class TargetFeatureAssistOs:
             "system_init": "openrc",                            # not important when only build kernel
         }
 
-        custom_script_list = [
-            gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))),
-            gstage4.scripts.OneLinerScript("genkernel initramfs --kerneldir=%s" % ("/var/tmp/bbki/kernel/work")),
+        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
 
-            * Current kernel's LOCALVERSION is set to ''; Will ignore set --kernel-localversion value '-x86_64' because kernel was not built ...
-        ]
+    def get_custom_action_create_udev_rule_for_seat_main(self):
+                with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
+                    f.write('TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
 
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
 
     _useFileContent = """
-# we use genkernel to build initramfs only
-sys-kernel/genkernel                            -firmware
 """
 
 
