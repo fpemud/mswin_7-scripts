@@ -35,7 +35,7 @@ import platform
 import threading
 import subprocess
 import strict_hwcfg
-import robust_layer
+import multiprocessing
 import passlib.hosts
 import urllib.request
 import urllib.error
@@ -1484,6 +1484,19 @@ class FmUtil:
                 else:
                     assert False
         return ret
+
+    @staticmethod
+    def portageDetectJobCountAndLoadAverage(machine):
+        # determine parallelism parameters
+        # this is for emerge executed by user, not for emerge executed by fpemud-os-sysman
+        if FmUtil.hwcfgGetFanComponent(machine) is None:
+            jobcount = 1
+            loadavg = 1
+        else:
+            jobcount = multiprocessing.cpu_count() + 2
+            loadavg = max(1, multiprocessing.cpu_count())
+
+        return (jobcount, loadavg)
 
     @staticmethod
     def isTrivalFileOrDir(filename):

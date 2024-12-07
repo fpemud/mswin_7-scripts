@@ -313,15 +313,7 @@ class TargetFeatureAssistOs:
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
 
     def get_custom_action_build_kernel_and_initramfs(self):
-        # determine parallelism parameters
-        if FmUtil.hwcfgGetFanComponent(self._machine) is None:
-            jobcountMake = 1
-            loadavg = 1
-        else:
-            jobcountMake = multiprocessing.cpu_count() + 2
-            loadavg = max(1, multiprocessing.cpu_count())
-
-        # create bbki parameters
+        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
         bbkiParam = {
             "flags": "ki",                                       # only build kernel and initramfs
             "kernel": {
@@ -350,7 +342,6 @@ class TargetFeatureAssistOs:
             "boot_mode": "bios",                                # not important when only build kernel
             "system_init": "openrc",                            # not important when only build kernel
         }
-
         return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
 
     def get_custom_action_generate_machine_id(self):

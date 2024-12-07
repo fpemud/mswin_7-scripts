@@ -896,15 +896,6 @@ class FmSysChecker:
 
         # check /etc/portage/make.conf
         if True:
-            # determine parallelism parameters
-            # this is for emerge executed by user, not for emerge executed by fpemud-os-sysman
-            if FmUtil.hwcfgGetFanComponent(self.machine) is None:
-                jobcount = 1
-                loadavg = 1
-            else:
-                jobcount = multiprocessing.cpu_count() + 2
-                loadavg = max(1, multiprocessing.cpu_count())
-
             makeConf = portage_cfg.MakeConf()
 
             # check CHOST variable
@@ -937,6 +928,8 @@ class FmSysChecker:
 
             # check/fix MAKEOPTS variable
             # for bug 559064 and 592660, we need to add -j and -l, it sucks
+            # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
+            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
             value = makeConf.get_var("MAKEOPTS")
             if True:
                 m = re.search("\\B--jobs(=([0-9]+))?\\b", value)

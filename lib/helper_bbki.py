@@ -295,12 +295,7 @@ class BbkiConfig(bbki.ConfigBase):
                 self._tOptions["system"].update(data.get("system", {}))
 
         # determine parallelism parameters
-        if FmUtil.hwcfgGetFanComponent(self._machine) is None:
-            jobcountMake = 1
-            loadavg = 1
-        else:
-            jobcountMake = multiprocessing.cpu_count() + 2
-            loadavg = max(1, multiprocessing.cpu_count())
+        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
         self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
 
         # check

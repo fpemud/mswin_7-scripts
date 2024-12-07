@@ -1506,29 +1506,23 @@ class PkgMerger:
         envVarDict = os.environ.copy()
 
         # determine parallelism parameters
-        if FmUtil.hwcfgGetFanComponent(self._machine) is None:
-            jobcountMake = 1
-            loadavg = 1
-        else:
-            jobcountMake = multiprocessing.cpu_count() + 2
-            if True:
-                def __match(pkgName):
-                    # [ebuild   R    ] net-libs/webkit-gtk-2.14.0
-                    return re.search("^\\[ebuild\\s+.*\\] %s-[0-9]+" % (pkgName), self._pretendOutput, re.M) is not None
+        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+        if True:
+            def __match(pkgName):
+                # [ebuild   R    ] net-libs/webkit-gtk-2.14.0
+                return re.search("^\\[ebuild\\s+.*\\] %s-[0-9]+" % (pkgName), self._pretendOutput, re.M) is not None
 
-                if __match("net-libs/webkit-gtk"):
-                    # each CPU consumes 1.6G memory on average when compiling
-                    jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1.6), jobcountMake)
-                if __match("www-client/chromium"):
-                    # each CPU consumes 3G memory on average when compiling
-                    jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 3), jobcountMake)
-                if __match("sci-libs/composable-kernel"):
-                    # each CPU consumes 1G memory on average when compiling
-                    jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1), jobcountMake)
+            if __match("net-libs/webkit-gtk"):
+                # each CPU consumes 1.6G memory on average when compiling
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1.6), jobcountMake)
+            if __match("www-client/chromium"):
+                # each CPU consumes 3G memory on average when compiling
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 3), jobcountMake)
+            if __match("sci-libs/composable-kernel"):
+                # each CPU consumes 1G memory on average when compiling
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1), jobcountMake)
 
-                assert jobcountMake >= 1
-
-            loadavg = max(1, multiprocessing.cpu_count())
+            assert jobcountMake >= 1
 
         # MAKEOPTS
         value = portage_cfg.MakeConf().get_var("MAKEOPTS")
