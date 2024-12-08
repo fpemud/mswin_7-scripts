@@ -17,7 +17,6 @@ import fileinput
 import subprocess
 import portage_cfg
 import configparser
-import multiprocessing
 import robust_layer.git
 import robust_layer.simple_git
 import robust_layer.subversion

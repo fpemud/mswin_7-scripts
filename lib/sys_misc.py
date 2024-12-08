@@ -3,11 +3,8 @@
 
 import os
 import re
-import sys
-import shutil
 import gstage4
 import wstage4
-import strict_hdds
 import strict_hwcfg
 from fm_util import FmUtil
 from fm_util import PhysicalDiskMounts
@@ -16,8 +13,6 @@ from stage4_gentoo import Stage4GentooBuilder
 from stage4_mswin import Stage4WinXpBuilder
 from stage4_mswin import Stage4Win7Builder
 from helper_dyncfg import DynCfgModifier
-from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_assist_disk import AssistOsBuilder
 from helper_assist_disk import AssistDiskBuilder

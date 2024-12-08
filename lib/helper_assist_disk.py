@@ -85,9 +85,6 @@ class AssistOsBuilder:
         ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         ftNoSudo = gstage4.target_features.NotUseSudo()
-        ftTailorUtilLinux = gstage4.target_features.TailorUtilLinux(remove_items=[
-            "runuser",
-        ])
         ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
                 "systemd-udevd-socket-activation",
@@ -121,9 +118,6 @@ class AssistOsBuilder:
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
             ]
         )
-        ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
-            "auto-activation",
-        ])
         ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
             "kernel-module",
             "rc-module",
@@ -165,13 +159,24 @@ class AssistOsBuilder:
             ftPortage.update_target_settings(ts)
             ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
+            ftUseCapability.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
             ftPreferBinPkg.update_target_settings(ts)
             ftPreferSystemComponent.update_target_settings(ts)
+            ftPreferWayland.update_target_settings(ts)
+            ftPreferBlockDeviceUAccess.update_target_settings(ts)
+            ftPreferPythonMagic.update_target_settings(ts)
+            ftNoVt.update_target_settings(ts)
+            ftDisableFstab.update_target_settings(ts)
             if self._bHasMemTest:
                 ftMemTest.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            ftNoPolkit.update_target_settings(ts)
+            ftNoLogrotate.update_target_settings(ts)
+            ftNoSudo.update_target_settings(ts)
+            ftTailorSystemd.update_target_settings(ts)
+            ftTailorEselect.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
@@ -345,15 +350,14 @@ class TargetFeatureAssistOs:
         return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
 
     def get_custom_action_generate_machine_id(self):
-                with open("/etc/machine-id", "w") as f:
-                    f.write(FmUtil.generateRandomMachineId() + "\n")
+        s = gstage4.scripts.PlacingFilesScript()
+        s.append_file("/etc/machine-id", FmUtil.generateRandomMachineId() + "\n")
+        return gstage4.custom_actions.SimpleCustomAction(s)
 
     def get_custom_action_establish_seat_main(self):
-                with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
-                    f.write('TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
-
-        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
-
+        s = gstage4.scripts.PlacingFilesScript()
+        s.append_file("/etc/udev/rules.d/72-seat-main.rules", 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
+        return gstage4.custom_actions.SimpleCustomAction(s)
 
     _useFileContent = """
 """

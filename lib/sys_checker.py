@@ -21,7 +21,6 @@ import strict_hdds
 import portage_cfg
 import strict_hwcfg
 import configparser
-import multiprocessing
 import strict_nsswitch
 from fm_util import FmUtil
 from fm_util import CcacheLocalService

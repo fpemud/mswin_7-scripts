@@ -8,7 +8,6 @@ import json
 import pathlib
 import platform
 import strict_hdds
-import multiprocessing
 from fm_param import FmConst
 from fm_util import FmUtil
 
