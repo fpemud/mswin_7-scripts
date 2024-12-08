@@ -342,17 +342,17 @@ class TargetFeatureAssistOs:
             },
             "mount_points": [
                 {
-                    "mountpoint": "/",
+                    "mount_point": "/",
                     "dev_uuid": "PATH=os/x86_64/rootfs.sqfs",           # FIXME: modify to FILE=, use variable to generate filename
-                    "fstype": "squashfs",
-                    "opts": "",
+                    "fs_type": "squashfs",
+                    "mnt_opts": "",
                     "underlay_disk": {
                         "type": "image-file-on-removable",
                         "uuid": "FIXME",                                # FIXME
                         "image_file_path": "os/x86_64/rootfs.sqfs",
                     },
                 },
-                {
+                {                                                       # FIXME
                     "mountpoint": "/mnt/livecd",
                     "dev_uuid": "FIXME",                                # FIXME
                     "fstype": "vfat",
