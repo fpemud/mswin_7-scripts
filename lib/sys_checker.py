@@ -928,7 +928,7 @@ class FmSysChecker:
             # check/fix MAKEOPTS variable
             # for bug 559064 and 592660, we need to add -j and -l, it sucks
             # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
-            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self.machine)
             value = makeConf.get_var("MAKEOPTS")
             if True:
                 m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
