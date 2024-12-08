@@ -340,6 +340,25 @@ class TargetFeatureAssistOs:
                 "vm_as_guest": {},
                 "desktop_functions": {},
             },
+            "mount_points": [
+                {
+                    "mountpoint": "/",
+                    "dev_uuid": "PATH=os/x86_64/rootfs.sqfs",           # FIXME: modify to FILE=, use variable to generate filename
+                    "fstype": "squashfs",
+                    "opts": "",
+                    "underlay_disk": {
+                        "type": "image-file-on-removable",
+                        "uuid": "FIXME",                                # FIXME
+                        "image_file_path": "os/x86_64/rootfs.sqfs",
+                    },
+                },
+                {
+                    "mountpoint": "/mnt/livecd",
+                    "dev_uuid": "FIXME",                                # FIXME
+                    "fstype": "vfat",
+                    "opts": "",
+                },
+            ],
             "build_options": {
                 "jobs": jobcountMake,
                 "loadavg": loadavg,
