@@ -155,17 +155,11 @@ class FmUtil:
         return (sqfsFile, sqfsSumFile)
 
     @staticmethod
-    def formatDisk(devPath, partitionTableType="mbr", partitionType="", partitionLabel=""):
+    def formatFatDisk(devPath, partitionTableType="mbr", label=""):
         assert partitionTableType in ["mbr", "gpt"]
-        assert partitionType in ["", "ext4", "btrfs", "bcachefs", "vfat", "exfat"]
 
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
-
-        if partitionType == "vfat":
-            pType = "fat32"
-        else:
-            pType = partitionType
 
         disk = parted.freshDisk(parted.getDevice(devPath), partitionTableType)
 
@@ -176,12 +170,9 @@ class FmUtil:
         pEnd = disk.device.optimalAlignedConstraint.endAlign.alignDown(freeRegion, freeRegion.end)
         region = parted.Geometry(device=disk.device, start=pStart, end=pEnd)
 
-        if pType == "":
-            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL, geometry=region)
-        else:
-            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
-                                         fs=parted.FileSystem(type=pType, geometry=region),
-                                         geometry=region)
+        partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
+                                        fs=parted.FileSystem(type="fat32", geometry=region),
+                                        geometry=region)
 
         if not disk.addPartition(partition=partition, constraint=disk.device.optimalAlignedConstraint):
             # it sucks that disk.addPartition() won't do the job of restricting region INSIDE constraint
@@ -192,20 +183,7 @@ class FmUtil:
             raise Exception("failed to format %s" % (devPath))
 
         partDevPath = devPath + "1"
-        if partitionType == "":
-            pass
-        elif partitionType == "ext4":
-            assert False
-        elif partitionType == "btrfs":
-            assert False
-        elif partitionType == "bcachefs":
-            assert False
-        elif partitionType == "vfat":
-            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", partitionLabel, partDevPath)
-        elif partitionType == "exfat":
-            assert False
-        else:
-            assert False
+        FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
 
         return partDevPath
 

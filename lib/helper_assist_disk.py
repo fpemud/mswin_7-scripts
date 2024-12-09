@@ -469,7 +469,7 @@ class AssistDiskBuilder:
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
         # format USB stick
-        partDevPath = FmUtil.formatDisk(devPath, partitionType="vfat", partitionLabel=self._diskLabel)
+        partDevPath = FmUtil.formatFatDisk(devPath, label=self._diskLabel)
 
         with TmpMount(partDevPath) as mp:
             mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
