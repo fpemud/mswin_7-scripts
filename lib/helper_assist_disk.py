@@ -451,7 +451,7 @@ class AssistDiskBuilder:
             loopFile = os.path.join(tDir, "loop")
 
             # create disk image file
-            FmUtil.createAndMountHarddiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
+            FmUtil.createAndMountFatDiskImage(filePath, imageSize, "mbr", "vfat", loopFile, mntDir)
             try:
                 mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
                 self._exportToDir(mp)
