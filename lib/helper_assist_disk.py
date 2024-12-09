@@ -378,6 +378,9 @@ class TargetFeatureAssistOs:
         s.append_file("/etc/udev/rules.d/72-seat-main.rules", 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
         return gstage4.custom_actions.SimpleCustomAction(s)
 
+    def get_custom_action_create_livecd_mount_point(self):
+        assert False
+
     _useFileContent = """
 """
 
