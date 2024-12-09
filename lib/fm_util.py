@@ -139,6 +139,21 @@ class FmUtil:
         return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
 
     @staticmethod
+    def fatGenerateRandomFsUuid():
+        ret = ''.join(random.choice('0123456789ABCDEF') for _ in range(8))
+        ret = ret[:4] + "-" + ret[4:]
+        return ret
+
+    @staticmethod
+    def fatSetFsUuid(devPath, fsUuid):
+        assert fsUuid[4] == "-"
+        fsUuid = fsUuid[:4] + fsUuid[5:]
+        fsUuid = int(fsUuid, 16).to_bytes(1, byteorder='little')
+        with open(devPath, "rb+") as f:
+            f.seek(0x43)
+            f.write(fsUuid)
+
+    @staticmethod
     def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):
         sqfsFile = os.path.join(dstDir, "rootfs.sqfs")
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
@@ -155,7 +170,7 @@ class FmUtil:
         return (sqfsFile, sqfsSumFile)
 
     @staticmethod
-    def formatFatDisk(devPath, partitionTableType, fs_uuid=None, label=None):
+    def formatFatDisk(devPath, partitionTableType, fsUuid=None, label=None):
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
         elif partitionTableType == "gpt":
@@ -176,8 +191,8 @@ class FmUtil:
         region = parted.Geometry(device=disk.device, start=pStart, end=pEnd)
 
         partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
-                                        fs=parted.FileSystem(type="fat32", geometry=region),
-                                        geometry=region)
+                                     fs=parted.FileSystem(type="fat32", geometry=region),
+                                     geometry=region)
 
         if not disk.addPartition(partition=partition, constraint=disk.device.optimalAlignedConstraint):
             # it sucks that disk.addPartition() won't do the job of restricting region INSIDE constraint
@@ -189,11 +204,13 @@ class FmUtil:
 
         partDevPath = devPath + "1"
         FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
+        if fsUuid is not None:
+            FmUtil.fatSetFsUuid(partDevPath, fsUuid)
 
         return partDevPath
 
     @staticmethod
-    def createAndMountFatDiskImage(filepath, imageSize, partitionTableType, loopFile, mntDir, fs_uuid=None, label=None):
+    def createAndMountFatDiskImage(filepath, imageSize, partitionTableType, loopFile, mntDir, fsUuid=None, label=None):
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
         elif partitionTableType == "gpt":
@@ -231,6 +248,8 @@ class FmUtil:
         FmUtil.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
         try:
             FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, loopFile)
+            if fsUuid is not None:
+                FmUtil.fatSetFsUuid(partDevPath, fsUuid)
             subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
                                   stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
                                   stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
