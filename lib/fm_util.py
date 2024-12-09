@@ -193,13 +193,16 @@ class FmUtil:
         return partDevPath
 
     @staticmethod
-    def createAndMountFatDiskImage(filepath, imageSize, partitionTableType, loopFile, mntDir):
+    def createAndMountFatDiskImage(filepath, imageSize, partitionTableType, loopFile, mntDir, fs_uuid=None, label=None):
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
         elif partitionTableType == "gpt":
             pass
         else:
             assert False
+
+        if label is None:
+            label = ""
 
         with open(filepath, 'wb') as f:
             f.truncate(imageSize)
@@ -227,7 +230,7 @@ class FmUtil:
 
         FmUtil.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
         try:
-            FmUtil.cmdCall("mkfs.vfat", "-F", "32", loopFile)
+            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, loopFile)
             subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
                                   stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
                                   stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
