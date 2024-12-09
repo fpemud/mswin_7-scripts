@@ -277,7 +277,7 @@ class AssistOsBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
             builder.action_install_kernel()
-            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs())
+            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch))
 
         # step
         self._p.printInfo("- Enabling services...")
@@ -319,8 +319,10 @@ class TargetFeatureAssistOs:
 
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
 
-    def get_custom_action_build_kernel_and_initramfs(self):
+    def get_custom_action_build_kernel_and_initramfs(self, arch):
+        fsUuid = FmUtil.fatGenerateRandomFsUuid()
         jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+
         bbkiParam = {
             "flags": "ki",                                       # only build kernel and initramfs
             "build_options": {
@@ -349,13 +351,13 @@ class TargetFeatureAssistOs:
             "mount_points": [
                 {
                     "mount_point": "/",
-                    "dev_uuid": "FILE=os/x86_64/rootfs.sqfs",           # FIXME: modify to FILE=, use variable to generate filename
+                    "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs" % (fsUuid, arch),
                     "fs_type": "squashfs",
                     "mnt_opts": "",
                     "underlay_disk": {
                         "type": "image-file-on-removable",
-                        "uuid": "FIXME",                                # FIXME
-                        "image_file_path": "os/x86_64/rootfs.sqfs",
+                        "uuid": fsUuid,
+                        "image_file_path": "os/%s/rootfs.sqfs" % (arch),
                     },
                 },
             ],
@@ -384,11 +386,6 @@ class TargetFeatureAssistOs:
 class AssistDiskBuilder:
 
     def __init__(self, diskLabel, diskName):
-        self._archDirDict = {
-            "i386": "x86",
-            "amd64": "x86_64",
-            "arm64": "arm64",
-        }
         self._diskLabel = diskLabel
         self._diskName = diskName
         self._wdirStage4GentooList = []
@@ -500,7 +497,7 @@ class AssistDiskBuilder:
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:
             sp = self._targetSysDict["amd64"].get_latest_action_dirpath()
-            dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
+            dstOsDir = os.path.join(osDir, "amd64")
 
             os.mkdir(dstOsDir)
             shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
@@ -545,10 +542,9 @@ class AssistDiskBuilder:
                 # FIXME
                 assert False
             elif "amd64" in self._targetSysDict:
-                osArchDir = os.path.join("/os", self._archDirDict["amd64"])
                 f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                f.write("    initrd %s/initramfs.img\n" % (osArchDir))
+                f.write("    linux /os/amd64/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    initrd /os/amd64/initramfs.img\n")
                 f.write("}\n")
             elif "arm64" in self._targetSysDict:
                 # FIXME
@@ -567,14 +563,13 @@ class AssistDiskBuilder:
                 # FIXME
                 assert False
             elif "amd64" in self._targetSysDict:
-                osArchDir = os.path.join("/os", self._archDirDict["amd64"])
                 f.write('if [ "${grub_platform}" == "efi" ]; then\n')
                 f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
+                f.write('        chainloader "/os/amd64/memtest.efi64"\n')
                 f.write("    }\n")
                 f.write('elif [ "${grub_platform}" == "pc"]; then\n')
                 f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
+                f.write('        linux "/os/amd64/memtest64.bios"\n')
                 f.write("    }\n")
                 f.write('fi\n')
             elif "arm64" in self._targetSysDict:
