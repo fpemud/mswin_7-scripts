@@ -61,7 +61,7 @@ class AssistOsBuilder:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-    def build(self, arch, workDir):
+    def build(self, arch, diskFsUuid, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
@@ -277,7 +277,7 @@ class AssistOsBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
             builder.action_install_kernel()
-            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch))
+            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch, diskFsUuid))
 
         # step
         self._p.printInfo("- Enabling services...")
@@ -319,8 +319,7 @@ class TargetFeatureAssistOs:
 
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
 
-    def get_custom_action_build_kernel_and_initramfs(self, arch):
-        fsUuid = FmUtil.fatGenerateRandomFsUuid()
+    def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
         jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
 
         bbkiParam = {
@@ -351,12 +350,12 @@ class TargetFeatureAssistOs:
             "mount_points": [
                 {
                     "mount_point": "/",
-                    "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs" % (fsUuid, arch),
+                    "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs" % (diskFsUuid, arch),
                     "fs_type": "squashfs",
                     "mnt_opts": "",
                     "underlay_disk": {
                         "type": "image-file-on-removable",
-                        "uuid": fsUuid,
+                        "uuid": diskFsUuid,
                         "image_file_path": "os/%s/rootfs.sqfs" % (arch),
                     },
                 },
@@ -385,7 +384,8 @@ class TargetFeatureAssistOs:
 
 class AssistDiskBuilder:
 
-    def __init__(self, diskLabel, diskName):
+    def __init__(self, diskFsUuid, diskLabel, diskName):
+        self._diskFsUuid = diskFsUuid
         self._diskLabel = diskLabel
         self._diskName = diskName
         self._wdirStage4GentooList = []
@@ -448,7 +448,7 @@ class AssistDiskBuilder:
             loopFile = os.path.join(tDir, "loop")
 
             # create disk image file
-            FmUtil.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir)
+            FmUtil.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir, fsUuid=self._diskFsUuid, label=self._diskLabel)
             try:
                 mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
                 self._exportToDir(mp)
@@ -462,7 +462,7 @@ class AssistDiskBuilder:
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
         # format USB stick
-        partDevPath = FmUtil.formatFatDisk(devPath, "mbr", label=self._diskLabel)
+        partDevPath = FmUtil.formatFatDisk(devPath, "mbr", fsUuid=self._diskFsUuid, label=self._diskLabel)
 
         with TmpMount(partDevPath) as mp:
             mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)

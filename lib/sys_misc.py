@@ -121,6 +121,7 @@ class FmOtherHostManager:
         }
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
+        diskFsUuid = FmUtil.fatGenerateRandomFsUuid()
         if bWithStage4:
             diskMinSizeInGb = 15
         else:
@@ -240,7 +241,7 @@ class FmOtherHostManager:
             self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
         else:
             with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
-                wdirAssistOsAmd64 = assistOsBuilder.build("amd64", FmConst.stage4AssistOsAmd64CacheDir)
+                wdirAssistOsAmd64 = assistOsBuilder.build("amd64", diskFsUuid, FmConst.stage4AssistOsAmd64CacheDir)
         print("")
 
         # if assistOsArm64 is not None:
