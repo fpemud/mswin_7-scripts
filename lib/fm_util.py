@@ -155,11 +155,16 @@ class FmUtil:
         return (sqfsFile, sqfsSumFile)
 
     @staticmethod
-    def formatFatDisk(devPath, partitionTableType="mbr", label=""):
-        assert partitionTableType in ["mbr", "gpt"]
-
+    def formatFatDisk(devPath, partitionTableType, fs_uuid=None, label=None):
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
+        elif partitionTableType == "gpt":
+            pass
+        else:
+            assert False
+
+        if label is None:
+            label = ""
 
         disk = parted.freshDisk(parted.getDevice(devPath), partitionTableType)
 
