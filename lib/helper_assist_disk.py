@@ -296,6 +296,8 @@ class AssistOsBuilder:
             # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
+            builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
+            builder.add_and_run_custom_action("establish_seat_main", ftAssistOs.get_custom_action_establish_seat_main())
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -321,6 +323,10 @@ class TargetFeatureAssistOs:
         jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
         bbkiParam = {
             "flags": "ki",                                       # only build kernel and initramfs
+            "build_options": {
+                "jobs": jobcountMake,
+                "loadavg": loadavg,
+            },
             "kernel": {
                 "linux": {},
             },
@@ -343,7 +349,7 @@ class TargetFeatureAssistOs:
             "mount_points": [
                 {
                     "mount_point": "/",
-                    "dev_uuid": "PATH=os/x86_64/rootfs.sqfs",           # FIXME: modify to FILE=, use variable to generate filename
+                    "dev_uuid": "FILE=os/x86_64/rootfs.sqfs",           # FIXME: modify to FILE=, use variable to generate filename
                     "fs_type": "squashfs",
                     "mnt_opts": "",
                     "underlay_disk": {
@@ -352,19 +358,9 @@ class TargetFeatureAssistOs:
                         "image_file_path": "os/x86_64/rootfs.sqfs",
                     },
                 },
-                {                                                       # FIXME
-                    "mountpoint": "/mnt/livecd",
-                    "dev_uuid": "FIXME",                                # FIXME
-                    "fstype": "vfat",
-                    "opts": "",
-                },
             ],
-            "build_options": {
-                "jobs": jobcountMake,
-                "loadavg": loadavg,
-            },
-            "boot_mode": "bios",                                # not important when only build kernel
-            "system_init": "openrc",                            # not important when only build kernel
+            "system_init": "systemd",
+            "boot_mode": "bios",                                # not important when only build kernel and initramfs
         }
         return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
 
