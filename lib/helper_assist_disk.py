@@ -451,7 +451,6 @@ class AssistDiskBuilder:
             os.mkdir(mntDir)
             loopFile = os.path.join(tDir, "loop")
 
-            # create disk image file
             FmUtil.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir, fsUuid=self._diskFsUuid, label=self._diskLabel)
             try:
                 mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
@@ -465,9 +464,7 @@ class AssistDiskBuilder:
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
-        # format USB stick
         partDevPath = FmUtil.formatFatDisk(devPath, "mbr", fsUuid=self._diskFsUuid, label=self._diskLabel)
-
         with TmpMount(partDevPath) as mp:
             mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
             self._exportToDir(mp)
