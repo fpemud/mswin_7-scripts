@@ -76,6 +76,7 @@ class AssistOsBuilder:
         ftNoVt = gstage4.target_features.NotUseVT()
         ftDisableFstab = gstage4.target_features.DisableFstab()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
+        ftKmscon = gstage4.target_features.Kmscon()
         ftSshServer = gstage4.target_features.SshServer()
         if self._bHasMemTest:
             ftMemTest = gstage4.target_features.MemTest()
@@ -170,6 +171,7 @@ class AssistOsBuilder:
             ftDisableFstab.update_target_settings(ts)
             if self._bHasMemTest:
                 ftMemTest.update_target_settings(ts)
+            ftKmscon.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
             ftNoPolkit.update_target_settings(ts)
@@ -265,6 +267,7 @@ class AssistOsBuilder:
             ftPortage.update_world_set(worldSet)
             ftSystemd.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
+            ftKmscon.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
             if self._bHasMemTest:
                 ftMemTest.update_world_set(worldSet)
@@ -283,6 +286,7 @@ class AssistOsBuilder:
         self._p.printInfo("- Enabling services...")
         if True:
             serviceList = []
+            ftKmscon.update_service_list(serviceList)
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
