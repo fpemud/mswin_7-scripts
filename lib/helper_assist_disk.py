@@ -348,7 +348,7 @@ class TargetFeatureAssistOs:
                 "x86_intel": {},
                 "x86_amd": {},
                 "iwd": {},
-                "vm_as_guest": {},
+                "vm_as_host": {},
                 "desktop_functions": {},
             },
             "mount_points": [
