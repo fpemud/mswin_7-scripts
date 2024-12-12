@@ -1310,8 +1310,9 @@ class FmSysChecker:
                 elif cpu.get_vendor() == "amd":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_amd\n"
-                    if "ryzen" in cpu.get_model():
-                        standardBuf += "zenpower3\n"
+                    # FIXME: it seems zenpower3 git website is not accessable anymore
+                    # if "ryzen" in cpu.get_model():
+                    #     standardBuf += "zenpower3\n"
                 else:
                     assert False
             elif self.param.runMode in ["setup", "prepare"]:
