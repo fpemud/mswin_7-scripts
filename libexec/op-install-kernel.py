@@ -43,22 +43,19 @@ print("        - Generating .config file...")
 bbkiKernelBuilder.generate_kernel_config_file()
 
 # is build needed?
-bootEntry = bbkiObj.getPendingBootEntry()
-kernelBuildNeeded = False
+oldBootEntry = bbkiObj.getPendingBootEntry()
+kernelBuildNeeded = bSync
 if not kernelBuildNeeded:
-    if bSync:
+    if oldBootEntry is None:
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if bootEntry is None:
+    if not oldBootEntry.has_kernel_files():
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if not bootEntry.has_kernel_files():
+    if oldBootEntry.spec != bbkiKernelBuilder.spec:
         kernelBuildNeeded = True
 if not kernelBuildNeeded:
-    if bootEntry.spec != bbkiKernelBuilder.spec:
-        kernelBuildNeeded = True
-if not kernelBuildNeeded:
-    if not bbki.util.compare_kernel_config_files(bootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
+    if not bbki.util.compare_kernel_config_files(oldBootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
         kernelBuildNeeded = True
 
 if kernelBuildNeeded:
@@ -68,6 +65,7 @@ if kernelBuildNeeded:
     bootEntry = bbkiKernelBuilder.get_target_boot_entry()
 else:
     print("        - Same kernel, no need for building and installing...")
+    bootEntry = oldBootEntry
 
 if kernelBuildNeeded:
     bbkiKernelBuilder.dispose()
