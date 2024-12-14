@@ -249,7 +249,7 @@ class FmUtil:
         try:
             FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, loopFile)
             if fsUuid is not None:
-                FmUtil.fatSetFsUuid(partDevPath, fsUuid)
+                FmUtil.fatSetFsUuid(loopFile, fsUuid)
             subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
                                   stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
                                   stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
