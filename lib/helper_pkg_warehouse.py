@@ -226,15 +226,14 @@ class PkgWarehouse:
         gpuCards = FmUtil.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
 
-        def __generateUseFlagsFileContent(self, *kargs):
+        def __generateUseFlagsFileContent(useFlagsMap):
             ret = ""
-            for useFlagsMap in kargs:
-                for name, buf in useFlagsMap.items():
-                    ret += "## %s ##\n" % (name)
-                    ret += "\n"
-                    ret += buf
-                    ret += "\n"
-                    ret += "\n"
+            for name, buf in useFlagsMap.items():
+                ret += "## %s ##\n" % (name)
+                ret += "\n"
+                ret += buf
+                ret += "\n"
+                ret += "\n"
             return ret
 
         buf = ""
