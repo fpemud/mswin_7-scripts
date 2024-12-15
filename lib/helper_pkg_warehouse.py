@@ -123,8 +123,8 @@ class PkgWarehouse:
         return self._operateUseFlagDeps(False)
 
     def checkMaintPkgSets(self, bAutoFix, errorCallback):
-        if not bAutoFix:
-            assert errorCallback is not None
+        setFnList = []
+        useFnList = []
 
         def __genSetFileContentAndUseFileContent(fullfn):
             setFileBuf = ""
@@ -180,13 +180,19 @@ class PkgWarehouse:
                         os.rmdir(dirPath)
 
         # add set files into /etc/portage/sets/maint-XXXX and /etc/portage/package.use/85-maint-XXXX
-        setFnList = []
-        useFnList = []
         for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
             setBuf, useBuf = __genSetFileContentAndUseFileContent(fullfn)
             if setBuf == "":
                 # source file is invalid, error already printed
                 continue
+
+            print("====")
+            print(fullfn)
+            print("----")
+            print(setBuf)
+            print("----")
+            print(useBuf)
+            print("----")
 
             tlist = FmUtil.realPathSplit(fullfn)
 

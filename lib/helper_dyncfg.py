@@ -14,7 +14,10 @@ class DynCfgModifier:
     def update(cls):
         cls._updateMirrors()
         cls._updateCcache()
-        PkgWarehouse().checkMaintPkgSets(True, None)
+
+        def raiseException(s):
+            raise Exception(s)
+        PkgWarehouse().checkMaintPkgSets(True, raiseException)
 
     @staticmethod
     def _updateMirrors():
