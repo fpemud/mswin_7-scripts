@@ -135,7 +135,7 @@ class PkgWarehouse:
                 if line == "":
                     continue
 
-                m = re.fullmatch(r"(\S+)(\[(\S+)\])?", line)
+                m = re.fullmatch(r"(\S+?)(\[(\S+)\])?", line)
                 if m is None:
                     # source file is invalid, not fixable
                     errorCallback("Invalid content for package set \"%s\"" % (fullfn))
