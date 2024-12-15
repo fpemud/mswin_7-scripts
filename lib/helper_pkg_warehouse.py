@@ -9,7 +9,6 @@ import stat
 import gzip
 import mrget
 import shutil
-import filecmp
 import gstage4
 import portage
 import pathlib
@@ -127,36 +126,85 @@ class PkgWarehouse:
         if not bAutoFix:
             assert errorCallback is not None
 
-        fnList = []
-        for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
-            tlist = FmUtil.realPathSplit(fullfn)
-            setName = "maint-" + tlist[2] + "-" + tlist[4]
-            fullfn2 = os.path.join(FmConst.portageCfgSetsDir, setName)
-            if os.path.exists(fullfn2):
-                if not filecmp.cmp(fullfn, fullfn2):
+        def __genSetFileContentAndUseFileContent(fullfn):
+            setFileBuf = ""
+            useFileBuf = ""
+
+            for line in pathlib.Path(fullfn).read_text().split("\n"):
+                m = re.fullmatch(r"(\S+)\[(\S+)\]", line)
+                if m is None:
+                    # source file is invalid, not fixable
+                    errorCallback("Invalid content for package set \"%s\"" % (fullfn))
+                    return ("", "")
+                if True:
+                    setFileBuf += m.group(1) + "\n"
+                if m.group(2) is not None:
+                    if "-" in m.group(2):
+                        # source file is invalid, not fixable
+                        errorCallback("Invalid content for package set \"%s\"" % (fullfn))
+                        return ("", "")
+                    useFileBuf += m.group(2).replace(",", " ") + "\n"
+
+            if setFileBuf == "":
+                # source file is invalid, not fixable
+                errorCallback("Invalid content for package set \"%s\"" % (fullfn))
+                return ("", "")
+
+            return setFileBuf, useFileBuf
+
+        def __ensureDstFileContent(fnType, fullfn, buf):
+            if os.path.exists(fullfn):
+                if not pathlib.Path(fullfn).read_text() != buf:
                     if bAutoFix:
-                        shutil.copy(fullfn, fullfn2)
+                        pathlib.Path(fullfn).write_text(buf)
                     else:
-                        errorCallback("Invalid content for package set \"%s\"" % (fullfn2))
+                        errorCallback("Invalid content for %s \"%s\"" % (fnType, fullfn))
             else:
                 if bAutoFix:
                     os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
-                    shutil.copy(fullfn, fullfn2)
+                    pathlib.Path(fullfn).write_text(buf)
                 else:
-                    errorCallback("Package set \"%s\" does not exist" % (fullfn2))
-            fnList.append(setName)
+                    errorCallback("%s%s \"%s\" does not exist" % (fnType[0].upper(), fnType[1:], fullfn))
 
-        if os.path.exists(FmConst.portageCfgSetsDir):
-            for fn in os.listdir(FmConst.portageCfgSetsDir):
-                if fn.startswith("maint-") and fn not in fnList:
-                    fullfn = os.path.join(FmConst.portageCfgSetsDir, setName)
-                    if bAutoFix:
-                        FmUtil.forceDelete(fullfn)
-                    else:
-                        errorCallback("Package set \"%s\" should not exist" % (fullfn))
-            if bAutoFix:
-                if len(os.listdir(FmConst.portageCfgSetsDir)) == 0:
-                    os.rmdir(FmConst.portageCfgSetsDir)
+        def __removeRedundantFiles(fnType, fnList, dirPath, prefix):
+            if os.path.exists(dirPath):
+                for fn in os.listdir(dirPath):
+                    if fn.startswith(prefix) and fn not in fnList:
+                        fullfn = os.path.join(dirPath, fn)
+                        if bAutoFix:
+                            FmUtil.forceDelete(fullfn)
+                        else:
+                            errorCallback("%s%s \"%s\" should not exist" % (fnType[0].upper(), fnType[1:], fullfn))
+                if bAutoFix:
+                    if len(os.listdir(dirPath)) == 0:
+                        os.rmdir(dirPath)
+
+        # add set files into /etc/portage/sets/maint-XXXX and /etc/portage/package.use/85-maint-XXXX
+        setFnList = []
+        useFnList = []
+        for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
+            setBuf, useBuf = __genSetFileContentAndUseFileContent(fullfn)
+            if setBuf == "":
+                # source file is invalid, error already printed
+                continue
+
+            tlist = FmUtil.realPathSplit(fullfn)
+
+            if True:
+                dstSetFn = "maint-" + tlist[2] + "-" + tlist[4]
+                dstSetFullfn = os.path.join(FmConst.portageCfgSetsDir, dstSetFn)
+                __ensureDstFileContent("package set file", dstSetFullfn, setBuf)
+                setFnList.append(dstSetFn)
+
+            if useBuf != "":
+                dstUseFn = "85-maint-" + tlist[2] + "-" + tlist[4]
+                dstUseFullfn = os.path.join(FmConst.portageCfgUseDir, dstUseFn)
+                __ensureDstFileContent("USE flag flie", dstUseFullfn, useBuf)
+                useFnList.append(dstUseFn)
+
+        # remove redundant files
+        __removeRedundantFiles("package set file", setFnList, FmConst.portageCfgSetsDir, "maint-")
+        __removeRedundantFiles("USE flag flie", useFnList, FmConst.portageCfgUseDir, "85-maint-")
 
     def touchPortageTree(self):
         FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
