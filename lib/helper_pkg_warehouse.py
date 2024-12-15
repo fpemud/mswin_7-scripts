@@ -215,6 +215,18 @@ class PkgWarehouse:
         gpuCards = FmUtil.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
 
+
+        def __generateUseFlagsFileContent(self, *kargs):
+            ret = ""
+            for useFlagsMap in kargs:
+                for name, buf in useFlagsMap.items():
+                    ret += "## %s ##\n" % (name)
+                    ret += "\n"
+                    ret += buf
+                    ret += "\n"
+                    ret += "\n"
+            return ret
+
         buf = ""
         if cpu.get_vendor() in ["intel", "amd"]:
             buf += "# ACPI must be used for x86 series architecture\n"
@@ -249,7 +261,7 @@ class PkgWarehouse:
                 buf += "*/* rocm\n"
         ret["graphics"] = buf
 
-        fnContent = self.__generateUseFlagsFileContent(ret)
+        fnContent = __generateUseFlagsFileContent(ret)
 
         bModify = False
         if not os.path.exists(usefn):
@@ -411,17 +423,6 @@ class PkgWarehouse:
             f.write(buf)
 
         return pkgAffected
-
-    def __generateUseFlagsFileContent(self, *kargs):
-        ret = ""
-        for useFlagsMap in kargs:
-            for name, buf in useFlagsMap.items():
-                ret += "## %s ##\n" % (name)
-                ret += "\n"
-                ret += buf
-                ret += "\n"
-                ret += "\n"
-        return ret
 
     def __getTargetsUseFlagList(self, descFile):
         prefix = os.path.splitext(os.path.basename(descFile))[0]
