@@ -148,7 +148,8 @@ class PkgWarehouse:
                         # source file is invalid, not fixable
                         errorCallback("Invalid content for package set \"%s\"" % (fullfn))
                         return ("", "")
-                    useFileBuf += m.group(3).replace(",", " ") + "\n"
+                    assert len(m.group(1)) < 40
+                    useFileBuf += m.group(1) + " " * (40 - len(m.group(1))) + m.group(3).replace(",", " ") + "\n"
 
             if setFileBuf == "":
                 # source file is invalid, not fixable
@@ -190,14 +191,6 @@ class PkgWarehouse:
             if setBuf == "":
                 # source file is invalid, error already printed
                 continue
-
-            print("====")
-            print(fullfn)
-            print("----")
-            print(setBuf)
-            print("----")
-            print(useBuf)
-            print("----")
 
             tlist = FmUtil.realPathSplit(fullfn)
 
