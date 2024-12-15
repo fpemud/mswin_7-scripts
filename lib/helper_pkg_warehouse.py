@@ -131,13 +131,18 @@ class PkgWarehouse:
             useFileBuf = ""
 
             for line in pathlib.Path(fullfn).read_text().split("\n"):
+                line = line.strip()
+                if line == "":
+                    continue
+
                 m = re.fullmatch(r"(\S+)(\[(\S+)\])?", line)
                 if m is None:
                     # source file is invalid, not fixable
                     errorCallback("Invalid content for package set \"%s\"" % (fullfn))
                     return ("", "")
-                if True:
-                    setFileBuf += m.group(1) + "\n"
+
+                setFileBuf += m.group(1) + "\n"
+
                 if m.group(2) is not None:
                     if "-" in m.group(3):
                         # source file is invalid, not fixable
