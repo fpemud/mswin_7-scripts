@@ -253,10 +253,8 @@ Directory structure:
     ...
 
   fpemud-os uses auxiliary ebuild files which contains:
-    pkg_kconfig_require()     -- kconfig required by this package
     pkg_check()               -- check files related to this package in system
     pkg_check_user()          -- check files related to this package in home directory
-    pkg_no_parallelism()      -- parallelism can lead to build error for this package
 
 Notes:
   Only root can run this tool.
