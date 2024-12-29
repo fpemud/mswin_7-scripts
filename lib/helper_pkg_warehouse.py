@@ -1565,6 +1565,9 @@ class PkgMerger:
             if __match("net-libs/webkit-gtk"):
                 # each CPU consumes 1.6G memory on average when compiling
                 jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1.6), jobcountMake)
+            if __match("dev-qt/qtwebengine"):
+                # each CPU consumes 2G memory on average when compiling (in fact 2G for GCC and 1.5G for Clang according to ebuild)
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 2), jobcountMake)
             if __match("www-client/chromium"):
                 # each CPU consumes 3G memory on average when compiling
                 jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 3), jobcountMake)
