@@ -253,8 +253,6 @@ Directory structure:
     ...
 
   fpemud-os uses auxiliary ebuild files which contains:
-    pkg_cruft_filter()        -- filter system files created by this package from cruft file list
-    pkg_cruft_filter_user()   -- filter home directory files created by this package from cruft file list
     pkg_kconfig_require()     -- kconfig required by this package
     pkg_check()               -- check files related to this package in system
     pkg_check_user()          -- check files related to this package in home directory
