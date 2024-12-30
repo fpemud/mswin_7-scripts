@@ -1572,8 +1572,8 @@ class PkgMerger:
                 # each CPU consumes 3G memory on average when compiling
                 jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 3), jobcountMake)
             if __match("sci-libs/composable-kernel"):
-                # each CPU consumes 1G memory on average when compiling
-                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1), jobcountMake)
+                # each CPU consumes 2G memory on average when compiling (we guess)
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 2), jobcountMake)
 
             assert jobcountMake >= 1
 
