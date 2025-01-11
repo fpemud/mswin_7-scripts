@@ -120,6 +120,7 @@ www-client/chromium                                                 X -hangouts 
 sys-fs/ntfs3g                                                       suid                                                            # so that ntfs-3g can mount block device, I think it is strange
 dev-debug/gdb                                                       multitarget
 games-arcade/SDLPoP                                                 haptic
+games-fps/quakespasm                                                sdl2
 
 # why colord needs polkit
 #*/*                                                                colord
