@@ -24,6 +24,9 @@
 */*                                                        startup-notification
 */*                                                        udev
 
+# be as flexiable as possible
+*/*                                                        eselect-ldso
+
 # upnp support
 */*                                                        upnp                             # FIXME: all software should have upnp function
                                                                                             #        all software should disable upnp by default
