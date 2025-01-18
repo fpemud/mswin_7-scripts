@@ -260,6 +260,7 @@ class PkgWarehouse:
             if any([x.get_vendor() == "amd" for x in gpuCards]):
                 buf += "\n"
                 buf += "# for amd graphics card\n"
+                buf += "*/* AMDGPU_TARGETS: *\n"
                 buf += "*/* rocm\n"
         ret["graphics"] = buf
 
