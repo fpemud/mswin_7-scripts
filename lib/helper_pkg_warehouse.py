@@ -261,6 +261,7 @@ class PkgWarehouse:
                 buf += "\n"
                 buf += "# for amd graphics card\n"
                 buf += "*/* AMDGPU_TARGETS: *\n"
+                buf += "*/* hip\n"
                 buf += "*/* rocm\n"
         ret["graphics"] = buf
 
