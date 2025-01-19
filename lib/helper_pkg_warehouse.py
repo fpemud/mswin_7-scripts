@@ -261,7 +261,7 @@ class PkgWarehouse:
                 buf += "\n"
                 buf += "# for amd graphics card\n"
                 buf += "*/* AMDGPU_TARGETS: *\n"
-                buf += "*/* hip\n"
+                buf += "*/* hip\n"                                                                                          # FIXME: we really has this use flag?
                 buf += "*/* rocm\n"
         ret["graphics"] = buf
 
