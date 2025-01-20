@@ -103,7 +103,8 @@ from stage4_gentoo import TargetFeatureFpemudOs
 # all processes within a systemd service should belong to one process group, and the systemd service main process should be group leader
 # all processes within a systemd service should belong to one session? systemd service main process should be session leader?
 
-# no xwayland process is allowed
+# no xwayland process is allowed (disable xwayland totally instead?)
+# RPATH is disallowed in all elf files (for some directories or the whole system?)
 
 # *. validate all user written desktop files using desktop-file-validate executable
 
