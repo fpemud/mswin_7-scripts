@@ -260,7 +260,7 @@ class PkgWarehouse:
             if any([x.get_vendor() == "amd" for x in gpuCards]):
                 buf += "\n"
                 buf += "# for amd graphics card\n"
-                buf += "*/* AMDGPU_TARGETS: *\n"
+                buf += "*/* AMDGPU_TARGETS: -gfx1012 *\n"           # -gfx1012: https://bugs.gentoo.org/947583
                 buf += "*/* hip\n"                                                                                          # FIXME: we really has this use flag?
                 buf += "*/* rocm\n"
         ret["graphics"] = buf
