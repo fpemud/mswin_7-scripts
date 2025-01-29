@@ -3,6 +3,7 @@
 
 import os
 import json
+import elemlib
 import strict_hdds
 import strict_hwcfg
 from fm_util import FmUtil
@@ -234,6 +235,14 @@ class FmSysUpdater:
                     print("")
             else:
                 FmUtil.cmdExec(self.opEmerge9999)
+
+            self.infoPrinter.printInfo(">> Updating all elements...")
+            if True:
+                repo = elemlib.Repository()
+                locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
+                for e in locStor.get_elements("*/*/*"):
+                    self.infoPrinter.printInfo("        - %s..." % (e.id))
+                    locStor.update_element(e, repo)
 
         # end remote build
         if buildServer is not None:

@@ -79,6 +79,9 @@ class FmMain:
         Selected packages:
             app-admin/ansible               (repo-gentoo)
             app-misc/sway                   (overlay-uly55e5)
+
+        Installed elements:
+            game/myabandonware/ah64-apache-air-assault
         '''
 
         if self.param.runMode != "normal":
@@ -354,6 +357,12 @@ class FmMain:
 
             for pkg in pkgList:
                 print("    %s" % (pkg))
+
+        print("Installed elements:")
+        if True:
+            locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
+            for e in locStor.get_elements("*/*/*"):
+                print("    %s" % (e.id))
 
         return 0
 
