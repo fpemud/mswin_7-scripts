@@ -5,11 +5,12 @@ import os
 import re
 import sys
 import pathlib
+import strict_hwcfg
 from gentoolkit.dependencies import Dependencies
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import FmUtil
 from fm_param import FmConst
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 
 
 bPretend = (sys.argv[1] != "0")
@@ -106,6 +107,6 @@ while True:
 
     # rebuild pacakges
     print("        - Cycle %d: rebuilding..." % (i))
-    PkgMerger().doEmerge("-uDN1 --with-bdeps=y @installed", autouse=False)
+    PkgMerger(strict_hwcfg.probe()).doEmerge("-1 -uDN --with-bdeps=y @installed", autouse=False)
     i += 1
     print("")

@@ -6,7 +6,6 @@ sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
-from helper_pkg_merger import PkgMerger
 
 runMode = sys.argv[1]
 item = sys.argv[2]
@@ -51,7 +50,7 @@ if item == "refresh-package-related-stuff":
     sys.exit(0)
 
 if item == "touch-portage-tree":
-    PkgMerger().touchPortageTree()
+    PkgWarehouse().touchPortageTree()
     sys.exit(0)
 
 assert False

@@ -13,12 +13,15 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
+import subprocess
 import strict_pgs
 import strict_fsh
+import strict_pam
 import strict_hdds
+import portage_cfg
 import strict_hwcfg
 import configparser
-import subprocess
+import strict_nsswitch
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from fm_util import PhysicalDiskMounts
@@ -32,7 +35,7 @@ from helper_pkg_warehouse import EbuildOverlays
 from helper_pkg_warehouse import RepositoryCheckError
 from helper_pkg_warehouse import OverlayCheckError
 from helper_pkg_warehouse import CloudOverlayDb
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 from stage4_gentoo import TargetFeatureFpemudOs
 
 
@@ -100,9 +103,13 @@ from stage4_gentoo import TargetFeatureFpemudOs
 # all processes within a systemd service should belong to one process group, and the systemd service main process should be group leader
 # all processes within a systemd service should belong to one session? systemd service main process should be session leader?
 
-# no xwayland process is allowed
+# no xwayland process is allowed (disable xwayland totally instead?)
+# RPATH is disallowed in all elf files (for some directories or the whole system?)
 
 # *. validate all user written desktop files using desktop-file-validate executable
+
+# bash should not be login shell (--login), login shell means bash is session manager
+# we should only use usrman-session as session manager
 
 #
 # exception rules:
@@ -130,8 +137,8 @@ class FmSysChecker:
         self.ftUseFcitx = gstage4.target_features.UseFcitx()
         self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
-        self.ftPreferWayland = gstage4.target_features.PreferWayland(xwayland=True)
-        self.ftPreferPipewire = gstage4.target_features.PreferPipewire(with_pulseaudio=True, with_jack=False, with_direct_alsa=True)
+        self.ftPreferWayland = gstage4.target_features.PreferWayland()
+        self.ftPreferPipewire = gstage4.target_features.PreferPipewire()
         self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
         self.ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
@@ -144,18 +151,36 @@ class FmSysChecker:
             gstage4.target_features.SupportAllImageFormat(),
             gstage4.target_features.SupportAllDocumentFormat(),
             gstage4.target_features.SupportAllCompressFormat(),
-            gstage4.target_features.SupportAllGraphicsApi(),
+            gstage4.target_features.SupportAllGraphicsApi(prefer_wayland=True),
         ]
         self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        self.ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+        if "net-wireless/iwd" in portage_cfg.World().get_package_names():
+            self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
+        else:
+            self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=False, exclusive=True)
+        if "net-dns/avahi" in portage_cfg.World().get_package_names():
+            self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
+        else:
+            self.ftZeroConf = None
+        if "net-wireless/bluez" in portage_cfg.World().get_package_names():
+            self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
+        else:
+            self.ftBluetooth = None
+        if "net-print/cups-meta" in portage_cfg.World().get_package_names():
+            self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
+        else:
+            self.ftPrinting = None
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
         self.ftNoSudo = gstage4.target_features.NotUseSudo()
         self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
+        ])
+        self.ftTailorUtilLinux = gstage4.target_features.TailorUtilLinux(remove_items=[
+            "runuser",
         ])
         self.ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
@@ -198,6 +223,15 @@ class FmSysChecker:
             "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
             "old-group-operations",
         ])
+        self.ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
+            "pam_access",           # it uses /etc/security
+            # "pam_faillock",         # it uses /etc/security
+            "pam_group",            # it uses /etc/security
+            # "pam_limits",           # it uses /etc/security
+            "pam_namespace",        # it uses /etc/security
+            "pam_pwhistory",        # it uses /etc/security
+            "pam_time",             # it uses /etc/security
+        ])
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
             "auto-activation",
         ])
@@ -230,6 +264,8 @@ class FmSysChecker:
         try:
             self._checkNotSystemdFirstBoot()
 
+            self._checkSeatCfg()
+
             try:
                 self._checkPortageCfg(bFullCheck=False)
             except FmCheckException:
@@ -240,8 +276,6 @@ class FmSysChecker:
                     self._checkPortageCfg(bFullCheck=False)
                 else:
                     raise
-
-            self._checkBbkiCfg(bFullCheck=False)
 
             self._checkRepositories(bFullCheck=False)
 
@@ -277,7 +311,7 @@ class FmSysChecker:
                     self._checkPreMountRootfsLayout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking BIOS, bootloader, kernel and initramfs..."):
-                bbkiObj = BbkiWrapper(layout)
+                bbkiObj = BbkiWrapper(self.machine, layout)
                 with self.infoPrinter.printInfoAndIndent("- Check config..."):
                     bbkiObj.check_config(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                 with self.infoPrinter.printInfoAndIndent("- Check boot entries..."):
@@ -294,20 +328,19 @@ class FmSysChecker:
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
-                    # self._checkPamCfgFiles()
-                    self._checkEtcOnlyUserCreatedFiles()
-                    self._checkEtcLmSensorsCfgFiles()
-                    self._checkEtcUdevRuleFiles()
-                    self._checkCcacheFilesAndDirectories()
-                    self._checkPortageCfg()
-                    self._checkBbkiCfg()
-                    self._checkSystemServiceEnablement()
-                    self._checkSystemService()
+                    # self._checkPamCfgFiles()                # config in /etc
+                    self._checkEtcOnlyUserCreatedFiles()    # config in /etc
+                    self._checkEtcLmSensorsCfgFiles()       # config in /etc
+                    self._checkEtcUdevRuleFiles()           # config in /etc
+                    self._checkCcacheFilesAndDirectories()  # config in /etc
+                    self._checkPortageCfg()                 # config in /etc
+                    self._checkSystemServiceEnablement()    # config in /etc
+                    self._checkSystemService()              # config in /etc
                     self._checkSystemTime()                 # dynamic system status
                     self._checkUserLinger()
                     self._checkNoKmodStaticNodes()
                     self._checkTmpFiles()
-                    self._checkEnvironmentVariables()       # dynamic system status
+                    # self._checkEnvironmentVariables()       # dynamic system status
                     self._checkPkgConfig()
                     self._checkBarkspider()
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
@@ -318,6 +351,8 @@ class FmSysChecker:
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
+                with self.infoPrinter.printInfoAndIndent("- Check installed packages..."):
+                    self._checkShouldNotInstalledPackages()
                 with self.infoPrinter.printInfoAndIndent("- Check users and groups..."):
                     self._checkSysUsers()
                     self._checkUsersAndGroups()
@@ -325,7 +360,7 @@ class FmSysChecker:
             with self.infoPrinter.printInfoAndIndent(">> Checking software packages..."):
                 for pkgNameVer in sorted(FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
                     with self.infoPrinter.printInfoAndIndent("- Package %s:" % (pkgNameVer), bRecallable=True):
-                        self._checkPackageContentFile(pkgNameVer)
+                        # self._checkPackageContentFile(pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
                         self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
@@ -355,6 +390,21 @@ class FmSysChecker:
                     f.write(FmUtil.generateRandomMachineId() + "\n")
             else:
                 raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
+
+    def _checkSeatCfg(self):
+        rulesDir = "/etc/udev/rules.d"
+        if not os.path.exists(rulesDir):
+            if self.bAutoFix:
+                os.makedirs(rulesDir)
+            else:
+                raise Exception("no seat udev rules file exists.")
+
+        if all([not fn.startswith("72-") for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir)]):
+            if self.bAutoFix:
+                with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
+                    f.write('TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
+            else:
+                raise Exception("no seat udev rules file exists.")
 
     def _checkHarddisks(self, diskList, deepCheck):
         # hardware check
@@ -551,46 +601,91 @@ class FmSysChecker:
 
     def _checkNsswitchFile(self):
         """Check /etc/nsswitch.conf"""
-        pass
+
+        obj = strict_nsswitch.NSSwitchConf()
+
+        bFixed = obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+
+        # hosts
+        while True:
+            if not obj.has_database("hosts"):
+                if self.bAutoFix:
+                    obj.add_database("hosts")
+                else:
+                    self.infoPrinter.printError("no database \"hosts\" in \"%s\"" % (obj.path))
+                    break
+
+            if "sys-auth/nss-mdns" in portage_cfg.World().get_package_names():
+                line = "hosts: files myhostname mdns_minimal dns"
+            else:
+                line = "hosts: files myhostname dns"
+            if obj.format_line("hosts") != line:
+                if self.bAutoFix:
+                    obj.set_database_by_line(line)
+                    bFixed = True
+                else:
+                    self.infoPrinter.printError("services are invalid for database \"hosts\" in \"%s\"" % (obj.path))
+            break
+
+        if bFixed:
+            obj.save()
 
     def _checkPamCfgFiles(self):
-        # FIXME: change to INSTALL_MASK?
-        modBlackList = [
-            "pam_group.so",         # so that uid/gid relationship is always clear
-        ]
+        context = strict_pam.Context()
 
-        # PAM-free system?
-        if not os.path.exists("/etc/pam.d"):
-            return
+        goodDict = {}
+        for serviceName in context.get_service_names():
+            try:
+                goodDict[serviceName] = context.get_service(serviceName)
+            except strict_pam.ParseError as e:
+                raise FmCheckException(str(e))
+            except strict_pam.VerifyError as e:
+                self.infoPrinter.printError(str(e))
 
-        for fn in os.listdir("/etc/pam.d"):
-            fullfn = os.path.join("/etc/pam.d", fn)
-            cfgDict = FmUtil.pamParseCfgFile(fullfn)
+        def __sDict(tlist):
+            for serviceName, sobj in goodDict.items():
+                if serviceName in tlist:
+                    yield serviceName, sobj
 
-            # check module
-            for modIntf, items in cfgDict.items():
-                for ctrlFlag, modArgs in items:
-                    if ctrlFlag == "include":
-                        continue
-                    mod = modArgs.split(" ")[0]
-                    if not os.path.exists("/lib64/security/" + mod):
-                        self.infoPrinter.printError("Non-exist module \"%s\" in PAM config file \"%s\"." % (mod, fullfn))
-                    if mod in modBlackList:
-                        self.infoPrinter.printError("Prohibited module \"%s\" in PAM config file \"%s\"." % (mod, fullfn))
-                    if modIntf.replace("-", "") not in FmUtil.pamGetModuleTypesProvided(mod):
-                        self.infoPrinter.printError("Module \"%s\" is not suitable for %s in PAM config file \"%s\"." % (mod, modIntf, fullfn))
+        clsRootOk = strict_pam.features.auth_acc.RootOk
+        clsWheelOk = strict_pam.features.auth_acc.WheelOk
+        clsXAuth = strict_pam.features.session.XAuth
 
-            # check order
-            # FIXME
-            for items in cfgDict.values():
-                ctrlFlagCur = None
-                for ctrlFlag, modArgs in items:
-                    if ctrlFlag == "include":
-                        if not (ctrlFlagCur is None or ctrlFlagCur == "include"):
-                            self.infoPrinter.printError("Inappropriate \"include\" control flag order in PAM config file \"%s\"." % (fullfn))
-                    if ctrlFlag != "optional" and ctrlFlagCur == "optional":
-                        self.infoPrinter.printError("Inappropriate \"optional\" control flag order in PAM config file \"%s\"." % (fullfn))
-                    ctrlFlagCur = ctrlFlag
+        # check all PAM services
+        for serviceName, sobj in goodDict.items():
+            # check pam_xauth.so
+            if sobj.get_feature(clsXAuth) is not None:
+                if self.bAutoFix:
+                    sobj.remove_feature(clsXAuth)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" should not have feature \"%s\"" % (serviceName, clsXAuth.name()))
+
+        # check specific PAM services
+        for serviceName, sobj in __sDict(["su", "su-l"]):
+            # pam_rootok.so
+            if sobj.get_feature(clsRootOk) is None:
+                if self.bAutoFix:
+                    sobj.add_feature(clsRootOk)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clsRootOk.name()))
+
+            # pam_wheel.so
+            if sobj.get_feature(clsWheelOk) is None:
+                if self.bAutoFix:
+                    sobj.remove_feature(strict_pam.features.auth_acc.MustBeWheel)
+                    sobj.add_feature(clsWheelOk)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" does not have feature \"%s\"" % (serviceName, clsWheelOk.name()))
+
+            # base on
+            if serviceName == "su-l":
+                if sobj.get_based_on() != "su":
+                    # no way to auto-fix
+                    self.infoPrinter.printError("PAM service \"%s\" should base on \"su\"" % (serviceName))
+
+        if self.bAutoFix:
+            for serviceName, sobj in goodDict.items():
+                sobj.save()
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
@@ -665,14 +760,17 @@ class FmSysChecker:
             "kmod-static-nodes.service",
             "kmod-no-static-nodes.service",
         ]
-        mustEnableServiceList += [
-            "bluetooth.service",            # userspace daemon for bluetooth hardware
-            "cups.service",                 # multiplex daemon for printer
+        mustEnableServiceList += [          # FIXME
             "iio-sensor-proxy.service",     # multiplex daemon for iio-sensor
-            "iwd.service",                  # userspace daemon for WiFi/802.1X hardware
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
+        if self.ftZeroConf is not None:
+            self.ftZeroConf.update_service_list(mustEnableServiceList)
+        if self.ftBluetooth is not None:
+            self.ftBluetooth.update_service_list(mustEnableServiceList)
+        if self.ftPrinting is not None:
+            self.ftPrinting.update_service_list(mustEnableServiceList)
 
         for s in mustEnableServiceList:
             libFn = os.path.join("/lib/systemd/system", s)
@@ -710,13 +808,21 @@ class FmSysChecker:
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
+        if self.ftZeroConf is not None:
+            self.ftZeroConf.update_target_settings(ts)
+        if self.ftBluetooth is not None:
+            self.ftBluetooth.update_target_settings(ts)
+        if self.ftPrinting is not None:
+            self.ftPrinting.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoLogrotate.update_target_settings(ts)
         self.ftNoSudo.update_target_settings(ts)
         self.ftTailorBaselayout.update_target_settings(ts)
+        self.ftTailorUtilLinux.update_target_settings(ts)
         self.ftTailorSystemd.update_target_settings(ts)
         self.ftTailorShadow.update_target_settings(ts)
+        self.ftTailorPam.update_target_settings(ts)
         self.ftTailorAvahi.update_target_settings(ts)
         self.ftTailorEselect.update_target_settings(ts)
         self.ftTailorGit.update_target_settings(ts)
@@ -790,57 +896,142 @@ class FmSysChecker:
 
         # check /etc/portage/make.conf
         if True:
+            makeConf = portage_cfg.MakeConf()
+
             # check CHOST variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "CHOST") != "":
+            if makeConf.get_var("CHOST") != "":
                 raise FmCheckException("variable CHOST should not exist in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix ACCEPT_LICENSE variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_LICENSE") != "*":
+            if makeConf.get_var("ACCEPT_LICENSE") != "*":
                 if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_LICENSE", "*")
+                    makeConf.set_var("ACCEPT_LICENSE", "*")
                 else:
                     raise FmCheckException("invalid value of variable ACCEPT_LICENSE in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix DISTDIR variable
-            if FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "DISTDIR") != FmConst.distDir:
+            if makeConf.get_var("DISTDIR") != FmConst.distDir:
                 if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "DISTDIR", FmConst.distDir)
+                    makeConf.set_var("DISTDIR", FmConst.distDir)
                 else:
                     raise FmCheckException("invalid value of variable DISTDIR in %s" % (FmConst.portageCfgMakeConf))
 
             # check/fix ACCEPT_KEYWORDS variable
             pkgwh = PkgWarehouse()
             keywordList = ["~%s" % (x) for x in pkgwh.getKeywordList()]
-            tlist = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_KEYWORDS").split(" ")
+            tlist = makeConf.get_var("ACCEPT_KEYWORDS").split(" ")
             if set(tlist) != set(keywordList):
                 if self.bAutoFix:
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "ACCEPT_KEYWORDS", " ".join(keywordList))
+                    makeConf.set_var("ACCEPT_KEYWORDS", " ".join(keywordList))
                 else:
                     raise FmCheckException("invalid value of variable ACCEPT_KEYWORDS in %s" % (FmConst.portageCfgMakeConf))
 
+            # check/fix MAKEOPTS variable
+            # for bug 559064 and 592660, we need to add -j and -l, it sucks
+            # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
+            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self.machine)
+            value = makeConf.get_var("MAKEOPTS")
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is None:
+                    if self.bAutoFix:
+                        value += " --jobs=%d" % (jobcount)
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
+                elif m.group(2) is None or int(m.group(2)) != jobcount:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "--jobs=%d" % (jobcount))
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is None:
+                    if self.bAutoFix:
+                        value += " --load-average=%d" % (loadavg)
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
+                elif m.group(2) is None or int(m.group(2)) != loadavg:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B-j([0-9]+)?\\b", value)
+                if m is None:
+                    if self.bAutoFix:
+                        value += " -j%d" % (jobcount)
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s should contain -j argument" % (FmConst.portageCfgMakeConf))
+                elif m.group(1) is None or int(m.group(1)) != jobcount:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "-j%d" % (jobcount))
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -j argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B-l([0-9]+)?\\b", value)
+                if m is None:
+                    if self.bAutoFix:
+                        value += " -l%d" % (loadavg)
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s should contain -l argument" % (FmConst.portageCfgMakeConf))
+                elif m.group(1) is None or int(m.group(1)) != loadavg:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "-l%d" % (loadavg))
+                        makeConf.set_var("MAKEOPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -l argument" % (FmConst.portageCfgMakeConf))
+
             # check/fix EMERGE_DEFAULT_OPTS variable
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            value = makeConf.get_var("EMERGE_DEFAULT_OPTS")
             if re.search("--quiet-build\\b", value) is None:
                 if self.bAutoFix:
                     value += " --quiet-build"
-                    FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                    makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                 else:
                     raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --quiet-build argument" % (FmConst.portageCfgMakeConf))
-            value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS")
+            if re.search("--verbose-conflicts\\b", value) is None:
+                if self.bAutoFix:
+                    value += " --verbose-conflicts"
+                    makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                else:
+                    raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --verbose-conflicts argument" % (FmConst.portageCfgMakeConf))
             if True:
                 m = re.search("--backtrack(=([0-9]+))?\\b", value)
                 if m is None:
                     if self.bAutoFix:
                         value += " --backtrack=%d" % (30)
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value.lstrip())
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --backtrack argument" % (FmConst.portageCfgMakeConf))
                 elif m.group(2) is None or int(m.group(2)) < 30:
                     if self.bAutoFix:
                         value = value.replace(m.group(0), "--backtrack=%d" % (30))
-                        FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "EMERGE_DEFAULT_OPTS", value)
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value)
                     else:
                         raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                if m is not None:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "").replace("  ", " ")
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --jobs argument" % (FmConst.portageCfgMakeConf))
+            if True:
+                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                if m is not None:
+                    if self.bAutoFix:
+                        value = value.replace(m.group(0), "").replace("  ", " ")
+                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                    else:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --load-average argument" % (FmConst.portageCfgMakeConf))
 
         # check /etc/portage/repos.conf directory
         self.__checkAndFixEtcDir(FmConst.portageCfgReposDir)
@@ -1088,49 +1279,31 @@ class FmSysChecker:
             else:
                 raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
 
-        # check /etc/portage/*-
-        if bFullCheck:
-            flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
-            if len(flist) > 0:
-                if self.bAutoFix:
-                    for fn in flist:
-                        FmUtil.forceDelete(fn)
-                else:
-                    for fn in flist:
-                        self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
-
-    def _checkBbkiCfg(self, bFullCheck=True):
-        # check /etc/bbki
-        if not os.path.isdir(FmConst.bbkiCfgDir):
-            if self.bAutoFix:
-                os.makedirs(FmConst.bbkiCfgDir, exist_ok=True)
-            else:
-                raise FmCheckException("\"%s\" is not a directory" % (FmConst.bbkiCfgDir))
-
-        # check /etc/bbki/bbki.kernel
+        # check /etc/portage/bbki.kernel
         # FIXME: version constraint is because "virtualbox_modules"
         self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
 
-        # check /etc/bbki/bbki.kernel_addon directory
+        # check /etc/portage/bbki.kernel_addon directory
         self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
         if True:
             self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-            # /etc/bbki/bbki.kernel_addon/10-base
+            # /etc/portage/bbki.kernel_addon/10-base
             standardBuf = ""
             standardBuf += "pnp\n"
             standardBuf += "noatime_default\n"
-            standardBuf += "linux_firmware\n"
             standardBuf += "wireless_regdb\n"
+            if True:
+                standardBuf += "linux_firmware strict\n"
+                standardBuf += "fedora_alsa_firmware strict\n"
+                standardBuf += "riptide_firmware strict\n"
+                standardBuf += "ipw2100_firmware strict\n"
+                standardBuf += "ipw2200_firmware strict\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/20-cpu
+            # /etc/portage/bbki.kernel_addon/20-cpu
             standardBuf = ""
-            if self.param.runMode == "prepare":
-                standardBuf += "x86_32\n"
-                standardBuf += "x86_intel\n"
-                standardBuf += "x86_amd\n"
-            elif self.param.runMode in ["normal", "setup"]:
+            if self.param.runMode == "normal":
                 cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
                 if cpu.get_vendor() == "intel":
                     standardBuf += "x86_32\n"
@@ -1138,31 +1311,37 @@ class FmSysChecker:
                 elif cpu.get_vendor() == "amd":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_amd\n"
-                    if "ryzen" in cpu.get_model():
-                        standardBuf += "zenpower3\n"
+                    # FIXME: it seems zenpower3 git website is not accessable anymore
+                    # if "ryzen" in cpu.get_model():
+                    #     standardBuf += "zenpower3\n"
                 else:
                     assert False
+            elif self.param.runMode in ["setup", "prepare"]:
+                standardBuf += "x86_32\n"
+                standardBuf += "x86_intel\n"
+                standardBuf += "x86_amd\n"
             else:
                 assert False
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/20-bluetooth
+            # /etc/portage/bbki.kernel_addon/20-bluetooth
             # standardBuf = ""
             # if True:
             #     standardBuf += "rtl8761\n"
             # self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/30-can-be-virtual-machine
+            # /etc/portage/bbki.kernel_addon/30-can-be-virtual-machine
             standardBuf = ""
             if True:
                 standardBuf += "vm_as_guest\n"
                 standardBuf += "virtualbox_modules\n"
             self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
-            # /etc/bbki/bbki.kernel_addon/30-desktop
+            # /etc/portage/bbki.kernel_addon/30-desktop
             standardBuf = ""
             if True:
                 standardBuf += "iwd\n"
+                standardBuf += "ddcci_driver\n"
                 standardBuf += "vhba_module\n"
                 standardBuf += "vm_as_host\n"
                 standardBuf += "desktop_functions\n"
@@ -1172,9 +1351,9 @@ class FmSysChecker:
             # remove redundant files
             self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-        # check /etc/bbki/*-
+        # check /etc/portage/*-
         if bFullCheck:
-            flist = glob.glob(os.path.join(FmConst.bbkiCfgDir, "*-"))
+            flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
             if len(flist) > 0:
                 if self.bAutoFix:
                     for fn in flist:
@@ -1390,8 +1569,26 @@ class FmSysChecker:
         else:
             pkgwh.checkLinguasUseFlags()
 
+        # depencencies for USE flags, should be the last one in this function
+        if self.bAutoFix:
+            pkgwh.refreshUseFlagDeps()
+        else:
+            pkgwh.checkUseFlagDeps()
+
+        # package sets for /home/*/maint/*
+        pkgwh.checkMaintPkgSets(self.bAutoFix, self.infoPrinter.printError)
+
     def _checkWorldFile(self):
-        realWorldFile = os.path.join(FmConst.portageDataDir, "world")
+        worldFile = portage_cfg.World()
+        if len(worldFile.get_set_names()) > 0:
+            self.infoPrinter.printError("There should be no package set in @world.")
+
+        realWorldSet = set()
+        for pkg in portage_cfg.World().get_package_names():
+            if not FmUtil.portageIsPkgInstallable(pkg):
+                self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (pkg, worldFile.world_filepath))
+                continue
+            realWorldSet.add(pkg)
 
         worldSet = set()
         self.ftPackageManager.update_world_set(worldSet)
@@ -1399,19 +1596,15 @@ class FmSysChecker:
         self.ftSupportAllTermType.update_world_set(worldSet)
         self.ftChrony.update_world_set(worldSet)
         self.ftNetworkManager.update_world_set(worldSet)
+        if hasattr(self.ftZeroConf, "update_world_set"):
+            self.ftZeroConf.update_world_set(worldSet)
+        if hasattr(self.ftBluetooth, "update_world_set"):
+            self.ftBluetooth.update_world_set(worldSet)
+        if hasattr(self.ftPrinting, "update_world_set"):
+            self.ftPrinting.update_world_set(worldSet)
 
-        realWorldSet = set()
-        for line in pathlib.Path(realWorldFile).read_text().split("\n"):
-            line = line.strip()
-            if line == "":
-                continue
-            if not FmUtil.portageIsPkgInstallable(line):
-                self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (line, realWorldFile))
-            realWorldSet.add(line)
-
-        for pkg in worldSet:
-            if pkg not in realWorldSet:
-                self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (pkg, realWorldFile))
+        for pkg in worldSet - realWorldSet:
+            self.infoPrinter.printError("Package \"%s\" not in \"%s\"." % (pkg, worldFile.world_filepath))
 
     def _checkUsersAndGroups(self):
         # make sure passwd/group/shadow are tidy
@@ -1559,6 +1752,20 @@ class FmSysChecker:
                             if not any([line.startswith(x + "/") for x in prefixList]):
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
 
+    def _checkShouldNotInstalledPackages(self):
+        tSet = set()
+
+        if self.ftZeroConf is None:
+            tSet |= set(gstage4.target_features.UseZeroConf.get_all_related_packages())
+        if self.ftBluetooth is None:
+            tSet |= set(gstage4.target_features.UseBluetooth.get_all_related_packages())
+        if self.ftPrinting is None:
+            tSet |= set(gstage4.target_features.UsePrinting.get_all_related_packages())
+
+        for pkg in tSet:
+            if FmUtil.portageIsPkgInstalled(pkg):
+                self.infoPrinter.printError("Package \"%s\" should not be installed." % (pkg))
+
     def _checkSysUsers(self):
         # we don't use runtime sysusers configuration, it's too complex
         fn = "/run/sysusers.d"
@@ -1648,7 +1855,7 @@ class FmSysChecker:
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
         if not os.path.exists(contf):
             if self.bAutoFix:
-                PkgMerger().reInstallPkg(pkgNameVer)
+                PkgMerger(self.machine).reInstallPkg(pkgNameVer)
                 if not os.path.exists(contf):
                     self.infoPrinter.printError("Content file %s is missing, auto-fix failed." % (contf))
             else:

@@ -3,20 +3,19 @@
 
 import os
 import io
+import json
+import shlex
+import socket
 import shutil
 import pycdlib
 import gstage4
-import gstage4.scripts
-import gstage4.seed_stages
-import gstage4.repositories
-import gstage4.custom_actions
-import gstage4.target_features
 import wstage4
+import tempfile
+import subprocess
 import grub_install
 import multiprocessing
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
-from fm_util import CloudCacheGentooReleng
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
 from fm_util import TmpMount
@@ -29,13 +28,16 @@ class AssistOsBuilder:
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
-                "variant": "openrc",
+                "variant": "systemd",
+                "profile": "default/linux/amd64/23.0/no-multilib",
                 "stage3-file": None,
-                "releng-spec": None,
             },
-            # "arm64": {
-            #     "subarch": "arm64",
-            # },
+            "arm64": {
+                "subarch": "arm64",
+                "variant": "systemd",
+                "profile": None,
+                "stage3-file": None,
+            },
         }
         self._p = infoPrinter
         self._machine = machine
@@ -59,29 +61,68 @@ class AssistOsBuilder:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-        cache = CloudCacheGentooReleng(FmConst.gentooRelengCacheDir)
-        cache.sync()
-        for arch, v in self._targetSystemInfo.items():
-            v["releng-spec"] = cache.get_spec(arch, v["subarch"], "installcd-stage2-minimal")
-            if arch == "amd64":
-                # FIXME: "default/linux/amd64/17.1/no-multilib" update world error, sucks, change it to "default/linux/amd64/23.0/no-multilib"
-                v["releng-spec"].profile = v["releng-spec"].profile.replace("/17.1/", "/23.0/")
-
-    def build(self, arch, workDir):
+    def build(self, arch, diskFsUuid, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
-                                                        kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
-                                                        check_kernel_config_version=True)
-        ftPackageManager = gstage4.target_features.UsePortage()
-        ftServiceManager = gstage4.target_features.UseOpenrc()
+        ftPortage = gstage4.target_features.UsePortage()
+        ftSystemd = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftUseCapability = gstage4.target_features.UseCapability()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
         ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
+        ftPreferWayland = gstage4.target_features.PreferWayland()
+        ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
+        ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
+        ftNoVt = gstage4.target_features.NotUseVT()
+        ftDisableFstab = gstage4.target_features.DisableFstab()
+        ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
+        ftKmscon = gstage4.target_features.Kmscon()
         ftSshServer = gstage4.target_features.SshServer()
+        if self._bHasMemTest:
+            ftMemTest = gstage4.target_features.MemTest()
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
-        ftAvahi = gstage4.target_features.Avahi()
+        ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
+        ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
+        ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
+        ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
+        ftNoSudo = gstage4.target_features.NotUseSudo()
+        ftTailorSystemd = gstage4.target_features.TailorSystemd(
+            disable_items=[
+                "systemd-udevd-socket-activation",
+                "kmod-static-nodes",
+            ],
+            remove_items=[
+                "systemd-battery-check",
+                "systemd-boot",
+                "systemd-coredump",                         # diagnosing things are beyound us
+                "systemd-dissect",
+                "systemd-hostnamed",                        # we don't change hostname dynamically
+                "systemd-firstboot",
+                "systemd-kexec",
+                "systemd-localed",                          # eselect is enough
+                "systemd-machined",
+                "systemd-networkd",
+                "systemd-oomd",
+                "systemd-portabled",
+                "systemd-pstore",
+                "systemd-resolvd",
+                "systemd-storagetm",
+                "systemd-sysext",
+                "systemd-sysupdate",
+                "systemd-sysusers",
+                "systemd-timedated",                        # eselect is enough
+                "systemd-timesyncd",                        # chrony is better
+                "systemd-update",
+                "systemd-userdbd",
+                "fstab",
+                "fs-operations",
+                "ldconfig.service",                         # we update ld cache during package install, not system boot
+            ]
+        )
+        ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
+            "kernel-module",
+            "rc-module",
+        ])
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -92,8 +133,7 @@ class AssistOsBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        ftMemTest = gstage4.target_features.MemTest()
-        # ftGettyAutoLogin = gstage4.target_features.GettyAutoLogin()
+        ftAssistOs = TargetFeatureAssistOs(self._machine)
 
         # step
         self._p.printInfo("- Initializing...")
@@ -115,22 +155,34 @@ class AssistOsBuilder:
 
             ts = gstage4.TargetSettings()
             ts.arch = arch
-            ts.profile = self._targetSystemInfo[arch]["releng-spec"].profile
+            ts.profile = self._targetSystemInfo[arch]["profile"]
             ftFixbug.update_target_settings(ts)
-            ftKernel.update_target_settings(ts)
-            ftPackageManager.update_target_settings(ts)
-            ftServiceManager.update_target_settings(ts)
+            ftPortage.update_target_settings(ts)
+            ftSystemd.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
+            ftUseCapability.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
             ftPreferBinPkg.update_target_settings(ts)
             ftPreferSystemComponent.update_target_settings(ts)
+            ftPreferWayland.update_target_settings(ts)
+            ftPreferBlockDeviceUAccess.update_target_settings(ts)
+            ftPreferPythonMagic.update_target_settings(ts)
+            ftNoVt.update_target_settings(ts)
+            ftDisableFstab.update_target_settings(ts)
+            if self._bHasMemTest:
+                ftMemTest.update_target_settings(ts)
+            ftKmscon.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
             ftNetworkManager.update_target_settings(ts)
+            ftNoPolkit.update_target_settings(ts)
+            ftNoLogrotate.update_target_settings(ts)
+            ftNoSudo.update_target_settings(ts)
+            ftTailorSystemd.update_target_settings(ts)
+            ftTailorEselect.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
-            if self._bHasMemTest:
-                ftMemTest.update_target_settings(ts)
+            ftAssistOs.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
@@ -155,9 +207,10 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Installing overlays...")
         builder.action_create_overlays([
+            gstage4.repositories.UserDefinedOverlay("guru", "git", "https://github.com/gentoo/guru"),
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
-            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
+            gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/gentoo-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
         ])
 
         # step
@@ -176,8 +229,9 @@ class AssistOsBuilder:
                 "app-misc/mc",
                 "app-misc/tmux",
                 "app-text/tree",
+                "dev-debug/strace",
                 "dev-lang/python",
-                "dev-util/strace",
+                "dev-python/bbki",              # used for building kernel
                 "dev-vcs/git",
                 "dev-vcs/subversion",
                 "net-misc/rsync",
@@ -189,51 +243,54 @@ class AssistOsBuilder:
                 "sys-boot/grub",
                 "sys-apps/file",
                 "sys-apps/hdparm",
-                "sys-apps/nvme-cli",
-                "sys-apps/sdparm",
+                "sys-apps/nvme-cli",            # manipulate nvme device
+                "sys-apps/sdparm",              # manipulate sata device
                 "sys-block/parted",
                 "sys-boot/os-prober",
                 "sys-devel/bc",
-                "sys-fs/bcache-tools",
-                "sys-fs/btrfs-progs",
-                "sys-fs/dosfstools",
-                "sys-fs/e2fsprogs",
-                "sys-fs/exfat-utils",
+                "sys-fs/bcache-tools",          # manipulate bcache
+                "sys-fs/btrfs-progs",           # manipulate btrfs filesystem
+                "sys-fs/dosfstools",            # manipulate fat filesystem
+                "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
+                "sys-fs/exfat-utils",           # manipulate exfat filesystem
                 # "sys-fs/f2fs-tools",      # FIXME: /sbin/sg_write_buffer from sys-fs/f2fs-tools collides with /usr/sbin/sg_write_buffer from sys-apps/sg3_utils under usr-merge
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
-                # "sys-fs/ntfs3g",          # FIXME: requires FUSE2 which is deprecated
-                "sys-kernel/gentoo-sources",
+                "sys-fs/ntfs3g",                # manipulate ntfs filesystem
+                "sys-kernel/genkernel",         # used for building initramfs
                 "sys-process/bpytop",
                 "sys-process/lsof",
                 "sys-process/iotop",
             }
-            if self._bHasMemTest:
-                ftMemTest.update_world_set(worldSet)
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftKernel.update_world_set(worldSet)
-            ftPackageManager.update_world_set(worldSet)
-            ftServiceManager.update_world_set(worldSet)
+            ftPortage.update_world_set(worldSet)
+            ftSystemd.update_world_set(worldSet)
+            ftSupportAllTermType.update_world_set(worldSet)
+            ftKmscon.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
+            if self._bHasMemTest:
+                ftMemTest.update_world_set(worldSet)
             ftChrony.update_world_set(worldSet)
             ftNetworkManager.update_world_set(worldSet)
-            ftAvahi.update_world_set(worldSet)
+            ftZeroConf.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
             builder.action_install_kernel()
+            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch, diskFsUuid))
 
         # step
         self._p.printInfo("- Enabling services...")
         if True:
             serviceList = []
+            ftKmscon.update_service_list(serviceList)
             ftSshServer.update_service_list(serviceList)
             ftChrony.update_service_list(serviceList)
             ftNetworkManager.update_service_list(serviceList)
-            ftAvahi.update_service_list(serviceList)
+            ftZeroConf.update_service_list(serviceList)
 
             builder.action_enable_services(serviceList)
 
@@ -243,6 +300,8 @@ class AssistOsBuilder:
             # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
+            builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
+            builder.add_and_run_custom_action("establish_seat_main", ftAssistOs.get_custom_action_establish_seat_main())
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -254,14 +313,83 @@ class AssistOsBuilder:
         return wdir
 
 
+class TargetFeatureAssistOs:
+
+    def __init__(self, machine):
+        self._machine = machine
+
+    def update_target_settings(self, target_settings):
+        assert "80-assist-os" not in target_settings.pkg_use_files
+
+        target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
+
+    def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
+        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+
+        bbkiParam = {
+            "flags": "ki",                                       # only build kernel and initramfs
+            "build_options": {
+                "jobs": jobcountMake,
+                "loadavg": loadavg,
+            },
+            "kernel": {
+                "linux": {},
+            },
+            "kernel_addons": {
+                "pnp": {},
+                "noatime_default": {},
+                "wireless_regdb": {},
+                "linux_firmware": {"strict": None},
+                "fedora_alsa_firmware": {"strict": None},
+                "riptide_firmware": {"strict": None},
+                "ipw2100_firmware": {"strict": None},
+                "ipw2200_firmware": {"strict": None},
+                "x86_32": {},
+                "x86_intel": {},
+                "x86_amd": {},
+                "iwd": {},
+                "vm_as_host": {},
+                "desktop_functions": {},
+            },
+            "mount_points": [
+                {
+                    "mount_point": "/",
+                    "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs" % (diskFsUuid, arch),
+                    "fs_type": "squashfs",
+                    "mnt_opts": "",
+                    "underlay_disk": {
+                        "type": "image-file-on-removable",
+                        "uuid": diskFsUuid,
+                        "image_file_path": "os/%s/rootfs.sqfs" % (arch),
+                    },
+                },
+            ],
+            "system_init": "systemd",
+            "boot_mode": "bios",                                # not important when only build kernel and initramfs
+        }
+        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
+
+    def get_custom_action_generate_machine_id(self):
+        s = gstage4.scripts.PlacingFilesScript()
+        s.append_file("/etc/machine-id", FmUtil.generateRandomMachineId() + "\n")
+        return gstage4.custom_actions.SimpleCustomAction(s)
+
+    def get_custom_action_establish_seat_main(self):
+        s = gstage4.scripts.PlacingFilesScript()
+        s.append_file("/etc/udev/rules.d/72-seat-main.rules", 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
+        return gstage4.custom_actions.SimpleCustomAction(s)
+
+    def get_custom_action_create_livecd_mount_point(self):
+        assert False
+
+    _useFileContent = """
+"""
+
+
 class AssistDiskBuilder:
 
-    def __init__(self, diskLabel, diskName):
-        self._archDirDict = {
-            "i386": "x86",
-            "amd64": "x86_64",
-            "arm64": "arm64",
-        }
+    def __init__(self, diskFsUuid, diskLabel, diskName):
+        self._diskFsUuid = diskFsUuid
         self._diskLabel = diskLabel
         self._diskName = diskName
         self._wdirStage4GentooList = []
@@ -316,143 +444,161 @@ class AssistDiskBuilder:
         finally:
             iso.close()
 
+    def exportToDiskImageFile(self, filePath, imageSize):
+        tDir = tempfile.mkdtemp()
+        try:
+            mntDir = os.path.join(tDir, "mnt")
+            os.mkdir(mntDir)
+            loopFile = os.path.join(tDir, "loop")
+
+            FmUtil.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir, fsUuid=self._diskFsUuid, label=self._diskLabel)
+            try:
+                mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
+                self._exportToDir(mp)
+            finally:
+                subprocess.check_call(["umount", mntDir])
+                FmUtil.loopUnMount(loopFile)
+        finally:
+            shutil.rmtree(tDir)
+
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
-        # format USB stick and get its UUID
-        partDevPath = FmUtil.formatDisk(devPath, partitionType="vfat", partitionLabel=self._diskLabel)
-        uuid = FmUtil.getBlkDevUuid(partDevPath)
-        if uuid == "":
-            raise Exception("can not get FS-UUID for %s" % (partDevPath))
-
+        partDevPath = FmUtil.formatFatDisk(devPath, "mbr", fsUuid=self._diskFsUuid, label=self._diskLabel)
         with TmpMount(partDevPath) as mp:
-            osDir = os.path.join(mp.mountpoint, "os")
-            os.mkdir(osDir)
-            dataDir = os.path.join(mp.mountpoint, "data")
-            os.mkdir(dataDir)
+            mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
+            self._exportToDir(mp)
 
-            # copy gentoo stage4 files
-            for wdir in self._wdirStage4GentooList:
-                # each volume must have size of 4G because we are using vfat file system
-                dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
-                FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "4G")
+    def _exportToDir(self, mp):
+        uuid = FmUtil.getBlkDevUuid(mp.partition)
+        if uuid == "":
+            raise Exception("can not get FS-UUID for %s" % (mp.partition))
 
-            # copy mswin-xp stage4 files
-            if self._wdirStage4WinXp is not None:
-                dstFile = os.path.join(dataDir, "mswin-xp.image.bz2")
-                FmUtil.compressBz2(self._wdirStage4WinXp.image_filepath, dstFile)
+        osDir = os.path.join(mp.mountpoint, "os")
+        os.mkdir(osDir)
+        dataDir = os.path.join(mp.mountpoint, "data")
+        os.mkdir(dataDir)
 
-            # copy mswin-7 stage4 files
-            if self._wdirStage4Win7 is not None:
-                dstFile = os.path.join(dataDir, "mswin-7.image.bz2")
-                FmUtil.compressBz2(self._wdirStage4Win7.image_filepath, dstFile)
+        # copy gentoo stage4 files
+        for wdir in self._wdirStage4GentooList:
+            # each volume must have size of 4G because we are using vfat file system
+            dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
+            FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
 
-            # install target system files (amd64) into usb stick
-            if "amd64" in self._targetSysDict:
-                sp = self._targetSysDict["amd64"].get_latest_action_dirpath()
-                dstOsDir = os.path.join(osDir, self._archDirDict["amd64"])
+        # copy mswin_xp stage4 files
+        if self._wdirStage4WinXp is not None:
+            with self._wdirStage4WinXp.mount_image_file() as m:
+                FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
 
-                os.mkdir(dstOsDir)
-                shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
-                shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
-                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
-                shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-                FmUtil.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+        # copy mswin_7 stage4 files
+        if self._wdirStage4Win7 is not None:
+            with self._wdirStage4Win7.mount_image_file() as m:
+                FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
 
-            # install target system files (arm64) into usb stick
-            if "arm64" in self._targetSysDict:
+        # install target system files (amd64) into usb stick
+        if "amd64" in self._targetSysDict:
+            sp = self._targetSysDict["amd64"].get_latest_action_dirpath()
+            dstOsDir = os.path.join(osDir, "amd64")
+
+            os.mkdir(dstOsDir)
+            shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
+            shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
+            shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
+            shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
+            FmUtil.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+
+        # install target system files (arm64) into usb stick
+        if "arm64" in self._targetSysDict:
+            # FIXME
+            assert False
+
+        # install grub
+        s = grub_install.Source(sp)
+        t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
+        if "amd64" in self._targetSysDict:
+            t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
+            t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
+        if "arm64" in self._targetSysDict:
+            # FIXME
+            assert False
+        t.install_data_files(s, locales="*", fonts="*", themes="*")
+
+        # create grub.cfg
+        with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
+            f.write("set default=0\n")
+            f.write("set timeout=90\n")
+            f.write("set gfxmode=auto\n")
+            f.write("\n")
+
+            f.write("insmod efi_gop\n")
+            f.write("insmod efi_uga\n")
+            f.write("insmod gfxterm\n")
+            f.write("insmod all_video\n")
+            f.write("insmod videotest\n")
+            f.write("insmod videoinfo\n")
+            f.write("terminal_output gfxterm\n")
+            f.write("\n")
+
+            if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
-
-            # install grub
-            s = grub_install.Source(sp)
-            t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
-            if "amd64" in self._targetSysDict:
-                t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
-                t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
-            if "arm64" in self._targetSysDict:
+            elif "amd64" in self._targetSysDict:
+                f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
+                f.write("    linux /os/amd64/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    initrd /os/amd64/initramfs.img\n")
+                f.write("}\n")
+            elif "arm64" in self._targetSysDict:
                 # FIXME
                 assert False
-            t.install_data_files(s, locales="*", fonts="*", themes="*")
+            else:
+                assert False
+            f.write("\n")
 
-            # create grub.cfg
-            with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
-                f.write("set default=0\n")
-                f.write("set timeout=90\n")
-                f.write("set gfxmode=auto\n")
-                f.write("\n")
+            f.write("menuentry \"Boot existing OS\" --class os {\n")
+            f.write("    set root=(hd0)\n")
+            f.write("    chainloader +1\n")
+            f.write("}\n")
+            f.write("\n")
 
-                f.write("insmod efi_gop\n")
-                f.write("insmod efi_uga\n")
-                f.write("insmod gfxterm\n")
-                f.write("insmod all_video\n")
-                f.write("insmod videotest\n")
-                f.write("insmod videoinfo\n")
-                f.write("terminal_output gfxterm\n")
-                f.write("\n")
+            if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
+                # FIXME
+                assert False
+            elif "amd64" in self._targetSysDict:
+                f.write('if [ "${grub_platform}" == "efi" ]; then\n')
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                f.write('        chainloader "/os/amd64/memtest.efi64"\n')
+                f.write("    }\n")
+                f.write('elif [ "${grub_platform}" == "pc"]; then\n')
+                f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
+                f.write('        linux "/os/amd64/memtest64.bios"\n')
+                f.write("    }\n")
+                f.write('fi\n')
+            elif "arm64" in self._targetSysDict:
+                # FIXME
+                assert False
+            else:
+                assert False
+            f.write("\n")
 
-                if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                elif "amd64" in self._targetSysDict:
-                    osArchDir = os.path.join("/os", self._archDirDict["amd64"])
-                    f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                    f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                    f.write("    initrd %s/initramfs.img\n" % (osArchDir))
-                    f.write("}\n")
-                elif "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                else:
-                    assert False
-                f.write("\n")
+            # menuentry "Hardware Information (HDT)" {
+            #     linux /os/%ARCH%/hdt
+            # }
 
-                f.write("menuentry \"Boot existing OS\" --class os {\n")
-                f.write("    set root=(hd0)\n")
-                f.write("    chainloader +1\n")
-                f.write("}\n")
-                f.write("\n")
+            # Menu
+            f.write("menuentry \"Restart\" {\n")
+            f.write("    reboot\n")
+            f.write("}\n")
+            f.write("\n")
 
-                if "amd64" in self._targetSysDict and "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                elif "amd64" in self._targetSysDict:
-                    osArchDir = os.path.join("/os", self._archDirDict["amd64"])
-                    f.write('if [ "${grub_platform}" == "efi" ]; then\n')
-                    f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                    f.write('        chainloader "%s/memtest.efi64"\n' % (osArchDir))
-                    f.write("    }\n")
-                    f.write('elif [ "${grub_platform}" == "pc"]; then\n')
-                    f.write("    menuentry \"Run Memtest86+ (RAM test)\" {\n")
-                    f.write('        linux "%s/memtest64.bios"\n' % (osArchDir))
-                    f.write("    }\n")
-                    f.write('fi\n')
-                elif "arm64" in self._targetSysDict:
-                    # FIXME
-                    assert False
-                else:
-                    assert False
-                f.write("\n")
+            # Menu
+            f.write("menuentry \"Power Off\" {\n")
+            f.write("    halt\n")
+            f.write("}\n")
 
-                # menuentry "Hardware Information (HDT)" {
-                #     linux /os/%ARCH%/hdt
-                # }
-
-                # Menu
-                f.write("menuentry \"Restart\" {\n")
-                f.write("    reboot\n")
-                f.write("}\n")
-                f.write("\n")
-
-                # Menu
-                f.write("menuentry \"Power Off\" {\n")
-                f.write("    halt\n")
-                f.write("}\n")
-
-            # create livecd
-            # FIXME: it sucks that genkernel's initrd requires this file
-            with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
-                f.write("")
+        # create livecd
+        # FIXME: it sucks that genkernel's initrd requires this file
+        with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
+            f.write("")
 
 
 class AssistDiskRemote:

@@ -4,7 +4,6 @@
 import os
 import re
 import sys
-import bz2
 import pwd
 import grp
 import spwd
@@ -25,7 +24,6 @@ import socket
 import struct
 import pyudev
 import random
-import filecmp
 import fnmatch
 import termios
 import hashlib
@@ -37,7 +35,7 @@ import platform
 import threading
 import subprocess
 import strict_hwcfg
-import robust_layer
+import multiprocessing
 import passlib.hosts
 import urllib.request
 import urllib.error
@@ -53,8 +51,8 @@ class FmUtil:
     def getOsName(osType):
         _osNameDict = {
             "gentoo": "Gentoo Linux",
-            "mswin-xp": "Microsoft Windows XP",
-            "mswin-7": "Microsoft Windows 7",
+            "mswin_xp": "Microsoft Windows XP",
+            "mswin_7": "Microsoft Windows 7",
             "lineage": "Lineage OS",
         }
         return _osNameDict[osType]
@@ -82,13 +80,9 @@ class FmUtil:
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
-    def compressBz2(srcFile, dstFile):
-        with bz2.open(dstFile, "wb") as f:
-            with open(srcFile, "rb") as f2:
-                buf = f2.read(4096)
-                while len(buf) > 0:
-                    f.write(buf)
-                    buf = f2.read(4096)
+    def compress7z(srcDir, dstFile):
+        with TempChdir(srcDir):
+            subprocess.check_call("7z a %s *" % (dstFile), shell=True, stdout=subprocess.DEVNULL)
 
     @staticmethod
     def generateAllZeroMachineId():
@@ -129,6 +123,7 @@ class FmUtil:
         else:
             pass                        # path does not exist, do nothing
 
+    @staticmethod
     def forceSymlink(target, link_path):
         if os.path.islink(link_path) and os.readlink(link_path) == target:      # already exist
             return
@@ -142,6 +137,21 @@ class FmUtil:
     @staticmethod
     def bcacheGetHitRatio(setUuid):
         return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
+
+    @staticmethod
+    def fatGenerateRandomFsUuid():
+        ret = ''.join(random.choice('0123456789ABCDEF') for _ in range(8))
+        ret = ret[:4] + "-" + ret[4:]
+        return ret
+
+    @staticmethod
+    def fatSetFsUuid(devPath, fsUuid):
+        assert fsUuid[4] == "-"
+        fsUuid = fsUuid[:4] + fsUuid[5:]
+        fsUuid = int(fsUuid, 16).to_bytes(1, byteorder='little')
+        with open(devPath, "rb+") as f:
+            f.seek(0x43)
+            f.write(fsUuid)
 
     @staticmethod
     def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):
@@ -160,17 +170,16 @@ class FmUtil:
         return (sqfsFile, sqfsSumFile)
 
     @staticmethod
-    def formatDisk(devPath, partitionTableType="mbr", partitionType="", partitionLabel=""):
-        assert partitionTableType in ["mbr", "gpt"]
-        assert partitionType in ["", "ext4", "btrfs", "bcachefs", "vfat", "exfat"]
-
+    def formatFatDisk(devPath, partitionTableType, fsUuid=None, label=None):
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
-
-        if partitionType == "vfat":
-            pType = "fat32"
+        elif partitionTableType == "gpt":
+            pass
         else:
-            pType = partitionType
+            assert False
+
+        if label is None:
+            label = ""
 
         disk = parted.freshDisk(parted.getDevice(devPath), partitionTableType)
 
@@ -181,12 +190,9 @@ class FmUtil:
         pEnd = disk.device.optimalAlignedConstraint.endAlign.alignDown(freeRegion, freeRegion.end)
         region = parted.Geometry(device=disk.device, start=pStart, end=pEnd)
 
-        if pType == "":
-            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL, geometry=region)
-        else:
-            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
-                                         fs=parted.FileSystem(type=pType, geometry=region),
-                                         geometry=region)
+        partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
+                                     fs=parted.FileSystem(type="fat32", geometry=region),
+                                     geometry=region)
 
         if not disk.addPartition(partition=partition, constraint=disk.device.optimalAlignedConstraint):
             # it sucks that disk.addPartition() won't do the job of restricting region INSIDE constraint
@@ -197,55 +203,59 @@ class FmUtil:
             raise Exception("failed to format %s" % (devPath))
 
         partDevPath = devPath + "1"
-        if partitionType == "":
-            pass
-        elif partitionType == "ext4":
-            assert False
-        elif partitionType == "btrfs":
-            assert False
-        elif partitionType == "bcachefs":
-            assert False
-        elif partitionType == "vfat":
-            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", partitionLabel, partDevPath)
-        elif partitionType == "exfat":
-            assert False
-        else:
-            assert False
+        FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
+        if fsUuid is not None:
+            FmUtil.fatSetFsUuid(partDevPath, fsUuid)
 
         return partDevPath
 
     @staticmethod
-    def getKernelVerStr(kernelDir):
-        version = None
-        patchlevel = None
-        sublevel = None
-        extraversion = None
-        with open(os.path.join(kernelDir, "Makefile")) as f:
-            buf = f.read()
-
-            m = re.search("VERSION = ([0-9]+)", buf, re.M)
-            if m is None:
-                raise Exception("illegal kernel source directory")
-            version = int(m.group(1))
-
-            m = re.search("PATCHLEVEL = ([0-9]+)", buf, re.M)
-            if m is None:
-                raise Exception("illegal kernel source directory")
-            patchlevel = int(m.group(1))
-
-            m = re.search("SUBLEVEL = ([0-9]+)", buf, re.M)
-            if m is None:
-                raise Exception("illegal kernel source directory")
-            sublevel = int(m.group(1))
-
-            m = re.search("EXTRAVERSION = (\\S+)", buf, re.M)
-            if m is not None:
-                extraversion = m.group(1)
-
-        if extraversion is not None:
-            return "%d.%d.%d%s" % (version, patchlevel, sublevel, extraversion)
+    def createAndMountFatDiskImage(filepath, imageSize, partitionTableType, loopFile, mntDir, fsUuid=None, label=None):
+        if partitionTableType == "mbr":
+            partitionTableType = "msdos"
+        elif partitionTableType == "gpt":
+            pass
         else:
-            return "%d.%d.%d" % (version, patchlevel, sublevel)
+            assert False
+
+        if label is None:
+            label = ""
+
+        with open(filepath, 'wb') as f:
+            f.truncate(imageSize)
+
+        disk = parted.freshDisk(parted.getDevice(filepath), partitionTableType)
+
+        assert len(disk.getFreeSpaceRegions()) == 1
+        freeRegion = disk.getFreeSpaceRegions()[0]
+
+        pStart = disk.device.optimalAlignedConstraint.startAlign.alignUp(freeRegion, freeRegion.start)
+        pEnd = disk.device.optimalAlignedConstraint.endAlign.alignDown(freeRegion, freeRegion.end)
+        region = parted.Geometry(device=disk.device, start=pStart, end=pEnd)
+
+        partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
+                                     fs=parted.FileSystem(type="fat32", geometry=region),
+                                     geometry=region)
+
+        if not disk.addPartition(partition=partition, constraint=disk.device.optimalAlignedConstraint):
+            # it sucks that disk.addPartition() won't do the job of restricting region INSIDE constraint
+            # so we must calculate pStart and pEnd manually beforehand
+            raise Exception("failed to create %s" % (filepath))
+        if not disk.commit():
+            # experiments show that disk.commit() blocks until /dev is updated
+            raise Exception("failed to create %s" % (filepath))
+
+        FmUtil.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
+        try:
+            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, loopFile)
+            if fsUuid is not None:
+                FmUtil.fatSetFsUuid(loopFile, fsUuid)
+            subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
+                                  stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
+                                  stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
+        except BaseException:
+            FmUtil.loopUnMount(loopFile)
+            raise
 
     @staticmethod
     def syncDirs(srcList, dstDir):
@@ -264,6 +274,24 @@ class FmUtil:
             if len(lname) > maxLen:
                 maxLen = len(lname)
         return maxLen
+
+    @staticmethod
+    def listRemoveDuplication(theList):
+        ret = []
+        theSet = set()
+        for k in theList:
+            if k not in theSet:
+                ret.append(k)
+                theSet.add(k)
+        return ret
+
+    @staticmethod
+    def pad(string, length):
+        '''Pad a string with spaces.'''
+        if len(string) <= length:
+            return string + ' ' * (length - len(string))
+        else:
+            return string[:length - 3] + '...'
 
     @staticmethod
     def getDirLastUpdateTime(dirpath):
@@ -298,67 +326,6 @@ class FmUtil:
         return ", ".join(("%%.%df" % (digits)) % x for x in avg)
 
     @staticmethod
-    def pamParseCfgFile(filename):
-        # PAM configuration file consists of directives having the following syntax:
-        #   module_interface     control_flag     module_name module_arguments
-        # For example:
-        #   auth                 required         pam_wheel.so use_uid
-        modIntfList = ["auth", "-auth", "account", "-account", "password", "-password", "session", "-session"]
-
-        ret = dict()
-        cur = None
-        i = 0
-
-        for line in pathlib.Path(filename).read_text().split("\n"):
-            i += 1
-            line = line.strip()
-            if line == "" or line.startswith("#"):
-                continue
-            m = re.fullmatch("(\\S+)\\s+(\\S+)\\s+(.*)", line)
-            if m is None:
-                raise Exception("Error in PAM config \"%s\" (line %d): invalid line format" % (filename, i))
-            try:
-                i = modIntfList.index(m.group(1))
-                if not (cur is None or cur in modIntfList[:i+1]):
-                    raise Exception("Error in PAM config \"%s\" (line %d): invalid order" % (filename, i))
-            except ValueError:
-                raise Exception("Error in PAM config \"%s\" (line %d): invalid group" % (filename, i))
-            cur = m.group(1)
-            if cur not in ret:
-                ret[cur] = []
-            ret[cur].append((m.group(2), m.group(3)))
-        return ret
-
-    @staticmethod
-    def pamGetModuleTypesProvided(pamModuleName):
-        # read information from man pages
-        # eg: read information from "/usr/share/man/man8/pam_securetty.8.bz2" for PAM module "pam_securetty.so"
-
-        # sucks: no man page
-        if pamModuleName == "pam_gnome_keyring.so":
-            return ["password"]
-        if pamModuleName == "pam_cracklib.so":
-            return ["password"]
-
-        # normal process
-        manFile = os.path.join("/usr/share/man/man8", pamModuleName.replace(".so", ".8.bz2"))
-        if not os.path.exists(manFile):
-            raise Exception("man page file for %s does not exist" % (pamModuleName))
-        with bz2.open(manFile, "rt") as f:
-            ret = []
-            bFlag = False
-            for line in f.read().split("\n"):
-                if not bFlag:
-                    if re.fullmatch(r'\.SH "MODULE TYPES? PROVIDED"', line):    # chapter entered
-                        bFlag = True
-                else:
-                    if line.startswith(".SH "):                                 # next chapter
-                        break
-                    ret += [x.group(1) for x in re.finditer(r'\\fB(.*?)\\fR', line)]
-                    ret += [x.group(1) for x in re.finditer(r'\\fI(.*?)\\fR', line)]
-            return ret
-
-    @staticmethod
     def formatSize(value):
         # value is in bytes
         if value > 1024 * 1024 * 1024 * 1024:
@@ -379,13 +346,6 @@ class FmUtil:
             return "%.1fTFLOPs" % (value / 1024)
         else:
             return "%.1fGFLOPs" % (value)
-
-    @staticmethod
-    def wipeHarddisk(devpath, fast=True):
-        assert not re.fullmatch(".*[0-9]+", devpath)
-        assert False
-        # with open(devpath, 'wb') as f:
-        #     f.write(bytearray(1024))
 
     @staticmethod
     def path2SwapServiceName(path):
@@ -484,14 +444,6 @@ class FmUtil:
         return None
 
     @staticmethod
-    def is_int(s):
-        try:
-            int(s)
-            return True
-        except ValueError:
-            return False
-
-    @staticmethod
     def testZipFile(filename):
         with zipfile.ZipFile(filename, 'r', zipfile.ZIP_DEFLATED) as z:
             return (z.testzip() is None)
@@ -523,24 +475,6 @@ class FmUtil:
         return hashlib.md5(s.encode('utf-8')).hexdigest()
 
     @staticmethod
-    def removeDuplication(theList):
-        ret = []
-        theSet = set()
-        for k in theList:
-            if k not in theSet:
-                ret.append(k)
-                theSet.add(k)
-        return ret
-
-    @staticmethod
-    def pad(string, length):
-        '''Pad a string with spaces.'''
-        if len(string) <= length:
-            return string + ' ' * (length - len(string))
-        else:
-            return string[:length - 3] + '...'
-
-    @staticmethod
     def terminal_width():
         '''Determine width of terminal window.'''
         try:
@@ -563,7 +497,7 @@ class FmUtil:
     def realPathSplit(path):
         """os.path.split() only split a path into 2 component, I believe there are reasons, but it is really inconvenient.
            So I write this function to split a unix path into basic components.
-           Reference: http://stackoverflow.com/questions/3167154/how-to-split-a-dos-path-into-its-components-in-python"""
+           For example: /home/abc/bcd/def -> ["/", "home", "abc", "bcd", "def"]"""
 
         folders = []
         while True:
@@ -574,8 +508,6 @@ class FmUtil:
                 if path != "":
                     folders.append(path)
                 break
-        if path.startswith("/"):
-            folders.append("")
         folders.reverse()
         return folders
 
@@ -621,19 +553,10 @@ class FmUtil:
 
     @staticmethod
     def devPathDiskOrPartitionToDisk(diskOrPartitionDevPath):
-        m = re.fullmatch("(/dev/sd[a-z])([0-9]+)?", diskOrPartitionDevPath)
-        if m is not None:
-            return m.group(1)
-        m = re.fullmatch("(/dev/xvd[a-z])([0-9]+)?", diskOrPartitionDevPath)
-        if m is not None:
-            return m.group(1)
-        m = re.fullmatch("(/dev/vd[a-z])([0-9]+)?", diskOrPartitionDevPath)
-        if m is not None:
-            return m.group(1)
-        m = re.fullmatch("(/dev/nvme[0-9]+n[0-9]+)(p[0-9]+)?", diskOrPartitionDevPath)
-        if m is not None:
-            return m.group(1)
-        assert False
+        if FmUtil.devPathIsDiskOrPartition(diskOrPartitionDevPath):
+            return diskOrPartitionDevPath
+        else:
+            return FmUtil.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
 
     @staticmethod
     def devPathDiskToPartition(diskDevPath, partitionId):
@@ -650,17 +573,6 @@ class FmUtil:
         if m is not None:
             return diskDevPath + "p" + str(partitionId)
         assert False
-
-    @staticmethod
-    def devPathTrivialToByUuid(devPath):
-        ret = FmUtil.cmdCall("blkid", devPath)
-        m = re.search("UUID=\"(\\S*)\"", ret, re.M)
-        if m is None:
-            raise Exception("the specified device has no UUID")
-        ret = os.path.join("/dev/disk/by-uuid", m.group(1))
-        if not os.path.exists(ret):
-            raise Exception("no corresponding device node in /dev/disk/by-uuid")
-        return ret
 
     @staticmethod
     def isBlkDevUsbStick(devPath):
@@ -704,18 +616,6 @@ class FmUtil:
             return ""
 
     @staticmethod
-    def getBlkDevPartitionTableType(devPath):
-        if not FmUtil.devPathIsDiskOrPartition(devPath):
-            devPath = FmUtil.devPathPartitionToDisk(devPath)
-
-        ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
-        m = re.search("^PTTYPE=(\\S+)$", ret, re.M)
-        if m is not None:
-            return m.group(1)
-        else:
-            return ""
-
-    @staticmethod
     def getBlkDevFsType(devPath):
         ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
         m = re.search("^TYPE=(\\S+)$", ret, re.M)
@@ -723,28 +623,6 @@ class FmUtil:
             return m.group(1).lower()
         else:
             return ""
-
-    @staticmethod
-    def scsiGetHostControllerPath(devPath):
-        ctx = pyudev.Context()
-        dev = pyudev.Device.from_device_file(ctx, devPath)
-
-        hostPath = "/sys" + dev["DEVPATH"]
-        while True:
-            m = re.search("^host[0-9]+$", os.path.basename(hostPath), re.M)
-            if m is not None:
-                break
-            hostPath = os.path.dirname(hostPath)
-            assert hostPath != "/"
-        return hostPath
-
-    @staticmethod
-    def isValidKernelArch(archStr):
-        return True
-
-    @staticmethod
-    def isValidKernelVer(verStr):
-        return True
 
     @staticmethod
     def getHostArch():
@@ -905,7 +783,7 @@ class FmUtil:
 
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             # for scenario 1, caller's signal handler has the oppotunity to get executed during sleep
             time.sleep(1.0)
@@ -918,7 +796,7 @@ class FmUtil:
     def cmdCallWithRetCode(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode, ret.stdout.rstrip())
@@ -927,7 +805,7 @@ class FmUtil:
     def cmdCallWithInput(cmd, inStr, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             input=inStr, universal_newlines=True)
+                             input=inStr, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         if ret.returncode != 0:
@@ -939,7 +817,7 @@ class FmUtil:
     def cmdCallIgnoreResult(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
 
@@ -947,7 +825,7 @@ class FmUtil:
     def cmdCallTestSuccess(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             universal_newlines=True)
+                             text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode == 0)
@@ -958,7 +836,7 @@ class FmUtil:
         # scenarios are the same as FmUtil.cmdCall
 
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, universal_newlines=True)
+                             shell=True, text=True)
         if ret.returncode > 128:
             # for scenario 1, caller's signal handler has the oppotunity to get executed during sleep
             time.sleep(1.0)
@@ -970,17 +848,10 @@ class FmUtil:
     @staticmethod
     def shellCallWithRetCode(cmd):
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, universal_newlines=True)
+                             shell=True, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         return (ret.returncode, ret.stdout.rstrip())
-
-    @staticmethod
-    def shellCallIgnoreResult(cmd):
-        ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             shell=True, universal_newlines=True)
-        if ret.returncode > 128:
-            time.sleep(1.0)
 
     @staticmethod
     def cmdExec(cmd, *kargs):
@@ -999,14 +870,14 @@ class FmUtil:
 
         # FIXME, the above condition is not met, FmUtil.shellExec has the same problem
 
-        ret = subprocess.run([cmd] + list(kargs), universal_newlines=True)
+        ret = subprocess.run([cmd] + list(kargs), text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         ret.check_returncode()
 
     @staticmethod
     def shellExec(cmd):
-        ret = subprocess.run(cmd, shell=True, universal_newlines=True)
+        ret = subprocess.run(cmd, shell=True, text=True)
         if ret.returncode > 128:
             time.sleep(1.0)
         ret.check_returncode()
@@ -1318,12 +1189,12 @@ class FmUtil:
     @staticmethod
     def downloadIfNewer(url, fullfn):
         if os.path.exists(fullfn):
-            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=robust_layer.TIMEOUT) as resp:
+            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60) as resp:
                 remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
                 localTm = datetime.utcfromtimestamp(os.path.getmtime(fullfn))
                 if remoteTm <= localTm:
                     return localTm
-        with urllib.request.urlopen(url, timeout=robust_layer.TIMEOUT) as resp:
+        with urllib.request.urlopen(url, timeout=60) as resp:
             with open(fullfn, "wb") as f:
                 f.write(resp.read())
             remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
@@ -1538,6 +1409,26 @@ class FmUtil:
         return ret
 
     @staticmethod
+    def portageUseFlagListHasUseFlag(useFlagList, pkgName, useFlag):
+        for pkgName2, useFlagList2 in useFlagList:
+            if pkgName == pkgName2:
+                return useFlag in useFlagList2
+        return False
+
+    @staticmethod
+    def portageUseFlagListAddUseFlags(useFlagList, pkgName, useFlags):
+        for pkgName2, useFlagList2 in useFlagList:
+            if pkgName == pkgName2:
+                bFound = False
+                for x in useFlags:
+                    if x not in useFlagList2:
+                        bFound = True
+                        useFlagList2.append(x)
+                return bFound
+        useFlagList.append((pkgName, useFlags))
+        return True
+
+    @staticmethod
     def portageGenerateCfgUseFileByUseFlagList(useFlagList):
         buf = ""
         for pkgAtom, useList in useFlagList:
@@ -1596,17 +1487,12 @@ class FmUtil:
 
     @staticmethod
     def portageGetJobCount(makeConf):
-        s = FmUtil.getMakeConfVar(makeConf, "EMERGE_DEFAULT_OPTS")
+        s = FmUtil.getMakeConfVar(makeConf, "MAKEOPTS")
         m = re.search("--jobs=([0-9]+)", s)
         if m is not None:
             return int(m.group(1))
         else:
             return 1
-
-    @staticmethod
-    def portageReadWorldFile(worldFile):
-        pkgList = pathlib.Path(worldFile).read_text().split("\n")
-        return [x for x in pkgList if x != ""]
 
     @staticmethod
     def portageGetVcsTypeAndUrlFromReposConfFile(reposConfFile):
@@ -1648,6 +1534,19 @@ class FmUtil:
         return ret
 
     @staticmethod
+    def portageDetectJobCountAndLoadAverage(machine):
+        # determine parallelism parameters
+        # this is for emerge executed by user, not for emerge executed by fpemud-os-sysman
+        if FmUtil.hwcfgGetFanComponent(machine) is None:
+            jobcount = 1
+            loadavg = 1
+        else:
+            jobcount = multiprocessing.cpu_count() + 2
+            loadavg = max(1, multiprocessing.cpu_count())
+
+        return (jobcount, loadavg)
+
+    @staticmethod
     def isTrivalFileOrDir(filename):
         if os.path.islink(filename):
             return False
@@ -1668,13 +1567,6 @@ class FmUtil:
             assert not os.path.isabs(pathList[i])
             pathList2.append(os.path.join(dirname, pathList[i]))
         return pathList2
-
-    @staticmethod
-    def archConvert(arch):
-        if arch == "x86_64":
-            return "amd64"
-        else:
-            return arch
 
     @staticmethod
     def getFileList(dirName, level, typeList):
@@ -1717,71 +1609,6 @@ class FmUtil:
                 ret.append(root[prefixLen:])
 
         return ret
-
-    @staticmethod
-    def updateDir(oriDir, newDir, keepList=[]):
-        """Update oriDir by newDir, meta-data is also merged
-           Elements in keepList are glob patterns, and they should not appear in newDir"""
-
-        assert os.path.isabs(oriDir) and os.path.isabs(newDir)
-        keepList = FmUtil.getAbsPathList(oriDir, keepList)
-
-        # call assistant
-        dirCmpObj = filecmp.dircmp(oriDir, newDir)
-        FmUtil._updateDirImpl(oriDir, newDir, keepList, dirCmpObj)
-
-    @staticmethod
-    def _updateDirImpl(oriDir, newDir, keepAbsList, dirCmpObj):
-        # fixme: should consider acl, sparse file, the above is same
-
-        assert len(dirCmpObj.common_funny) == 0
-        assert len(dirCmpObj.funny_files) == 0
-
-        # delete files
-        for fb in dirCmpObj.left_only:
-            of = os.path.join(oriDir, fb)
-            if any(x for x in keepAbsList if fnmatch.fnmatch(of, x)):
-                continue
-            if os.path.isdir(of):
-                shutil.rmtree(of)
-            else:
-                os.remove(of)
-
-        # add new directories and files
-        for fb in dirCmpObj.right_only:
-            of = os.path.join(oriDir, fb)
-            nf = os.path.join(newDir, fb)
-            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
-            if os.path.isdir(of):
-                shutil.copytree(nf, of)
-            else:
-                shutil.copy2(nf, of)
-            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
-
-        # copy stat info for common directories
-        for fb in dirCmpObj.common_dirs:
-            of = os.path.join(oriDir, fb)
-            nf = os.path.join(newDir, fb)
-            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
-            shutil.copystat(nf, of)
-            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
-
-        # copy common files
-        for fb in dirCmpObj.common_files:
-            of = os.path.join(oriDir, fb)
-            nf = os.path.join(newDir, fb)
-            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
-            shutil.copy2(nf, of)
-            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
-
-        # recursive operation
-        for fb2, dirCmpObj2 in list(dirCmpObj.subdirs().items()):
-            of2 = os.path.join(oriDir, fb2)
-            nf2 = os.path.join(newDir, fb2)
-            FmUtil._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
 
     @staticmethod
     def hashDir(dirname):
@@ -2001,6 +1828,46 @@ class FmUtil:
                 return c
         return None
 
+    @staticmethod
+    def hwcfgGetGraphicsCardComponents(machine):
+        ret = []
+        for c in machine.get_components():
+            if c.get_type() == strict_hwcfg.ComponentType.GRAPHICS_CARD:
+                ret.append(c)
+        return ret
+
+    @staticmethod
+    def loopMount(filepath, loopFile, offset, length):
+        FmUtil.touchFile(loopFile)
+        try:
+            cmdList = [
+                "fuseloop",
+                "-O", str(offset),
+                "-S", str(length),
+                filepath,
+                loopFile,
+            ]
+            subprocess.check_call(cmdList, stderr=subprocess.DEVNULL)         # fuseloop prints errors about /etc/mtab
+        except BaseException:
+            os.unlink(loopFile)
+            raise
+
+    @staticmethod
+    def loopUnMount(loopFile):
+        while True:
+            try:
+                subprocess.check_call(["umount", loopFile])
+                break
+            except subprocess.CalledProcessError as e:
+                if e.returncode == 32:
+                    # means device is busy, it sucks that fuseloop umount can return this result instead of waiting until operation is done
+                    print("__wait2__")
+                    time.sleep(1)
+                else:
+                    # as a cleanup operation, we must go on even if there's error
+                    break
+        os.unlink(loopFile)
+
 
 class AvahiServiceBrowser:
 
@@ -2177,7 +2044,7 @@ class TmpMount:
                 cmd.append(self._opts)
             cmd.append(self._path)
             cmd.append(self._tmppath)
-            subprocess.run(cmd, check=True, universal_newlines=True)
+            subprocess.run(cmd, check=True, text=True)
         except:
             os.rmdir(self._tmppath)
             raise
@@ -2205,7 +2072,7 @@ class TmpMount:
         return self._opts
 
     def close(self):
-        subprocess.run(["umount", self._tmppath], check=True, universal_newlines=True)
+        subprocess.run(["umount", self._tmppath], check=True, text=True)
         os.rmdir(self._tmppath)
 
 
@@ -2674,123 +2541,6 @@ class CloudCacheGentoo:
         return ret
 
 
-class CloudCacheGentooReleng:
-
-    class Stage1Spec:
-        def __init__(self):
-            assert False
-
-    class Stage2Spec:
-        def __init__(self):
-            assert False
-
-    class Stage3Spec:
-        def __init__(self):
-            assert False
-
-    class LivecdStage1Spec:
-        def __init__(self):
-            assert False
-
-    class LivecdStage2Spec:
-
-        def __init__(self, baseDir, arch, subarch, fullfn, buf):
-            self.arch = arch
-            self.subarch = subarch
-            self.profile = None
-            self.kernel_sources_pkg_atom = None
-            self.kernel_config = None
-
-            for line in buf.split("\n"):
-                m = re.fullmatch(r"profile:\s+(.*)", line)
-                if m is not None:
-                    self.profile = m.group(1)
-                    continue
-                m = re.fullmatch(r"boot/kernel/gentoo/sources:\s+(.*)", line)
-                if m is not None:
-                    if m.group(1).startswith("sys-kernel/"):
-                        self.kernel_sources_pkg_atom = m.group(1)
-                    else:
-                        self.kernel_sources_pkg_atom = "sys-kernel/" + m.group(1)
-                    continue
-                m = re.fullmatch(r"boot/kernel/gentoo/config:\s+(.*)", line)
-                if m is not None:
-                    fn = m.group(1).replace("@REPO_DIR@/", "")
-                    self.kernel_config = pathlib.Path(os.path.join(baseDir, fn)).read_text()
-                    continue
-
-            if self.profile is None:
-                raise Exception("no key \"profile\" in \"%s\"" % (fullfn))
-            if self.kernel_sources_pkg_atom is None:
-                raise Exception("no key \"boot/kernel/gentoo/sources\" in \"%s\"" % (fullfn))
-            if self.kernel_config is None:
-                raise Exception("no key \"boot/kernel/gentoo/config\" in \"%s\"" % (fullfn))
-
-    def __init__(self, cacheDir):
-        self._baseUrl = "https://anongit.gentoo.org/git/proj/releng.git"
-        self._dir = cacheDir
-
-    def sync(self):
-        robust_layer.simple_git.pull(self._dir, reclone_on_failure=True, url=self._baseUrl)
-
-    def get_arch_list(self):
-        assert self._isSynced()
-        list1 = os.listdir(os.path.join(self._dir, "releases", "specs"))
-        list2 = os.listdir(os.path.join(self._dir, "releases", "specs-qemu"))
-        return sorted(list(set(list1 + list2)))
-
-    def get_subarch_list(self, arch):
-        assert self._isSynced()
-        assert False
-
-    def get_spec(self, arch, subarch, name):
-        assert self._isSynced()
-        assert arch in self.get_arch_list()
-
-        if arch == "amd64":
-            assert subarch == "amd64"
-            specFullfn = os.path.join(self._dir, "releases", "specs", arch, "%s.spec" % (name))
-            if not os.path.exists(specFullfn):
-                raise FileNotFoundError("no spec file found")
-        else:
-            assert False
-
-        buf = pathlib.Path(specFullfn).read_text()
-        ret = self._parse(buf)
-
-        if ret["subarch"] != subarch:
-            raise FileNotFoundError("no spec file found")
-
-        if ret["target"] == "stage1":
-            return self.Stage1Spec(self._dir, arch, subarch, specFullfn, buf)
-        elif ret["target"] == "stage2":
-            return self.Stage2Spec(self._dir, arch, subarch, specFullfn, buf)
-        elif ret["target"] == "stage3":
-            return self.Stage3Spec(self._dir, arch, subarch, specFullfn, buf)
-        elif ret["target"] == "livecd-stage1":
-            return self.LivecdStage1Spec(self._dir, arch, subarch, specFullfn, buf)
-        elif ret["target"] == "livecd-stage2":
-            return self.LivecdStage2Spec(self._dir, arch, subarch, specFullfn, buf)
-        else:
-            raise Exception("unknown target \"%s\" in \"%s\"" % (ret["target"], specFullfn))
-
-    def _isSynced(self):
-        return os.path.exists(os.path.join(self._dir, ".git", "config"))
-
-    def _parse(self, buf):
-        ret = {
-            "subarch": None,
-            "target": None,
-        }
-        for line in buf.split("\n"):
-            for key in ret.keys():
-                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
-                if m is not None:
-                    ret[key] = m.group(1)
-                    break
-        return ret
-
-
 class CcacheLocalService:
 
     """
@@ -2829,3 +2579,49 @@ class CcacheLocalService:
     def get_ccache_dir(self):
         assert self._ccacheDir is not None
         return self._ccacheDir
+
+
+class PortagePythonExecConfFile:
+
+    def __init__(self):
+        self._pythonExecConf = "/etc/python-exec/python-exec.conf"
+
+        self._verList = []
+
+        # check file existence
+        if not os.path.exists(self._pythonExecConf):
+            raise Exception("File %s does not exist.")
+
+        # get all python versions
+        allPythonVerList = subprocess.check_output(["python-exec2c", "-l"]).split("\n")
+        allPythonVerList = [x for x in allPythonVerList if x != ""]
+
+        # parse file
+        i = 0
+        for line in pathlib.Path(self._pythonExecConf).read_text().split("\n"):
+            line = line.strip()
+
+            if line == "" or line.startswith("#"):
+                i += 1
+                continue
+
+            # ignore disabled
+            if line.startswith("-"):
+                i += 1
+                continue
+
+            m = re.fullmatch(r"python([0-9\.]+)", line)
+            if m is None:
+                raise Exception("Invalid line %d in file %s." % (i + 1, self._pythonExecConf))
+
+            if m.group(1) in self._verList:
+                raise Exception("Duplicate version %s found in file %s line %d." % (m.group(1), self._pythonExecConf, i + 1))
+
+            if m.group(1) not in allPythonVerList:
+                raise Exception("Version %s is not supported in file %s line %d." % (m.group(1), self._pythonExecConf, i + 1))
+
+            self._verList.append(m.group(1))
+            i += 1
+
+    def get_pyhton_version_list(self):
+        return self._verList

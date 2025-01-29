@@ -1,0 +1,3 @@
+[main]
+name = cg
+package = sci-libs/onnxruntime

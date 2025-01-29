@@ -1,10 +1,8 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-import strict_hwcfg
 from fm_util import FmUtil
 from client_build_server import BuildServerSelector
-from helper_pkg_merger import PkgMerger
 from helper_dyncfg import DynCfgModifier
 
 
@@ -18,11 +16,8 @@ class FmPkgman:
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
         if True:
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(strict_hwcfg.probe())
-            dcm.updateCcache()
-        print("")
+            DynCfgModifier.update()
+            print("")
 
         # get build server
         if BuildServerSelector.hasBuildServerCfgFile():
@@ -56,6 +51,3 @@ class FmPkgman:
         # end remote build
         if buildServer is not None:
             buildServer.dispose()
-
-    def uninstallPackage(self, pkgName):
-        PkgMerger().unInstallPkg(pkgName)

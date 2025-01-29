@@ -5,7 +5,9 @@ import os
 import sys
 import argparse
 import functools
+import setproctitle
 
+setproctitle.setproctitle("sysman")
 if os.getuid() != 0:
     print("You must run this command as root!")
     sys.exit(1)
@@ -19,7 +21,6 @@ from fm_main import FmMain
 from sys_pkgman import FmPkgman
 from sys_misc import FmSwapManager
 from sys_misc import FmLoggingManager
-from sys_misc import FmRescueManager
 from sys_misc import FmOtherHostManager
 from sys_user_manager import FmUserManager
 from sys_checker import FmSysChecker
@@ -89,6 +90,7 @@ def getArgParser():
     parser2 = subparsers.add_parser("add-user")
     parser2.set_defaults(op="add_user")
     parser2.add_argument("username")
+    parser2.add_argument("--wheel", action="store_true")
 
     parser2 = subparsers.add_parser("remove-user")
     parser2.set_defaults(op="remove_user")
@@ -138,22 +140,6 @@ def getArgParser():
 
     ###########################################################################
 
-    parser2 = subparsers.add_parser("install-element", help="Install an element")
-    parser2.set_defaults(op="install-element")
-    parser2.add_argument("element_name", metavar="element-name")
-
-    parser2 = subparsers.add_parser("uninstall-element", help="Un-install a element")
-    parser2.set_defaults(op="uninstall-element")
-    parser2.add_argument("element_name", metavar="element-name")
-
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("install-rescue-os", help="Install rescue operating system")
-    parser2.set_defaults(op="install-rescue-os")
-
-    parser2 = subparsers.add_parser("uninstall-rescue-os", help="Uninstall rescue operating system")
-    parser2.set_defaults(op="uninstall-rescue-os")
-
     parser2 = subparsers.add_parser("backup", help="Do backup")
     parser2.set_defaults(op="backup")
     parser2.add_argument("devpath")
@@ -197,7 +183,6 @@ try:
         param.pkgManager = FmPkgman(param)
         param.swapManager = FmSwapManager(param)
         param.logManager = FmLoggingManager(param)
-        param.rescueManager = FmRescueManager(param)
         param.otherHostManager = FmOtherHostManager(param)
         param.userManager = FmUserManager(param)
         param.sysChecker = FmSysChecker(param)
@@ -227,7 +212,7 @@ try:
         elif args.op == "disable-swap":
             ret = FmMain(param).doDisableSwap()
         elif args.op == "add_user":
-            ret = FmMain(param).doAddUser(args.username)
+            ret = FmMain(param).doAddUser(args.username, args.wheel)
         elif args.op == "remove_user":
             ret = FmMain(param).doRemoveUser(args.username)
         elif args.op == "reset_user_password":

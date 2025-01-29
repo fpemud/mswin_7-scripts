@@ -3,11 +3,8 @@
 
 import os
 import re
-import sys
-import shutil
 import gstage4
 import wstage4
-import strict_hdds
 import strict_hwcfg
 from fm_util import FmUtil
 from fm_util import PhysicalDiskMounts
@@ -16,8 +13,6 @@ from stage4_gentoo import Stage4GentooBuilder
 from stage4_mswin import Stage4WinXpBuilder
 from stage4_mswin import Stage4Win7Builder
 from helper_dyncfg import DynCfgModifier
-from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_assist_disk import AssistOsBuilder
 from helper_assist_disk import AssistDiskBuilder
@@ -115,119 +110,6 @@ class FmLoggingManager:
         pass
 
 
-class FmRescueManager:
-
-    def __init__(self, param):
-        self.param = param
-        self.infoPrinter = self.param.infoPrinter
-
-    def installRescueOs(self):
-        self.infoPrinter.printInfo(">> Preparing...")
-        machine = None
-        layout = None
-        bbkiObj = None
-        targetSysBuilder = None
-        if True:
-            self.param.basicCheck()
-
-            machine = strict_hwcfg.probe()
-
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
-
-            layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
-            targetSysBuilder = AssistOsBuilder(self.infoPrinter, machine, False, "Rescue OS")
-
-            print("")
-
-        self.infoPrinter.printInfo(">> Downloading files...")
-        targetSysBuilder.downloadFiles(False)
-        print("")
-
-        self.infoPrinter.printInfo(">> Building Rescue OS...")
-        tmpRootfsDir = os.path.join(self.param.tmpDirOnHdd, "rescue-os-rootfs")
-        targetSysBuilder.build(FmUtil.getCpuArch(), tmpRootfsDir)
-        print("")
-
-        with BootDirWriter(layout):
-            self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
-            if True:
-                # create os directory
-                FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
-                os.makedirs(bbkiObj.rescue_os_spec.root_dir)
-
-                # place kernel and initramfs
-                shutil.copy(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), bbkiObj.rescue_os_spec.kernel_filepath)
-                shutil.copy(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), bbkiObj.rescue_os_spec.initrd_filepath)
-
-                # create livecd marker file, genkernel's initrd requires this file
-                markerFile = os.path.join(bbkiObj.rescue_os_spec.root_dir, "livecd")
-                with open(markerFile, "w") as f:
-                    f.write("")
-
-                # generate rootfs squash image
-                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
-
-                # generate kernel cmdline file
-                if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                    assert sqfsFile.startswith("/boot")
-                    assert markerFile.startswith("/boot")
-                    kcmdSqfsFile = sqfsFile[len("/boot"):]
-                    kcmdMarkerFile = markerFile[len("/boot"):]
-                    # devPath = layout.dev_boot
-                elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                    kcmdSqfsFile = sqfsFile
-                    kcmdMarkerFile = markerFile
-                    # devPath = layout.dev_rootfs
-                else:
-                    assert False
-                with open(bbkiObj.rescue_os_spec.kernel_cmdline_filepath, "w") as f:
-                    f.write(" ".join([
-                        "root=/dev/ram0",
-                        "init=/linuxrc",
-                        "looptype=squashfs",
-                        "loop=%s" % (kcmdSqfsFile),
-                        "cdroot",
-                        "cdroot_marker=%s" % (kcmdMarkerFile),
-                        "dokeymap",
-                        "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
-                    ]))
-                    # "docache",
-                    # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
-            print("")
-
-            self.infoPrinter.printInfo(">> Updating boot-loader...")
-            bbkiObj.updateBootloaderAfterRescueOsChange()
-            print("")
-
-    def uninstallRescueOs(self):
-        self.infoPrinter.printInfo(">> Preparing...")
-        layout = None
-        bbkiObj = None
-        if True:
-            self.param.basicCheck()
-            layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(layout)
-            print("")
-
-        if not bbkiObj.isRescueOsInstalled():
-            print("Rescue OS is not installed.", file=sys.stderr)
-            return 1
-
-        with BootDirWriter(layout):
-            self.infoPrinter.printInfo(">> Uninstalling Rescue OS...")
-            FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
-            print("")
-
-            self.infoPrinter.printInfo(">> Updating boot-loader...")
-            bbkiObj.updateBootloaderAfterRescueOsChange()
-            print("")
-
-
 class FmOtherHostManager:
 
     def __init__(self, param):
@@ -239,14 +121,18 @@ class FmOtherHostManager:
         }
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
+        diskFsUuid = FmUtil.fatGenerateRandomFsUuid()
+        if bWithStage4:
+            diskMinSizeInGb = 15
+        else:
+            diskMinSizeInGb = 3
+
         # check
         if devPath.endswith(".iso"):
             pass
+        elif devPath.endswith(".img"):
+            pass
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            if bWithStage4:
-                diskMinSizeInGb = 15
-            else:
-                diskMinSizeInGb = 3
             if not FmUtil.isBlkDevUsbStick(devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (devPath))
             if FmUtil.getBlkDevSize(devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
@@ -270,13 +156,9 @@ class FmOtherHostManager:
         if True:
             self.param.basicCheck()
 
-            machine = strict_hwcfg.probe()
+            DynCfgModifier.update()
 
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
+            machine = strict_hwcfg.probe()
 
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
@@ -342,24 +224,24 @@ class FmOtherHostManager:
             # print("")
 
             if wdirStage4WinXp is not None:
-                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin-xp"), FmUtil.getArchName("i386")))
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386")))
             else:
-                with self.infoPrinter.printInfoAndIndent(">> Building Windows XP (%s) stage4..." % (FmUtil.getArchName("i386"))):
+                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386"))):
                     wdirStage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
             print("")
 
-            # if stage4Win7 is not None:
-            #     self.infoPrinter.printInfo(">> Using cache for Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64")))
-            # else:
-            #     with self.infoPrinter.printInfoAndIndent(">> Building Windows 7 (%s) stage4..." % (FmUtil.getArchName("amd64"))):
-            #         stage4Win7 = stage4Win7Builder.build(FmConst.stage4Win7CacheDir)
-            # print("")
+            if wdirStage4Win7 is not None:
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_7"), FmUtil.getArchName("amd64")))
+            else:
+                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (FmUtil.getOsName("mswin_7"), FmUtil.getArchName("amd64"))):
+                    wdirStage4Win7 = stage4Win7Builder.build(FmConst.stage4Win7CacheDir)
+            print("")
 
         if wdirAssistOsAmd64 is not None:
             self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
         else:
             with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
-                wdirAssistOsAmd64 = assistOsBuilder.build("amd64", FmConst.stage4AssistOsAmd64CacheDir)
+                wdirAssistOsAmd64 = assistOsBuilder.build("amd64", diskFsUuid, FmConst.stage4AssistOsAmd64CacheDir)
         print("")
 
         # if assistOsArm64 is not None:
@@ -371,6 +253,8 @@ class FmOtherHostManager:
 
         # export to target
         if devPath.endswith(".iso"):
+            self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
+        elif devPath.endswith(".img"):
             self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
@@ -385,9 +269,11 @@ class FmOtherHostManager:
             assistDiskBuilder.addStage4(wdirStage4GentooAmd64)
             # assistDiskBuilder.addStage4(stage4GentooArm64)            # FIXME
             assistDiskBuilder.addStage4(wdirStage4WinXp)
-            # assistDiskBuilder.addStage4(stage4Win7)                   # FIXME
+            assistDiskBuilder.addStage4(wdirStage4Win7)
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)
+        elif devPath.endswith(".img"):
+            assistDiskBuilder.exportToDiskImageFile(devPath, diskMinSizeInGb * 1024 * 1024 * 1024)
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
             assistDiskBuilder.exportToUsbStick(devPath)
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
@@ -399,19 +285,16 @@ class FmOtherHostManager:
     def newHost(self, osType, hostname, devPath, bUseCache):
         # prepare
         self.infoPrinter.printInfo(">> Preparing...")
+        machine = None
         wdirStage4Gentoo = None
         wdirStage4WinXp = None
         wdirStage4Win7 = None
         if True:
             self.param.basicCheck()
 
-            machine = strict_hwcfg.probe()
+            DynCfgModifier.update()
 
-            # modify dynamic config
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
+            machine = strict_hwcfg.probe()
 
             # always use cache directory, (not bUseCache) means "don't reuse cache directory content and refresh cache directory"
             os.makedirs(FmConst.stage4CacheDir, exist_ok=True)
@@ -421,9 +304,9 @@ class FmOtherHostManager:
                         "amd64": self.__getStage4(self.stage4GentooCacheDirDict["amd64"], "amd64", gstage4.WorkDir),
                         "arm64": self.__getStage4(self.stage4GentooCacheDirDict["arm64"], "arm64", gstage4.WorkDir),
                     }
-                elif osType == "mswin-xp":
+                elif osType == "mswin_xp":
                     wdirStage4WinXp = self.__getStage4(FmConst.stage4WinXpCacheDir, None, wstage4.WorkDir)
-                elif osType == "mswin-7":
+                elif osType == "mswin_7":
                     wdirStage4Win7 = self.__getStage4(FmConst.stage4Win7CacheDir, None, wstage4.WorkDir)
                 else:
                     assert False
@@ -436,9 +319,9 @@ class FmOtherHostManager:
             # FIXME
             if osType == "gentoo":
                 wdirStage4Gentoo = wdirStage4Gentoo[arch]
-            elif osType == "mswin-xp":
+            elif osType == "mswin_xp":
                 pass
-            elif osType == "mswin-7":
+            elif osType == "mswin_7":
                 pass
             else:
                 assert False
@@ -446,9 +329,9 @@ class FmOtherHostManager:
 
         if osType == "gentoo":
             self._buildAndFlushGentoo(machine, arch, wdirStage4Gentoo)
-        elif osType == "mswin-xp":
+        elif osType == "mswin_xp":
             assert False
-        elif osType == "mswin-7":
+        elif osType == "mswin_7":
             assert False
         else:
             assert False

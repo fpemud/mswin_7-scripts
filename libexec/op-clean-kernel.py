@@ -4,6 +4,7 @@
 import os
 import sys
 import strict_hdds
+import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_bbki import BbkiWrapper
@@ -18,11 +19,12 @@ resultFile = sys.argv[3]
 
 # do clean
 print("        - Processing...")
+machine = strict_hwcfg.probe()
 if runMode in ["normal", "setup"]:
     layout = strict_hdds.get_storage_layout()
 else:
     layout = None
-bbkiObj = BbkiWrapper(layout)
+bbkiObj = BbkiWrapper(machine, layout)
 bootFileList, moduleFileList, firmwareFileList = [], [], []
 if not bPretend:
     with BootDirWriter(layout):

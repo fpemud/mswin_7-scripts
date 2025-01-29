@@ -14,8 +14,8 @@ from fm_util import FmUtil
 
 class BbkiWrapper:
 
-    def __init__(self, layout):
-        self._cfg = BbkiConfig(layout)
+    def __init__(self, machine, layout):
+        self._cfg = BbkiConfig(machine, layout)
         self._bbkiObj = bbki.Bbki(self._cfg)
 
     def dispose(self):
@@ -24,13 +24,6 @@ class BbkiWrapper:
     @property
     def cfg(self):
         return self._cfg
-
-    @property
-    def rescue_os_spec(self):
-        return self._bbkiObj.rescue_os_spec
-
-    def isRescueOsInstalled(self):
-        return os.path.exists(self._bbkiObj.rescue_os_spec.root_dir)
 
     def isStable(self):
         return self._bbkiObj.get_stable_flag()
@@ -63,9 +56,6 @@ class BbkiWrapper:
 
     def setStable(self, value):
         self._bbkiObj.set_stable_flag(value)
-
-    def updateBootloaderAfterRescueOsChange(self):
-        self._bbkiObj.update_bootloader()
 
     def updateBootloaderAfterCleaning(self):
         self._bbkiObj.update_bootloader()
@@ -106,8 +96,8 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, layout):
-        cfgdir = "/etc/bbki"
+    def __init__(self, machine, layout):
+        self._machine = machine
 
         if layout is not None:
             self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_commands()]
@@ -121,14 +111,14 @@ class BbkiConfig(bbki.ConfigBase):
             self._mpList = None
             self._bootMode = None
 
-        self._profileDir = os.path.join(cfgdir, "profile")
+        self._profileDir = os.path.join(FmConst.portageCfgDir, "profile")
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
         self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
         self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
 
-        self._cfgKernelFile = os.path.join(cfgdir, "bbki.kernel")
-        self._cfgKernelAddonDir = os.path.join(cfgdir, "bbki.kernel_addon")
-        self._cfgOptionsFile = os.path.join(cfgdir, "bbki.options")
+        self._cfgKernelFile = os.path.join(FmConst.portageCfgDir, "bbki.kernel")
+        self._cfgKernelAddonDir = os.path.join(FmConst.portageCfgDir, "bbki.kernel_addon")
+        self._cfgOptionsFile = os.path.join(FmConst.portageCfgDir, "bbki.options")
 
         self._tKernelType = None
         self._tKernelParams = None
@@ -218,8 +208,8 @@ class BbkiConfig(bbki.ConfigBase):
             return ret
 
         fullfnList = [
-            self._profileKernelFile,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgKernelFile,       # step2: use /etc/bbki/bbki.*
+            self._profileKernelFile,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgKernelFile,       # step2: use /etc/portage/bbki.*
         ]
         for fullfn in fullfnList:
             if os.path.exists(fullfn):
@@ -256,8 +246,8 @@ class BbkiConfig(bbki.ConfigBase):
             return ret
 
         dirList = [
-            self._profileKernelAddonDir,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgKernelAddonDir,       # step2: use /etc/bbki/bbki.*
+            self._profileKernelAddonDir,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgKernelAddonDir,       # step2: use /etc/portage/bbki.*
         ]
         self._tKernelAddonDict = {}
         for dirPath in dirList:
@@ -291,8 +281,8 @@ class BbkiConfig(bbki.ConfigBase):
 
         # read from config file
         fileList = [
-            self._profileOptionsFile,   # step1: use /etc/bbki/profile/bbki.*
-            self._cfgOptionsFile,       # step2: use /etc/bbki/bbki.*
+            self._profileOptionsFile,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgOptionsFile,       # step2: use /etc/portage/bbki.*
         ]
         for filePath in fileList:
             if not os.path.exists(filePath):
@@ -302,7 +292,10 @@ class BbkiConfig(bbki.ConfigBase):
                 self._tOptions["bootloader"].update(data.get("bootloader", {}))
                 self._tOptions["kernel"].update(data.get("kernel", {}))
                 self._tOptions["system"].update(data.get("system", {}))
-                self._tOptions["make"].update(data.get("make", {}))
+
+        # determine parallelism parameters
+        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+        self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
 
         # check
         try:
@@ -317,21 +310,22 @@ class BbkiConfig(bbki.ConfigBase):
 
         for item in s.split(" "):
             tlist = item.split("=")
-            if len(tlist) != 2:
-                raise Exception("invalid %s parameter" % (myName))
-
-            if tlist[1].startswith("\"") or tlist[1].endswith("\""):
-                if not (tlist[1].startswith("\"") and tlist[1].endswith("\"")):
-                    raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
-                tlist[1] = tlist[1][1:-1]
-            elif tlist[1].startswith("\'") and tlist[1].endswith("\'"):
-                if not (tlist[1].startswith("\'") and tlist[1].endswith("\'")):
-                    raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
-                tlist[1] = tlist[1][1:-1]
+            if len(tlist) == 1:
+                ret[item] = None
+            elif len(tlist) == 2:
+                if tlist[1].startswith("\"") or tlist[1].endswith("\""):
+                    if not (tlist[1].startswith("\"") and tlist[1].endswith("\"")):
+                        raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
+                    tlist[1] = tlist[1][1:-1]
+                elif tlist[1].startswith("\'") and tlist[1].endswith("\'"):
+                    if not (tlist[1].startswith("\'") and tlist[1].endswith("\'")):
+                        raise Exception("invalid %s parameter %s" % (myName, tlist[0]))
+                    tlist[1] = tlist[1][1:-1]
+                else:
+                    pass
+                ret[tlist[0]] = tlist[1]
             else:
-                pass
-
-            ret[tlist[0]] = tlist[1]
+                raise Exception("invalid %s parameter" % (myName))
 
         return ret
 

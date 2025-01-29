@@ -3,10 +3,11 @@
 
 import re
 import sys
+import strict_hwcfg
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import FmUtil
 from fm_param import FmConst
-from helper_pkg_merger import PkgMerger
+from helper_pkg_warehouse import PkgMerger
 
 
 # get all installed packages with version "-9999"
@@ -17,4 +18,4 @@ for pkgAtom in FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir):
         pkgList.append(m.group(1))
 
 # emerge package
-PkgMerger().doEmerge("-1 --keep-going %s" % (" ".join(pkgList)))
+PkgMerger(strict_hwcfg.probe()).doEmerge("-1 --keep-going %s" % (" ".join(pkgList)))

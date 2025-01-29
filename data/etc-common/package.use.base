@@ -24,6 +24,9 @@
 */*                                                        startup-notification
 */*                                                        udev
 
+# be as flexiable as possible
+*/*                                                        eselect-ldso
+
 # upnp support
 */*                                                        upnp                             # FIXME: all software should have upnp function
                                                                                             #        all software should disable upnp by default
@@ -95,7 +98,7 @@ sys-auth/pambase                                                                
 
 # package specified flags
 sys-apps/debianutils                                                -installkernel
-sys-apps/systemd                                                    -gcrypt -resolvconf
+sys-apps/systemd                                                    -gcrypt -resolvconf -kernel-install
 app-emulation/qemu                                                  usb
 gnome-base/gvfs                                                     afp archive fuse gphoto2 mtp samba
 net-fs/cifs-utils                                                   -acl
@@ -103,8 +106,9 @@ media-tv/kodi                                                       cec -airplay
 media-libs/opencv                                                   gtk
 app-misc/hivex                                                      -perl           # why app-misc/hivex use +perl in ebuild file?
 media-libs/mesa                                                     gbm osmesa
-net-misc/freerdp                                                    cups ffmpeg smartcard usb
+net-misc/freerdp                                                    ffmpeg smartcard usb
 net-misc/xrdp                                                       fuse
+sys-fs/e2fsprogs                                                    fuse
 sys-block/gparted                                                   f2fs fat hfs jfs ntfs reiserfs udf xfs
 media-libs/libcanberra                                              -udev
 */*                                                                 glamor -xa -xv -xvmc				# xorg related
@@ -117,6 +121,9 @@ dev-db/postgresql                                                   llvm
 gui-apps/kanshi                                                     varlink
 www-client/chromium                                                 X -hangouts screencast
 sys-fs/ntfs3g                                                       suid                                                            # so that ntfs-3g can mount block device, I think it is strange
+dev-debug/gdb                                                       multitarget
+games-arcade/SDLPoP                                                 haptic
+games-fps/vkQuake                                                   mikmod
 
 # why colord needs polkit
 #*/*                                                                colord

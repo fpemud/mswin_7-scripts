@@ -29,6 +29,10 @@ class FmConst:
     portageCfgAcceptKeywordsDir = os.path.join(portageCfgDir, "package.accept_keywords")
     portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
     portageCfgRepoPostsyncDir = os.path.join(portageCfgDir, "repo.postsync.d")
+    portageCfgSetsDir = os.path.join(portageCfgDir, "sets")
+
+    bbkiKernelFile = os.path.join(portageCfgDir, "bbki.kernel")
+    bbkiKernelAddonDir = os.path.join(portageCfgDir, "bbki.kernel_addon")
 
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
     worldFile = os.path.join(portageDataDir, "world")
@@ -38,29 +42,23 @@ class FmConst:
     laymanfilesDir = os.path.join(portageCacheDir, "laymanfiles")
     distDir = os.path.join(portageCacheDir, "distfiles")
     gentooLinuxCacheDir = os.path.join(portageCacheDir, "gentoo-linux")
-    gentooRelengCacheDir = os.path.join(portageCacheDir, "gentoo-releng")
     mswinCacheDir = os.path.join(portageCacheDir, "mswin")
 
     stage4CacheDir = os.path.join(portageCacheDir, "stage4")
-    stage4AssistOsAmd64CacheDir = os.path.join(stage4CacheDir, "assist-os-amd64")
-    stage4AssistOsArm64CacheDir = os.path.join(stage4CacheDir, "assist-os-arm64")
+    stage4AssistOsAmd64CacheDir = os.path.join(stage4CacheDir, "assist_os-amd64")
+    stage4AssistOsArm64CacheDir = os.path.join(stage4CacheDir, "assist_os-arm64")
     stage4GentooAmd64CacheDir = os.path.join(stage4CacheDir, "stage4-gentoo-amd64")
     stage4GentooArm64CacheDir = os.path.join(stage4CacheDir, "stage4-gentoo-arm64")
-    stage4WinXpCacheDir = os.path.join(stage4CacheDir, "stage4-mswin-xp")
-    stage4Win7CacheDir = os.path.join(stage4CacheDir, "stage4-mswin-7")
-
-    bbkiCfgDir = "/etc/bbki"
-    bbkiKernelFile = os.path.join(bbkiCfgDir, "bbki.kernel")
-    bbkiKernelAddonDir = os.path.join(bbkiCfgDir, "bbki.kernel_addon")
-    bbkiOptionsFile = os.path.join(bbkiCfgDir, "bbki.options")
+    stage4WinXpCacheDir = os.path.join(stage4CacheDir, "stage4-mswin_xp")
+    stage4Win7CacheDir = os.path.join(stage4CacheDir, "stage4-mswin_7")
 
     ccacheDir = "/var/cache/ccache"
 
     cfgDispatchConf = "/etc/dispatch-conf.conf"
     machineInfoFile = "/etc/machine-info"
 
-    userUsrmanCfgDir = ".config/usrman"
-    userUsrmanCacheDir = ".cache/usrman"
+    userUsrmanCfgDir = ".config/usrman"     # FIXME: decouple with usrman?
+    userUsrmanCacheDir = ".cache/usrman"    # FIXME: decouple with usrman?
     userDefaultPassword = "123456"
 
     assistDiskName = "Fpemud OS Assistant Disk"
@@ -90,7 +88,6 @@ class FmParam:
         self.pkgManager = None
         self.swapManager = None
         self.logManager = None
-        self.rescueManager = None
         self.otherHostManager = None
         self.userManager = None
         self.sysChecker = None

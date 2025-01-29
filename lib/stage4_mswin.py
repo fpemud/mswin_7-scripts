@@ -3,8 +3,6 @@
 
 import os
 import wstage4
-import wstage4.os_winxp
-import wstage4.os_win7
 from fm_util import FmUtil
 from fm_param import FmConst
 
@@ -17,12 +15,12 @@ class Stage4WinXpBuilder:
         self._edition = wstage4.Edition.WINDOWS_XP_PROFESSIONAL
         self._lang = wstage4.Lang.en_US
         self._isoFullfn = os.path.join(FmConst.mswinCacheDir, "windows-xp-professional.x86.en-us.iso")
-        self._virtioIsoFulfn = os.path.join(FmConst.mswinCacheDir, "virtio.iso")
+        self._virtioIsoFulfn = os.path.join(FmConst.mswinCacheDir, "windows-xp-virtio.iso")
         self._p = infoPrinter
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-xp")))
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin_xp")))
 
         os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
         self._installIsoFile = wstage4.os_winxp.CloudInstallationMedia(self._arch, self._version, self._edition, self._lang, False,
@@ -58,16 +56,8 @@ class Stage4WinXpBuilder:
         builder.action_install_os()
 
         # step
-        self._p.printInfo("- Installing core applications...")
-        builder.action_install_core_applications()
-
-        # step
-        self._p.printInfo("- Installing extra applications...")
-        builder.action_install_extra_applications()
-
-        # step
-        self._p.printInfo("- Customizing...")
-        builder.action_customize_system()
+        self._p.printInfo("- Installing applications...")
+        builder.action_install_applications()
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -82,19 +72,23 @@ class Stage4WinXpBuilder:
 class Stage4Win7Builder:
 
     def __init__(self, infoPrinter, tmpDir):
-        self._stage4Info = {
-            "product-id": "windows-7-ultimate.x86_64.en-us",
-            "iso": os.path.join(tmpDir, "windows-7-ultimate.x86_64.en-US.iso"),
-        }
+        self._arch = wstage4.Arch.X86_64
+        self._version = wstage4.Version.WINDOWS_7
+        self._edition = wstage4.Edition.WINDOWS_7_ULTIMATE
+        self._lang = wstage4.Lang.en_US
+        self._isoFullfn = os.path.join(FmConst.mswinCacheDir, "windows-7-ultimate.x86_64.en-US.iso")
+        self._virtioIsoFulfn = os.path.join(FmConst.mswinCacheDir, "windows-7-virtio.iso")
         self._p = infoPrinter
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin-7")))
+            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("mswin_7")))
 
-        # os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
-        # for arch, v in self._stage4Info["windows-7"].items():
-        #     self._winCache.download(v["product-id"], FmConst.mswinCacheDir, create_product_subdir=True)
+        os.makedirs(FmConst.mswinCacheDir, exist_ok=True)
+        self._installIsoFile = wstage4.os_win7.CloudInstallationMedia(self._arch, self._version, self._edition, self._lang,
+                                                                      local_iso_filepath=self._isoFullfn,
+                                                                      local_virtio_win_iso_filepath=self._virtioIsoFulfn)
+        self._installIsoFile.download()
 
     def build(self, workDir):
         # step
@@ -107,29 +101,26 @@ class Stage4Win7Builder:
             s.verbose_level = 0
 
             ts = wstage4.os_win7.TargetSettings()
-            ts.arch = wstage4.Arch.X86_64
-            ts.version = wstage4.Version.WINDOWS_7
-            ts.edition = wstage4.Edition.WINDOWS_7_ULTIMATE
-            ts.lang = wstage4.Lang.en_US
+            ts.arch = self._arch
+            ts.version = self._version
+            ts.edition = self._edition
+            ts.lang = self._lang
+            ts.product_key = "PPBK3-M92CH-MRR9X-34Y9P-7CH2F"             # FIXME
+            ts.user_name = "user0"
+            ts.timezone = "Eastern Standard Time"                        # FIXME
+            ts.keyboard_layout = "US"                                    # FIXME
+            ts.locale = "1033:00000409"                                  # FIXME
 
             builder = wstage4.Builder(s, ts, wdir)
-            builder.action_prepare(wstage4.os_win7.LocalWindowsInstallIsoFile(ts.arch, ts.version, ts.edition, ts.lang, self._stage4Info["iso"]))
+            builder.action_prepare(self._installIsoFile)
 
         # step
         self._p.printInfo("- Installing windows...")
         builder.action_install_os()
 
         # step
-        self._p.printInfo("- Installing core applications...")
-        builder.action_install_core_applications()
-
-        # step
-        self._p.printInfo("- Installing extra applications...")
-        builder.action_install_extra_applications()
-
-        # step
-        self._p.printInfo("- Customizing...")
-        builder.action_customize_system()
+        self._p.printInfo("- Installing applications...")
+        builder.action_install_applications()
 
         # step
         self._p.printInfo("- Cleaning up...")

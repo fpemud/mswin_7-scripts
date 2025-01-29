@@ -1,0 +1,4 @@
+[main]
+name = oiledmachine
+url = mirror://github/orsonteodoro/oiledmachine-overlay
+package = dev-python/flash-attn

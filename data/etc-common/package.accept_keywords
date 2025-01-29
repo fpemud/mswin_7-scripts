@@ -12,14 +12,14 @@ sys-devel/binutils         -~x86 -~amd64
 sys-devel/libtool          -~x86 -~amd64
 
 # llvm
-sys-libs/llvm-libunwind             -~x86 -~amd64
-sys-devel/llvm-common               -~x86 -~amd64
-sys-devel/llvm                      -~x86 -~amd64
-sys-devel/llvmgold                  -~x86 -~amd64
-sys-devel/llvm-toolchain-symlinks   -~x86 -~amd64
-sys-devel/clang                     -~x86 -~amd64
-sys-devel/lld                       -~x86 -~amd64
-sys-devel/lld-toolchain-symlinks    -~x86 -~amd64
+llvm-core/llvm-common               -~x86 -~amd64
+llvm-core/llvm                      -~x86 -~amd64
+llvm-core/llvmgold                  -~x86 -~amd64
+llvm-core/llvm-toolchain-symlinks   -~x86 -~amd64
+llvm-core/clang                     -~x86 -~amd64
+llvm-core/clang-toolchain-symlinks  -~x86 -~amd64
+llvm-core/lld                       -~x86 -~amd64
+llvm-core/lld-toolchain-symlinks    -~x86 -~amd64
 
 # system utilities
 sys-apps/sandbox           -~x86 -~amd64
@@ -64,6 +64,7 @@ net-libs/nodejs            -~x86 -~amd64
 # web component
 net-libs/webkit-gtk        -~x86 -~amd64
 dev-lang/spidermonkey      -~x86 -~amd64
+www-client/chromium        -~x86 -~amd64
 www-client/google-chrome   -~x86 -~amd64
 www-client/firefox         -~x86 -~amd64
 www-client/firefox-bin     -~x86 -~amd64
@@ -79,6 +80,7 @@ dev-db/postgresql          -~x86 -~amd64
 
 # virtuals
 virtual/libcrypt           -~x86 -~amd64
+
 
 # ???
 net-fs/samba               -~x86 -~amd64

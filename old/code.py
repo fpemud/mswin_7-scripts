@@ -269,6 +269,21 @@ class _InterProcessCounter:
 
 
 
+def fetchPkg(self, pkgName):
+    with _FakeUsrSrcLinuxDirectory():
+        # update USE flag
+        while True:
+            self._pretendEmerge(pkgName)
+            if not self._updateUseFlag():
+                break
+
+        # do fetch
+        subprocess.check_call("emerge", "--fetchonly", pkgName)
+        if os.path.exists(self._fnBreakCycle):
+            FmUtil.forceDelete(self._fnBreakCycle)
+    
+    self._pretendOutput = ""
+
 
 
                 # atop
@@ -1045,67 +1060,6 @@ if True:
 
 
 
-    def buildRescueDisk(self, devPath):
-        if self.param.runMode not in ["normal"]:
-            print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
-            return 1
-
-        self.infoPrinter.printInfo(">> Preparing...")
-
-        self.param.basicCheck()
-
-        # modify dynamic config
-        machine = strict_hwcfg.probe()
-        if True:
-            dcm = DynCfgModifier()
-            dcm.updateMirrors()
-            dcm.updateParallelism(machine)
-            dcm.updateCcache()
-        print("")
-
-        # build
-        if devPath.endswith(".iso"):
-            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_ISO,
-                                      self.param.tmpDirOnHdd, machine,
-                                      file_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_USB_STICK,
-                                      self.param.tmpDirOnHdd, machine,
-                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        elif re.fullmatch("/dev/sr.*", devPath) is not None:
-            builder = RescueOsBuilder(RescueOsBuilder.DEV_TYPE_CDROM,
-                                      self.param.tmpDirOnHdd, machine,
-                                      dev_path=devPath, disk_name=FmConst.rescueDiskName, disk_label=FmConst.rescueDiskLabel)
-        else:
-            raise Exception("target is not supported")
-
-        self.infoPrinter.printInfo(">> Downloading files...")
-        builder.downloadFiles()
-        print("")
-
-        self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("amd64")))
-        builder.buildTargetSystem("amd64")
-        print("")
-
-        # self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.rescueDiskName, builder.getArchName("arm64")))
-        # builder.buildTargetSystem("arm64")
-        # print("")
-
-        if builder.getDevType() == RescueOsBuilder.DEV_TYPE_ISO:
-            self.infoPrinter.printInfo(">> Creating %s..." % (devPath))
-        elif builder.getDevType() == RescueOsBuilder.DEV_TYPE_USB_STICK:
-            self.infoPrinter.printInfo(">> Installing into USB stick %s..." % (devPath))
-        elif builder.getDevType() == RescueOsBuilder.DEV_TYPE_CDROM:
-            self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
-        else:
-            assert False
-        builder.exportTargetSystem()
-        print("")
-
-        return 0
-
-
-
 
     def _exportToIsoFile(self):
         # all targets have been built
@@ -1144,87 +1098,6 @@ if True:
             iso.close()
 
 
-
-    def _exportToUsbStick(self):
-        # all targets have been built
-        assert all([x["completed"] for x in self._archInfoDict.values()])
-
-        # format USB stick and get its UUID
-        partDevPath = FmUtil.formatDisk(self._devPath, partitionType="vfat", partitionLabel=self._diskLabel)
-        uuid = FmUtil.getBlkDevUuid(partDevPath)
-        if uuid == "":
-            raise Exception("can not get FS-UUID for %s" % (partDevPath))
-
-        with TmpMount(partDevPath) as mp:
-            # create os directory
-            osDir = os.path.join(mp.mountpoint, "os")
-            os.mkdir(osDir)
-
-            # install files into usb stick
-            for arch, v in self._archInfoDict.items():
-                tmpRootfsDir = self.__tmpRootfsDir(arch)
-                dstOsDir = os.path.join(osDir, self._archInfoDict[arch]["dirname"])
-
-                os.mkdir(dstOsDir)
-                shutil.move(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), dstOsDir)
-                shutil.move(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), dstOsDir)
-                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
-                shutil.copy(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-                FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
-
-                # install grub
-                if arch == "amd64":
-                    s = grub_install.Source(tmpRootfsDir)
-                    t = grub_install.Target(grub_install.TargetType.MOUNTED_HDD_DEV, grub_install.TargetAccessMode.W, boot_mount_point=mp)
-                    t.install_platform(grub_install.PlatformType.X86_64_EFI, s, removable=True, update_nvram=False)
-                    t.install_platform(grub_install.PlatformType.I386_PC, s, rs_codes=False)
-                    t.install_data_files(s, locales="*", fonts="*", themes="*")
-                elif arch == "arm64":
-                    # src = grub_install.Source(base_dir=tmpRootfsDir)
-                    # dst = grub_install.Target(boot_dir=mp.mountpoint, hdd_dev=self._devPath)
-                    # grub_install.install(src, dst, ["arm64_efi"])
-                    assert False
-                else:
-                    assert False
-
-            # create grub.cfg
-            osArchDir = os.path.join("/os", self._archInfoDict["amd64"]["dirname"])      # FIXME
-            with open(os.path.join(mp.mountpoint, "grub", "grub.cfg"), "w") as f:
-                f.write("set default=0\n")
-                f.write("set timeout=90\n")
-                f.write("\n")
-
-                f.write("# hold shift to disable gfxterm\n")
-                f.write("if ! keystatus --shift; then\n")
-                f.write("    if loadfont unicode; then\n")
-                f.write('        if [ "${grub_platform}" == "efi" ]; then\n')
-                f.write("            insmod efi_gop\n")
-                f.write("            insmod efi_uga\n")
-                f.write('        elif [ "${grub_platform}" == "pc"]; then\n')
-                f.write("            insmod vbe\n")
-                f.write('        fi\n')
-                f.write("        set gfxmode=auto\n")
-                f.write("        insmod gfxterm\n")
-                f.write("        terminal_output gfxterm\n")
-                f.write('    fi\n')
-                f.write('fi\n')
-                f.write("\n")
-
-                # f.write("insmod all_video\n")
-                # f.write("insmod videotest\n")
-                # f.write("insmod videoinfo\n")
-                # f.write("\n")
-                # https://github.com/Jimmy-Z/grub-iso-boot/blob/master/grub.cfg
-
-            # create README.txt
-            with open(os.path.join(mp.mountpoint, README_FILENAME), "w") as f:
-                buf = README_CONTENT.strip("\n") + "\n"
-                buf = buf.replace("%DISK_NAME%", self._diskName)
-                f.write(buf)
-
-            # create livecd marker file, genkernel's initrd requires this file
-            with open(os.path.join(mp.mountpoint, "livecd"), "w") as f:
-                f.write("")
 
 
 README_FILENAME = "README.txt"
@@ -1346,3 +1219,347 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
 
 
 # f.write("    linux %s/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap docache gk.hw.use-modules_load=1\n" % (osArchDir, uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+
+
+        # ftKernel = gstage4.target_features.UseGenkernel(kernel_sources_pkg_atom=self._targetSystemInfo[arch]["releng-spec"].kernel_sources_pkg_atom,
+        #                                                 kernel_config=self._targetSystemInfo[arch]["releng-spec"].kernel_config,
+        #                                                 check_kernel_config_version=True)
+
+
+# distkmerge_get_image_path() {
+#     case ${clst_basearch} in
+#         amd64|x86)
+#             echo arch/x86/boot/bzImage
+#             ;;
+#         arm64)
+#             echo arch/arm64/boot/Image.gz
+#             ;;
+#         arm)
+#             echo arch/arm/boot/zImage
+#             ;;
+#         hppa|ppc|ppc64)
+#             echo ./vmlinux
+#             ;;
+#         riscv)
+#             echo arch/riscv/boot/Image.gz
+#             ;;
+#         *)
+#             die "unsupported ARCH=${clst_basearch}"
+#             ;;
+#     esac
+# }
+
+
+#   dracut "${DRACUT_ARGS[@]}" || exit 1
+
+
+#             # USE="-initramfs" run_merge --update "${ksource}"
+
+#   # Kernel already built, let's run dracut to make initramfs
+#   distkernel_source_path=$(equery -Cq f ${ksource} | grep "/usr/src/linux-" -m1)
+#   distkernel_image_path=$(distkmerge_get_image_path)
+#   distkernel_version=${distkernel_source_path##"/usr/src/linux-"}
+
+#   DRACUT_ARGS=(
+#     --force
+#     --kernel-image="${distkernel_source_path}/${distkernel_image_path}"
+#     --kver="${distkernel_version}"
+#   )
+
+
+
+
+    @staticmethod
+    def updateDir(oriDir, newDir, keepList=[]):
+        """Update oriDir by newDir, meta-data is also merged
+           Elements in keepList are glob patterns, and they should not appear in newDir"""
+
+        assert os.path.isabs(oriDir) and os.path.isabs(newDir)
+        keepList = FmUtil.getAbsPathList(oriDir, keepList)
+
+        # call assistant
+        dirCmpObj = filecmp.dircmp(oriDir, newDir)
+        FmUtil._updateDirImpl(oriDir, newDir, keepList, dirCmpObj)
+
+    @staticmethod
+    def _updateDirImpl(oriDir, newDir, keepAbsList, dirCmpObj):
+        # fixme: should consider acl, sparse file, the above is same
+
+        assert len(dirCmpObj.common_funny) == 0
+        assert len(dirCmpObj.funny_files) == 0
+
+        # delete files
+        for fb in dirCmpObj.left_only:
+            of = os.path.join(oriDir, fb)
+            if any(x for x in keepAbsList if fnmatch.fnmatch(of, x)):
+                continue
+            if os.path.isdir(of):
+                shutil.rmtree(of)
+            else:
+                os.remove(of)
+
+        # add new directories and files
+        for fb in dirCmpObj.right_only:
+            of = os.path.join(oriDir, fb)
+            nf = os.path.join(newDir, fb)
+            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
+            assert FmUtil.isTrivalFileOrDir(of)
+            if os.path.isdir(of):
+                shutil.copytree(nf, of)
+            else:
+                shutil.copy2(nf, of)
+            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
+
+        # copy stat info for common directories
+        for fb in dirCmpObj.common_dirs:
+            of = os.path.join(oriDir, fb)
+            nf = os.path.join(newDir, fb)
+            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
+            assert FmUtil.isTrivalFileOrDir(of)
+            shutil.copystat(nf, of)
+            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
+
+        # copy common files
+        for fb in dirCmpObj.common_files:
+            of = os.path.join(oriDir, fb)
+            nf = os.path.join(newDir, fb)
+            assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
+            assert FmUtil.isTrivalFileOrDir(of)
+            shutil.copy2(nf, of)
+            os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
+
+        # recursive operation
+        for fb2, dirCmpObj2 in list(dirCmpObj.subdirs().items()):
+            of2 = os.path.join(oriDir, fb2)
+            nf2 = os.path.join(newDir, fb2)
+            FmUtil._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
+
+
+
+
+class FmRescueManager:
+
+    def __init__(self, param):
+        self.param = param
+        self.infoPrinter = self.param.infoPrinter
+
+    def installRescueOs(self):
+        self.infoPrinter.printInfo(">> Preparing...")
+        machine = None
+        layout = None
+        bbkiObj = None
+        targetSysBuilder = None
+        if True:
+            self.param.basicCheck()
+            DynCfgModifier.update()
+            machine = strict_hwcfg.probe()
+            layout = strict_hdds.get_storage_layout()
+            bbkiObj = BbkiWrapper(machine, layout)
+            targetSysBuilder = AssistOsBuilder(self.infoPrinter, machine, False, "Rescue OS")
+            print("")
+
+        self.infoPrinter.printInfo(">> Downloading files...")
+        targetSysBuilder.downloadFiles(False)
+        print("")
+
+        self.infoPrinter.printInfo(">> Building Rescue OS...")
+        tmpRootfsDir = os.path.join(self.param.tmpDirOnHdd, "rescue-os-rootfs")
+        targetSysBuilder.build(FmUtil.getCpuArch(), tmpRootfsDir)
+        print("")
+
+        with BootDirWriter(layout):
+            self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
+            if True:
+                # create os directory
+                FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
+                os.makedirs(bbkiObj.rescue_os_spec.root_dir)
+
+                # place kernel and initramfs
+                shutil.copy(os.path.join(tmpRootfsDir, "boot", "vmlinuz"), bbkiObj.rescue_os_spec.kernel_filepath)
+                shutil.copy(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), bbkiObj.rescue_os_spec.initrd_filepath)
+
+                # create livecd marker file, genkernel's initrd requires this file
+                markerFile = os.path.join(bbkiObj.rescue_os_spec.root_dir, "livecd")
+                with open(markerFile, "w") as f:
+                    f.write("")
+
+                # generate rootfs squash image
+                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+
+                # generate kernel cmdline file
+                if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+                    assert sqfsFile.startswith("/boot")
+                    assert markerFile.startswith("/boot")
+                    kcmdSqfsFile = sqfsFile[len("/boot"):]
+                    kcmdMarkerFile = markerFile[len("/boot"):]
+                    # devPath = layout.dev_boot
+                elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+                    kcmdSqfsFile = sqfsFile
+                    kcmdMarkerFile = markerFile
+                    # devPath = layout.dev_rootfs
+                else:
+                    assert False
+                with open(bbkiObj.rescue_os_spec.kernel_cmdline_filepath, "w") as f:
+                    f.write(" ".join([
+                        "root=/dev/ram0",
+                        "init=/linuxrc",
+                        "looptype=squashfs",
+                        "loop=%s" % (kcmdSqfsFile),
+                        "cdroot",
+                        "cdroot_marker=%s" % (kcmdMarkerFile),
+                        "dokeymap",
+                        "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                    ]))
+                    # "docache",
+                    # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
+            print("")
+
+            self.infoPrinter.printInfo(">> Updating boot-loader...")
+            bbkiObj.updateBootloaderAfterRescueOsChange()
+            print("")
+
+    def uninstallRescueOs(self):
+        self.infoPrinter.printInfo(">> Preparing...")
+        machine = None
+        layout = None
+        bbkiObj = None
+        if True:
+            self.param.basicCheck()
+            machine = strict_hwcfg.probe()
+            layout = strict_hdds.get_storage_layout()
+            bbkiObj = BbkiWrapper(machine, layout)
+            print("")
+
+        if not bbkiObj.isRescueOsInstalled():
+            print("Rescue OS is not installed.", file=sys.stderr)
+            return 1
+
+        with BootDirWriter(layout):
+            self.infoPrinter.printInfo(">> Uninstalling Rescue OS...")
+            FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
+            print("")
+
+            self.infoPrinter.printInfo(">> Updating boot-loader...")
+            bbkiObj.updateBootloaderAfterRescueOsChange()
+            print("")
+
+
+class CloudCacheGentooReleng:
+
+    class Stage1Spec:
+        def __init__(self):
+            assert False
+
+    class Stage2Spec:
+        def __init__(self):
+            assert False
+
+    class Stage3Spec:
+        def __init__(self):
+            assert False
+
+    class LivecdStage1Spec:
+        def __init__(self):
+            assert False
+
+    class LivecdStage2Spec:
+
+        def __init__(self, baseDir, arch, subarch, fullfn, buf):
+            self.arch = arch
+            self.subarch = subarch
+            self.profile = None
+            self.dist_kernel = None
+            self.dracut_args = None
+            self.kernel_config = None
+
+            for line in buf.split("\n"):
+                m = re.fullmatch(r"profile:\s+(.*)", line)
+                if m is not None:
+                    self.profile = m.group(1)
+                    continue
+                m = re.fullmatch(r"boot/kernel/gentoo/distkernel:\s+(.*)", line)
+                if m is not None:
+                    self.dist_kernel = m.group(1)
+                    continue
+                m = re.fullmatch(r"boot/kernel/gentoo/dracut_args:\s+(.*)", line)
+                if m is not None:
+                    self.dracut_args = m.group(1)
+                    continue
+                m = re.fullmatch(r"boot/kernel/gentoo/config:\s+(.*)", line)
+                if m is not None:
+                    fn = m.group(1).replace("@REPO_DIR@/", "")
+                    self.kernel_config = pathlib.Path(os.path.join(baseDir, fn)).read_text()
+                    continue
+
+            if self.profile is None:
+                raise Exception("no key \"profile\" in \"%s\"" % (fullfn))
+            if self.dist_kernel != "yes":
+                raise Exception("no key or invalid value for key \"boot/kernel/gentoo/distkernel\" in \"%s\"" % (fullfn))
+            if self.dracut_args is None:
+                raise Exception("no key \"boot/kernel/gentoo/dracut_args\" in \"%s\"" % (fullfn))
+            if self.kernel_config is None:
+                raise Exception("no key \"boot/kernel/gentoo/config\" in \"%s\"" % (fullfn))
+
+    def __init__(self, cacheDir):
+        self._baseUrl = "https://anongit.gentoo.org/git/proj/releng.git"
+        self._dir = cacheDir
+
+    def sync(self):
+        robust_layer.simple_git.pull(self._dir, reclone_on_failure=True, url=self._baseUrl)
+
+    def get_arch_list(self):
+        assert self._isSynced()
+        list1 = os.listdir(os.path.join(self._dir, "releases", "specs"))
+        list2 = os.listdir(os.path.join(self._dir, "releases", "specs-qemu"))
+        return sorted(list(set(list1 + list2)))
+
+    def get_subarch_list(self, arch):
+        assert self._isSynced()
+        assert False
+
+    def get_spec(self, arch, subarch, name):
+        assert self._isSynced()
+        assert arch in self.get_arch_list()
+
+        if arch == "amd64":
+            assert subarch == "amd64"
+            specFullfn = os.path.join(self._dir, "releases", "specs", arch, "%s.spec" % (name))
+            if not os.path.exists(specFullfn):
+                raise FileNotFoundError("no spec file found")
+        else:
+            assert False
+
+        buf = pathlib.Path(specFullfn).read_text()
+        ret = self._parse(buf)
+
+        if ret["subarch"] != subarch:
+            raise FileNotFoundError("no spec file found")
+
+        if ret["target"] == "stage1":
+            return self.Stage1Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "stage2":
+            return self.Stage2Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "stage3":
+            return self.Stage3Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "livecd-stage1":
+            return self.LivecdStage1Spec(self._dir, arch, subarch, specFullfn, buf)
+        elif ret["target"] == "livecd-stage2":
+            return self.LivecdStage2Spec(self._dir, arch, subarch, specFullfn, buf)
+        else:
+            raise Exception("unknown target \"%s\" in \"%s\"" % (ret["target"], specFullfn))
+
+    def _isSynced(self):
+        return os.path.exists(os.path.join(self._dir, ".git", "config"))
+
+    def _parse(self, buf):
+        ret = {
+            "subarch": None,
+            "target": None,
+        }
+        for line in buf.split("\n"):
+            for key in ret.keys():
+                m = re.fullmatch(r"%s:\s+(.*)" % (key), line)
+                if m is not None:
+                    ret[key] = m.group(1)
+                    break
+        return ret

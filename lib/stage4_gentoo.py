@@ -3,11 +3,6 @@
 
 import os
 import gstage4
-import gstage4.scripts
-import gstage4.seed_stages
-import gstage4.repositories
-import gstage4.custom_actions
-import gstage4.target_features
 import multiprocessing
 from fm_util import FmUtil
 from fm_util import CloudCacheGentoo
@@ -75,6 +70,7 @@ class Stage4GentooBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
+        ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -115,7 +111,6 @@ class Stage4GentooBuilder:
                 ts.build_opts.ccache = True
 
             builder = gstage4.Builder(s, ts, wdir)
-            ftKernel.remove_actions(builder)
 
         # step
         self._p.printInfo("- Extracting seed stage...")
@@ -139,7 +134,7 @@ class Stage4GentooBuilder:
                 gstage4.repositories.UserDefinedOverlay("guru", *self._cloudOverlayDb.getOverlayVcsTypeAndUrl("guru")),
                 gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
                 gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
-                gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/fpemud-overlay"),
+                gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/gentoo-overlay"),
             ])
 
         # step
@@ -155,6 +150,9 @@ class Stage4GentooBuilder:
 
             builder.action_update_world(worldSet)
 
+        # step: this step does nothing
+        builder.action_install_kernel()
+
         # step
         self._p.printInfo("- Enabling services...")
         if True:
@@ -164,7 +162,9 @@ class Stage4GentooBuilder:
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
         builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
+        builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
         builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
+        builder.add_and_run_custom_action("robustify_by_barkspider", ftFpemudOs.get_custom_action_robustify_by_barkspider())
 
         # step
         self._p.printInfo("- Installing extra packages...")
@@ -187,6 +187,7 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Cleaning up...")
+        builder.add_and_run_custom_action("revert_etc_dir", ftFpemudOs.get_custom_action_revert_etc_dir())
         builder.action_cleanup()
 
         # finish
@@ -200,8 +201,7 @@ class TargetFeatureFpemudOs:
     @staticmethod
     def getSupportedSessionTypes():
         return [
-            ("seat", "acli", "workstation"),
-            ("seat", "gui", "workstation"),
+            ("physical", "gui", "workstation"),
         ]
 
     def update_target_settings(self, target_settings):
@@ -219,22 +219,20 @@ class TargetFeatureFpemudOs:
     def update_world_set_by_session_type(self, world_set, access, ui, business):
         world_set.add("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business))
 
-        if access == "seat" and ui == "acli" and business == "workstation":
-            return
-
-        if access == "seat" and ui == "gui" and business == "workstation":
-            world_set.add("kitty")
-            # world_set.add("libreoffice")
-            # world_set.add("gimp")
+        if access == "physical" and ui == "gui" and business == "workstation":
+            world_set.add("x11-terms/kitty")
+            world_set.add("media-fonts/noto")
+            world_set.add("www-client/chromium")
+            world_set.add("app-office/libreoffice")
+            world_set.add("dev-util/meld")
+            world_set.add("app-editors/vscode")
+            world_set.add("media-gfx/gimp")
             return
 
         assert False
 
     def update_service_list_by_session_type(self, service_list, access, ui, business):
-        if access == "seat" and ui == "acli" and business == "workstation":
-            return
-
-        if access == "seat" and ui == "gui" and business == "workstation":
+        if access == "physical" and ui == "gui" and business == "workstation":
             if "greetd" not in service_list:
                 service_list.append("greetd")
             return
@@ -244,9 +242,15 @@ class TargetFeatureFpemudOs:
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
 
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge app-admin/fpemud-os-sysman app-admin/fpemud-os-in-focus-db"))
+        pkgList = [
+            "app-admin/fpemud-os-sysman",
+            "app-admin/fpemud-os-usrman",
+            "app-admin/fpemud-os-in-focus-db",
+        ]
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
 
-        # FIXME: these files needs to be reverted after install
+        custom_script_list.append(gstage4.scripts.OneLinerScript("mv /etc/mrget /etc/mrget.bak"))
+
         s = gstage4.scripts.PlacingFilesScript()
         if os.path.exists("/etc/machine-info"):
             s.append_host_file("/etc/machine-info")
@@ -261,6 +265,20 @@ class TargetFeatureFpemudOs:
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
+    def get_custom_action_robustify_by_barkspider(self):
+        custom_script_list = []
+
+        # FIXME: now the package is dev-python/robust_layer, it is depended by other package
+        # custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
+
+        # re-install packages so that they can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 net-misc/wget"))
+
+        # change configure so that the applications can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
     def get_custom_action_install_extra_packages(self, packageSet, serviceList):
         custom_script_list = []
         for p in packageSet:
@@ -269,9 +287,20 @@ class TargetFeatureFpemudOs:
             custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
+    def get_custom_action_revert_etc_dir(self):
+        custom_script_list = [
+            gstage4.scripts.OneLinerScript("rm -f /etc/machine-info"),
+            gstage4.scripts.OneLinerScript("rm -f /etc/machine-hwcfg"),
+            gstage4.scripts.OneLinerScript("rm -rf /etc/mrget ; mv /etc/mrget.bak /etc/mrget"),
+        ]
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
     _useFileContent = """
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
 */*                                                                                                        -system-service
+
+# no lvm
+sys-boot/grub                                                                                              -device-mapper
 
 # lzo and lz4 is mutile exclusive for openvpn
 net-vpn/openvpn                                                                                            -lz4
@@ -355,6 +384,9 @@ net-analyzer/snort
 
 # of course we should not use rpm
 app-arch/rpm
+
+# we use sys-fs/fusefat from your-own-os overlay
+sys-fs/libfat
 """
 
     _maskDeprecatedFileContent = """

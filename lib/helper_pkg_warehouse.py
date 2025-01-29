@@ -6,6 +6,7 @@ import re
 import glob
 import json
 import stat
+import gzip
 import mrget
 import shutil
 import gstage4
@@ -13,6 +14,7 @@ import portage
 import pathlib
 import fileinput
 import subprocess
+import portage_cfg
 import configparser
 import robust_layer.git
 import robust_layer.simple_git
@@ -72,11 +74,15 @@ class PkgWarehouse:
         else:
             assert False
 
+    def getMaintPkgSets(self):
+        ret = glob.glob(os.path.join(FmConst.portageCfgSetsDir, "maint-*"))
+        return ["@" + os.path.basename(x) for x in ret]
+
     def checkHardwareUseFlags(self, machine):
         self._operateHardwareUseFlags(True, "30", "hardware", machine)
 
     def refreshHardwareUseFlags(self, machine):
-        self._operateHardwareUseFlags(False, "30", "hardware", machine)
+        return self._operateHardwareUseFlags(False, "30", "hardware", machine)
 
     def checkTargetUseFlags(self):
         self._operateTargetsUseFlags(True,
@@ -91,27 +97,137 @@ class PkgWarehouse:
                                      self.__rubyCheckMainPackageOfTargetUseFlag)
 
     def refreshTargetUseFlags(self):
-        self._operateTargetsUseFlags(False,
-                                     "90", "python",
-                                     self.__pythonGetDefaultTargetsUseFlag,
-                                     self.__pythonCompareTargetsUseFlag,
-                                     self.__pythonCheckMainPackageOfTargetUseFlag)
-        self._operateTargetsUseFlags(False,
-                                     "91", "ruby",
-                                     self.__rubyGetDefaultTargetsUseFlag,
-                                     self.__rubyCompareDefaultTargetsUseFlag,
-                                     self.__rubyCheckMainPackageOfTargetUseFlag)
+        bModified = False
+        bModified |= self._operateTargetsUseFlags(False,
+                                                  "90", "python",
+                                                  self.__pythonGetDefaultTargetsUseFlag,
+                                                  self.__pythonCompareTargetsUseFlag,
+                                                  self.__pythonCheckMainPackageOfTargetUseFlag)
+        bModified |= self._operateTargetsUseFlags(False,
+                                                  "91", "ruby",
+                                                  self.__rubyGetDefaultTargetsUseFlag,
+                                                  self.__rubyCompareDefaultTargetsUseFlag,
+                                                  self.__rubyCheckMainPackageOfTargetUseFlag)
+        return bModified
 
     def checkLinguasUseFlags(self):
         self._operateLinguasUseFlags(True, "97", "linguas")
 
     def refreshLinguasUseFlags(self):
-        self._operateLinguasUseFlags(False, "97", "linguas")
+        return self._operateLinguasUseFlags(False, "97", "linguas")
+
+    def checkUseFlagDeps(self):
+        self._operateUseFlagDeps(True)
+
+    def refreshUseFlagDeps(self):
+        return self._operateUseFlagDeps(False)
+
+    def checkMaintPkgSets(self, bAutoFix, errorCallback):
+        setFnList = []
+        useFnList = []
+
+        def __genSetFileContentAndUseFileContent(fullfn):
+            setFileBuf = ""
+            useFileBuf = ""
+
+            for line in pathlib.Path(fullfn).read_text().split("\n"):
+                line = line.strip()
+                if line == "":
+                    continue
+
+                m = re.fullmatch(r"(\S+?)(\[(\S+)\])?", line)
+                if m is None:
+                    # source file is invalid, not fixable
+                    errorCallback("Invalid content for package set \"%s\"" % (fullfn))
+                    return ("", "")
+
+                setFileBuf += m.group(1) + "\n"
+
+                if m.group(2) is not None:
+                    if "-" in m.group(3):
+                        # source file is invalid, not fixable
+                        errorCallback("Invalid content for package set \"%s\"" % (fullfn))
+                        return ("", "")
+                    assert len(m.group(1)) < 40
+                    useFileBuf += m.group(1) + " " * (40 - len(m.group(1))) + m.group(3).replace(",", " ") + "\n"
+
+            if setFileBuf == "":
+                # source file is invalid, not fixable
+                errorCallback("Invalid content for package set \"%s\"" % (fullfn))
+                return ("", "")
+
+            return setFileBuf, useFileBuf
+
+        def __ensureDstFileContent(fnType, fullfn, buf):
+            if os.path.exists(fullfn):
+                if not pathlib.Path(fullfn).read_text() != buf:
+                    if bAutoFix:
+                        pathlib.Path(fullfn).write_text(buf)
+                    else:
+                        errorCallback("Invalid content for %s \"%s\"" % (fnType, fullfn))
+            else:
+                if bAutoFix:
+                    os.makedirs(FmConst.portageCfgSetsDir, exist_ok=True)
+                    pathlib.Path(fullfn).write_text(buf)
+                else:
+                    errorCallback("%s%s \"%s\" does not exist" % (fnType[0].upper(), fnType[1:], fullfn))
+
+        def __removeRedundantFiles(fnType, fnList, dirPath, prefix):
+            if os.path.exists(dirPath):
+                for fn in os.listdir(dirPath):
+                    if fn.startswith(prefix) and fn not in fnList:
+                        fullfn = os.path.join(dirPath, fn)
+                        if bAutoFix:
+                            FmUtil.forceDelete(fullfn)
+                        else:
+                            errorCallback("%s%s \"%s\" should not exist" % (fnType[0].upper(), fnType[1:], fullfn))
+                if bAutoFix:
+                    if len(os.listdir(dirPath)) == 0:
+                        os.rmdir(dirPath)
+
+        # add set files into /etc/portage/sets/maint-XXXX and /etc/portage/package.use/85-maint-XXXX
+        for fullfn in glob.glob("/home/*/maint/*/@pkgset"):
+            setBuf, useBuf = __genSetFileContentAndUseFileContent(fullfn)
+            if setBuf == "":
+                # source file is invalid, error already printed
+                continue
+
+            tlist = FmUtil.realPathSplit(fullfn)
+
+            if True:
+                dstSetFn = "maint-" + tlist[2] + "-" + tlist[4]
+                dstSetFullfn = os.path.join(FmConst.portageCfgSetsDir, dstSetFn)
+                __ensureDstFileContent("package set file", dstSetFullfn, setBuf)
+                setFnList.append(dstSetFn)
+
+            if useBuf != "":
+                dstUseFn = "85-maint-" + tlist[2] + "-" + tlist[4]
+                dstUseFullfn = os.path.join(FmConst.portageCfgUseDir, dstUseFn)
+                __ensureDstFileContent("USE flag flie", dstUseFullfn, useBuf)
+                useFnList.append(dstUseFn)
+
+        # remove redundant files
+        __removeRedundantFiles("package set file", setFnList, FmConst.portageCfgSetsDir, "maint-")
+        __removeRedundantFiles("USE flag flie", useFnList, FmConst.portageCfgUseDir, "85-maint-")
+
+    def touchPortageTree(self):
+        FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
         cpu = FmUtil.hwcfgGetCpuComponent(machine)
+        gpuCards = FmUtil.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
+
+        def __generateUseFlagsFileContent(useFlagsMap):
+            ret = ""
+            for name, buf in useFlagsMap.items():
+                ret += "## %s ##\n" % (name)
+                ret += "\n"
+                ret += buf
+                ret += "\n"
+                ret += "\n"
+            return ret
 
         buf = ""
         if cpu.get_vendor() in ["intel", "amd"]:
@@ -129,34 +245,45 @@ class PkgWarehouse:
 
         buf = ""
         if cpu.get_vendor() in ["intel", "amd"]:
-            # we enable all cpu flags for x86, applications will find out what is really supported by themselves
-            buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512f f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
+            buf += "# we enable all cpu flags for x86, applications will find out what is really supported by themselves\n"
+            buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512f avx512vl f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
             if cpu.get_vendor() == "amd" and cpu.get_model() == "ryzen-2990wx":
-                # opecv does not detect? or it only fails on this cpu model?
+                buf += "\n"
+                buf += '# for cpu "%s %s"\n' % (cpu.get_vendor(), cpu.get_model())
                 buf += "media-libs/opencv CPU_FLAGS_X86: -avx512f\n"
         ret["cpu flags"] = buf
 
         buf = ""
         if True:
-            buf += "*/* bluetooth\n"
-        ret["bluetooth"] = buf
-
-        buf = ""
-        if True:
             buf += "# support all the common video cards\n"
             buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"            # FIXME: amdgpu disappeared?
+            if any([x.get_vendor() == "amd" for x in gpuCards]):
+                buf += "\n"
+                buf += "# for amd graphics card\n"
+                buf += "*/* AMDGPU_TARGETS: -gfx1012 *\n"           # -gfx1012: https://bugs.gentoo.org/947583
+                buf += "*/* hip\n"                                                                                          # FIXME: we really has this use flag?
+                buf += "*/* rocm\n"
         ret["graphics"] = buf
 
-        fnContent = self.__generateUseFlagsFileContent(ret)
-        if checkOrRefresh:
-            if not os.path.exists(usefn):
+        fnContent = __generateUseFlagsFileContent(ret)
+
+        bModify = False
+        if not os.path.exists(usefn):
+            if checkOrRefresh:
                 raise Exception("\"%s\" does not exist" % (usefn))
+            else:
+                bModify = True
+        else:
             with open(usefn, "r") as f:
                 if f.read() != fnContent:
-                    raise Exception("\"%s\" has invalid content" % (usefn))
-        else:
+                    if checkOrRefresh:
+                        raise Exception("\"%s\" has invalid content" % (usefn))
+                    else:
+                        bModify = True
+        if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
+        return bModify
 
     def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s-targets" % (id, name))
@@ -164,11 +291,14 @@ class PkgWarehouse:
         # default use flag
         defaultUse = getDefaultTargetsUseFlag()
         if defaultUse is None:
-            if checkOrRefresh:
-                if os.path.exists(usefn):
+            if os.path.exists(usefn):
+                if checkOrRefresh:
                     raise Exception("\"%s\" should not exist" % (usefn))
+                else:
+                    FmUtil.forceDelete(usefn)
+                    return True
             else:
-                FmUtil.forceDelete(usefn)
+                return False
         else:
             ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse)
             if not ret:
@@ -207,15 +337,23 @@ class PkgWarehouse:
                         fnContent += "\n"
 
             # operate configuration file
-            if checkOrRefresh:
-                if not os.path.exists(usefn):
+            bModify = False
+            if not os.path.exists(usefn):
+                if checkOrRefresh:
                     raise Exception("\"%s\" does not exist" % (usefn))
-                with open(usefn, "r") as f:
-                    if fnContent != f.read():
-                        raise Exception("\"%s\" has invalid content" % (usefn))
+                else:
+                    bModify = True
             else:
+                with open(usefn, "r") as f:
+                    if f.read() != fnContent:
+                        if checkOrRefresh:
+                            raise Exception("\"%s\" has invalid content" % (usefn))
+                        else:
+                            bModify = True
+            if bModify:
                 with open(usefn, "w") as f:
                     f.write(fnContent)
+            return bModify
 
     def _operateLinguasUseFlags(self, checkOrRefresh, id, name):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
@@ -241,26 +379,54 @@ class PkgWarehouse:
         fnContent = "*/*     L10N: %s" % (" ".join(useList))
 
         # file operation
-        if checkOrRefresh:
-            if not os.path.exists(usefn):
+        bModify = False
+        if not os.path.exists(usefn):
+            if checkOrRefresh:
                 raise Exception("\"%s\" does not exist" % (usefn))
-            with open(usefn, "r") as f:
-                if fnContent != f.read():
-                    raise Exception("\"%s\" has invalid content" % (usefn))
+            else:
+                bModify = True
         else:
+            with open(usefn, "r") as f:
+                if f.read() != fnContent:
+                    if checkOrRefresh:
+                        raise Exception("\"%s\" has invalid content" % (usefn))
+                    else:
+                        bModify = True
+        if bModify:
             with open(usefn, "w") as f:
                 f.write(fnContent)
+        return bModify
 
-    def __generateUseFlagsFileContent(self, *kargs):
-        ret = ""
-        for useFlagsMap in kargs:
-            for name, buf in useFlagsMap.items():
-                ret += "## %s ##\n" % (name)
-                ret += "\n"
-                ret += buf
-                ret += "\n"
-                ret += "\n"
-        return ret
+    def _operateUseFlagDeps(self, checkOrRefresh):
+        fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
+        if not os.path.exists(fnAutoUse):
+            return []
+
+        buf = pathlib.Path(fnAutoUse).read_text()
+        useFlagList = FmUtil.portageParseCfgUseFile(buf)
+        pkgAffected = []
+
+        # do the real work
+        if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
+            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/cairomm", ["X"]):
+                pkgAffected.append("dev-cpp/cairomm")
+            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "x11-libs/gtk+", ["X"]):
+                pkgAffected.append("x11-libs/gtk+")
+        if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/gtk+", "X"):
+            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/gtkmm", ["X"]):
+                pkgAffected.append("dev-cpp/gtkmm")
+
+        if len(pkgAffected) == 0:
+            return []
+
+        if checkOrRefresh:
+            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
+
+        buf = FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
+        with open(fnAutoUse, "w") as f:
+            f.write(buf)
+
+        return pkgAffected
 
     def __getTargetsUseFlagList(self, descFile):
         prefix = os.path.splitext(os.path.basename(descFile))[0]
@@ -477,6 +643,8 @@ class EbuildRepositories:
 
         if repoName == "gentoo":
             self._repoGentooCreate(self.getRepoDir("gentoo"))
+        elif repoName == "guru":
+            self._repoGuruCreate(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
                 robust_layer.simple_git.pull(self.getRepoDir(repoName), reclone_on_failure=True, url=self._repoGitUrlDict[repoName])
@@ -493,6 +661,8 @@ class EbuildRepositories:
 
         if repoName == "gentoo":
             self._repoGentooSync(self.getRepoDir("gentoo"))
+        elif repoName == "guru":
+            self._repoGuruSync(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
                 robust_layer.simple_git.pull(self.getRepoDir(repoName), reclone_on_failure=True, url=self._repoGitUrlDict[repoName])
@@ -508,6 +678,14 @@ class EbuildRepositories:
     def _repoGentooSync(self, repoDir):
         mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
         subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
+
+    def _repoGuruCreate(self, repoDir):
+        os.makedirs(repoDir, exist_ok=True)
+        self._repoGuruSync(repoDir)
+
+    def _repoGuruSync(self, repoDir):
+        robust_layer.simple_git.pull(repoDir, reclone_on_failure=True, url=self._repoGitUrlDict["guru"])
+        subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
 
     def __generateReposConfContent(self, repoName):
         repoDir = self.getRepoDir(repoName)
@@ -1201,7 +1379,7 @@ class CloudOverlayDb:
         assert self.isUpdateComplete()
         ret = self._getOverlayVcsTypeAndUrl(overlayName)
         assert ret is not None
-        return ret
+        return tuple(ret)
 
     def _getOverlayVcsTypeAndUrl(self, overlayName):
         # expand overlay name
@@ -1235,6 +1413,257 @@ class CloudOverlayDb:
                 data[overlayName] = (data[overlayName][0], url)
 
         return data
+
+
+class PkgMerger:
+
+    def __init__(self, machine):
+        self._fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
+        self._fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
+
+        self._machine = machine
+        self._pretendOutput = ""
+
+    def doEmerge(self, cmd, autouse=True):
+        assert cmd.startswith("-1 ")
+
+        with _FakeUsrSrcLinuxDirectory():
+            # update USE flag
+            while autouse:
+                self._pretendEmerge("emerge -p %s" % (cmd))
+                if not self._updateUseFlag():
+                    break
+                for pkgName in PkgWarehouse().refreshUseFlagDeps():
+                    # we need to update packages that are modified by refreshUseFlagDeps() together
+                    if FmUtil.portageIsPkgInstalled(pkgName):
+                        cmd += " %s" % (pkgName)
+
+            # I found that removing dev-lang/perl instead of updating it can make the update process smooth
+            perlRemoved = self._trickRemovePerl()
+
+            # do merge
+            subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
+
+            # do merge again
+            if os.path.exists(self._fnBreakCycle):
+                FmUtil.forceDelete(self._fnBreakCycle)
+                self._pretendEmerge("emerge -p %s" % (cmd))
+                subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
+
+            # perl-cleaner
+            if perlRemoved:
+                self._pretendEmerge("perl-cleaner -p --all")
+                subprocess.check_call(["perl-cleaner", "--all"], env=self._prepareEnvVar())
+
+        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        self._pretendOutput = ""
+
+    def reInstallPkg(self, pkgNameVer):
+        with _FakeUsrSrcLinuxDirectory():
+            subprocess.run(["emerge", "-1", "=%s" % (pkgNameVer)], env=self._prepareEnvVar())
+
+        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        self._pretendOutput = ""
+
+    def reInstallWorld(self):
+        maintPkgSets = []
+        for fn in os.listdir(FmConst.portageCfgSetsDir):
+            maintPkgSets.append("@" + fn)
+
+        with _FakeUsrSrcLinuxDirectory():
+            subprocess.run(["emerge", "-e", "@world", *maintPkgSets], env=self._prepareEnvVar())
+
+        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        self._pretendOutput = ""
+
+    def _pretendEmerge(self, cmd):
+        rc, out = FmUtil.shellCallWithRetCode(cmd)
+        self._pretendOutput = out
+
+    def _updateUseFlag(self):
+        listBreakCycle = []
+        listAutoUse = []
+
+        bStart = False
+        for line in self._pretendOutput.split("\n"):
+            if not bStart:
+                if line == "It might be possible to break this cycle":
+                    bStart = True
+                continue
+            if line == "":
+                bStart = False
+                break
+            m = re.fullmatch(r"- (\S+/\S+) \(Change USE: (\S+)\)", line)
+            if m is not None:
+                useFlagList = m.group(2).split(" ")
+                useFlagList = [x[1:] if x.startswith("+") else x for x in useFlagList]      # +minimal -> minimal
+                listBreakCycle.append((m.group(1), useFlagList))
+
+        bStart = False
+        for line in self._pretendOutput.split("\n"):
+            if not bStart:
+                if line == "The following USE changes are necessary to proceed:":
+                    bStart = True
+                continue
+            if line == "":
+                bStart = False
+                break
+            if line.startswith(" ") or line.startswith("#"):
+                continue
+            tlist = line.split(" ")
+            pkgAtom = tlist[0]
+            useList = tlist[1:]
+            if any(x.startswith("-") for x in useList):
+                # unable to process USE flag "-*"
+                # return False so that error can be reported to user
+                return False
+            listAutoUse.append((tlist[0], tlist[1:]))
+
+        if len(listBreakCycle) > 0:
+            pkgAtom, useFlagList = listBreakCycle[0]
+            newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
+
+            if os.path.exists(self._fnBreakCycle):
+                buf = pathlib.Path(self._fnBreakCycle).read_text()
+                if newLine in buf:
+                    # duplicate hint found, it should not happen
+                    # return False so that error can be reported to user
+                    FmUtil.forceDelete(self._fnBreakCycle)
+                    return False
+                buf += newLine
+            else:
+                buf = newLine
+
+            with open(self._fnBreakCycle, "w") as f:
+                f.write(buf)
+
+        if len(listAutoUse) > 0:
+            buf = pathlib.Path(self._fnAutoUse).read_text()
+            buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
+            with open(self._fnAutoUse, "w") as f:
+                f.write(buf)
+
+        return len(listAutoUse) > 0 or len(listBreakCycle) > 0
+
+    def _trickRemovePerl(self):
+        # [ebuild   U    ] dev-lang/perl-5.40.0
+        m = re.search("^\\[ebuild\\s+.*U.*\\s+\\] dev-lang/perl-[0-9]+", self._pretendOutput, re.M)
+        if m is not None:
+            subprocess.check_call(["emerge", "-C", "dev-lang/perl"], stdout=subprocess.DEVNULL)
+            return True
+        else:
+            return False
+
+    def _prepareEnvVar(self):
+        envVarDict = os.environ.copy()
+
+        # determine parallelism parameters
+        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+        if True:
+            def __match(pkgName):
+                # [ebuild   R    ] net-libs/webkit-gtk-2.14.0
+                return re.search("^\\[ebuild\\s+.*\\] %s-[0-9]+" % (pkgName), self._pretendOutput, re.M) is not None
+
+            if __match("net-libs/webkit-gtk"):
+                # each CPU consumes 1.6G memory on average when compiling
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1.6), jobcountMake)
+            if __match("dev-qt/qtwebengine"):
+                # each CPU consumes 2G memory on average when compiling (in fact 2G for GCC and 1.5G for Clang according to ebuild)
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 2), jobcountMake)
+            if __match("www-client/chromium"):
+                # each CPU consumes 3G memory on average when compiling
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 3), jobcountMake)
+            if __match("sci-libs/composable-kernel"):
+                # each CPU consumes 2G memory on average when compiling (we guess)
+                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 2), jobcountMake)
+
+            assert jobcountMake >= 1
+
+        # MAKEOPTS
+        value = portage_cfg.MakeConf().get_var("MAKEOPTS")
+        if True:
+            m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(3)
+            m = re.search("(.*)\\B--load-average(=[0-9\\.]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(3)
+            m = re.search("(.*)\\B-j([0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(3)
+            m = re.search("(.*)\\B-l([0-9]+)?\\b(.*)", value)
+            if m is not None:
+                value = m.group(1) + m.group(3)
+        assert "MAKEOPTS" not in envVarDict
+        envVarDict["MAKEOPTS"] = value + " --jobs=%d --load-average=%d -j%d -l%d" % (jobcountMake, loadavg, jobcountMake, loadavg)
+
+        return envVarDict
+
+
+class _FakeUsrSrcLinuxDirectory:
+
+    def __init__(self, prefix=None):
+        self.prefix = prefix if prefix is not None else ""
+
+    def __enter__(self):
+        if not self._checkUsrSrc():
+            raise Exception("invalid /usr/src")
+
+        bootDir = "%s/boot" % (self.prefix)
+        dstDir = "%s/usr/src/linux" % (self.prefix)
+        try:
+            os.makedirs(dstDir, exist_ok=True)
+            self._fillUsrSrcLinux(bootDir, dstDir)
+            return self
+        except Exception:
+            self._close()
+            raise
+
+    def __exit__(self, type, value, traceback):
+        assert self._checkUsrSrc()
+        self._close()
+
+    def _checkUsrSrc(self):
+        if not os.path.exists("%s/usr/src" % (self.prefix)):
+            return True
+        else:
+            for fn in os.listdir("%s/usr/src" % (self.prefix)):
+                if fn == "linux":
+                    continue
+                if fn == ".keep":
+                    continue
+                return False
+            return True
+
+    def _fillUsrSrcLinux(self, bootDir, dstDir):
+        flist = glob.glob(os.path.join(bootDir, "config-*"))
+        flist = [x for x in flist if not x.endswith(".rules")]
+        if flist != []:
+            fn = flist[0]           # example: /mnt/gentoo/boot/config-x86_64-4.11.9
+            shutil.copyfile(fn, os.path.join(dstDir, ".config"))
+            ver = os.path.basename(fn).split("-")[2]
+            version = ver.split(".")[0]
+            patchlevel = ver.split(".")[1]
+            sublevel = ver.split(".")[2]
+        else:
+            with gzip.open("/proc/config.gz", "rb") as f_in:
+                with open(os.path.join(dstDir, ".config"), "wb") as f_out:
+                    shutil.copyfileobj(f_in, f_out)
+            version = FmUtil.shellCall("uname -r | /usr/bin/cut -d '.' -f 1")
+            patchlevel = FmUtil.shellCall("uname -r | /usr/bin/cut -d '.' -f 2")
+            sublevel = FmUtil.shellCall("uname -r | /usr/bin/cut -d '.' -f 3")
+
+        with open(os.path.join(dstDir, "Makefile"), "w") as f:
+            f.write("# Faked by fpemud-refsystem to fool linux-info.eclass\n")
+            f.write("\n")
+            f.write("VERSION = %s\n" % (version))
+            f.write("PATCHLEVEL = %s\n" % (patchlevel))
+            f.write("SUBLEVEL = %s\n" % (sublevel))
+            f.write("EXTRAVERSION = \n")
+
+    def _close(self):
+        if os.path.exists("%s/usr/src" % (self.prefix)):
+            shutil.rmtree("%s/usr/src" % (self.prefix))
 
 
 class _PatchesForGentoo:
