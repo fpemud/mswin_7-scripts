@@ -6,6 +6,7 @@ import re
 import sys
 import pyudev
 import tarfile
+import elemlib
 import subprocess
 import strict_pgs
 import strict_fsh
@@ -608,13 +609,27 @@ class FmMain:
     def installPackage(self, packageName, bTest):
         self.param.basicCheck()
 
-        self.param.pkgElemManager.installPackage(packageName, bTest)
+        self.param.pkgManager.installPackage(packageName, bTest)
         return 0
 
     def uninstallPackage(self, packageName):
         self.param.basicCheck()
 
         subprocess.check_call(["emerge", "-C", packageName])
+        return 0
+
+    def installElement(self, elementId):
+        self.param.basicCheck()
+
+        locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
+        locStor.clone_or_update_element(elementId, elemlib.Repository())
+        return 0
+
+    def uninstallElement(self, elementId):
+        self.param.basicCheck()
+
+        locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
+        locStor.remove_element(elementId)
         return 0
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):

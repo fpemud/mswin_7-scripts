@@ -184,12 +184,6 @@ Cluster Management:
 
 Rescue Facility:
 
-  sysman install-rescue-os
-     * Install a rescue operation system into /boot
-
-  sysman uninstall-rescue-os
-     * Uninstall the rescue operation system
-
   sysman backup
      * Create a full backup using the configured backup facility
      * How to restore?

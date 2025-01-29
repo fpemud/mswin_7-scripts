@@ -85,7 +85,7 @@ class FmParam:
 
         # business objects
         self.infoPrinter = None
-        self.pkgElemManager = None
+        self.pkgManager = None
         self.swapManager = None
         self.logManager = None
         self.otherHostManager = None

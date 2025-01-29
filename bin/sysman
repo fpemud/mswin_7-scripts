@@ -18,7 +18,7 @@ from fm_util import InfoPrinter
 from fm_util import SingletonProcess
 from fm_param import FmParam
 from fm_main import FmMain
-from sys_peman import FmPkgElemMan
+from sys_pkgman import FmPkgMan
 from sys_misc import FmSwapManager
 from sys_misc import FmLoggingManager
 from sys_misc import FmOtherHostManager
@@ -142,11 +142,11 @@ def getArgParser():
 
     parser2 = subparsers.add_parser("install-element", help="Install an element")
     parser2.set_defaults(op="install-element")
-    parser2.add_argument("element_name", metavar="element-name")
+    parser2.add_argument("element_id", metavar="element-id")
 
     parser2 = subparsers.add_parser("uninstall-element", help="Un-install an element")
     parser2.set_defaults(op="uninstall-element")
-    parser2.add_argument("element_name", metavar="element-name")
+    parser2.add_argument("element_id", metavar="element-id")
 
     ###########################################################################
 
@@ -190,7 +190,7 @@ try:
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
         param.infoPrinter = InfoPrinter()
-        param.pkgElemManager = FmPkgElemMan(param)
+        param.pkgManager = FmPkgMan(param)
         param.swapManager = FmSwapManager(param)
         param.logManager = FmLoggingManager(param)
         param.otherHostManager = FmOtherHostManager(param)
@@ -244,13 +244,9 @@ try:
         elif args.op == "uninstall-package":
             ret = FmMain(param).uninstallPackage(args.package_name)
         elif args.op == "install-element":
-            ret = FmMain(param).installElement(args.element_name, args.test)
+            ret = FmMain(param).installElement(args.element_id)
         elif args.op == "uninstall-element":
-            ret = FmMain(param).uninstallElement(args.element_name)
-        elif args.op == "install-rescue-os":
-            ret = FmMain(param).installRescueOs()
-        elif args.op == "uninstall-rescue-os":
-            ret = FmMain(param).uninstallRescueOs()
+            ret = FmMain(param).uninstallElement(args.element_id)
         elif args.op == "build-assist-disk":
             ret = FmMain(param).buildAssistDisk(args.devpath, args.with_stage4, args.use_cache)
         elif args.op == "new-host":
