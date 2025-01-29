@@ -138,6 +138,16 @@ def getArgParser():
 
     ###########################################################################
 
+    parser2 = subparsers.add_parser("install-element", help="Install an element")
+    parser2.set_defaults(op="install-element")
+    parser2.add_argument("element_name", metavar="element-name")
+
+    parser2 = subparsers.add_parser("uninstall-element", help="Un-install a element")
+    parser2.set_defaults(op="uninstall-element")
+    parser2.add_argument("element_name", metavar="element-name")
+
+    ###########################################################################
+
     parser2 = subparsers.add_parser("install-rescue-os", help="Install rescue operating system")
     parser2.set_defaults(op="install-rescue-os")
 
@@ -238,6 +248,10 @@ try:
             ret = FmMain(param).installPackage(args.package_name, args.test)
         elif args.op == "uninstall-package":
             ret = FmMain(param).uninstallPackage(args.package_name)
+        elif args.op == "install-element":
+            ret = FmMain(param).installElement(args.element_name, args.test)
+        elif args.op == "uninstall-element":
+            ret = FmMain(param).uninstallElement(args.element_name)
         elif args.op == "install-rescue-os":
             ret = FmMain(param).installRescueOs()
         elif args.op == "uninstall-rescue-os":

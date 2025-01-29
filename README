@@ -13,8 +13,8 @@ Basic Usage:
   sysman update [--use-cache]
      * Synchronize repoisotries and overlays
      * Update kernel, initramfs and bootloader
-     * Update @world
-     * Re-emerge all installed "-9999" packages
+     * Update @world, re-emerge all installed "-9999" packages
+     * Update all installed elements
      * Update cluster files
 
   sysman clean
@@ -155,13 +155,23 @@ Package Management:
      * Uninstall the specified package
 
 
+Element Management:
+
+  sysman install-element
+     * Install the specified element
+     * Elements include: movie, tv-show, game, ebook, etc.
+
+  sysman uninstall-element
+     * Uninstall the specified element
+
+
 Cluster Management:
 
   sysman cluster-bootstrap
      * Run pxe-server and tftp-server, waiting for node to bootstrap
 
   sysman build-cluster-disk <devpath>
-     * Build a disk than can be used by cluster node
+     * Build a disk that can be used by cluster node
      * Support harddisk, usb-stick, sd-card
 
 
