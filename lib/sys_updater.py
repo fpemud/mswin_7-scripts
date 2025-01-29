@@ -159,8 +159,11 @@ class FmSysUpdater:
             # sync element storage
             self.infoPrinter.printInfo(">> Synchronizing elements information...")
             if True:
+                repo = elemlib.Repository()
                 locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
-                locStor.sync(elemlib.Repository())
+                for etype in elemlib.all_etypes():
+                    self.infoPrinter.printInfo("        - Type: %s..." % (etype))
+                    locStor.sync(etype, repo)
 
         # do fetch and build
         if True:
