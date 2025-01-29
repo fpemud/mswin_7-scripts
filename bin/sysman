@@ -140,6 +140,16 @@ def getArgParser():
 
     ###########################################################################
 
+    parser2 = subparsers.add_parser("install-element", help="Install an element")
+    parser2.set_defaults(op="install-element")
+    parser2.add_argument("element_name", metavar="element-name")
+
+    parser2 = subparsers.add_parser("uninstall-element", help="Un-install an element")
+    parser2.set_defaults(op="uninstall-element")
+    parser2.add_argument("element_name", metavar="element-name")
+
+    ###########################################################################
+
     parser2 = subparsers.add_parser("backup", help="Do backup")
     parser2.set_defaults(op="backup")
     parser2.add_argument("devpath")
