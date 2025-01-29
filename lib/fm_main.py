@@ -360,8 +360,8 @@ class FmMain:
 
         print("Installed elements:")
         if True:
-            locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
-            for e in locStor.get_elements("*/*/*"):
+            locStor = elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM)
+            for e in locStor.get_cached_elements("*/*/*"):
                 print("    %s" % (e.id))
 
         return 0
@@ -630,15 +630,15 @@ class FmMain:
     def installElement(self, elementId):
         self.param.basicCheck()
 
-        locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
-        locStor.cache_element(elementId, elemlib.Repository())
+        locStor = elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM)
+        locStor.cache_element(elementId)
         return 0
 
     def uninstallElement(self, elementId):
         self.param.basicCheck()
 
-        locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
-        locStor.remove_element(elementId)
+        locStor = elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM)
+        locStor.remove_cached_element(elementId)
         return 0
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
