@@ -251,7 +251,7 @@ class FmSysUpdater:
                 locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
                 for e in locStor.get_elements("*/*/*"):
                     self.infoPrinter.printInfo("        - %s..." % (e.id))
-                    locStor.update_element(e, repo)
+                    locStor.cache_element(e, repo)
 
         # end remote build
         if buildServer is not None:

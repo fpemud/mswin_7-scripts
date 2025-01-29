@@ -631,7 +631,7 @@ class FmMain:
         self.param.basicCheck()
 
         locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
-        locStor.clone_or_update_element(elementId, elemlib.Repository())
+        locStor.cache_element(elementId, elemlib.Repository())
         return 0
 
     def uninstallElement(self, elementId):
