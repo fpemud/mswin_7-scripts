@@ -6,7 +6,7 @@ from client_build_server import BuildServerSelector
 from helper_dyncfg import DynCfgModifier
 
 
-class FmPkgman:
+class FmPkgElemMan:
 
     def __init__(self, param):
         self.param = param

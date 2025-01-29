@@ -608,7 +608,7 @@ class FmMain:
     def installPackage(self, packageName, bTest):
         self.param.basicCheck()
 
-        self.param.pkgManager.installPackage(packageName, bTest)
+        self.param.pkgElemManager.installPackage(packageName, bTest)
         return 0
 
     def uninstallPackage(self, packageName):
