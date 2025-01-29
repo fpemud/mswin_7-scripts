@@ -156,6 +156,12 @@ class FmSysUpdater:
             # eliminate "Performing Global Updates"
             self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
 
+            # sync element storage
+            self.infoPrinter.printInfo(">> Synchronizing elements information...")
+            if True:
+                locStor = elemlib.LocalStorage(elemlib.LocalStorage.PriviledgeLevel.SYSTEM)
+                locStor.sync(elemlib.Repository())
+
         # do fetch and build
         if True:
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
