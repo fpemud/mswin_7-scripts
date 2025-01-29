@@ -158,8 +158,7 @@ class FmSysUpdater:
 
             # sync element storage
             self.infoPrinter.printInfo(">> Synchronizing elements information...")
-            if True:
-                locStor = elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM)
+            with elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM) as locStor:
                 for etype in locStor.all_etypes():
                     self.infoPrinter.printInfo("        - Type: %s..." % (etype))
                     locStor.sync(etype)
@@ -245,8 +244,7 @@ class FmSysUpdater:
                 FmUtil.cmdExec(self.opEmerge9999)
 
             self.infoPrinter.printInfo(">> Updating all elements...")
-            if True:
-                locStor = elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM)
+            with elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM) as locStor:
                 for e in locStor.get_cached_elements("*/*/*"):
                     self.infoPrinter.printInfo("        - %s..." % (e.id))
                     locStor.cache_element(e)
