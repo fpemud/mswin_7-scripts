@@ -5,9 +5,10 @@ sysman - System manager for Fpemud OS
 Basic Usage:
 
   sysman show
-     * Show system information
-     * Show installed packages
-     * Show installed elements
+     * Show storage layout information
+     * Show users and groups
+     * Show package repositories and overlays
+     * Show installed packages and elements
 
   sysman init
      * Initialize package warehouse
