@@ -139,56 +139,24 @@ User and Group Management:
      * Flush user to all the places above.
 
 
-Package Management:
+Package and Element Management:
 
-  sysman install-overlay <overlay-name> [overlay-url]
-     * Install the given overlay
-     * Auto query overlay URL from cloud overlay database
-     * All the packages are disabled by default
-
-  sysman uninstall-overlay <overlay-name>
-     * Uninstall the given overlay
-
-  sysman enable-overlay-package <overlay-name> <package-name>
-     * Enable the given overlay package
-     * Dependency is not auto resolved
-
-  sysman disable-overlay-package <overlay-name> <package-name>
-     * Disable the given overlay package
-     * Dependency is not auto resolved
-
-  sysman install-package [--test]
+  sysman install-package <package-name> [--test] [--new-overlay name [--url url]]
      * Install the specified package
+     * Install overlay if neccessary (use URL from cloud if available)
+     * Note: Dependency is not auto resolved
+     * Note: All other packages are disabled by default
 
-  sysman uninstall-package
+  sysman uninstall-package <package-name>
      * Uninstall the specified package
+     * Uninstall the overlay if neccessary
 
-
-Element Management:
-
-  sysman install-element
+  sysman install-element <element-id>
      * Install the specified element
-     * Elements include: movie, tv-show, game, ebook, etc.
+     * Element types: movie, tv-show, game, ebook, etc.
 
-  sysman uninstall-element
+  sysman uninstall-element <element-id>
      * Uninstall the specified element
-
-
-Cluster Management:
-
-  sysman cluster-bootstrap
-     * Run pxe-server and tftp-server, waiting for node to bootstrap
-
-  sysman build-cluster-disk <devpath>
-     * Build a disk that can be used by cluster node
-     * Support harddisk, usb-stick, sd-card
-
-
-Rescue Facility:
-
-  sysman backup
-     * Create a full backup using the configured backup facility
-     * How to restore?
 
 
 Storage layout:
