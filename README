@@ -6,6 +6,8 @@ Basic Usage:
 
   sysman show
      * Show system information
+     * Show installed packages
+     * Show installed elements
 
   sysman init
      * Initialize package warehouse
