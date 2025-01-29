@@ -20,7 +20,6 @@ Basic Usage:
      * Update kernel, initramfs and bootloader
      * Update @world, re-emerge all installed "-9999" packages
      * Update all installed elements
-     * Update cluster files
 
   sysman clean [--purge-cache]
      * Remove history files in /boot and /lib/modules
