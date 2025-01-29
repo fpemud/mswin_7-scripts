@@ -37,7 +37,6 @@ Basic Usage:
      * Check package warehouse
      * Check users and groups
      * Do other package specific checking
-     * Find cruft in system files
 
   sysman benchmark
      * Check if the hardware is true
