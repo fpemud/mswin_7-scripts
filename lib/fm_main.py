@@ -359,7 +359,7 @@ class FmMain:
                 print("    %s" % (pkg))
 
         print("Installed elements:")
-        with elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM) as locStor:
+        with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
             for e in locStor.get_cached_elements("*/*/*"):
                 print("    %s" % (e.id))
 
@@ -629,14 +629,14 @@ class FmMain:
     def installElement(self, elementId):
         self.param.basicCheck()
 
-        with elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM) as locStor:
+        with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
             locStor.cache_element(elementId)
         return 0
 
     def uninstallElement(self, elementId):
         self.param.basicCheck()
 
-        with elemlib.Context(elemlib.Context.PriviledgeLevel.SYSTEM) as locStor:
+        with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
             locStor.remove_cached_element(elementId)
         return 0
 
