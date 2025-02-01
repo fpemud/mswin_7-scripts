@@ -260,9 +260,8 @@ class PkgWarehouse:
             if any([x.get_vendor() == "amd" for x in gpuCards]):
                 buf += "\n"
                 buf += "# for amd graphics card\n"
-                buf += "*/* AMDGPU_TARGETS: * -gfx1012\n"           # -gfx1012: https://bugs.gentoo.org/947583
-                buf += "*/* hip\n"                                                                                          # FIXME: we really has this use flag?
-                buf += "*/* rocm\n"
+                buf += "*/* AMDGPU_TARGETS: * -gfx803 -gfx900 -gfx1010 -gfx1011 -gfx1012 -gfx1030 -gfx1031\n"           # it seems old GPUs are not well suppported: https://bugs.gentoo.org/947583
+                buf += "*/* hip rocm\n"
         ret["graphics"] = buf
 
         fnContent = __generateUseFlagsFileContent(ret)
