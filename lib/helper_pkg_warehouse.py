@@ -268,7 +268,7 @@ class PkgWarehouse:
                     if any([x.get_model() == "radeon7" for x in gpuCards]):
                         s += "gfx906 "
                     buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -* %s   # ebuild suggests that only architecture currently being used should be built\n" % (s)
-                    buf += "sci-libs/miopen AMDGPU_TARGETS: -* %s              # sci-libs/miopen must has same AMDGPU_TARGETS as sci-libs/composable-kernel\n" % (s)
+                    buf += "sci-libs/miopen AMDGPU_TARGETS: -* %s              # sci-libs/miopen must have the same AMDGPU_TARGETS as sci-libs/composable-kernel\n" % (s)
 
         ret["graphics"] = buf
 
