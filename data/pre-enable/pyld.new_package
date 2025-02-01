@@ -1,4 +1,0 @@
-[main]
-name = tgbugs
-url = mirror://github/tgbugs/tgbugs-overlay
-package = dev-python/pyld
