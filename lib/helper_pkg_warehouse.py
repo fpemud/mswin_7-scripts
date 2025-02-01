@@ -263,10 +263,11 @@ class PkgWarehouse:
                 buf += "*/* AMDGPU_TARGETS: *\n"
                 buf += "*/* hip rocm\n"
                 if True:
-                    buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -*"            # it seems not all GPUs are well suppported: https://bugs.gentoo.org/947583
-                    if any([x.get_model() == "radeon7" for x in gpuCards]):           # and it is suggested in ebuild that only currently used architecture should be built
+                    # note: it seems not all GPUs are well suppported: https://bugs.gentoo.org/947583
+                    buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -*"
+                    if any([x.get_model() == "radeon7" for x in gpuCards]):
                         buf += " gfx906"
-                    buf += "\n"
+                    buf += "    # ebuild suggests that only architecture currently being used should be built\n"
 
         ret["graphics"] = buf
 
