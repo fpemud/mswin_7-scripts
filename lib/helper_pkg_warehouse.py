@@ -257,17 +257,18 @@ class PkgWarehouse:
         if True:
             buf += "# support all the common video cards\n"
             buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"            # FIXME: amdgpu disappeared?
-            if any([x.get_vendor() == "amd" for x in gpuCards]):
+            if any([x.get_vendor() == "amd" for x in gpuCards]):    
                 buf += "\n"
                 buf += "# for amd graphics card\n"
                 buf += "*/* AMDGPU_TARGETS: *\n"
                 buf += "*/* hip rocm\n"
                 if True:
                     # note: it seems not all GPUs are well suppported: https://bugs.gentoo.org/947583
-                    buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -*"
+                    s = ""
                     if any([x.get_model() == "radeon7" for x in gpuCards]):
-                        buf += " gfx906"
-                    buf += "    # ebuild suggests that only architecture currently being used should be built\n"
+                        s += "gfx906 "
+                    buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -* %s   # ebuild suggests that only architecture currently being used should be built\n" % (s)
+                    buf += "sci-libs/miopen AMDGPU_TARGETS: -* %s              # sci-libs/miopen must has same AMDGPU_TARGETS as sci-libs/composable-kernel\n" % (s)
 
         ret["graphics"] = buf
 
