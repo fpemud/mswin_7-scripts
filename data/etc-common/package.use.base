@@ -97,6 +97,7 @@ app-emulation/wine-vanilla                                                      
 sys-auth/pambase                                                                                           -passwdqc
 
 # package specified flags
+sys-libs/glibc                                                      compile-locales                                             # is it good? should we modify /etc/locale.gen?
 sys-apps/debianutils                                                -installkernel
 sys-apps/systemd                                                    -gcrypt -resolvconf -kernel-install
 app-emulation/qemu                                                  usb
