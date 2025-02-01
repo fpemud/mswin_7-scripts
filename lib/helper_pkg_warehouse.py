@@ -260,8 +260,14 @@ class PkgWarehouse:
             if any([x.get_vendor() == "amd" for x in gpuCards]):
                 buf += "\n"
                 buf += "# for amd graphics card\n"
-                buf += "*/* AMDGPU_TARGETS: * -gfx803 -gfx900 -gfx1010 -gfx1011 -gfx1012 -gfx1030 -gfx1031\n"           # it seems not all GPUs are well suppported: https://bugs.gentoo.org/947583
+                buf += "*/* AMDGPU_TARGETS: *\n"
                 buf += "*/* hip rocm\n"
+                if True:
+                    buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -*"            # it seems not all GPUs are well suppported: https://bugs.gentoo.org/947583
+                    if any([x.get_model() == "radeon7" for x in gpuCards]):           # and it is suggested in ebuild that only currently used architecture should be built
+                        buf += " gfx906"
+                    buf += "\n"
+
         ret["graphics"] = buf
 
         fnContent = __generateUseFlagsFileContent(ret)
