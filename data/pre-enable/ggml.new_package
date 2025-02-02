@@ -1,0 +1,3 @@
+[main]
+name = clx
+package = sci-libs/ggml

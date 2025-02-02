@@ -690,7 +690,7 @@ class EbuildRepositories:
     def _repoGuruSync(self, repoDir):
         robust_layer.simple_git.pull(repoDir, reclone_on_failure=True, url=self._repoGitUrlDict["guru"])
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
-        # subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "monado")])                    # this package is outdated in guru, it is also contained in other overlay
+        subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
 
     def __generateReposConfContent(self, repoName):
         repoDir = self.getRepoDir(repoName)
