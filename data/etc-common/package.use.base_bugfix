@@ -6,6 +6,6 @@ www-client/chromium                                                 -system-png 
 
 
 sci-libs/ggml                       -rocm               # can't find hip library
-sci-libs/ggml                       sycl                # lack ggml-cpp.h
+sci-libs/ggml                       sycl                # whisper-cpp lacks ggml-cpp.h
 app-accessibility/whisper-cpp       -openvino           # openvino compile failed
 dev-cpp/llama-cpp                   -rocm               # can't find hip library
