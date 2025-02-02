@@ -246,7 +246,7 @@ class PkgWarehouse:
         buf = ""
         if cpu.get_vendor() in ["intel", "amd"]:
             buf += "# we enable all cpu flags for x86, applications will find out what is really supported by themselves\n"
-            buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512f avx512vl f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
+            buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512dq avx512f avx512vl f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
             if cpu.get_vendor() == "amd" and cpu.get_model() == "ryzen-2990wx":
                 buf += "\n"
                 buf += '# for cpu "%s %s"\n' % (cpu.get_vendor(), cpu.get_model())
