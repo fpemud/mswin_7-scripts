@@ -255,13 +255,13 @@ class PkgWarehouse:
 
         buf = ""
         if True:
-            buf += "# support all the common video cards\n"
-            buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"            # FIXME: amdgpu disappeared?
-            if any([x.get_vendor() == "amd" for x in gpuCards]):    
+            buf += "# support all common graphics cards\n"                                                          # we have to do this because otherwise we can see nothing if we change graphics card
+            buf += "*/* VIDEO_CARDS: -* amdgpu d3d12 intel lavapipe nouveau radeon radeonsi virgl vmware zink\n"    # FIXME: amdgpu disappeared?
+            if any([x.get_vendor() == "amd" for x in gpuCards]):
                 buf += "\n"
-                buf += "# for amd graphics card\n"
-                buf += "*/* AMDGPU_TARGETS: *\n"
+                buf += "# for AMD GPU in this machine\n"
                 buf += "*/* hip rocm\n"
+                buf += "*/* AMDGPU_TARGETS: *\n"
                 if True:
                     # note: it seems not all GPUs are well suppported: https://bugs.gentoo.org/947583
                     s = ""
@@ -270,7 +270,6 @@ class PkgWarehouse:
                     buf += "sci-libs/composable-kernel AMDGPU_TARGETS: -* %s   # ebuild suggests that only architecture currently being used should be built\n" % (s)
                     buf += "sci-libs/miopen AMDGPU_TARGETS: -* %s              # sci-libs/miopen must have the same AMDGPU_TARGETS as sci-libs/composable-kernel\n" % (s)
                     buf += "sci-libs/caffe2 AMDGPU_TARGETS: -* %s              # sci-libs/caffe2 must have the same AMDGPU_TARGETS as sci-libs/miopen\n" % (s)
-
         ret["graphics"] = buf
 
         fnContent = __generateUseFlagsFileContent(ret)
