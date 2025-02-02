@@ -7,3 +7,4 @@ www-client/chromium                                                 -system-png 
 
 sci-libs/ggml                       -rocm
 app-accessibility/whisper-cpp       -openvino
+dev-cpp/llama-cpp                   -rocm
