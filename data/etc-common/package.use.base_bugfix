@@ -5,4 +5,5 @@ media-libs/mesa                                                     -opencl     
 www-client/chromium                                                 -system-png          # chromium needs libpng[-apng]
 
 
-sci-libs/ggml       -rocm
+sci-libs/ggml                       -rocm
+app-accessibility/whisper-cpp       -openvino
