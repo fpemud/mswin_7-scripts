@@ -5,7 +5,5 @@ media-libs/mesa                                                     -opencl     
 www-client/chromium                                                 -system-png          # chromium needs libpng[-apng]
 
 
-sci-libs/ggml                       -rocm               # can't find hip library
-sci-libs/ggml                       sycl                # whisper-cpp lacks ggml-cpp.h
+sci-libs/ggml                       -blas               # can't find cblas_sgemm symbol
 app-accessibility/whisper-cpp       -openvino           # openvino compile failed
-dev-cpp/llama-cpp                   -rocm               # can't find hip library
