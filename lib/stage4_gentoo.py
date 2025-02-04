@@ -387,6 +387,9 @@ app-arch/rpm
 
 # we use sys-fs/fusefat from your-own-os overlay
 sys-fs/libfat
+
+# we use net-p2p/monero-gui::booboo, that package integrates better with the whole system
+net-p2p/monero-gui-bin
 """
 
     _maskDeprecatedFileContent = """
