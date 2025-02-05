@@ -5,5 +5,6 @@ media-libs/mesa                                                     -opencl     
 www-client/chromium                                                 -system-png          # chromium needs libpng[-apng]
 
 
-sci-libs/ggml                       -blas               # can't find cblas_sgemm symbol
 app-accessibility/whisper-cpp       -openvino           # openvino compile failed
+
+media-libs/monado                   -gles               # mesa has no gles USE flags any more
