@@ -5,6 +5,8 @@ media-libs/mesa                                                     -opencl     
 www-client/chromium                                                 -system-png          # chromium needs libpng[-apng]
 
 
+sci-libs/ggml                       -rocm               # rocm compiles failed, but opencl can do the job
+sci-misc/llama-cpp                  -rocm               # same as above
 app-accessibility/whisper-cpp       -openvino           # openvino compile failed
 
 media-libs/monado                   -gles               # mesa has no gles USE flags any more
