@@ -237,7 +237,7 @@ if True:
         if sys.argv[i] == "install-package":
             args.op = "install-package"
             args.test = False
-            args.new_overlay = None
+            args.overlay = None
             args.vcs_type = None
             args.url = None
             i += 1
@@ -254,7 +254,7 @@ if True:
                 if sys.argv[i] == "--new-overlay":
                     if not (i + 1 < len(sys.argv)):
                         FmUtil.die('Error: "--new-overlay" must be followed by an overlay name.')
-                    args.new_overlay = sys.argv[i + 1]
+                    args.overlay = sys.argv[i + 1]
                     i += 2
                     while i < len(sys.argv):
                         if sys.argv[i] == "--vcs-type":
@@ -445,11 +445,11 @@ if args.op == "help":
     print("")
     print("Package and Element Management:")
     print("")
-    print("  sysman install-package <package-name> [--test] [--new-overlay name [--vcs-type vcs-type --url url]]")
+    print("  sysman install-package <package-name> [--test] [--overlay name [--vcs-type vcs-type --url url]]")
     print("    * Install the specified package")
-    print("    * Install overlay if neccessary (use URL from cloud if available)")
+    print("    * Install overlay if neccessary (use information from cloud if available)")
     print("    * Note: Dependency is not auto resolved")
-    print("    * Note: All other packages are disabled by default")
+    print("    * Note: All other packages in overlay are disabled by default")
     print("")
     print("  sysman uninstall-package <package-name>")
     print("    * Uninstall the specified package")
@@ -529,7 +529,7 @@ try:
         elif args.op == "flush_user":
             ret = FmMain(param).doFlushUser(args.username)
         elif args.op == "install-package":
-            ret = FmMain(param).installPackage(args.package_name, args.test, args.new_overlay, args.vcs_type, args.url)
+            ret = FmMain(param).installPackage(args.package_name, args.test, args.overlay, args.vcs_type, args.url)
         elif args.op == "uninstall-package":
             ret = FmMain(param).uninstallPackage(args.package_name)
         elif args.op == "install-element":
