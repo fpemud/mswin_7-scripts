@@ -1066,7 +1066,8 @@ class EbuildOverlays:
         dstEbuildDir = os.path.join(overlayDir, pkgName)
 
         if os.path.isdir(dstEbuildDir):
-            raise Exception("package \"%s\" has already been enabled" % (pkgName))
+            return
+
         if not os.path.isdir(srcEbuildDir):
             raise Exception("package \"%s\" does not exist in overlay \"%s\"" % (pkgName, overlayName))
         if portage.db[portage.root]["porttree"].dbapi.match(pkgName) != []:

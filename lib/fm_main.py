@@ -21,7 +21,6 @@ from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
-from helper_pkg_warehouse import CloudOverlayDb
 
 
 class FmMain:
@@ -533,36 +532,6 @@ class FmMain:
         self.param.userManager.flushUser(username)
         return 0
 
-    def doAddOverlay(self, overlayName, vcsType, url):
-        self.infoPrinter.printInfo(">> Preparing...")
-        self.param.basicCheck()
-        print("")
-
-        layman = EbuildOverlays()
-        if layman.isOverlayExist(overlayName):
-            print("The specified overlay has already been installed.", file=sys.stderr)
-            return 1
-
-        # update overlay database
-        self.infoPrinter.printInfo(">> Updating overlay database...")
-        cloudDb = CloudOverlayDb()
-        cloudDb.update()
-        print("")
-
-        # install overlay
-        if vcsType is None or url is None:
-            if not cloudDb.hasOverlay(overlayName):
-                print("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName), file=sys.stderr)
-                return 1
-            vcsType, url = cloudDb.getOverlayVcsTypeAndUrl(overlayName)
-            self.infoPrinter.printInfo(">> Installing %s overlay \"%s\" from \"%s\"..." % (vcsType, overlayName, url))
-        else:
-            self.infoPrinter.printInfo(">> Installing overlay...")
-        layman.addTransientOverlay(overlayName, vcsType, url)
-        print("")
-
-        return 0
-
     def doRemoveOverlay(self, overlayName):
         self.param.basicCheck()
 
@@ -584,21 +553,6 @@ class FmMain:
         layman.removeOverlay(overlayName)
         return 0
 
-    def doEnableOverlayPkg(self, overlayName, pkgName):
-        self.param.basicCheck()
-
-        layman = EbuildOverlays()
-
-        if not layman.isOverlayExist(overlayName):
-            print("Overlay \"%s\" is not installed." % (overlayName), file=sys.stderr)
-            return 1
-        if layman.getOverlayType(overlayName) != "transient":
-            print("Overlay \"%s\" is not a transient overlay." % (overlayName), file=sys.stderr)
-            return 1
-
-        layman.enableOverlayPackage(overlayName, pkgName)
-        return 0
-
     def doDisableOverlayPkg(self, overlayName, pkgName):
         self.param.basicCheck()
 
@@ -614,10 +568,8 @@ class FmMain:
         layman.disableOverlayPackage(overlayName, pkgName)
         return 0
 
-    def installPackage(self, packageName, bTest):
-        self.param.basicCheck()
-
-        self.param.pkgManager.installPackage(packageName, bTest)
+    def installPackage(self, packageName, bTest, overlayName, overlayVcsType, overlayUrl):
+        self.param.pkgManager.installPackage(packageName, bTest, overlayName, overlayVcsType, overlayUrl)
         return 0
 
     def uninstallPackage(self, packageName):

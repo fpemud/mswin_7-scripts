@@ -47,6 +47,7 @@ if True:
             break
         if sys.argv[i] == "update":
             args.op = "update"
+            args.use_cache = False
             i += 1
             while i < len(sys.argv):
                 if sys.argv[i] == "--use-cache":
@@ -57,6 +58,7 @@ if True:
             break
         if sys.argv[i] == "clean":
             args.op = "clean"
+            args.pretend = False
             i += 1
             while i < len(sys.argv):
                 if sys.argv[i] == "--pretend":
@@ -67,6 +69,9 @@ if True:
             break
         if sys.argv[i] == "check":
             args.op = "check"
+            args.more_hardware_check = False
+            args.more_filesystem_check = False
+            args.auto_fix = False
             i += 1
             while i < len(sys.argv):
                 if sys.argv[i] == "--more-hardware-check":
@@ -107,6 +112,8 @@ if True:
             break
         if sys.argv[i] == "build-assist-disk":
             args.op = "build-assist-disk"
+            args.with_stage4 = False
+            args.use_cache = False
             i += 1
             if i < len(sys.argv):
                 args.devpath = sys.argv[i]
@@ -126,6 +133,7 @@ if True:
             break
         if sys.argv[i] == "new-host":
             args.op = "new-host"
+            args.use_cache = False
             i += 1
             if i < len(sys.argv):
                 args.os = sys.argv[i]
@@ -177,6 +185,7 @@ if True:
             break
         if sys.argv[i] == "add-user":
             args.op = "add-user"
+            args.wheel = False
             i += 1
             if i < len(sys.argv):
                 args.username = sys.argv[i]
@@ -228,6 +237,10 @@ if True:
             break
         if sys.argv[i] == "install-package":
             args.op = "install-package"
+            args.test = False
+            args.new_overlay = None
+            args.vcs_type = None
+            args.url = None
             i += 1
             if i < len(sys.argv):
                 args.package_name = sys.argv[i]
@@ -241,17 +254,25 @@ if True:
                     continue
                 if sys.argv[i] == "--new-overlay":
                     if not (i + 1 < len(sys.argv)):
-                        FmUtil.die('Error: Argument "--new-overlay" must be followed by an overlay name.')
+                        FmUtil.die('Error: "--new-overlay" must be followed by an overlay name.')
                     args.new_overlay = sys.argv[i + 1]
                     i += 2
                     while i < len(sys.argv):
+                        if sys.argv[i] == "--vcs-type":
+                            if not (i + 1 < len(sys.argv)):
+                                FmUtil.die('Error: "--vcs-type" must be followed by a VCS type name.')
+                            args.vcs_type = sys.argv[i + 1]
+                            i += 2
+                            continue
                         if sys.argv[i] == "--url":
                             if not (i + 1 < len(sys.argv)):
-                                FmUtil.die('Error: Argument "--url" must be followed by an URL string.')
+                                FmUtil.die('Error: "--url" must be followed by an URL string.')
                             args.url = sys.argv[i + 1]
                             i += 2
                             continue
                         break
+                    if (args.vcs_type is None and args.url is not None) or (args.vcs_type is not None and args.url is None):
+                        FmUtil.die('Error: "--vcs-type" and "--url" must be specified together.')
                     continue
                 break
             break
@@ -428,7 +449,7 @@ if args.op == "help":
     print("")
     print("Package and Element Management:")
     print("")
-    print("  sysman install-package <package-name> [--test] [--new-overlay name [--url url]]")
+    print("  sysman install-package <package-name> [--test] [--new-overlay name [--vcs-type vcs-type --url url]]")
     print("    * Install the specified package")
     print("    * Install overlay if neccessary (use URL from cloud if available)")
     print("    * Note: Dependency is not auto resolved")
@@ -514,16 +535,8 @@ try:
             ret = FmMain(param).doModifyUser(args.username)
         elif args.op == "flush_user":
             ret = FmMain(param).doFlushUser(args.username)
-        elif args.op == "install-overlay":
-            ret = FmMain(param).doAddOverlay(args.overlay_name, args.vcs_type, args.url)
-        elif args.op == "uninstall-overlay":
-            ret = FmMain(param).doRemoveOverlay(args.overlay_name)
-        elif args.op == "enable-overlay-package":
-            ret = FmMain(param).doEnableOverlayPkg(args.overlay_name, args.package_name)
-        elif args.op == "disable-overlay-package":
-            ret = FmMain(param).doDisableOverlayPkg(args.overlay_name, args.package_name)
         elif args.op == "install-package":
-            ret = FmMain(param).installPackage(args.package_name, args.test)
+            ret = FmMain(param).installPackage(args.package_name, args.test, args.new_overlay, args.vcs_type, args.url)
         elif args.op == "uninstall-package":
             ret = FmMain(param).uninstallPackage(args.package_name)
         elif args.op == "install-element":
