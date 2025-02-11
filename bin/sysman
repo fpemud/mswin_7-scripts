@@ -34,7 +34,7 @@ if True:
     i = 1
     while i < len(sys.argv):
         if sys.argv[i] == "-h" or sys.argv[i] == "--help":
-            args.help = True
+            args.op = "help"
             i += 1
             break
         if sys.argv[i] == "show":
