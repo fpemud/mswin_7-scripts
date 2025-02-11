@@ -456,7 +456,7 @@ if args.op == "help":
     print("")
     print("  sysman install-element <element-id>")
     print("    * Install the specified element")
-    print("    * Supported element types: ebook, game, movie, tv-show, wallpaper.")
+    print("    * Supported element types: ebook, game-data, movie, tv-show, wallpaper.")
     print("")
     print("  sysman uninstall-element <element-id>")
     print("    * Uninstall the specified element")
