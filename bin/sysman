@@ -18,7 +18,6 @@ from fm_util import InfoPrinter
 from fm_util import SingletonProcess
 from fm_param import FmParam
 from fm_main import FmMain
-from sys_pkgman import FmPkgMan
 from sys_misc import FmSwapManager
 from sys_misc import FmLoggingManager
 from sys_misc import FmOtherHostManager
@@ -491,7 +490,6 @@ try:
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
         param.infoPrinter = InfoPrinter()
-        param.pkgManager = FmPkgMan(param)
         param.swapManager = FmSwapManager(param)
         param.logManager = FmLoggingManager(param)
         param.otherHostManager = FmOtherHostManager(param)
