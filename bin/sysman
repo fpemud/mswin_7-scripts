@@ -29,6 +29,7 @@ from sys_cleaner import FmSysCleaner
 
 
 args = DynObject()
+args.op = None
 if True:
     i = 1
     while i < len(sys.argv):
@@ -284,6 +285,8 @@ if True:
         break
     if i < len(sys.argv):
         FmUtil.die("Error: Redundant argument(s) found.")
+    if args.op is None:
+        FmUtil.die("Error: No operation specified.")
 
 
 if args.op == "help":
