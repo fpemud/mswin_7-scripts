@@ -48,6 +48,11 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def die(message):
+        print(message, file=sys.stderr)
+        sys.exit(1)
+
+    @staticmethod
     def getOsName(osType):
         _osNameDict = {
             "gentoo": "Gentoo Linux",
@@ -2625,3 +2630,7 @@ class PortagePythonExecConfFile:
 
     def get_pyhton_version_list(self):
         return self._verList
+
+
+class DynObject:
+    pass

@@ -3,7 +3,6 @@
 
 import os
 import sys
-import argparse
 import functools
 import setproctitle
 
@@ -14,6 +13,7 @@ if os.getuid() != 0:
 
 sys.path.append("/usr/lib64/fpemud-os-sysman")
 from fm_util import FmUtil
+from fm_util import DynObject
 from fm_util import InfoPrinter
 from fm_util import SingletonProcess
 from fm_param import FmParam
@@ -28,144 +28,423 @@ from sys_updater import FmSysUpdater
 from sys_cleaner import FmSysCleaner
 
 
-def getArgParser():
-    parser = argparse.ArgumentParser()
+args = DynObject()
+if True:
+    i = 1
+    while i < len(sys.argv):
+        if sys.argv[i] == "-h" or sys.argv[i] == "--help":
+            args.help = True
+            i += 1
+            break
+        if sys.argv[i] == "show":
+            args.op = "show"
+            i += 1
+            break
+        if sys.argv[i] == "init":
+            args.op = "init"
+            i += 1
+            break
+        if sys.argv[i] == "update":
+            args.op = "update"
+            i += 1
+            while i < len(sys.argv):
+                if sys.argv[i] == "--use-cache":
+                    args.use_cache = True
+                    i += 1
+                    continue
+                break           # don't do "i += 1", so that redundant argument will be detected
+            break
+        if sys.argv[i] == "clean":
+            args.op = "clean"
+            i += 1
+            while i < len(sys.argv):
+                if sys.argv[i] == "--pretend":
+                    args.pretend = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "check":
+            args.op = "check"
+            i += 1
+            while i < len(sys.argv):
+                if sys.argv[i] == "--more-hardware-check":
+                    args.more_hardware_check = True
+                    i += 1
+                    continue
+                if sys.argv[i] == "--more-filesystem-check":
+                    args.more_filesystem_check = True
+                    i += 1
+                    continue
+                if sys.argv[i] == "--auto-fix":
+                    args.auto_fix = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "stablize":
+            args.op = "stablize"
+            i += 1
+            break
+        if sys.argv[i] == "backup":
+            args.op = "backup"
+            i += 1
+            if i < len(sys.argv):
+                args.devpath = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "devpath" must be specified.')
+            break
+        if sys.argv[i] == "restore":
+            args.op = "restore"
+            i += 1
+            if i < len(sys.argv):
+                args.devpath = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "devpath" must be specified.')
+            break
+        if sys.argv[i] == "build-assist-disk":
+            args.op = "build-assist-disk"
+            i += 1
+            if i < len(sys.argv):
+                args.devpath = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "devpath" must be specified.')
+            while i < len(sys.argv):
+                if sys.argv[i] == "--with-stage4":
+                    args.with_stage4 = True
+                    i += 1
+                    continue
+                if sys.argv[i] == "--use-cache":
+                    args.use_cache = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "new-host":
+            args.op = "new-host"
+            i += 1
+            if i < len(sys.argv):
+                args.os = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "os" must be specified.')
+            if i < len(sys.argv):
+                args.hostname = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "hostname" must be specified.')
+            if i < len(sys.argv):
+                args.devpath = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "devpath" must be specified.')
+            while i < len(sys.argv):
+                if sys.argv[i] == "--use-cache":
+                    args.use_cache = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "add-harddisk":
+            args.op = "add-harddisk"
+            i += 1
+            if i < len(sys.argv):
+                args.devpath = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "devpath" must be specified.')
+            break
+        if sys.argv[i] == "remove-harddisk":
+            args.op = "remove-harddisk"
+            i += 1
+            if i < len(sys.argv):
+                args.devpath = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "devpath" must be specified.')
+            break
+        if sys.argv[i] == "enable-swap":
+            args.op = "enable-swap"
+            i += 1
+            break
+        if sys.argv[i] == "disable-swap":
+            args.op = "disable-swap"
+            i += 1
+            break
+        if sys.argv[i] == "add-user":
+            args.op = "add-user"
+            i += 1
+            if i < len(sys.argv):
+                args.username = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "username" must be specified.')
+            while i < len(sys.argv):
+                if sys.argv[i] == "--wheel":
+                    args.wheel = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "remove-user":
+            args.op = "remove-user"
+            i += 1
+            if i < len(sys.argv):
+                args.username = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "username" must be specified.')
+            break
+        if sys.argv[i] == "reset-user-password":
+            args.op = "reset-user-password"
+            i += 1
+            if i < len(sys.argv):
+                args.username = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "username" must be specified.')
+            break
+        if sys.argv[i] == "modify-user":
+            args.op = "modify-user"
+            i += 1
+            if i < len(sys.argv):
+                args.username = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "username" must be specified.')
+            break
+        if sys.argv[i] == "flush-user":
+            args.op = "flush-user"
+            i += 1
+            if i < len(sys.argv):
+                args.username = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "username" must be specified.')
+            break
+        if sys.argv[i] == "install-package":
+            args.op = "install-package"
+            i += 1
+            if i < len(sys.argv):
+                args.package_name = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "package-name" must be specified.')
+            while i < len(sys.argv):
+                if sys.argv[i] == "--test":
+                    args.test = True
+                    i += 1
+                    continue
+                if sys.argv[i] == "--new-overlay":
+                    if not (i + 1 < len(sys.argv)):
+                        FmUtil.die('Error: Argument "--new-overlay" must be followed by an overlay name.')
+                    args.new_overlay = sys.argv[i + 1]
+                    i += 2
+                    while i < len(sys.argv):
+                        if sys.argv[i] == "--url":
+                            if not (i + 1 < len(sys.argv)):
+                                FmUtil.die('Error: Argument "--url" must be followed by an URL string.')
+                            args.url = sys.argv[i + 1]
+                            i += 2
+                            continue
+                        break
+                    continue
+                break
+            break
+        if sys.argv[i] == "uninstall-package":
+            args.op = "uninstall-package"
+            i += 1
+            if i < len(sys.argv):
+                args.package_name = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "package-name" must be specified.')
+            break
+        if sys.argv[i] == "install-element":
+            args.op = "install-element"
+            i += 1
+            if i < len(sys.argv):
+                args.element_id = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "element-id" must be specified.')
+            break
+        if sys.argv[i] == "uninstall-element":
+            args.op = "uninstall-element"
+            i += 1
+            if i < len(sys.argv):
+                args.element_id = sys.argv[i]
+                i += 1
+            else:
+                FmUtil.die('Error: Argument "element-id" must be specified.')
+            break
+        break
+    if i < len(sys.argv):
+        FmUtil.die("Error: Redundant argument(s) found.")
 
-    subparsers = parser.add_subparsers()
 
-    parser2 = subparsers.add_parser("show", help="Show system information")
-    parser2.set_defaults(op="show")
+if args.op == "help":
+    print("Basic Usage:")
+    print("")
+    print("  sysman show")
+    print("    * Show storage layout information")
+    print("    * Show users and groups")
+    print("    * Show package repositories and overlays")
+    print("    * Show installed packages and elements")
+    print("")
+    print("  sysman init")
+    print("    * Initialize package warehouse")
+    print('    * Create initramfs and boot-loader when doing "setup"')
+    print('    * Only supported in run mode "prepare" and "setup"')
+    print("")
+    print("  sysman update [--use-cache]")
+    print("    * Synchronize repoisotries and overlays")
+    print("    * Update kernel, initramfs and bootloader")
+    print('    * Update @world, re-emerge all installed "-9999" packages')
+    print("    * Update all installed elements")
+    print("")
+    print("  sysman clean [--purge-cache]")
+    print("    * Remove history files in /boot and /lib/modules")
+    print("    * Clean /var/cache/portage directory")
+    print('    * Do "perl-clean"')
+    print("    * Clean unused USE flags, re-emerge packages if neccessary")
+    print('    * Do "emerge --depclean"')
+    print("    * Disable overlay packages if neccessary")
+    print("    * Uninstall the overlay if neccessary")
+    print("")
+    print("  sysman check [--more-hardware-check] [--more-filesystem-check] [--auto-fix]")
+    print("    * Check hardware (takes very long time if --more-XXX is specified)")
+    print("    * Check partition table for all the harddisks")
+    print("    * Check storage layout")
+    print("    * Check operating system")
+    print("    * Check package warehouse")
+    print("    * Check users and groups")
+    print("    * Do other package specific checking")
+    print("")
+    print("  sysman benchmark")
+    print("    * Check if the hardware is true")
+    print("    * Generate and run stress test job for the current hardware")
+    print("    * Check temperature when the system is under heavy load")
+    print("    * Show benchmark point, and compare to results from the Internet")
+    print("    * Must be run without other job running")
+    print("")
+    print("  sysman stablize")
+    print("    * Ensures the current system is clean")
+    print("    * Ensures the software part of the current system has no check errors")
+    print("    * Marks the system as stable")
+    print("")
+    print("  sysman backup <devpath|ip>")
+    print("    * Create a full backup using the configured backup facility")
+    print("    * How to restore?")
+    print("")
+    print("  sysman build-assist-disk <devpath|filepath> [--with-stage4] [--use-cache]")
+    print("    * Build an assistant disk, can be CDROM, USB-stick or ISO-file")
+    print("    * Assistant disk can be used on X86_64 and ARM64 platform")
+    print("    * Can be used as rescue disk")
+    print("    * Can be used as live system for cluster node?")
+    print("    * May contain stage4 for Gentoo Linux (X86_64, ARM64)")
+    print("    * May contain stage4 for Microsoft Windows XP (X86)")
+    print("    * May contain stage4 for Microsoft Windows 7 (X86_64)")
+    print("    * May contain stage4 for Microsoft Windows 10 (X86_64)")
+    print("")
+    print("  sysman new-host <os> <hostname> <devpath|ip> [--use-cache]")
+    print("    * Supports installing Gentoo Linux (X86_64, ARM64)         os: gentoo")
+    print("    * Supports installing Microsoft Windows XP (X86)           os: mswin_xp")
+    print("    * Supports installing Microsoft Windows 7 (X86_64)         os: mswin_7")
+    print("    * Supports installing Microsoft Windows 10 (X86_64)        os: mswin_10")
+    print("    * Supports installing Lineage OS 12.0 (All architectures)  os: lineage_12")
+    print("    * rc-agent in assistant disk is needed for PC host")
+    print("")
+    print("Storage Management:")
+    print("")
+    print("  sysman add-harddisk <devpath>")
+    print("    * Initialize the new harddisk")
+    print("    * Add the new harddisk into current storage layout")
+    print("    * Recreate initramfs and bootloader")
+    print("    * Storage layouts supported: bios-ext4, efi-ext4, efi-btrfs, efi-bcache-btrfs")
+    print("")
+    print("  sysman remove-harddisk <devpath>")
+    print("    * Remove the harddisk from current storage layout")
+    print("    * Wipe the harddisk")
+    print("    * Recreate initramfs and bootloader")
+    print("")
+    print("  sysman enable-swap")
+    print("    * Create swap partitions or swap files")
+    print("    * Add and start swap mount unit")
+    print("")
+    print("  sysman disable-swap")
+    print("    * Disable all swap mount unit")
+    print("    * Remove swap partitions or swap files")
+    print("")
+    print("  sysman transientify-var-log")
+    print("    * Record logging information to memory (default)")
+    print("    * Directory /var/log on disk should be empty")
+    print("    * Needs reboot")
+    print("")
+    print("  sysman persistify-var-log")
+    print("    * Record logging information to harddisk")
+    print("    * Needs reboot")
+    print("")
+    print("  sysman transientify-var-tmp")
+    print("    * /var/tmp mounted to memory (default)")
+    print("    * Directory /var/tmp on disk should be empty")
+    print("    * Needs reboot")
+    print("")
+    print("  sysman persistify-var-tmp")
+    print("    * /var/tmp mounted to harddisk")
+    print("    * Needs reboot")
+    print("")
+    print("User and Group Management:")
+    print("")
+    print("  sysman add-user [--wheel]")
+    print("    * Add user to /etc/{passwd,shadow}, with a random initial password")
+    print("    * Create per-user group")
+    print("    * Add user to /etc/winpr/SAM")
+    print("    * Add user to /var/lib/samba/private/passdb.tdb")
+    print("    * Create home directory")
+    print("    * Create login keyring for this user")
+    print("    * Enable systemd-logind linger for this user")
+    print("    * User is in enabled state after addition")
+    print("")
+    print("  sysman remove-user")
+    print("    * Kickout if the user is online (Unimplemented yet)")
+    print("    * Remove user from the places above")
+    print("")
+    print("  sysman reset-user-password")
+    print("    * Give a random password to user")
+    print("    * Recreate login keyring for user")
+    print("")
+    print("  sysman modify-user")
+    print("    * (Unimplemented yet)")
+    print("")
+    print("  sysman flush-user")
+    print("    * Flush user to all the places above.")
+    print("")
+    print("Package and Element Management:")
+    print("")
+    print("  sysman install-package <package-name> [--test] [--new-overlay name [--url url]]")
+    print("    * Install the specified package")
+    print("    * Install overlay if neccessary (use URL from cloud if available)")
+    print("    * Note: Dependency is not auto resolved")
+    print("    * Note: All other packages are disabled by default")
+    print("")
+    print("  sysman uninstall-package <package-name>")
+    print("    * Uninstall the specified package")
+    print("")
+    print("  sysman install-element <element-id>")
+    print("    * Install the specified element")
+    print("    * Element types: movie, tv-show, game, ebook, etc.")
+    print("")
+    print("  sysman uninstall-element <element-id>")
+    print("    * Uninstall the specified element")
+    print("")
+    sys.exit(0)
 
-    parser2 = subparsers.add_parser("init", help="Initialize the system")
-    parser2.set_defaults(op="init")
-
-    parser2 = subparsers.add_parser("update", help="Update the system")
-    parser2.set_defaults(op="update")
-    parser2.add_argument("--use-cache", action="store_true")
-
-    parser2 = subparsers.add_parser("clean", help="Clean the system")
-    parser2.set_defaults(op="clean")
-    parser2.add_argument("--pretend", action="store_true")
-
-    parser2 = subparsers.add_parser("check", help="Check the system")
-    parser2.set_defaults(op="check")
-    parser2.add_argument("--more-hardware-check", action="store_true")
-    parser2.add_argument("--more-filesystem-check", action="store_true")
-    parser2.add_argument("--auto-fix", action="store_true")
-
-    parser2 = subparsers.add_parser("stablize", help="Stablize the system")
-    parser2.set_defaults(op="stablize")
-
-    parser2 = subparsers.add_parser("build-assist-disk", help="Build Fpemud OS Assistant Disk")
-    parser2.set_defaults(op="build-assist-disk")
-    parser2.add_argument("devpath")                                 # FIXME
-    parser2.add_argument("--with-stage4", action="store_true")
-    parser2.add_argument("--use-cache", action="store_true")
-
-    parser2 = subparsers.add_parser("new-host", help="Build the specified OS and flush it into a new host")
-    parser2.set_defaults(op="new-host")
-    parser2.add_argument("os")
-    parser2.add_argument("hostname")
-    parser2.add_argument("devpath")
-    parser2.add_argument("--use-cache", action="store_true")
-
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("add-harddisk", help="Add harddisk into storage layout")
-    parser2.set_defaults(op="hdd_add")
-    parser2.add_argument("devpath")
-
-    parser2 = subparsers.add_parser("remove-harddisk", help="Remove harddisk from storage layout")
-    parser2.set_defaults(op="hdd_remove")
-    parser2.add_argument("devpath")
-
-    parser2 = subparsers.add_parser("enable-swap", help="Enable swap system-widely")
-    parser2.set_defaults(op="enable-swap")
-
-    parser2 = subparsers.add_parser("disable-swap", help="Disable swap system-widely")
-    parser2.set_defaults(op="disable-swap")
-
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("add-user")
-    parser2.set_defaults(op="add_user")
-    parser2.add_argument("username")
-    parser2.add_argument("--wheel", action="store_true")
-
-    parser2 = subparsers.add_parser("remove-user")
-    parser2.set_defaults(op="remove_user")
-    parser2.add_argument("username")
-
-    parser2 = subparsers.add_parser("reset-user-password")
-    parser2.set_defaults(op="reset_user_password")
-    parser2.add_argument("username")
-
-    parser2 = subparsers.add_parser("modify-user")
-    parser2.set_defaults(op="modify_user")
-    parser2.add_argument("username")
-
-    parser2 = subparsers.add_parser("flush-user")
-    parser2.set_defaults(op="flush_user")
-    parser2.add_argument("username")
-
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("install-package", help="Install a package")
-    parser2.set_defaults(op="install-package")
-    parser2.add_argument("--test", action="store_true")
-    parser2.add_argument("package_name", metavar="package-name")
-
-    parser2 = subparsers.add_parser("uninstall-package", help="Un-install a package")
-    parser2.set_defaults(op="uninstall-package")
-
-    parser2 = subparsers.add_parser("install-overlay", help="Install an overlay")
-    parser2.set_defaults(op="install-overlay")
-    parser2.add_argument("overlay_name", metavar="overlay-name")
-    parser2.add_argument("--vcs-type")
-    parser2.add_argument("--url")
-
-    parser2 = subparsers.add_parser("uninstall-overlay", help="Uninstall an overlay")
-    parser2.set_defaults(op="uninstall-overlay")
-    parser2.add_argument("overlay_name", metavar="overlay-name")
-
-    parser2 = subparsers.add_parser("enable-overlay-package", help="Enable an overlay package")
-    parser2.set_defaults(op="enable-overlay-package")
-    parser2.add_argument("overlay_name", metavar="overlay-name")
-    parser2.add_argument("package_name", metavar="package-name")
-
-    parser2 = subparsers.add_parser("disable-overlay-package", help="Disable an overlay package")
-    parser2.set_defaults(op="disable-overlay-package")
-    parser2.add_argument("overlay_name", metavar="overlay-name")
-    parser2.add_argument("package_name", metavar="package-name")
-
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("install-element", help="Install an element")
-    parser2.set_defaults(op="install-element")
-    parser2.add_argument("element_id", metavar="element-id")
-
-    parser2 = subparsers.add_parser("uninstall-element", help="Un-install an element")
-    parser2.set_defaults(op="uninstall-element")
-    parser2.add_argument("element_id", metavar="element-id")
-
-    ###########################################################################
-
-    parser2 = subparsers.add_parser("backup", help="Do backup")
-    parser2.set_defaults(op="backup")
-    parser2.add_argument("devpath")
-
-    parser2 = subparsers.add_parser("restore", help="Do restore")
-    parser2.set_defaults(op="restore")
-    parser2.add_argument("devpath")
-
-    return parser
-
-
-###############################################################################
 
 param = FmParam()
-args = getArgParser().parse_args()
-
 if "FPEMUD_OS_PREPARE" in os.environ:
     # prepare mode:
     #   we are running in a chrooted environment in the host machine.
@@ -183,6 +462,7 @@ elif "FPEMUD_OS_SETUP" in os.environ:
 else:
     # normal mode
     param.runMode = "normal"
+
 
 try:
     with SingletonProcess(param.singletonFile):
