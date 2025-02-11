@@ -388,7 +388,7 @@ if args.op == "help":
     print("    * Initialize the new harddisk")
     print("    * Add the new harddisk into current storage layout")
     print("    * Recreate initramfs and bootloader")
-    print("    * Storage layouts supported: bios-ext4, efi-ext4, efi-btrfs, efi-bcache-btrfs")
+    print("    * Supported storage layouts: bios-ext4, efi-ext4, efi-btrfs, efi-bcache-btrfs")
     print("")
     print("  sysman remove-harddisk <devpath>")
     print("    * Remove the harddisk from current storage layout")
@@ -441,9 +441,6 @@ if args.op == "help":
     print("    * Give a random password to user")
     print("    * Recreate login keyring for user")
     print("")
-    print("  sysman modify-user")
-    print("    * (Unimplemented yet)")
-    print("")
     print("  sysman flush-user")
     print("    * Flush user to all the places above.")
     print("")
@@ -460,7 +457,7 @@ if args.op == "help":
     print("")
     print("  sysman install-element <element-id>")
     print("    * Install the specified element")
-    print("    * Element types: movie, tv-show, game, ebook, etc.")
+    print("    * Supported element types: ebook, game, movie, tv-show, wallpaper.")
     print("")
     print("  sysman uninstall-element <element-id>")
     print("    * Uninstall the specified element")
@@ -531,8 +528,6 @@ try:
             ret = FmMain(param).doRemoveUser(args.username)
         elif args.op == "reset_user_password":
             ret = FmMain(param).doResetUserPassword(args.username)
-        elif args.op == "modify_user":
-            ret = FmMain(param).doModifyUser(args.username)
         elif args.op == "flush_user":
             ret = FmMain(param).doFlushUser(args.username)
         elif args.op == "install-package":

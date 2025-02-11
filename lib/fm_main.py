@@ -525,9 +525,6 @@ class FmMain:
         self.param.userManager.resetUserPassword(username)
         return 0
 
-    def doModifyUser(self, username):
-        assert False
-
     def doFlushUser(self, username):
         self.param.userManager.flushUser(username)
         return 0
