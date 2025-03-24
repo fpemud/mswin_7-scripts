@@ -251,9 +251,9 @@ if True:
                     args.test = True
                     i += 1
                     continue
-                if sys.argv[i] == "--new-overlay":
+                if sys.argv[i] == "--use-overlay":
                     if not (i + 1 < len(sys.argv)):
-                        FmUtil.die('Error: "--new-overlay" must be followed by an overlay name.')
+                        FmUtil.die('Error: "--use-overlay" must be followed by an overlay name.')
                     args.overlay = sys.argv[i + 1]
                     i += 2
                     while i < len(sys.argv):
@@ -445,7 +445,7 @@ if args.op == "help":
     print("")
     print("Package and Element Management:")
     print("")
-    print("  sysman install-package <package-name> [--test] [--overlay name [--vcs-type vcs-type --url url]]")
+    print("  sysman install-package <package-name> [--test] [--use-overlay name [--vcs-type vcs-type --url url]]")
     print("    * Install the specified package")
     print("    * Install overlay if neccessary (use information from cloud if available)")
     print("    * Note: Dependency is not auto resolved")
