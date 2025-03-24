@@ -1,0 +1,3 @@
+[main]
+name = parona-overlay
+package = dev-python/fastapi-cli
