@@ -593,11 +593,11 @@ class FmMain:
                 if not cloudDb.hasOverlay(overlayName):
                     print("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName), file=sys.stderr)
                     return 1
-                overlayVcsType, url = cloudDb.getOverlayVcsTypeAndUrl(overlayName)
+                overlayVcsType, overlayUrl = cloudDb.getOverlayVcsTypeAndUrl(overlayName)
                 self.infoPrinter.printInfo(">> Adding %s overlay \"%s\" from \"%s\"..." % (overlayVcsType, overlayName, overlayUrl))
             else:
                 self.infoPrinter.printInfo(">> Adding overlay...")
-            layman.addTransientOverlay(overlayName, overlayVcsType, url)
+            layman.addTransientOverlay(overlayName, overlayVcsType, overlayUrl)
             print("")
 
         # enable overlay package
