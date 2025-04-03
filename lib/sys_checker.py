@@ -53,7 +53,6 @@ from stage4_gentoo import TargetFeatureFpemudOs
 # *. check dmesg for "nvme0n1: Read(0x2) @ LBA 294181576, 256 blocks, Unrecovered Read Error (sct 0x2 / sc 0x81) DNR"
 # *. check dmesg for "critical medium error, dev nvme0n1, sector 294181576 op 0x0:(READ) flags 0x4000 phys_seg 2 prio class 3"
 # *. mounting everything except /dev with the nodev mount option
-# *. no multi-seat, it is broken on linux because there's no way to *hide* device from a seat, and there's no way to restrict access to device for a seat (only for a user).
 
 # *. verify cups setup is fresh and easy
 #    if printer is exported:
@@ -399,12 +398,19 @@ class FmSysChecker:
             else:
                 raise Exception("no seat udev rules file exists.")
 
-        if all([not fn.startswith("72-") for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir)]):
+        # no multi-seat
+        # multi-seat is broken on linux because there's no way to *hide* device from a seat
+        # and there's no way to restrict access to device for a seat (can restrict only for a user).
+        tlist = [(fn, fullfn) for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir) if fn.startswith("72-")]
+        if len(tlist) == 0:
             if self.bAutoFix:
                 with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
                     f.write('TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
             else:
                 raise Exception("no seat udev rules file exists.")
+        elif len(tlist) > 1:
+            # no way to auto-fix
+            raise Exception("multiple seat udev rules files exist.")
 
     def _checkHarddisks(self, diskList, deepCheck):
         # hardware check
