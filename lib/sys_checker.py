@@ -398,9 +398,6 @@ class FmSysChecker:
             else:
                 raise Exception("no seat udev rules file exists.")
 
-        # no multi-seat
-        # multi-seat is broken on linux because there's no way to *hide* device from a seat
-        # and there's no way to restrict access to device for a seat (can restrict only for a user).
         tlist = [(fn, fullfn) for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir) if fn.startswith("72-")]
         if len(tlist) == 0:
             if self.bAutoFix:
@@ -409,7 +406,9 @@ class FmSysChecker:
             else:
                 raise Exception("no seat udev rules file exists.")
         elif len(tlist) > 1:
-            # no way to auto-fix
+            # no multi-seat
+            # multi-seat is broken on linux because there's no way to *hide* device from a seat
+            # and there's no way to restrict access to device for a seat (can restrict only for a user).
             raise Exception("multiple seat udev rules files exist.")
 
     def _checkHarddisks(self, diskList, deepCheck):
