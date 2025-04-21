@@ -158,10 +158,10 @@ class FmSysUpdater:
 
             # sync element storage
             self.infoPrinter.printInfo(">> Synchronizing elements information...")
-            with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-                for etype in locStor.all_etypes():
-                    self.infoPrinter.printInfo("        - Type: %s..." % (etype))
-                    locStor.sync(etype)
+            # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+            #     for etype in locStor.all_etypes():
+            #         self.infoPrinter.printInfo("        - Type: %s..." % (etype))
+            #         locStor.sync(etype)
 
         # do fetch and build
         if True:
@@ -244,10 +244,10 @@ class FmSysUpdater:
                 FmUtil.cmdExec(self.opEmerge9999)
 
             self.infoPrinter.printInfo(">> Updating all elements...")
-            with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-                for e in locStor.get_cached_elements("*/*/*"):
-                    self.infoPrinter.printInfo("        - %s..." % (e.id))
-                    locStor.cache_element(e)
+            # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+            #     for e in locStor.get_cached_elements("*/*/*"):
+            #         self.infoPrinter.printInfo("        - %s..." % (e.id))
+            #         locStor.cache_element(e)
 
         # end remote build
         if buildServer is not None:
