@@ -1350,7 +1350,7 @@ class CloudOverlayDb:
             self._data = None
 
     def update(self):
-        db = gstage4.cloud_data.OverlayDb(prefer_mirror=self._allowMirror)
+        db = gstage4.cloud_data.OverlayDb()
 
         localTm = None
         if os.path.exists(self._fullfn):
@@ -1401,21 +1401,20 @@ class CloudOverlayDb:
 
     def _modifyData(self, data):
         for overlayName in data.keys():
-            if not self._allowMirror and data[overlayName][1].startswith("mirror://"):
-                raise Exception("invalid source for overlay \"%s\"" % (overlayName))
-
             # FIXME: sucks that I can't access this domain name
             if "repo.or.cz" in data[overlayName][1]:
                 data[overlayName] = (data[overlayName][0], "https://github.com/gentoo-mirror/%s" % (overlayName))
 
-            # some github mirrors don't accept .git postfix?
-            if data[overlayName][1].startswith("mirror://github/"):
-                url = data[overlayName][1]
-                if url.endswith(".git"):
-                    url = url[:-4]
-                elif url.endswith(".git/"):
-                    url = url[:-5]
-                data[overlayName] = (data[overlayName][0], url)
+            if self._allowMirror:
+                if data[overlayName][1].startswith("https://github.com/"):
+                    url = data[overlayName][1]
+                    url = url.replace("https://github.com/", "mirror://github/")
+                    # some github mirrors don't accept .git postfix?
+                    if url.endswith(".git"):
+                        url = url[:-4]
+                    elif url.endswith(".git/"):
+                        url = url[:-5]
+                    data[overlayName] = (data[overlayName][0], url)
 
         return data
 
