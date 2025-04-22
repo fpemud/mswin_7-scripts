@@ -8,4 +8,3 @@ class ElemlibCacheOption:
         self.bUseCache = False
         self.cacheDir = None
         self.cacheFile = None
-

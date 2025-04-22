@@ -17,7 +17,6 @@ import subprocess
 import portage_cfg
 import configparser
 import robust_layer.git
-import robust_layer.simple_git
 import robust_layer.subversion
 import robust_layer.simple_subversion
 from datetime import datetime
@@ -651,7 +650,7 @@ class EbuildRepositories:
             self._repoGuruCreate(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
-                robust_layer.simple_git.pull(self.getRepoDir(repoName), reclone_on_failure=True, url=self._repoGitUrlDict[repoName])
+                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName])
             else:
                 assert False
 
@@ -669,7 +668,7 @@ class EbuildRepositories:
             self._repoGuruSync(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
-                robust_layer.simple_git.pull(self.getRepoDir(repoName), reclone_on_failure=True, url=self._repoGitUrlDict[repoName])
+                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName])
             else:
                 assert False
 
@@ -688,7 +687,7 @@ class EbuildRepositories:
         self._repoGuruSync(repoDir)
 
     def _repoGuruSync(self, repoDir):
-        robust_layer.simple_git.pull(repoDir, reclone_on_failure=True, url=self._repoGitUrlDict["guru"])
+        FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"])
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
 
@@ -1099,7 +1098,7 @@ class EbuildOverlays:
     def _createOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # overlayFilesDir may already exist
-            robust_layer.simple_git.pull(overlayFilesDir, reclone_on_failure=True, url=url)
+            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
         elif vcsType == "svn":
             # overlayFilesDir may already exist
             robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
@@ -1117,7 +1116,7 @@ class EbuildOverlays:
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             try:
-                robust_layer.simple_git.pull(overlayFilesDir, reclone_on_failure=True, url=url)
+                FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
             except robust_layer.git.PrivateUrlNotExistError:
                 raise PrivateOverlayNotAccessiableError()
         elif vcsType == "svn":
@@ -1676,7 +1675,7 @@ class _PatchesForGentoo:
 
     def updateAndPatch(self, repoNameOrOverlayName, repoDirOrOverlayDir, jobCount=1):
         url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
-        robust_layer.simple_git.pull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, url=url)
+        FmUtil.gitPull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, clone_url=url)
 
         for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
             if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:

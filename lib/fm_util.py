@@ -1638,6 +1638,119 @@ class FmUtil:
         return ret
 
     @staticmethod
+    def gitGet(dirName, name):
+        # FIXME: should change to use libgit2
+        gitDir = os.path.join(dirName, ".git")
+        cmdStr = "git --git-dir=\"%s\" --work-tree=\"%s\" config --get %s" % (gitDir, dirName, name)
+        return subprocess.check_output(cmdStr, shell=True, text=True)
+
+    @classmethod
+    def gitClean(cls, dest_directory):
+        for fullfn in glob.glob(os.path.join(dest_directory, ".git", "**", "*.lock"), recursive=True):
+            # FIXME:
+            # should detect if this lock file is currently occupied by a git process?
+            # git simply creates a plain file, or creates a real lock file?
+            cls.forceDelete(fullfn)
+        subprocess.check_call(["/usr/bin/git", "-C", dest_directory, "reset", "--hard"])  # revert any modifications
+        subprocess.check_call(["/usr/bin/git", "-C", dest_directory, "clean", "-xfd"])    # delete untracked files
+
+    @classmethod
+    def gitPull(cls, dest_directory, reclone_on_failure=False, clone_url=None, clone_config=None, quiet=False):
+        recoverableError = {
+            "fatal: unknown index entry format": "match",
+            "fatal: refusing to merge unrelated histories": "match",
+            "fatal: Updating an unborn branch with changes added to the index.": "match",
+            "error: .* did not send all necessary objects": "regex-match",
+            "fatal: .* is corrupt": "regex-match",
+        }
+
+        if reclone_on_failure:
+            assert clone_url is not None
+        else:
+            assert clone_url is None
+
+        if quiet:
+            quietArg = "-q"
+        elif sys.stderr.isatty():
+            quietArg = "--progress"    # Util.shellExec() use pipe to do advanced process, we add "--progress" so that progress can still be displayed
+        else:
+            quietArg = ""
+
+        mode = "pull"
+        while reclone_on_failure:
+            if not os.path.exists(dest_directory):
+                mode = "clone"
+                break
+            if not os.path.isdir(os.path.join(dest_directory, ".git")):
+                mode = "clone"
+                break
+            if clone_url != cls.gitGet(dest_directory, "remote.origin.url"):
+                mode = "clone"
+                break
+            if clone_config is not None:
+                for k, v in clone_config.items():
+                    if cls.gitGet(dest_directory, k) != v:
+                        mode = "clone"
+                        break
+            break
+
+        while True:
+            if mode == "pull":
+                try:
+                    cls.gitClean(dest_directory)
+                except BaseException:
+                    if not reclone_on_failure:
+                        raise
+                    mode = "clone"
+                    continue
+
+                try:
+                    cmdList = [
+                        "git",
+                        "-C",
+                        dest_directory,
+                        "pull",
+                        "--rebase",
+                        "--no-stat",
+                    ]
+                    if quietArg != "":
+                        cmdList.append(quietArg)
+                    subprocess.check_call(cmdList)
+                    break
+                except subprocess.CalledProcessError as e:
+                    bFound = False
+                    for recoverableErrorStr, mode in recoverableError.items():
+                        if mode == "match":
+                            if recoverableErrorStr in str(e.stdout):
+                                bFound = True
+                                break
+                        elif mode == "regex-match":
+                            if re.search(recoverableErrorStr, str(e.stdout), re.M):
+                                if not reclone_on_failure:
+                                    bFound = True
+                                    break
+                        else:
+                            assert False
+                    if bFound:
+                        if not reclone_on_failure:
+                            raise
+                        mode = "clone"
+                        continue
+
+            if mode == "clone":
+                cls.forceDelete(dest_directory)
+                if clone_config is not None:
+                    configArg = "--config %s" % (" ".join(['%s="%s"' % (k, v) for k, v in clone_config.items()]))       # FIXME: is it space separated?
+                else:
+                    configArg = ""
+                cmd = "git clone %s %s \"%s\" \"%s\"" % (quietArg, configArg, clone_url, dest_directory)
+                subprocess.check_call(cmd, shell=True)
+                mode = "pull"                            # sometimes we may clone a bad repository which is not pullable, we pull after clone to make sure it is pullable
+                continue
+
+            assert False
+
+    @staticmethod
     def gitIsDirty(dirName):
         ret = FmUtil._gitCall(dirName, "status")
         if re.search("^You have unmerged paths.$", ret, re.M) is not None:
