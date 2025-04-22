@@ -1,4 +1,4 @@
 [main]
 name = rocm-bleeding-edge
-url = https://github.com/sjnewbury/rocm-bleeding-edge
+url = mirror://github/sjnewbury/rocm-bleeding-edge
 package = dev-libs/zluda
