@@ -1639,11 +1639,46 @@ class FmUtil:
         return ret
 
     @staticmethod
-    def gitGet(dirName, name):
+    def gitConfigGet(dirName, name):
         # FIXME: should change to use libgit2
+
+        if name in ["remote.origin.fetch"]:
+            gitDir = os.path.join(dirName, ".git")
+            cmdStr = "GIT_PAGER=cat git --git-dir=\"%s\" --work-tree=\"%s\" config --get-all %s" % (gitDir, dirName, name)
+            return subprocess.check_output(cmdStr, shell=True, text=True).rstrip("\n").split("\n")
+
         gitDir = os.path.join(dirName, ".git")
         cmdStr = "git --git-dir=\"%s\" --work-tree=\"%s\" config --get %s" % (gitDir, dirName, name)
         return subprocess.check_output(cmdStr, shell=True, text=True).rstrip("\n")
+
+    @classmethod
+    def gitConfigCompare(cls, dirName, name, value):
+        if name == "remote.origin.fetch":
+            if not isinstance(value, list):
+                value = [value]
+
+            tlist = cls.gitConfigGet(dirName, name)
+            for item in value:
+                idx = tlist.index(item)
+                if idx < 0:
+                    return False
+                tlist.pop(idx)
+
+            if len(tlist) == 0:
+                return True
+            elif len(tlist) == 1:
+                # it is the default value git auto adds
+                # yes it is for repositories that has only one remote, and we only use this kind of repositories
+                return tlist[0] == "+refs/heads/*:refs/remotes/origin/*"
+            else:
+                return False
+
+        if name == "remote.origin.url":
+            if not isinstance(value, list):
+                value = [value]
+            return cls.gitConfigGet(dirName, name) in value
+
+        return cls.gitConfigGet(dirName, name) == value
 
     @classmethod
     def gitClean(cls, dest_directory):
@@ -1689,12 +1724,12 @@ class FmUtil:
             if not os.path.isdir(os.path.join(dest_directory, ".git")):
                 mode = "clone"
                 break
-            if cls.gitGet(dest_directory, "remote.origin.url") not in mrList:
+            if not cls.gitConfigCompare(dest_directory, "remote.origin.url", mrList):
                 mode = "clone"
                 break
             if clone_config is not None:
                 for k, v in clone_config.items():
-                    if cls.gitGet(dest_directory, k) != v:
+                    if not cls.gitConfigCompare(dest_directory, k, v):
                         mode = "clone"
                         break
             break
