@@ -1666,7 +1666,11 @@ class FmUtil:
         }
 
         if reclone_on_failure:
-            assert clone_url is not None
+            if clone_url.startswith("mirror://"):
+                mrList = mrget.target_urls(clone_url)
+                clone_url = mrList[0]
+            else:
+                mrList = [clone_url]
         else:
             assert clone_url is None
 
@@ -1682,28 +1686,17 @@ class FmUtil:
             if not os.path.exists(dest_directory):
                 mode = "clone"
                 break
-
             if not os.path.isdir(os.path.join(dest_directory, ".git")):
                 mode = "clone"
                 break
-
-            if clone_url.startswith("mirror://"):
-                mrList = mrget.target_urls(clone_url)
-                clone_url = mrList[0]
-                if cls.gitGet(dest_directory, "remote.origin.url") not in mrList:
-                    mode = "clone"
-                    break
-            else:
-                if cls.gitGet(dest_directory, "remote.origin.url") != clone_url:
-                    mode = "clone"
-                    break
-
+            if cls.gitGet(dest_directory, "remote.origin.url") not in mrList:
+                mode = "clone"
+                break
             if clone_config is not None:
                 for k, v in clone_config.items():
                     if cls.gitGet(dest_directory, k) != v:
                         mode = "clone"
                         break
-
             break
 
         while True:
