@@ -1,16 +1,4 @@
 
-class TempCreateFile:
-
-    def __init__(self, dir=None):
-        f, self._fn = tempfile.mkstemp(dir=dir)
-        os.close(f)
-
-    def __enter__(self):
-        return self._fn
-
-    def __exit__(self, type, value, traceback):
-        os.unlink(self._fn)
-
 
     @staticmethod
     def githubGetFileContent(user, repo, filepath):
@@ -736,24 +724,6 @@ class Resolution:
 # H3C CAS 2.0 still use legacy virtio device, so it is needed
 # buf += "VIRTIO_PCI_LEGACY=y\n"
 # buf += "\n"
-
-
-# debug feature
-if False:
-    # killing CONFIG_VT is failed for now
-    buf += "TTY=y\n"
-    buf += "[symbols:VT]=y\n"
-    buf += "[symbols:/Device Drivers/Graphics support/Console display driver support]=y\n"
-    buf += "\n"
-
-
-# debug feature
-if False:
-    # killing CONFIG_VT is failed for now
-    Util.shellCall("/bin/sed -i '/VT=n/d' %s" % self._kcfgRulesTmpFile)
-
-
-
 
 
 
