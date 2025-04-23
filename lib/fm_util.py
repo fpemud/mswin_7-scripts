@@ -1643,7 +1643,7 @@ class FmUtil:
         # FIXME: should change to use libgit2
         gitDir = os.path.join(dirName, ".git")
         cmdStr = "git --git-dir=\"%s\" --work-tree=\"%s\" config --get %s" % (gitDir, dirName, name)
-        return subprocess.check_output(cmdStr, shell=True, text=True)
+        return subprocess.check_output(cmdStr, shell=True, text=True).rstrip("\n")
 
     @classmethod
     def gitClean(cls, dest_directory):
