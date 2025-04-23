@@ -30,9 +30,16 @@ class DynCfgModifier:
         # update /etc/portage/mirrors
         # FIXME: portage's solution is not good
         buf = ""
-        for name in ["gog", "hb", "hf-co", "myabandonware-game", "bittorrent", "librungame-repacks"]:
+        for name in ["bittorrent", "gog", "hb", "hf-co", "librungame-repacks", "myabandonware-game"]:           # these are file mirrors
             try:
                 mlist = mrget.target_urls("mirror://%s" % (name), protocols=["http", "https", "ftp"], max_count=3)
+                if len(mlist) > 0:
+                    buf += name + "\t" + " ".join(mlist) + "\n"
+            except ValueError:
+                pass
+        for name in ["github"]:                                                                                 # these are git mirrors
+            try:
+                mlist = mrget.target_urls("mirror://%s" % (name), protocols=["git", "http", "https"], max_count=3)
                 if len(mlist) > 0:
                     buf += name + "\t" + " ".join(mlist) + "\n"
             except ValueError:
