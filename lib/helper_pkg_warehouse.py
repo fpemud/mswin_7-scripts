@@ -561,7 +561,7 @@ class EbuildRepositories:
             "your-own-os": 4800,
         }
         self._repoGitUrlDict = {
-            "guru": "https://github.com/gentoo/guru",                                   # FIXME: should get from overlay-db
+            "guru": "mirror://github/gentoo/guru",                                   # FIXME: should get from overlay-db
             "mirrorshq": "https://gitee.com/mirrorshq/gentoo-overlay",
             "bombyx-netutils": "https://gitee.com/bombyx-netutils/gentoo-overlay",
             "your-own-os": "https://gitee.com/your-own-os/gentoo-overlay",
@@ -634,12 +634,17 @@ class EbuildRepositories:
                 raise RepositoryCheckError("repository directory \"%s\" is invalid" % (repoDir))
 
         # check repository source url
-        if repoName in self._repoGitUrlDict and FmUtil.gitGetUrl(repoDir) != self._repoGitUrlDict[repoName]:
-            if bAutoFix:
-                FmUtil.forceDelete(repoDir)
-                self.createRepository(repoName)
+        if repoName in self._repoGitUrlDict:
+            if self._repoGitUrlDict[repoName].startswith("mirror://"):
+                dstUrlList = mrget.target_urls(self._repoGitUrlDict[repoName])
             else:
-                raise RepositoryCheckError("repository directory \"%s\" should have URL \"%s\"" % (repoDir, self._repoGitUrlDict[repoName]))
+                dstUrlList = [self._repoGitUrlDict[repoName]]
+            if FmUtil.gitGetUrl(repoDir) not in dstUrlList:
+                if bAutoFix:
+                    FmUtil.forceDelete(repoDir)
+                    self.createRepository(repoName)
+                else:
+                    raise RepositoryCheckError("repository directory \"%s\" has invalid URL" % (repoDir))
 
     def createRepository(self, repoName):
         """Business exception should not be raise, but be printed as error message"""
@@ -778,9 +783,8 @@ class EbuildOverlays:
 
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
-        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
-        self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, realUrl)
+        self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
         try:
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
@@ -795,9 +799,8 @@ class EbuildOverlays:
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
         overlayFilesDir = self.getOverlayFilesDir(overlayName)
-        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
-        self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, realUrl)
+        self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
         try:
             self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
@@ -819,20 +822,19 @@ class EbuildOverlays:
         cfgFile = self.getOverlayCfgReposFile(overlayName)
         overlayDir = self.getOverlayDir(overlayName)
         overlayFilesDir = self.getOverlayFilesDir(overlayName)
-        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
         overlayType = self._parseCfgReposFile(pathlib.Path(cfgFile).read_text())[2]
         if overlayType == "static":
             assert False
         elif overlayType == "trusted":
             FmUtil.forceDelete(overlayDir)
-            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, realUrl)
+            self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
         elif overlayType == "transient":
             FmUtil.forceDelete(overlayFilesDir)
-            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, realUrl)
+            self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
                 f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
@@ -904,8 +906,7 @@ class EbuildOverlays:
             # doesn't exist or is invalid
             if not os.path.exists(overlayFilesDir) or not os.path.isdir(overlayFilesDir):
                 if bAutoFix:
-                    realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
-                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrl)
+                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
                     raise OverlayCheckError("overlay files directory \"%s\" does not exist or is invalid" % (overlayFilesDir))
@@ -940,9 +941,8 @@ class EbuildOverlays:
             # doesn't exist or is invalid
             if not os.path.isdir(overlayDir):
                 if bAutoFix:
-                    realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
                     FmUtil.forceDelete(overlayDir)
-                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrl)
+                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                     self._removeDuplicatePackage(overlayDir)
                 else:
                     raise OverlayCheckError("overlay directory \"%s\" does not exist or is invalid" % (overlayDir))
@@ -1030,21 +1030,20 @@ class EbuildOverlays:
         overlayType = self.getOverlayType(overlayName)
         buf = pathlib.Path(cfgFile).read_text()
         priority, location, overlayType, vcsType, overlayUrl, repoName = self._parseCfgReposFile(buf)
-        realUrl = mrget.target_urls(overlayUrl)[0] if overlayUrl.startswith("mirror://") else overlayUrl
 
         if overlayType == "static":
             # static overlay is mantained by other means
             pass
         elif overlayType == "trusted":
             try:
-                self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, realUrl)
+                self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                 self._removeDuplicatePackage(overlayDir)
             except PrivateOverlayNotAccessiableError:
                 print("Overlay not accessible, ignored.")
         elif overlayType == "transient":
             overlayFilesDir = self.getOverlayFilesDir(overlayName)
             try:
-                self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrl)
+                self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                 self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             except PrivateOverlayNotAccessiableError:
                 print("Overlay not accessible, ignored.")
@@ -1101,6 +1100,7 @@ class EbuildOverlays:
             FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
         elif vcsType == "svn":
             # overlayFilesDir may already exist
+            # FIXME: url may be "mirror://*", robust_layer.simple_subversion.update() should support it
             robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
         elif vcsType == "mercurial":
             # FIXME
@@ -1115,10 +1115,8 @@ class EbuildOverlays:
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
-            try:
-                FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
-            except robust_layer.git.PrivateUrlNotExistError:
-                raise PrivateOverlayNotAccessiableError()
+            # FIXME: we think private URL is optional, how to do this? refer svn code beblow
+            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
         elif vcsType == "svn":
             try:
                 robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)

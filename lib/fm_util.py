@@ -11,6 +11,7 @@ import glob
 import stat
 import time
 import json
+import mrget
 import errno
 import fcntl
 import shutil
@@ -1681,17 +1682,22 @@ class FmUtil:
             if not os.path.exists(dest_directory):
                 mode = "clone"
                 break
+
             if not os.path.isdir(os.path.join(dest_directory, ".git")):
                 mode = "clone"
                 break
-            if clone_url != cls.gitGet(dest_directory, "remote.origin.url"):
+
+            mrList = mrget.target_urls(clone_url) if clone_url.startswith("mirror://") else [clone_url]
+            if cls.gitGet(dest_directory, "remote.origin.url") not in mrList:
                 mode = "clone"
                 break
+
             if clone_config is not None:
                 for k, v in clone_config.items():
                     if cls.gitGet(dest_directory, k) != v:
                         mode = "clone"
                         break
+
             break
 
         while True:
