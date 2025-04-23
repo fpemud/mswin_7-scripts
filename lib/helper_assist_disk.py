@@ -5,6 +5,7 @@ import os
 import io
 import json
 import shlex
+import mrget
 import socket
 import shutil
 import pycdlib
@@ -207,7 +208,7 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Installing overlays...")
         builder.action_create_overlays([
-            gstage4.repositories.UserDefinedOverlay("guru", "git", "https://github.com/gentoo/guru"),
+            gstage4.repositories.UserDefinedOverlay("guru", "git", mrget.target_urls("mirror://github/gentoo/guru")[0]),
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/gentoo-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
