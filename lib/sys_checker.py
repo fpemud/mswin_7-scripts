@@ -345,9 +345,9 @@ class FmSysChecker:
                     self._checkPkgConfig()
                     self._checkBarkspider()
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
-                    self._checkPortagePkgwhCfg()
                     self._checkRepositories()
                     self._checkOverlays()
+                    self._checkPortagePkgwhCfg()
                     self._checkSessionTypeMetaPackages()
                     self._checkNews()
                     self._checkWorldFile()
