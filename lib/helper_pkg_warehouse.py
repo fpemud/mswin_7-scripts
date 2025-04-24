@@ -488,14 +488,10 @@ class PkgWarehouse:
             return (FmUtil.portageIsPkgInstallable(pkgName), pkgName)
 
         if useFlag.startswith("pypy"):
-            ver = useFlag.replace("pypy", "")
-            assert ver in ["", "3"]
-            pkgName = "dev-python/pypy%s" % (ver)
-            return (FmUtil.portageIsPkgInstallable(pkgName), pkgName)
+            return (False, None)
 
         if useFlag.startswith("jython"):
-            # FIXME
-            assert False
+            return (False, None)
 
         assert False
 
