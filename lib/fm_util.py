@@ -1641,15 +1641,15 @@ class FmUtil:
     @staticmethod
     def gitConfigGet(dirName, name):
         # FIXME: should change to use libgit2
+        gitDir = os.path.join(dirName, ".git")
+        cmdStr = "GIT_PAGER=cat git --git-dir=\"%s\" --work-tree=\"%s\" config --get-all %s" % (gitDir, dirName, name)
+        ret = subprocess.check_output(cmdStr, shell=True, text=True).rstrip("\n")
 
         if name in ["remote.origin.fetch"]:
-            gitDir = os.path.join(dirName, ".git")
-            cmdStr = "GIT_PAGER=cat git --git-dir=\"%s\" --work-tree=\"%s\" config --get-all %s" % (gitDir, dirName, name)
-            return subprocess.check_output(cmdStr, shell=True, text=True).rstrip("\n").split("\n")
+            return ret.split("\n")
 
-        gitDir = os.path.join(dirName, ".git")
-        cmdStr = "git --git-dir=\"%s\" --work-tree=\"%s\" config --get %s" % (gitDir, dirName, name)
-        return subprocess.check_output(cmdStr, shell=True, text=True).rstrip("\n")
+        assert "\n" not in ret
+        return ret
 
     @classmethod
     def gitConfigCompare(cls, dirName, name, value):
