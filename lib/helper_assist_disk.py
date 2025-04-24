@@ -76,6 +76,7 @@ class AssistOsBuilder:
         ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
         ftNoVt = gstage4.target_features.NotUseVT()
         ftDisableFstab = gstage4.target_features.DisableFstab()
+        ftNotUsePypy = gstage4.target_features.NotUsePypy()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         ftKmscon = gstage4.target_features.Kmscon()
         ftSshServer = gstage4.target_features.SshServer()
@@ -170,6 +171,7 @@ class AssistOsBuilder:
             ftPreferPythonMagic.update_target_settings(ts)
             ftNoVt.update_target_settings(ts)
             ftDisableFstab.update_target_settings(ts)
+            ftNotUsePypy.update_target_settings(ts)
             if self._bHasMemTest:
                 ftMemTest.update_target_settings(ts)
             ftKmscon.update_target_settings(ts)

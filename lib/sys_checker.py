@@ -144,6 +144,7 @@ class FmSysChecker:
         self.ftNoVt = gstage4.target_features.NotUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
+        self.ftNotUsePypy = gstage4.target_features.NotUsePypy()
         self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
             gstage4.target_features.SupportAllAudioFormat(),
@@ -809,6 +810,7 @@ class FmSysChecker:
         self.ftPreferPythonMagic.update_target_settings(ts)
         self.ftNoVt.update_target_settings(ts)
         self.ftDisableFstab.update_target_settings(ts)
+        self.ftNotUsePypy.update_target_settings(ts)
         for x in self.ftSupportAll:
             x.update_target_settings(ts)
         self.ftMemTest.update_target_settings(ts)
