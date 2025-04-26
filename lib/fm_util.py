@@ -960,82 +960,6 @@ class FmUtil:
         return varVal
 
     @staticmethod
-    def setMakeConfVar(makeConfFile, varName, varValue):
-        """Create or set variable in make.conf
-           Multiline variable definition is not supported yet"""
-
-        endEnter = False
-        buf = ""
-        with open(makeConfFile, 'r') as f:
-            buf = f.read()
-            if buf[-1] == "\n":
-                endEnter = True
-
-        m = re.search("^%s=\"(.*)\"$" % (varName), buf, re.MULTILINE)
-        if m is not None:
-            if m.group(1) != varValue:
-                newLine = "%s=\"%s\"" % (varName, varValue)
-                buf = buf.replace(m.group(0), newLine)
-                with open(makeConfFile, 'w') as f:
-                    f.write(buf)
-        else:
-            with open(makeConfFile, 'a') as f:
-                if not endEnter:
-                    f.write("\n")
-                f.write("%s=\"%s\"\n" % (varName, varValue))
-
-    @staticmethod
-    def updateMakeConfVarAsValueSet(makeConfFile, varName, valueList):
-        """Check variable in make.conf
-           Create or set variable in make.conf"""
-
-        endEnter = False
-        buf = ""
-        with open(makeConfFile, 'r') as f:
-            buf = f.read()
-            if buf[-1] == "\n":
-                endEnter = True
-
-        m = re.search("^%s=\"(.*)\"$" % (varName), buf, re.MULTILINE)
-        if m is not None:
-            if set(m.group(1).split(" ")) != set(valueList):
-                newLine = "%s=\"%s\"" % (varName, " ".join(valueList))
-                buf = buf.replace(m.group(0), newLine)
-                with open(makeConfFile, 'w') as f:
-                    f.write(buf)
-        else:
-            with open(makeConfFile, 'a') as f:
-                if not endEnter:
-                    f.write("\n")
-                f.write("%s=\"%s\"\n" % (varName, " ".join(valueList)))
-
-    @staticmethod
-    def removeMakeConfVar(makeConfFile, varName):
-        """Remove variable in make.conf
-           Multiline variable definition is not supported yet"""
-
-        endEnterCount = 0
-        lineList = []
-        with open(makeConfFile, 'r') as f:
-            buf = f.read()
-            endEnterCount = len(buf) - len(buf.rstrip("\n"))
-
-            buf = buf.rstrip("\n")
-            for line in buf.split("\n"):
-                if re.search("^%s=" % (varName), line) is None:
-                    lineList.append(line)
-
-        buf = ""
-        for line in lineList:
-            buf += line + "\n"
-        buf = buf.rstrip("\n")
-        for i in range(0, endEnterCount):
-            buf += "\n"
-
-        with open(makeConfFile, 'w') as f:
-            f.write(buf)
-
-    @staticmethod
     def genSelfSignedCertAndKey(cn, keysize):
         k = crypto.PKey()
         k.generate_key(crypto.TYPE_RSA, keysize)
@@ -1389,18 +1313,6 @@ class FmUtil:
             fileSet |= nret
 
         return fileSet
-
-    @staticmethod
-    def portageReadCfgMaskFile(filename):
-        """Returns list<package-atom>"""
-
-        with open(filename, "r") as f:
-            ret = []
-            for line in f.read().split("\n"):
-                if line == "" or line.startswith("#"):
-                    continue
-                ret.append(line)
-            return ret
 
     @staticmethod
     def portageParseCfgUseFile(buf):

@@ -24,7 +24,7 @@ class DynCfgModifier:
         portageCfgDir = portage_cfg.PortageConfigDir()
 
         # update /etc/portage/make.conf
-        makeConf = portageCfgDir.get_make_conf_object()
+        makeConf = portageCfgDir.get_make_conf_obj()
         makeConf.update_var_as_value_set("GENTOO_MIRRORS", mrget.target_urls("mirror://gentoo", protocols=["http", "https", "ftp"], max_count=3))
         makeConf.update_var_as_value_set("RSYNC_MIRRORS", mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"], max_count=3))
 
