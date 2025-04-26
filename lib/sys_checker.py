@@ -1367,7 +1367,7 @@ class FmSysChecker:
                     for fn in flist:
                         self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
 
-    def _checkRepositories(self, bFullCheck):
+    def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
 
         repoman = EbuildRepositories()
