@@ -154,7 +154,8 @@ class FmOtherHostManager:
         wdirStage4WinXp = None
         wdirStage4Win7 = None
         if True:
-            self.param.basicCheck()
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
             DynCfgModifier.update()
 
@@ -290,7 +291,8 @@ class FmOtherHostManager:
         wdirStage4WinXp = None
         wdirStage4Win7 = None
         if True:
-            self.param.basicCheck()
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
             DynCfgModifier.update()
 

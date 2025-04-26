@@ -92,5 +92,3 @@ class FmParam:
         self.sysChecker = None
         self.sysUpdater = None
         self.sysCleaner = None
-
-        self.basicCheck = None

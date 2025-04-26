@@ -120,9 +120,6 @@ class FmSysChecker:
 
     def __init__(self, param):
         self.param = param
-        self.machine = strict_hwcfg.probe()
-        self.infoPrinter = None
-        self.bAutoFix = False
 
         self.ftFixbug = gstage4.target_features.FixBugs()
         self.ftKernel = gstage4.target_features.UseBbki()
@@ -261,12 +258,13 @@ class FmSysChecker:
 
     def init(self, bInit, bAutoFix):
         assert not hasattr(self, "bInit")
-        assert not hasattr(self, "bAutoFix")
 
         self.bInit = bInit
         self.bAutoFix = bAutoFix
+        self.machine = strict_hwcfg.probe()
+        self.infoPrinter = None
 
-    def basicCheck(self):
+    def basicCheck(self, repositoryOverlayCheck=False):
         self._checkNotSystemdFirstBoot()
 
         self._checkSeatCfg()
@@ -282,9 +280,9 @@ class FmSysChecker:
             else:
                 raise
 
-        self._checkRepositories(bFullCheck=False)
-
-        self._checkOverlays(bFullCheck=False)
+        if repositoryOverlayCheck:
+            self._checkRepositories(bFullCheck=False)
+            self._checkOverlays(bFullCheck=False)
 
     def fullCheck(self, deepHardwareCheck, deepFileSystemCheck):
         self.infoPrinter = self.param.infoPrinter

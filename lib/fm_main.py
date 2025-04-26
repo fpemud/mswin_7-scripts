@@ -90,7 +90,8 @@ class FmMain:
             print("WARNING: Running in \"%s\" mode!!!" % (self.param.runMode))
             print("")
 
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         if self.param.runMode in ["normal", "setup"]:
             machine = strict_hwcfg.probe()
@@ -373,7 +374,8 @@ class FmMain:
             return 1
 
         if self.param.runMode == "setup":
-            self.param.basicCheck()
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
             machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(machine, layout)
@@ -384,7 +386,7 @@ class FmMain:
 
         if self.param.runMode == "prepare":
             self.param.sysChecker.init(True, True)
-            self.param.sysChecker.basicCheck()
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
             return 0
 
         assert False
@@ -411,7 +413,8 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         self.param.sysUpdater.stablize()
 
@@ -426,6 +429,9 @@ class FmMain:
         machine = None
         layout = None
         if True:
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck()
+
             machine = strict_hwcfg.probe()
 
             layout = strict_hdds.get_storage_layout()
@@ -455,6 +461,9 @@ class FmMain:
         machine = None
         layout = None
         if True:
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck()
+
             machine = strict_hwcfg.probe()
 
             layout = strict_hdds.get_storage_layout()
@@ -480,6 +489,9 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
+
         layout = strict_hdds.get_storage_layout()
         if layout is None:
             print("Invalid storage layout.", file=sys.stderr)
@@ -504,6 +516,9 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
+
         layout = strict_hdds.get_storage_layout()
         if layout is None:
             print("Invalid storage layout.", file=sys.stderr)
@@ -516,6 +531,9 @@ class FmMain:
         return 0
 
     def doAddUser(self, username, bWheel):
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
+
         passwd = self.param.userManager.addUser(username)
         if bWheel:
             self.param.userManager.addUserToGroup(username, "wheel")
@@ -523,19 +541,29 @@ class FmMain:
         return 0
 
     def doRemoveUser(self, username):
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
+
         self.param.userManager.removeUser(username)
         return 0
 
     def doResetUserPassword(self, username):
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
+
         self.param.userManager.resetUserPassword(username)
         return 0
 
     def doFlushUser(self, username):
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
+
         self.param.userManager.flushUser(username)
         return 0
 
     def doRemoveOverlay(self, overlayName):
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         layman = EbuildOverlays()
         if not layman.isOverlayExist(overlayName):
@@ -556,7 +584,8 @@ class FmMain:
         return 0
 
     def doDisableOverlayPkg(self, overlayName, pkgName):
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         layman = EbuildOverlays()
 
@@ -577,7 +606,8 @@ class FmMain:
         self.infoPrinter.printInfo(">> Preparing...")
         layman = None
         if True:
-            self.param.basicCheck()
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
             DynCfgModifier.update()
             layman = EbuildOverlays()
             print("")
@@ -645,20 +675,23 @@ class FmMain:
         return 0
 
     def uninstallPackage(self, packageName):
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         subprocess.check_call(["emerge", "-C", packageName])
         return 0
 
     def installElement(self, elementId):
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
             locStor.cache_element(elementId)
         return 0
 
     def uninstallElement(self, elementId):
-        self.param.basicCheck()
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
         with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
             locStor.remove_cached_element(elementId)
@@ -691,6 +724,9 @@ class FmMain:
             raise Exception("backup partition %s does not exist" % (devPath))
         if FmUtil.isMountPoint(parti):
             raise Exception("%s is already mounted" % (devPath))
+
+        self.param.sysChecker.init(False, False)
+        self.param.sysChecker.basicCheck()
 
         obj = strict_fsh.RootFs()
 

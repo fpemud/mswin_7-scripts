@@ -497,11 +497,6 @@ try:
         param.sysUpdater = FmSysUpdater(param)
         param.sysCleaner = FmSysCleaner(param)
 
-        def _basicCheck():
-            param.sysChecker.init(False, False)
-            param.sysChecker.basicCheck()
-        param.basicCheck = _basicCheck
-
         if args.op == "show":
             ret = FmMain(param).doShow()
         elif args.op == "init":

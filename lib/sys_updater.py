@@ -34,7 +34,8 @@ class FmSysUpdater:
         machine = None
         layout = None
         if True:
-            self.param.basicCheck()
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck()
 
             DynCfgModifier.update()
 

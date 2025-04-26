@@ -24,7 +24,8 @@ class FmSysCleaner:
     def clean(self, bPretend):
         self.infoPrinter.printInfo(">> Preparing...")
         if True:
-            self.param.basicCheck()
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
             DynCfgModifier.update()
             print("")
 
