@@ -21,16 +21,15 @@ class DynCfgModifier:
 
     @staticmethod
     def _updateMirrors():
+        portageCfgDir = portage_cfg.PortageConfigDir()
+
         # update /etc/portage/make.conf
-        makeConf = portage_cfg.MakeConf()
-        gentooMirrors = mrget.target_urls("mirror://gentoo", protocols=["http", "https", "ftp"], max_count=3)
-        rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"], max_count=3)
-        makeConf.update_var_as_value_set("GENTOO_MIRRORS", gentooMirrors)
-        makeConf.update_var_as_value_set("RSYNC_MIRRORS", rsyncMirrors)
+        makeConf = portageCfgDir.get_make_conf_object()
+        makeConf.update_var_as_value_set("GENTOO_MIRRORS", mrget.target_urls("mirror://gentoo", protocols=["http", "https", "ftp"], max_count=3))
+        makeConf.update_var_as_value_set("RSYNC_MIRRORS", mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"], max_count=3))
 
         # update /etc/portage/mirrors
         # FIXME: portage's solution is not good
-        portageCfgDir = portage_cfg.PortageConfigDir()
         buf = ""
         for name in ["bittorrent", "gog", "hb", "hf-co", "librungame-repacks", "myabandonware-game"]:           # these are file mirrors
             try:
