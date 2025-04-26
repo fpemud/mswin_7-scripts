@@ -259,35 +259,34 @@ class FmSysChecker:
         self.ftSystemService = gstage4.target_features.AddSystemServiceUseFlag()
         self.ftFpemudOs = TargetFeatureFpemudOs()
 
-    def basicCheck(self, bInit):
+    def init(self, bInit, bAutoFix):
+        assert not hasattr(self, "bInit")
+        assert not hasattr(self, "bAutoFix")
+
         self.bInit = bInit
-        self.bAutoFix = bInit
-        try:
-            self._checkNotSystemdFirstBoot()
-
-            self._checkSeatCfg()
-
-            try:
-                self._checkPortageCfg(bFullCheck=False)
-            except FmCheckException:
-                if self.bInit:
-                    # auto fix aggressively
-                    subprocess.check_call("rm -rf /etc/portage/repos.conf/*", shell=True)
-                    subprocess.check_call("rm -f /etc/portage/package.use/99-autouse", shell=True)
-                    self._checkPortageCfg(bFullCheck=False)
-                else:
-                    raise
-
-            self._checkRepositories(bFullCheck=False)
-
-            self._checkOverlays(bFullCheck=False)
-        finally:
-            del self.bAutoFix
-            del self.bInit
-
-    def fullCheck(self, bAutoFix, deepHardwareCheck, deepFileSystemCheck):
-        self.bInit = False
         self.bAutoFix = bAutoFix
+
+    def basicCheck(self):
+        self._checkNotSystemdFirstBoot()
+
+        self._checkSeatCfg()
+
+        try:
+            self._checkPortageCfg(bFullCheck=False)
+        except FmCheckException:
+            if self.bInit:
+                # auto fix aggressively
+                subprocess.check_call("rm -rf /etc/portage/repos.conf/*", shell=True)
+                subprocess.check_call("rm -f /etc/portage/package.use/99-autouse", shell=True)
+                self._checkPortageCfg(bFullCheck=False)
+            else:
+                raise
+
+        self._checkRepositories(bFullCheck=False)
+
+        self._checkOverlays(bFullCheck=False)
+
+    def fullCheck(self, deepHardwareCheck, deepFileSystemCheck):
         self.infoPrinter = self.param.infoPrinter
         try:
             layout = None
@@ -1371,7 +1370,7 @@ class FmSysChecker:
                     for fn in flist:
                         self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
 
-    def _checkRepositories(self, bFullCheck=True):
+    def _checkRepositories(self, bFullCheck):
         """Check repositories"""
 
         repoman = EbuildRepositories()

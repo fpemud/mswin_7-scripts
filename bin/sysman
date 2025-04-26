@@ -3,7 +3,6 @@
 
 import os
 import sys
-import functools
 import setproctitle
 
 setproctitle.setproctitle("sysman")
@@ -498,7 +497,10 @@ try:
         param.sysUpdater = FmSysUpdater(param)
         param.sysCleaner = FmSysCleaner(param)
 
-        param.basicCheck = functools.partial(param.sysChecker.basicCheck, False)
+        def _basicCheck():
+            param.sysChecker.init(False, False)
+            param.sysChecker.basicCheck()
+        param.basicCheck = _basicCheck
 
         if args.op == "show":
             ret = FmMain(param).doShow()

@@ -383,7 +383,8 @@ class FmMain:
             return 0
 
         if self.param.runMode == "prepare":
-            self.param.sysChecker.basicCheck(True)
+            self.param.sysChecker.init(True, True)
+            self.param.sysChecker.basicCheck()
             return 0
 
         assert False
@@ -401,7 +402,8 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.sysChecker.fullCheck(bAutoFix, bMoreHardware, bMoreFs)
+        self.param.sysChecker.init(False, bAutoFix)
+        self.param.sysChecker.fullCheck(bMoreHardware, bMoreFs)
         return 0
 
     def doStablize(self):
