@@ -2,9 +2,9 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import mrget
+import portage_cfg
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
-from fm_param import FmConst
 from helper_pkg_warehouse import PkgWarehouse
 
 
@@ -22,13 +22,15 @@ class DynCfgModifier:
     @staticmethod
     def _updateMirrors():
         # update /etc/portage/make.conf
+        makeConf = portage_cfg.MakeConf()
         gentooMirrors = mrget.target_urls("mirror://gentoo", protocols=["http", "https", "ftp"], max_count=3)
         rsyncMirrors = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"], max_count=3)
-        FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "GENTOO_MIRRORS", gentooMirrors)
-        FmUtil.updateMakeConfVarAsValueSet(FmConst.portageCfgMakeConf, "RSYNC_MIRRORS", rsyncMirrors)
+        makeConf.update_var_as_value_set("GENTOO_MIRRORS", gentooMirrors)
+        makeConf.update_var_as_value_set("RSYNC_MIRRORS", rsyncMirrors)
 
         # update /etc/portage/mirrors
         # FIXME: portage's solution is not good
+        portageCfgDir = portage_cfg.PortageConfigDir()
         buf = ""
         for name in ["bittorrent", "gog", "hb", "hf-co", "librungame-repacks", "myabandonware-game"]:           # these are file mirrors
             try:
@@ -45,14 +47,16 @@ class DynCfgModifier:
             except ValueError:
                 pass
         if buf != "":
-            with open(FmConst.portageMirrorsFile, "w") as f:
+            with open(portageCfgDir.mirrors_file_path, "w") as f:
                 f.write(buf)
         else:
-            FmUtil.forceDelete(FmConst.portageMirrorsFile)
+            FmUtil.forceDelete(portageCfgDir.mirrors_file_path)
 
     @staticmethod
     def _updateCcache():
-        value = FmUtil.getMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES")
+        makeConf = portage_cfg.MakeConf()
+
+        value = makeConf.get_var("FEATURES")
         if value != "":
             valueList = value.split(" ")
         else:
@@ -62,8 +66,8 @@ class DynCfgModifier:
         if c.is_enabled():
             if "ccache" not in valueList:
                 valueList.append("ccache")
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES", " ".join(valueList))
+                makeConf.set_var("FEATURES", " ".join(valueList))
         else:
             if "ccache" in valueList:
                 valueList.remove("ccache")
-                FmUtil.setMakeConfVar(FmConst.portageCfgMakeConf, "FEATURES", " ".join(valueList))
+                makeConf.set_var("FEATURES", " ".join(valueList))
