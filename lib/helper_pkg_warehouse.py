@@ -591,9 +591,9 @@ class EbuildRepositories:
         else:
             assert False
 
-    def checkRepository(self, repoName, bAutoFix=False, bAutoDelete=False):
+    def checkRepository(self, repoName, bAutoFix=False, bAutoRemove=False):
         assert repoName in self._repoInfoDict
-        assert not (bAutoFix and bAutoDelete)
+        assert not (bAutoFix and bAutoRemove)
 
         cfgFile = self.getRepoCfgReposFile(repoName)
         repoDir = self.getRepoDir(repoName)
@@ -602,7 +602,7 @@ class EbuildRepositories:
         if not os.path.exists(cfgFile):
             if bAutoFix:
                 self.createRepository(repoName)
-            elif bAutoDelete:
+            elif bAutoRemove:
                 FmUtil.forceDelete(repoDir)         # repoDir may exist
                 return
             else:
@@ -614,7 +614,7 @@ class EbuildRepositories:
             if pathlib.Path(cfgFile).read_text() != standardContent:
                 if bAutoFix:
                     pathlib.Path(cfgFile).write_text(standardContent)
-                elif bAutoDelete:
+                elif bAutoRemove:
                     FmUtil.forceDelete(repoDir)     # repoDir may exist
                     FmUtil.forceDelete(cfgFile)
                     return
@@ -625,7 +625,7 @@ class EbuildRepositories:
         if not os.path.exists(repoDir):
             if bAutoFix:
                 self.createRepository(repoName)
-            elif bAutoDelete:
+            elif bAutoRemove:
                 FmUtil.forceDelete(cfgFile)
                 return
             else:
@@ -636,7 +636,7 @@ class EbuildRepositories:
             if bAutoFix:
                 FmUtil.forceDelete(repoDir)
                 self.createRepository(repoName)
-            elif bAutoDelete:
+            elif bAutoRemove:
                 # we shouldn't delete repoDir here, it may belong to other program
                 FmUtil.forceDelete(cfgFile)
                 return
@@ -653,7 +653,7 @@ class EbuildRepositories:
                 if bAutoFix:
                     FmUtil.forceDelete(repoDir)
                     self.createRepository(repoName)
-                elif bAutoDelete:
+                elif bAutoRemove:
                     FmUtil.forceDelete(repoDir)
                     FmUtil.forceDelete(cfgFile)
                     return
