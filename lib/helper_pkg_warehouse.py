@@ -595,8 +595,11 @@ class EbuildRepositories:
         assert repoName in self._repoInfoDict
         assert not (bAutoFix and bAutoDelete)
 
+        cfgFile = self.getRepoCfgReposFile(repoName)
+        repoDir = self.getRepoDir(repoName)
+
         # check existence
-        if not self.isRepoExist(repoName):
+        if not os.path.exists(cfgFile):
             if bAutoFix:
                 self.createRepository(repoName)
             elif bAutoDelete:
@@ -604,9 +607,6 @@ class EbuildRepositories:
                 return
             else:
                 raise RepositoryCheckError("repository \"%s\" does not exist" % (repoName))
-
-        cfgFile = self.getRepoCfgReposFile(repoName)
-        repoDir = self.getRepoDir(repoName)
 
         # check cfgFile content
         if True:
