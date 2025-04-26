@@ -615,8 +615,8 @@ class EbuildRepositories:
                 if bAutoFix:
                     pathlib.Path(cfgFile).write_text(standardContent)
                 elif bAutoDelete:
-                    FmUtil.forceDelete(cfgFile)
                     FmUtil.forceDelete(repoDir)     # repoDir may exist
+                    FmUtil.forceDelete(cfgFile)
                     return
                 else:
                     raise RepositoryCheckError("file content of \"%s\" is invalid" % (cfgFile))
@@ -637,8 +637,8 @@ class EbuildRepositories:
                 FmUtil.forceDelete(repoDir)
                 self.createRepository(repoName)
             elif bAutoDelete:
+                # we shouldn't delete repoDir here, it may belong to other program
                 FmUtil.forceDelete(cfgFile)
-                # we shouldn't delete repoDir here, because it may be file of other program
                 return
             else:
                 raise RepositoryCheckError("repository directory \"%s\" is invalid" % (repoDir))
@@ -654,8 +654,8 @@ class EbuildRepositories:
                     FmUtil.forceDelete(repoDir)
                     self.createRepository(repoName)
                 elif bAutoDelete:
-                    FmUtil.forceDelete(cfgFile)
                     FmUtil.forceDelete(repoDir)
+                    FmUtil.forceDelete(cfgFile)
                     return
                 else:
                     raise RepositoryCheckError("repository directory \"%s\" has invalid URL" % (repoDir))
@@ -866,7 +866,6 @@ class EbuildOverlays:
 
         # check cfgFile
         if True:
-            bRewrite = False
             if repoName is None:
                 raise OverlayCheckError("no \"repo-name\" in file \"%s\", strange?!" % (cfgFile))
             if overlayType is None:
@@ -880,29 +879,28 @@ class EbuildOverlays:
                     raise OverlayCheckError("invalid \"sync-type\" in file \"%s\"" % (cfgFile))
                 if overlayUrl is None:
                     raise OverlayCheckError("no \"sync-uri\" in file \"%s\"" % (cfgFile))
-            if priority is None:
-                if bAutoFix:
-                    bRewrite = True
-                else:
+
+            bBad = False
+
+            if not bBad and priority is None:
+                if not bAutoFix:
                     raise OverlayCheckError("no \"priority\" in file \"%s\"" % (cfgFile))
-            if priority != self._priority:
-                if bAutoFix:
-                    bRewrite = True
-                else:
+                bBad = True
+            if not bBad and priority != self._priority:
+                if not bAutoFix:
                     raise OverlayCheckError("invalid \"priority\" in file \"%s\"" % (cfgFile))
-            if location is None:
-                if bAutoFix:
-                    bRewrite = True
-                else:
+                bBad = True
+            if not bBad and location is None:
+                if not bAutoFix:
                     raise OverlayCheckError("no \"location\" in file \"%s\"" % (cfgFile))
-            if location != overlayDir:
-                if bAutoFix:
-                    bRewrite = True
-                else:
+                bBad = True
+            if not bBad and location != overlayDir:
+                if not bAutoFix:
                     raise OverlayCheckError("invalid \"location\" in file \"%s\"" % (cfgFile))
-            if bRewrite:
-                with open(cfgFile, "w") as f:
-                    f.write(self._generateCfgReposFile(overlayName, overlayDir, overlayType, vcsType, overlayUrl, repoName))
+                bBad = True
+
+            if bBad:
+                pathlib.Path(cfgFile).write_text(self._generateCfgReposFile(overlayName, overlayDir, overlayType, vcsType, overlayUrl, repoName))
 
         # check overlay files directory
         if overlayType == "static":
@@ -917,13 +915,20 @@ class EbuildOverlays:
                 else:
                     raise OverlayCheckError("\"%s\" should not have overlay files directory \"%s\"" % (overlayName, overlayFilesDir))
         elif overlayType == "transient":
-            # doesn't exist or is invalid
-            if not os.path.exists(overlayFilesDir) or not os.path.isdir(overlayFilesDir):
+            # doesn't exist
+            if not os.path.exists(overlayFilesDir):
                 if bAutoFix:
                     self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
-                    raise OverlayCheckError("overlay files directory \"%s\" does not exist or is invalid" % (overlayFilesDir))
+                    raise OverlayCheckError("overlay files directory \"%s\" does not exist" % (overlayFilesDir))
+            # invalid
+            if not os.path.isdir(overlayFilesDir):
+                if bAutoFix:
+                    self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
+                    self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
+                else:
+                    raise OverlayCheckError("overlay files directory \"%s\" is invalid" % (overlayFilesDir))
             # source url is invalid
             if True:
                 if vcsType == "git":
@@ -945,21 +950,34 @@ class EbuildOverlays:
 
         # check overlay directory
         if overlayType == "static":
-            # doesn't exist or is invalid
+            # doesn't exist
+            if not os.path.exists(overlayDir):
+                if bAutoFix:
+                    self._createEmptyStaticOverlayDir(overlayName, overlayDir)
+                else:
+                    raise OverlayCheckError("overlay directory \"%s\" does not exist" % (overlayDir))
+            # invalid
             if not os.path.isdir(overlayDir) or os.path.islink(overlayDir):
                 if bAutoFix:
                     self._createEmptyStaticOverlayDir(overlayName, overlayDir)
                 else:
-                    raise OverlayCheckError("overlay directory \"%s\" does not exist or is invalid" % (overlayDir))
+                    raise OverlayCheckError("overlay directory \"%s\" is invalid" % (overlayDir))
         elif overlayType == "trusted":
-            # doesn't exist or is invalid
+            # doesn't exist
+            if not os.path.exists(overlayDir):
+                if bAutoFix:
+                    self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
+                    self._removeDuplicatePackage(overlayDir)
+                else:
+                    raise OverlayCheckError("overlay directory \"%s\" does not exist" % (overlayDir))
+            # invalid
             if not os.path.isdir(overlayDir):
                 if bAutoFix:
                     FmUtil.forceDelete(overlayDir)
                     self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                     self._removeDuplicatePackage(overlayDir)
                 else:
-                    raise OverlayCheckError("overlay directory \"%s\" does not exist or is invalid" % (overlayDir))
+                    raise OverlayCheckError("overlay directory \"%s\" is invalid" % (overlayDir))
             # source url is invalid
             if True:
                 if vcsType == "git":
@@ -977,12 +995,18 @@ class EbuildOverlays:
                     else:
                         raise RepositoryCheckError("URL in overlay files directory \"%s\" does not match URL \"%s\"" % (overlayFilesDir, overlayUrl))
         elif overlayType == "transient":
-            # doesn't exist or is invalid
+            # doesn't exist
+            if not os.path.exists(overlayDir):
+                if bAutoFix:
+                    self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
+                else:
+                    raise OverlayCheckError("overlay directory \"%s\" does not exist" % (overlayDir))
+            # invalid
             if not os.path.isdir(overlayDir) or os.path.islink(overlayDir):
                 if bAutoFix:
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
-                    raise OverlayCheckError("overlay directory \"%s\" does not exist or is invalid" % (overlayDir))
+                    raise OverlayCheckError("overlay directory \"%s\" is invalid" % (overlayDir))
         else:
             assert False
 
