@@ -273,9 +273,9 @@ class FmSysChecker:
             self._checkPortageCfg(bFullCheck=False)
         except FmCheckException:
             if self.bInit:
-                # auto fix aggressively
-                subprocess.check_call("rm -rf /etc/portage/repos.conf/*", shell=True)
-                subprocess.check_call("rm -f /etc/portage/package.use/99-autouse", shell=True)
+                # auto fix aggressively, then check again
+                FmUtil.removeDirContentExclude(FmConst.portageCfgReposDir, [])
+                FmUtil.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
                 self._checkPortageCfg(bFullCheck=False)
             else:
                 raise
