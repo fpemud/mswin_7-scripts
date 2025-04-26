@@ -13,7 +13,6 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
-import subprocess
 import strict_pgs
 import strict_fsh
 import strict_pam
