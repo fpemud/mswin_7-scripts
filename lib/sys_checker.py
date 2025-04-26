@@ -1392,20 +1392,23 @@ class FmSysChecker:
             except RepositoryCheckError as e:
                 raise FmCheckException(e.message)
 
-        # there should be no same ebuild directory between repositories
-        if bFullCheck:
-            infoDict = dict()
-            for repoName in repoman.getRepositoryList():
-                repoDir = repoman.getRepoDir(repoName)
-                infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
+        # basic check stops here
+        if not bFullCheck:
+            return
 
-            tlist = list(infoDict.items())
-            for i in range(0, len(tlist)):
-                for j in range(i + 1, len(tlist)):
-                    k, v = tlist[i]
-                    k2, v2 = tlist[j]
-                    for vi in list(v & v2):
-                        self.infoPrinter.printError("Repository \"%s\" and \"%s\" has same package \"%s\"" % (k, k2, vi))
+        # there should be no same ebuild directory between repositories
+        infoDict = dict()
+        for repoName in repoman.getRepositoryList():
+            repoDir = repoman.getRepoDir(repoName)
+            infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
+
+        tlist = list(infoDict.items())
+        for i in range(0, len(tlist)):
+            for j in range(i + 1, len(tlist)):
+                k, v = tlist[i]
+                k2, v2 = tlist[j]
+                for vi in list(v & v2):
+                    self.infoPrinter.printError("Repository \"%s\" and \"%s\" has same package \"%s\"" % (k, k2, vi))
 
     def _checkOverlays(self, bFullCheck=True):
         """Check overlays"""

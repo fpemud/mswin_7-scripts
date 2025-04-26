@@ -591,13 +591,17 @@ class EbuildRepositories:
         else:
             assert False
 
-    def checkRepository(self, repoName, bAutoFix=False):
+    def checkRepository(self, repoName, bAutoFix=False, bAutoDelete=False):
         assert repoName in self._repoInfoDict
+        assert not (bAutoFix and bAutoDelete)
 
         # check existence
         if not self.isRepoExist(repoName):
             if bAutoFix:
                 self.createRepository(repoName)
+            elif bAutoDelete:
+                FmUtil.forceDelete(repoDir)         # repoDir may exist
+                return
             else:
                 raise RepositoryCheckError("repository \"%s\" does not exist" % (repoName))
 
@@ -609,8 +613,11 @@ class EbuildRepositories:
             standardContent = self.__generateReposConfContent(repoName)
             if pathlib.Path(cfgFile).read_text() != standardContent:
                 if bAutoFix:
-                    with open(cfgFile, "w") as f:
-                        f.write(standardContent)
+                    pathlib.Path(cfgFile).write_text(standardContent)
+                elif bAutoDelete:
+                    FmUtil.forceDelete(cfgFile)
+                    FmUtil.forceDelete(repoDir)     # repoDir may exist
+                    return
                 else:
                     raise RepositoryCheckError("file content of \"%s\" is invalid" % (cfgFile))
 
@@ -618,6 +625,9 @@ class EbuildRepositories:
         if not os.path.exists(repoDir):
             if bAutoFix:
                 self.createRepository(repoName)
+            elif bAutoDelete:
+                FmUtil.forceDelete(cfgFile)
+                return
             else:
                 raise RepositoryCheckError("repository directory \"%s\" does not exist" % (repoDir))
 
@@ -626,6 +636,10 @@ class EbuildRepositories:
             if bAutoFix:
                 FmUtil.forceDelete(repoDir)
                 self.createRepository(repoName)
+            elif bAutoDelete:
+                FmUtil.forceDelete(cfgFile)
+                # we shouldn't delete repoDir here, because it may be file of other program
+                return
             else:
                 raise RepositoryCheckError("repository directory \"%s\" is invalid" % (repoDir))
 
@@ -639,6 +653,10 @@ class EbuildRepositories:
                 if bAutoFix:
                     FmUtil.forceDelete(repoDir)
                     self.createRepository(repoName)
+                elif bAutoDelete:
+                    FmUtil.forceDelete(cfgFile)
+                    FmUtil.forceDelete(repoDir)
+                    return
                 else:
                     raise RepositoryCheckError("repository directory \"%s\" has invalid URL" % (repoDir))
 
