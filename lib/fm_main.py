@@ -6,7 +6,6 @@ import re
 import sys
 import magic
 import pyudev
-import tarfile
 import elemlib
 import subprocess
 import strict_pgs
@@ -16,7 +15,6 @@ import portage_cfg
 import strict_hwcfg
 from datetime import datetime
 from fm_util import FmUtil
-from fm_util import TmpMount
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_bbki import BootDirWriter

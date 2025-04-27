@@ -33,6 +33,7 @@ import zipfile
 import portage
 import tempfile
 import platform
+import functools
 import threading
 import subprocess
 import strict_hwcfg
@@ -52,6 +53,46 @@ class FmUtil:
     def die(message):
         print(message, file=sys.stderr)
         sys.exit(1)
+
+    @classmethod
+    def robustUrlOpen(cls, *kargs, **kwargs):
+        assert "timeout" not in kwargs
+
+        timeoutSeconds = 60
+        tryCount, retryWaitSeconds = cls._parseWgetrc()
+
+        i = 0
+        while tryCount == 0 or i < tryCount:
+            try:
+                return urllib.request.urlopen(*kargs, **kwargs, timeout=timeoutSeconds)
+            except urllib.error.URLError as e:
+                if isinstance(e.reason, TimeoutError):
+                    time.sleep(retryWaitSeconds)
+                else:
+                    raise
+            if tryCount != 0:
+                i += 1
+
+    @functools.cache
+    @staticmethod
+    def _parseWgetrc():
+        tryCount = 20
+        waitRetry = 10
+
+        try:
+            buf = pathlib.Path("/etc/wgetrc").read_text()
+            # tryCount
+            m = re.search(r"^\s*tries\s*=\s*([0-9]+)\s*$", buf, re.M)
+            if m is not None:
+                tryCount = int(m.group(1))
+            # waitRetry
+            m = re.search(r"^\s*waitretry\s*=\s*([0-9]+)\s*$", buf, re.M)
+            if m is not None:
+                waitRetry = int(m.group(2))
+        except FileNotFoundError:
+            pass
+
+        return (tryCount, waitRetry)
 
     @staticmethod
     def getOsName(osType):
@@ -1150,12 +1191,12 @@ class FmUtil:
     @staticmethod
     def downloadIfNewer(url, fullfn):
         if os.path.exists(fullfn):
-            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=60) as resp:
+            with FmUtil.robustUrlOpen(urllib.request.Request(url, method="HEAD")) as resp:
                 remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
                 localTm = datetime.utcfromtimestamp(os.path.getmtime(fullfn))
                 if remoteTm <= localTm:
                     return localTm
-        with urllib.request.urlopen(url, timeout=60) as resp:
+        with FmUtil.robustUrlOpen(url) as resp:
             with open(fullfn, "wb") as f:
                 f.write(resp.read())
             remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
