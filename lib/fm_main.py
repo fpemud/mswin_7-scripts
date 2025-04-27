@@ -722,9 +722,11 @@ class FmMain:
         if os.path.exists(parti):
             if FmUtil.isMountPoint(parti):
                 raise Exception("%s is already mounted" % (devPath))
-            if os.path.exists(devPath + "2"):
+            if FmUtil.getBlkDevPartitionTableType(parti) != "gpt":
                 raise Exception("invalid backup device %s" % (devPath))
             if not (magic.from_file(parti, mime=True) == 'application/x-squashfs' or FmUtil.isFileStartWithAllZero(parti, 1024)):
+                raise Exception("invalid backup device %s" % (devPath))
+            if os.path.exists(devPath + "2"):
                 raise Exception("invalid backup device %s" % (devPath))
 
         self.infoPrinter.printInfo(">> Preparing...")
@@ -735,7 +737,6 @@ class FmMain:
         self.infoPrinter.printInfo(">> Doing backup...")
         if True:
             if not os.path.exists(parti):
-                # note: we format the device as GPT, but we can accept both MBR and GPT partition tables
                 FmUtil.formatDisk(devPath, "gpt")
 
             obj = strict_fsh.RootFs()
@@ -750,7 +751,10 @@ class FmMain:
 
             FmUtil.shellCall("mksquashfs %s %s -comp xz -noappend -quiet" % (rootfsDir, parti))
 
-            # write backup time after squashfs file
+            # put backup time in partition label
+            FmUtil.gptSetPartitionLabel
+
+
             # with open(devPath, 'rb+') as f:
             #     f.seek(XXX)
             #     f.write(datetime.now().strftime("%Y%m%d%H%M%S").encode("iso9950-1"))

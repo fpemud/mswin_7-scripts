@@ -272,6 +272,29 @@ class FmUtil:
             raise
 
     @staticmethod
+    def gptSetPartitionLabel(devPath, label):
+        diskPath, partiId = FmUtil.devPathPartitionToDiskAndPartitionId(devPath)
+        dev = parted.getDevice(diskPath)
+        disk = parted.newDisk(dev)
+        partition = disk.getPartitionByNumber(partiId)
+        partition.name = label
+        disk.commit()
+
+    @staticmethod
+    def getBlkDevPartitionTableType(devPath):
+        ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
+        m = re.search("^PTTYPE=(\\S+)$", ret, re.M)
+        if m is not None:
+            if m.group(1) == "gpt":
+                return "gpt"
+            elif m.group(1) == "dos":
+                return "mbr"
+            else:
+                return m.group(1)
+        else:
+            return ""
+
+    @staticmethod
     def syncDirs(srcList, dstDir):
         for fn in os.listdir(dstDir):
             if fn not in srcList:
