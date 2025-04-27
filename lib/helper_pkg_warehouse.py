@@ -670,6 +670,7 @@ class EbuildRepositories:
         else:
             if repoName in self._repoGitUrlDict:
                 FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName])
+                assert FmUtil.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
 
@@ -688,6 +689,7 @@ class EbuildRepositories:
         else:
             if repoName in self._repoGitUrlDict:
                 FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName])
+                assert FmUtil.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
 
@@ -707,6 +709,7 @@ class EbuildRepositories:
 
     def _repoGuruSync(self, repoDir):
         FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"])
+        assert FmUtil.repoGetThinManifests(repoDir)
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
 
@@ -1136,10 +1139,12 @@ class EbuildOverlays:
         if vcsType == "git":
             # overlayFilesDir may already exist
             FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # full manifest is only for rsync
         elif vcsType == "svn":
             # overlayFilesDir may already exist
             # FIXME: url may be "mirror://*", robust_layer.simple_subversion.update() should support it
             robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # full manifest is only for rsync
         elif vcsType == "mercurial":
             # FIXME
             assert False
@@ -1155,9 +1160,11 @@ class EbuildOverlays:
         if vcsType == "git":
             # FIXME: we think private URL is optional, how to do this? refer svn code beblow
             FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # full manifest is only for rsync
         elif vcsType == "svn":
             try:
                 robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
+                FmUtil.repoSetThinManifests(overlayFilesDir, True)                      # full manifest is only for rsync
             except robust_layer.subversion.PrivateUrlNotExistError:
                 raise PrivateOverlayNotAccessiableError()
         else:

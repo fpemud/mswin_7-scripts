@@ -1138,6 +1138,27 @@ class FmUtil:
         return None
 
     @staticmethod
+    def repoGetThinManifests(repoDir):
+        buf = pathlib.Path(os.path.join(repoDir, "metadata", "layout.conf")).read_text()
+        m = re.search(r"^\s*thin-manifests\s*=\s*true\s*$", buf, re.M)
+        return m is not None
+
+    @staticmethod
+    def repoSetThinManifests(repoDir, value):
+        # we only support set to True
+        assert value
+
+        buf = pathlib.Path(os.path.join(repoDir, "metadata", "layout.conf")).read_text()
+        m = re.search(r"^\s*thin-manifests\s*=\s*(.*)\s*$", buf, re.M)
+        if m is not None:
+            if m.group(1) == "true":
+                return
+            buf = buf.replace(m.group(0), "thin-manifests = true")
+        else:
+            buf += "\nthin-manifests = true\n"
+        pathlib.Path(os.path.join(repoDir, "metadata", "layout.conf")).write_text(buf)
+
+    @staticmethod
     def repoGetPkgExtraFilesWildcards(pkgDbDir, pkgAtom):
         # get the content of pkg_extra_files()
         ebuildFullFn = glob.glob(os.path.join(pkgDbDir, pkgAtom, "*.ebuild"))[0]
