@@ -719,10 +719,7 @@ class FmMain:
             raise Exception("invalid backup device %s" % (devPath))
 
         parti = devPath + "1"
-        if not os.path.exists(parti):
-            # note: we format the device as GPT, but we can accept both MBR and GPT partition tables
-            FmUtil.formatDisk(devPath, "gpt")
-        else:
+        if os.path.exists(parti):
             if FmUtil.isMountPoint(parti):
                 raise Exception("%s is already mounted" % (devPath))
             if os.path.exists(devPath + "2"):
@@ -730,25 +727,33 @@ class FmMain:
             if not (magic.from_file(parti, mime=True) == 'application/x-squashfs' or FmUtil.isFileStartWithAllZero(parti, 1024)):
                 raise Exception("invalid backup device %s" % (devPath))
 
-        self.param.sysChecker.init(False, False)
-        self.param.sysChecker.basicCheck()
-
-        obj = strict_fsh.RootFs()
-        wildcards = []
+        self.infoPrinter.printInfo(">> Preparing...")
         if True:
-            wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
-            wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_DATA))
-            wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER))
-            wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_CACHE))
-            wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
-        fileList = obj.wildcards_glob(wildcards)
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck()
 
-        FmUtil.shellCall("mksquashfs %s %s -comp xz -noappend -quiet" % (rootfsDir, parti))
+        self.infoPrinter.printInfo(">> Doing backup...")
+        if True:
+            if not os.path.exists(parti):
+                # note: we format the device as GPT, but we can accept both MBR and GPT partition tables
+                FmUtil.formatDisk(devPath, "gpt")
 
-        # write backup time after squashfs file
-        # with open(devPath, 'rb+') as f:
-        #     f.seek(XXX)
-        #     f.write(datetime.now().strftime("%Y%m%d%H%M%S").encode("iso9950-1"))
+            obj = strict_fsh.RootFs()
+            wildcards = []
+            if True:
+                wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
+                wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_DATA))
+                wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER))
+                wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_CACHE))
+                wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
+            fileList = obj.wildcards_glob(wildcards)
+
+            FmUtil.shellCall("mksquashfs %s %s -comp xz -noappend -quiet" % (rootfsDir, parti))
+
+            # write backup time after squashfs file
+            # with open(devPath, 'rb+') as f:
+            #     f.seek(XXX)
+            #     f.write(datetime.now().strftime("%Y%m%d%H%M%S").encode("iso9950-1"))
 
     def restore(self, devPath):
         assert False
