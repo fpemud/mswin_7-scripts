@@ -1139,12 +1139,12 @@ class EbuildOverlays:
         if vcsType == "git":
             # overlayFilesDir may already exist
             FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # full manifest is only for rsync
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             # overlayFilesDir may already exist
             # FIXME: url may be "mirror://*", robust_layer.simple_subversion.update() should support it
             robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # full manifest is only for rsync
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         elif vcsType == "mercurial":
             # FIXME
             assert False
@@ -1160,11 +1160,11 @@ class EbuildOverlays:
         if vcsType == "git":
             # FIXME: we think private URL is optional, how to do this? refer svn code beblow
             FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # full manifest is only for rsync
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             try:
                 robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
-                FmUtil.repoSetThinManifests(overlayFilesDir, True)                      # full manifest is only for rsync
+                FmUtil.repoSetThinManifests(overlayFilesDir, True)                      # with svn, we can know file difference without full manifest
             except robust_layer.subversion.PrivateUrlNotExistError:
                 raise PrivateOverlayNotAccessiableError()
         else:
