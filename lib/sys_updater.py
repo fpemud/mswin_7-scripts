@@ -91,7 +91,6 @@ class FmSysUpdater:
                     self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-repo", repoName, directory=repoDir)
                     print("")
 
-
             # sync overlay directories
             for overlayName in pkgwh.layman.getOverlayList():
                 if pkgwh.layman.getOverlayType(overlayName) == "static":
@@ -100,22 +99,6 @@ class FmSysUpdater:
                     self.infoPrinter.printInfo(">> Synchronizing overlay \"%s\"..." % (overlayName))
                     self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-overlay", overlayName, directory=pkgwh.layman.getOverlayDir(overlayName))
                     print("")
-
-
-
-            # add pre-enabled packages
-            for repo, data in pkgwh.getPreEnablePackages().items():
-                tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
-                if tlist != []:
-                    self.infoPrinter.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
-                    self._exec(buildServer, self.opSync, self.param.runMode, "enable-overlay-package", repo, *tlist)
-                    print("")
-            if buildServer is not None:
-                buildServer.syncDownDirectory(os.path.join(FmConst.portageDataDir, "overlay-*"), quiet=True)
-
-
-
-
 
             # add pre-enabled overlays
             for repo, ourl in pkgwh.getPreEnableOverlays().items():
