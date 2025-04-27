@@ -176,11 +176,18 @@ class FmUtil:
         return (sqfsFile, sqfsSumFile)
 
     @staticmethod
-    def formatFatDisk(devPath, partitionTableType, fsUuid=None, label=None):
+    def formatDisk(devPath, partitionTableType, fsType=None, fsUuid=None, label=None):
         if partitionTableType == "mbr":
             partitionTableType = "msdos"
         elif partitionTableType == "gpt":
             pass
+        else:
+            assert False
+
+        if fsType == "fat":
+            pass
+        elif fsType is None:
+            assert fsUuid is None and label is None
         else:
             assert False
 
@@ -209,9 +216,10 @@ class FmUtil:
             raise Exception("failed to format %s" % (devPath))
 
         partDevPath = devPath + "1"
-        FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
-        if fsUuid is not None:
-            FmUtil.fatSetFsUuid(partDevPath, fsUuid)
+        if fsType == "fat":
+            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
+            if fsUuid is not None:
+                FmUtil.fatSetFsUuid(partDevPath, fsUuid)
 
         return partDevPath
 
@@ -1804,6 +1812,13 @@ class FmUtil:
             if b != 0:
                 return False
         return True
+
+    @staticmethod
+    def isFileStartWithAllZero(filename, length):
+        with open(filename, 'rb') as f:
+            if all(x == b'\0' for x in f.read(length)):
+                return True
+        return False
 
     @staticmethod
     def libUsed(binFile):

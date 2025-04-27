@@ -4,6 +4,7 @@
 import os
 import re
 import sys
+import magic
 import pyudev
 import tarfile
 import elemlib
@@ -714,37 +715,40 @@ class FmMain:
         return 0
 
     def backup(self, devPath):
-        # FIXME: a very simple backup process
-
         if re.fullmatch("/dev/[a-z]+", devPath) is None:
             raise Exception("invalid backup device %s" % (devPath))
 
         parti = devPath + "1"
         if not os.path.exists(parti):
-            raise Exception("backup partition %s does not exist" % (devPath))
-        if FmUtil.isMountPoint(parti):
-            raise Exception("%s is already mounted" % (devPath))
+            # note: we format the device as GPT, but we can accept both MBR and GPT partition tables
+            FmUtil.formatDisk(devPath, "gpt")
+        else:
+            if FmUtil.isMountPoint(parti):
+                raise Exception("%s is already mounted" % (devPath))
+            if os.path.exists(devPath + "2"):
+                raise Exception("invalid backup device %s" % (devPath))
+            if not (magic.from_file(parti, mime=True) == 'application/x-squashfs' or FmUtil.isFileStartWithAllZero(parti, 1024)):
+                raise Exception("invalid backup device %s" % (devPath))
 
         self.param.sysChecker.init(False, False)
         self.param.sysChecker.basicCheck()
 
         obj = strict_fsh.RootFs()
-
         wildcards = []
-        wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
-        wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_DATA))
-        wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER))
-        wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_CACHE))
-        wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
-
+        if True:
+            wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
+            wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_DATA))
+            wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER))
+            wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_CACHE))
+            wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
         fileList = obj.wildcards_glob(wildcards)
 
-        with TmpMount(parti) as mp:
-            tarfilepath = os.path.join(mp.mountpoint, "backup-%s.tar.gz" % (datetime.now().strftime("%Y%m%d%H%M%S")))
-            with tarfile.open(tarfilepath, mode="x") as tf:
-                for fullfn in fileList:
-                    print(fullfn)
-                    tf.add(fullfn, recursive=False)
+        FmUtil.shellCall("mksquashfs %s %s -comp xz -noappend -quiet" % (rootfsDir, parti))
+
+        # write backup time after squashfs file
+        # with open(devPath, 'rb+') as f:
+        #     f.seek(XXX)
+        #     f.write(datetime.now().strftime("%Y%m%d%H%M%S").encode("iso9950-1"))
 
     def restore(self, devPath):
         assert False

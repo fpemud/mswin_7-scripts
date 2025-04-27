@@ -467,7 +467,7 @@ class AssistDiskBuilder:
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
-        partDevPath = FmUtil.formatFatDisk(devPath, "mbr", fsUuid=self._diskFsUuid, label=self._diskLabel)
+        partDevPath = FmUtil.formatDisk(devPath, "mbr", fsType="fat", fsUuid=self._diskFsUuid, label=self._diskLabel)
         with TmpMount(partDevPath) as mp:
             mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
             self._exportToDir(mp)
