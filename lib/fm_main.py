@@ -751,7 +751,6 @@ class FmMain:
 
             FmUtil.shellCall("mksquashfs %s %s -comp xz -noappend -quiet" % (rootfsDir, parti))
 
-            # put backup time in partition label
             FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup Data: %Y-%m-%d %H:%M:%S"))
 
     def restore(self, devPath):
