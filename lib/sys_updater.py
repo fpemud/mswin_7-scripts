@@ -158,11 +158,13 @@ class FmSysUpdater:
             self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
 
             # sync element storage
-            self.infoPrinter.printInfo(">> Synchronizing elements information...")
-            # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-            #     for etype in locStor.all_etypes():
-            #         self.infoPrinter.printInfo("        - Type: %s..." % (etype))
-            #         locStor.sync(etype)
+            if bSync:
+                self.infoPrinter.printInfo(">> Synchronizing elements information...")
+                # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+                #     for etype in locStor.all_etypes():
+                #         self.infoPrinter.printInfo("        - Type: %s..." % (etype))
+                #         locStor.sync(etype)
+                print("")
 
         # do fetch and build
         if True:
