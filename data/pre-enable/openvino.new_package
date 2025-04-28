@@ -1,3 +1,4 @@
 [main]
 name = clx
+url = mirror://github/longlene/clx
 package = sci-ml/openvino
