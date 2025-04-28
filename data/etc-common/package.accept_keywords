@@ -12,14 +12,16 @@ sys-devel/binutils         -~x86 -~amd64
 sys-devel/libtool          -~x86 -~amd64
 
 # llvm
-llvm-core/llvm-common               -~x86 -~amd64
-llvm-core/llvm                      -~x86 -~amd64
-llvm-core/llvmgold                  -~x86 -~amd64
-llvm-core/llvm-toolchain-symlinks   -~x86 -~amd64
-llvm-core/clang                     -~x86 -~amd64
-llvm-core/clang-toolchain-symlinks  -~x86 -~amd64
-llvm-core/lld                       -~x86 -~amd64
-llvm-core/lld-toolchain-symlinks    -~x86 -~amd64
+llvm-core/llvm-common                 -~x86 -~amd64
+llvm-core/llvm                        -~x86 -~amd64
+llvm-core/llvmgold                    -~x86 -~amd64
+llvm-core/llvm-toolchain-symlinks     -~x86 -~amd64
+llvm-core/clang                       -~x86 -~amd64
+llvm-core/clang-toolchain-symlinks    -~x86 -~amd64
+llvm-core/clang-runtime               -~x86 -~amd64
+llvm-core/lld                         -~x86 -~amd64
+llvm-core/lld-toolchain-symlinks      -~x86 -~amd64
+llvm-runtimes/compiler-rt-sanitizers  -~x86 -~amd64
 
 # system utilities
 sys-apps/sandbox           -~x86 -~amd64
