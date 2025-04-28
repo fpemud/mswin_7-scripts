@@ -12,6 +12,7 @@ sys-devel/binutils         -~x86 -~amd64
 sys-devel/libtool          -~x86 -~amd64
 
 # llvm
+llvm-core/libclc                      -~x86 -~amd64
 llvm-core/llvm-common                 -~x86 -~amd64
 llvm-core/llvm                        -~x86 -~amd64
 llvm-core/llvmgold                    -~x86 -~amd64
