@@ -667,7 +667,7 @@ class EbuildRepositories:
                 dstUrlList = mrget.target_urls(self._repoGitUrlDict[repoName])
             else:
                 dstUrlList = [self._repoGitUrlDict[repoName]]
-            if "origin" not in repoObj.remotes or repoObj.remotes["origin"].url not in dstUrlList:
+            if repoObj.remotes["origin"].url not in dstUrlList:
                 if bAutoFix:
                     FmUtil.forceDelete(repoDir)
                     self.createRepository(repoName)
@@ -967,14 +967,6 @@ class EbuildOverlays:
                             break
                         else:
                             raise RepositoryCheckError("overlay files directory \"%s\" has no git information" % (overlayFilesDir))
-                    if "origin" not in repoObj.remotes:
-                        if bAutoFix:
-                            FmUtil.forceDelete(overlayFilesDir)
-                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
-                            self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
-                            break
-                        else:
-                            raise RepositoryCheckError("overlay files directory \"%s\" has invalid URL" % (overlayFilesDir))
                     realUrl = repoObj.remotes["origin"].url
                 elif vcsType == "svn":
                     realUrl = FmUtil.svnGetUrl(overlayFilesDir)
@@ -1036,14 +1028,6 @@ class EbuildOverlays:
                             break
                         else:
                             raise RepositoryCheckError("overlay directory \"%s\" has no git information" % (overlayDir))
-                    if "origin" not in repoObj.remotes:
-                        if bAutoFix:
-                            FmUtil.forceDelete(overlayDir)
-                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
-                            self._removeDuplicatePackage(overlayDir)
-                            break
-                        else:
-                            raise RepositoryCheckError("overlay directory \"%s\" has invalid URL" % (overlayDir))
                     realUrl = repoObj.remotes["origin"].url
                 elif vcsType == "svn":
                     realUrl = FmUtil.svnGetUrl(overlayDir)
