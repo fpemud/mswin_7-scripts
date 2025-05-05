@@ -9,6 +9,7 @@ import stat
 import gzip
 import mrget
 import shutil
+import pygit2
 import gstage4
 import portage
 import pathlib
@@ -648,11 +649,25 @@ class EbuildRepositories:
 
         # check repository source url
         if repoName in self._repoGitUrlDict:
+            repoObj = None
+            try:
+                repoObj = pygit2.Repository(repoDir)
+            except pygit2.GitError:
+                if bAutoFix:
+                    FmUtil.forceDelete(repoDir)
+                    self.createRepository(repoName)
+                elif bAutoRemove:
+                    FmUtil.forceDelete(repoDir)
+                    FmUtil.forceDelete(cfgFile)
+                    return
+                else:
+                    raise RepositoryCheckError("repository directory \"%s\" has no git information" % (repoDir))
+
             if self._repoGitUrlDict[repoName].startswith("mirror://"):
                 dstUrlList = mrget.target_urls(self._repoGitUrlDict[repoName])
             else:
                 dstUrlList = [self._repoGitUrlDict[repoName]]
-            if FmUtil.gitGetUrl(repoDir) not in dstUrlList:
+            if "origin" not in repoObj.remote or repoObj.remotes["origin"].url not in dstUrlList:
                 if bAutoFix:
                     FmUtil.forceDelete(repoDir)
                     self.createRepository(repoName)
@@ -933,26 +948,47 @@ class EbuildOverlays:
             # invalid
             if not os.path.isdir(overlayFilesDir):
                 if bAutoFix:
+                    FmUtil.forceDelete(overlayFilesDir)
                     self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
                     raise OverlayCheckError("overlay files directory \"%s\" is invalid" % (overlayFilesDir))
             # source url is invalid
-            if True:
+            while True:
+                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
                 if vcsType == "git":
-                    realUrl = FmUtil.gitGetUrl(overlayFilesDir)
+                    try:
+                        repoObj = pygit2.Repository(overlayFilesDir)
+                    except pygit2.GitError:
+                        if bAutoFix:
+                            FmUtil.forceDelete(overlayFilesDir)
+                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
+                            self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
+                            break
+                        else:
+                            raise RepositoryCheckError("overlay files directory \"%s\" has no git information" % (overlayFilesDir))
+                    if "origin" not in repoObj.remote:
+                        if bAutoFix:
+                            FmUtil.forceDelete(overlayFilesDir)
+                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
+                            self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
+                            break
+                        else:
+                            raise RepositoryCheckError("overlay files directory \"%s\" has invalid URL" % (overlayFilesDir))
+                    realUrl = repoObj.remotes["origin"].url
                 elif vcsType == "svn":
                     realUrl = FmUtil.svnGetUrl(overlayFilesDir)
                 else:
                     assert False
-                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
                 if realUrl not in realUrlList:
                     if bAutoFix:
                         FmUtil.forceDelete(overlayFilesDir)
                         self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
                         self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
+                        break
                     else:
                         raise RepositoryCheckError("URL in overlay files directory \"%s\" does not match URL \"%s\"" % (overlayFilesDir, overlayUrl))
+                break
         else:
             assert False
 
@@ -987,21 +1023,41 @@ class EbuildOverlays:
                 else:
                     raise OverlayCheckError("overlay directory \"%s\" is invalid" % (overlayDir))
             # source url is invalid
-            if True:
+            while True:
+                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
                 if vcsType == "git":
-                    realUrl = FmUtil.gitGetUrl(overlayDir)
+                    try:
+                        repoObj = pygit2.Repository(overlayDir)
+                    except pygit2.GitError:
+                        if bAutoFix:
+                            FmUtil.forceDelete(overlayDir)
+                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
+                            self._removeDuplicatePackage(overlayDir)
+                            break
+                        else:
+                            raise RepositoryCheckError("overlay directory \"%s\" has no git information" % (overlayDir))
+                    if "origin" not in repoObj.remote:
+                        if bAutoFix:
+                            FmUtil.forceDelete(overlayDir)
+                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
+                            self._removeDuplicatePackage(overlayDir)
+                            break
+                        else:
+                            raise RepositoryCheckError("overlay directory \"%s\" has invalid URL" % (overlayDir))
+                    realUrl = repoObj.remotes["origin"].url
                 elif vcsType == "svn":
                     realUrl = FmUtil.svnGetUrl(overlayDir)
                 else:
                     assert False
-                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
                 if realUrl not in realUrlList:
                     if bAutoFix:
                         FmUtil.forceDelete(overlayDir)
                         self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
                         self._removeDuplicatePackage(overlayDir)
+                        break
                     else:
-                        raise RepositoryCheckError("URL in overlay files directory \"%s\" does not match URL \"%s\"" % (overlayFilesDir, overlayUrl))
+                        raise RepositoryCheckError("URL in overlay directory \"%s\" does not match URL \"%s\"" % (overlayDir, overlayUrl))
+                break
         elif overlayType == "transient":
             # doesn't exist
             if not os.path.exists(overlayDir):

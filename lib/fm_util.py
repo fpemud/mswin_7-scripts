@@ -1805,12 +1805,6 @@ class FmUtil:
         return False
 
     @staticmethod
-    def gitGetUrl(dirName):
-        gitDir = os.path.join(dirName, ".git")
-        cmdStr = "git --git-dir=\"%s\" --work-tree=\"%s\" config --get remote.origin.url" % (gitDir, dirName)
-        return FmUtil.shellCall(cmdStr)
-
-    @staticmethod
     def gitHasUntrackedFiles(dirName):
         ret = FmUtil._gitCall(dirName, "status")
         if re.search("^Untracked files:$", ret, re.M) is not None:
