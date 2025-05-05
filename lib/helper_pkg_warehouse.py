@@ -719,7 +719,7 @@ class EbuildRepositories:
 
     def _repoGentooSync(self, repoDir):
         FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["gentoo"], depth=1)
-        FmUtil.repoSetThinManifests(repoDir, True)                          # with git, we can know file difference without full manifest
+        assert FmUtil.repoGetThinManifests(repoDir)
         # mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
         # subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
