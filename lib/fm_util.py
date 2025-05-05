@@ -11,6 +11,7 @@ import glob
 import stat
 import time
 import json
+import http.client
 import mrget
 import errno
 import fcntl
@@ -65,6 +66,8 @@ class FmUtil:
         while tryCount == 0 or i < tryCount:
             try:
                 return urllib.request.urlopen(*kargs, **kwargs, timeout=timeoutSeconds)
+            except http.client.RemoteDisconnected:
+                time.sleep(retryWaitSeconds)
             except urllib.error.URLError as e:
                 if isinstance(e.reason, TimeoutError):
                     time.sleep(retryWaitSeconds)
