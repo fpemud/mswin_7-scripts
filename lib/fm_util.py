@@ -1696,7 +1696,7 @@ class FmUtil:
         subprocess.check_call(["/usr/bin/git", "-C", dest_directory, "clean", "-xfd"])    # delete untracked files
 
     @classmethod
-    def gitPull(cls, dest_directory, reclone_on_failure=False, clone_url=None, clone_config=None, quiet=False):
+    def gitPull(cls, dest_directory, reclone_on_failure=False, clone_url=None, clone_config=None, depth=None, quiet=False):
         recoverableError = {
             "fatal: unknown index entry format": "match",
             "fatal: refusing to merge unrelated histories": "match",
@@ -1739,6 +1739,11 @@ class FmUtil:
                         break
             break
 
+        if depth is not None:
+            depthArg = "--depth %d" % (depth)
+        else:
+            depthArg = ""
+
         while True:
             if mode == "pull":
                 try:
@@ -1750,17 +1755,8 @@ class FmUtil:
                     continue
 
                 try:
-                    cmdList = [
-                        "git",
-                        "-C",
-                        dest_directory,
-                        "pull",
-                        "--rebase",
-                        "--no-stat",
-                    ]
-                    if quietArg != "":
-                        cmdList.append(quietArg)
-                    subprocess.check_call(cmdList)
+                    cmd = "git -C \"%s\" pull --rebase --no-stat %s %s" % (dest_directory, quietArg, depthArg)
+                    subprocess.check_call(cmd, shell=True)
                     break
                 except subprocess.CalledProcessError as e:
                     bFound = False
@@ -1788,7 +1784,7 @@ class FmUtil:
                     configArg = "--config %s" % (" ".join(['%s="%s"' % (k, v) for k, v in clone_config.items()]))       # FIXME: is it space separated?
                 else:
                     configArg = ""
-                cmd = "git clone %s %s \"%s\" \"%s\"" % (quietArg, configArg, clone_url, dest_directory)
+                cmd = "git clone %s %s %s \"%s\" \"%s\"" % (quietArg, depthArg, configArg, clone_url, dest_directory)
                 subprocess.check_call(cmd, shell=True)
                 mode = "pull"                            # sometimes we may clone a bad repository which is not pullable, we pull after clone to make sure it is pullable
                 continue

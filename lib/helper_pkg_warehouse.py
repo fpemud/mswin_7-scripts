@@ -559,6 +559,7 @@ class EbuildRepositories:
             "your-own-os": 4800,
         }
         self._repoGitUrlDict = {
+            "gentoo": "mirror://gentoo-portage-git",
             "guru": "mirror://github/gentoo/guru",                                   # FIXME: should get from overlay-db
             "mirrorshq": "https://gitee.com/mirrorshq/gentoo-overlay",
             "bombyx-netutils": "https://gitee.com/bombyx-netutils/gentoo-overlay",
@@ -671,7 +672,7 @@ class EbuildRepositories:
             self._repoGuruCreate(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
-                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName])
+                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
                 assert FmUtil.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
@@ -690,7 +691,7 @@ class EbuildRepositories:
             self._repoGuruSync(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
-                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName])
+                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
                 assert FmUtil.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
@@ -702,15 +703,17 @@ class EbuildRepositories:
         self._repoGentooSync(repoDir)
 
     def _repoGentooSync(self, repoDir):
-        mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
-        subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
+        FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["gentoo"], depth=1)
+        FmUtil.repoSetThinManifests(repoDir, True)                          # with git, we can know file difference without full manifest
+        # mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
+        # subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
     def _repoGuruCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
         self._repoGuruSync(repoDir)
 
     def _repoGuruSync(self, repoDir):
-        FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"])
+        FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"], depth=1)
         assert FmUtil.repoGetThinManifests(repoDir)
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
@@ -1140,7 +1143,7 @@ class EbuildOverlays:
     def _createOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # overlayFilesDir may already exist
-            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
+            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
             FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             # overlayFilesDir may already exist
@@ -1161,7 +1164,7 @@ class EbuildOverlays:
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # FIXME: we think private URL is optional, how to do this? refer svn code beblow
-            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url)
+            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
             FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             try:

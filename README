@@ -62,7 +62,7 @@ Directory structure:
        |     |-- 02-base_bugfix -> /usr/share/fpemud-os-sysman/package.mask.base_bugfix
        |     |-- bugfix
        |-- package.unmask
-       |     |-- 01-base -> /usr/share/fpemud-os-sysman/package.unmask
+       |     |-- 98-manual
        |-- package.use
        |     |-- 01-base -> /usr/share/fpemud-os-sysman/package.use.base
        |     |-- 30-hardware
