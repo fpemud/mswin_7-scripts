@@ -77,12 +77,12 @@ class FmSwapManager:
         FmUtil.forceDelete(os.path.join("/etc/systemd/system", serviceName))
 
     def _enableSwapService(self, path, serviceName):
-        subprocess.check_call(["systemctl", "enable", serviceName])
+        subprocess.check_output(["systemctl", "enable", serviceName])
 
         if self.param.runMode == "normal":
-            subprocess.check_call(["systemctl", "start", serviceName])
+            subprocess.check_output(["systemctl", "start", serviceName])
         elif self.param.runMode == "setup":
-            subprocess.check_call(["swapon", path])
+            subprocess.check_output(["swapon", path])
         else:
             assert False
 
@@ -90,9 +90,9 @@ class FmSwapManager:
         if self.param.runMode == "normal":
             # this is a "close" operation, which should not fail, but "systemctl stop" returns 1 on error
             if FmUtil.systemdIsServiceExist(serviceName):
-                subprocess.check_call(["systemctl", "stop", serviceName])
+                subprocess.check_output(["systemctl", "stop", serviceName])
         elif self.param.runMode == "setup":
-            subprocess.check_call(["swapoff", path])
+            subprocess.check_output(["swapoff", path])
         else:
             assert False
 
