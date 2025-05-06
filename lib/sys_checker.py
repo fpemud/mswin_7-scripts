@@ -529,6 +529,21 @@ class FmSysChecker:
             if out not in ["0", "1"]:
                 self.infoPrinter.printError("Swappiness should be 0 or 1.")
 
+        with self.infoPrinter.printInfoAndIndent("- Checking hibernation config"):
+            if layout.dev_swap is not None:
+                try:
+                    imageSize = int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n"))
+                    if layout.name in ["bios-ext4", "efi-ext4"]:
+                        if os.path.getsize(layout.dev_swap) < imageSize:
+                            self.infoPrinter.printError("/sys/power/image_size is bigger than swap file.")
+                    elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
+                        if FmUtil.getBlkDevSize(layout.dev_swap) < imageSize:
+                            self.infoPrinter.printError("/sys/power/image_size is bigger than swap partition.")
+                    else:
+                        assert False
+                except FileNotFoundError:
+                    pass
+
         return layout
 
     def _checkRootfsLayout(self, deepCheck):
