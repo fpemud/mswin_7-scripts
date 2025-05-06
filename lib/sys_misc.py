@@ -74,7 +74,7 @@ class FmSwapManager:
             f.write(fileContent)
 
     def _removeSwapService(self, path, serviceName):
-        os.unlink(os.path.join("/etc/systemd/system", serviceName))
+        FmUtil.forceDelete(os.path.join("/etc/systemd/system", serviceName))
 
     def _enableSwapService(self, path, serviceName):
         subprocess.check_call(["systemctl", "enable", serviceName])
