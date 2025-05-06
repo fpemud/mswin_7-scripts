@@ -529,7 +529,7 @@ class FmSysChecker:
             if out not in ["0", "1"]:
                 self.infoPrinter.printError("Swappiness should be 0 or 1.")
 
-        with self.infoPrinter.printInfoAndIndent("- Checking hibernation config"):
+        with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
             if layout.dev_swap is not None:
                 try:
                     imageSize = int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n"))
