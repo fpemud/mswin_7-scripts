@@ -1697,7 +1697,7 @@ class FmSysChecker:
         if False:
             for s in FmUtil.systemdGetAllServicesEnabled():
                 print(s)
-                if not FmUtil.systemdIsUnitRunning(s):
+                if not FmUtil.systemdIsUnitRunningByDbus(s):
                     self.infoPrinter.printError("Service \"%s\" is enabled but not running.")
 
         # default LimitNOFILE is 1024:524288 (for soft and hard limit)

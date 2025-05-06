@@ -463,7 +463,19 @@ class FmUtil:
         return ret
 
     @staticmethod
+    def systemdIsServiceExist(serviceName):
+        # FIXME: should not rpc to systemd
+        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                             Gio.DBusProxyFlags.NONE,
+                                             None,
+                                             "org.freedesktop.systemd1",            # bus_name
+                                             "/org/freedesktop/systemd1",           # object_path
+                                             "org.freedesktop.systemd1.Manager")    # interface_name
+        return (obj.LoadUnit("(s)", serviceName) is not None)
+
+    @staticmethod
     def systemdIsServiceEnabled(serviceName):
+        # FIXME: should not rpc to systemd
         obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
                                              Gio.DBusProxyFlags.NONE,
                                              None,
@@ -474,6 +486,7 @@ class FmUtil:
 
     @staticmethod
     def systemdGetAllServicesEnabled():
+        # FIXME: should not rpc to systemd
         obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
                                              Gio.DBusProxyFlags.NONE,
                                              None,
@@ -487,7 +500,7 @@ class FmUtil:
         return ret
 
     @staticmethod
-    def systemdIsUnitRunning(unitName):
+    def systemdIsUnitRunningByDbus(unitName):
         obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
                                              Gio.DBusProxyFlags.NONE,
                                              None,

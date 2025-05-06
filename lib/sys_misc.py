@@ -5,6 +5,7 @@ import os
 import re
 import gstage4
 import wstage4
+import subprocess
 import strict_hwcfg
 from fm_util import FmUtil
 from fm_util import PhysicalDiskMounts
@@ -76,22 +77,27 @@ class FmSwapManager:
         os.unlink(os.path.join("/etc/systemd/system", serviceName))
 
     def _enableSwapService(self, path, serviceName):
-        FmUtil.cmdCall("systemctl", "enable", serviceName)
+        subprocess.check_call(["systemctl", "enable", serviceName])
+
         if self.param.runMode == "normal":
-            FmUtil.cmdCall("systemctl", "start", serviceName)
+            subprocess.check_call(["systemctl", "start", serviceName])
         elif self.param.runMode == "setup":
-            FmUtil.cmdCall("swapon", path)
+            subprocess.check_call(["swapon", path])
         else:
             assert False
 
     def _disableSwapService(self, path, serviceName):
         if self.param.runMode == "normal":
-            FmUtil.cmdCall("systemctl", "stop", serviceName)
+            # this is a "close" operation, which should not fail, but "systemctl stop" returns 1 on error
+            if FmUtil.systemdIsServiceExist(serviceName):
+                subprocess.check_call(["systemctl", "stop", serviceName])
         elif self.param.runMode == "setup":
-            FmUtil.cmdCall("swapoff", path)
+            subprocess.check_call(["swapoff", path])
         else:
             assert False
-        FmUtil.cmdCall("systemctl", "disable", serviceName)
+
+        # this is a "close" operation, which should not fail, but "systemctl disable" returns 1 on error
+        subprocess.run(["systemctl", "disable", serviceName], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def __genSwapServFile(self, swapfile):
         buf = ""
