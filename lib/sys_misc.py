@@ -52,8 +52,10 @@ class FmSwapManager:
         self._removeSwapService(layout.dev_swap, serviceName)
 
         if layout.name in ["bios-ext4", "efi-ext4"]:
-            layout.remove_swap_file()
+            if layout.dev_swap is not None:
+                layout.remove_swap_file()
         elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
+            # swap partition can not be removed
             pass
         else:
             assert False

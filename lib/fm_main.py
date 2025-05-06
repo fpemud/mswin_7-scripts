@@ -488,13 +488,19 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.sysChecker.init(False, False)
-        self.param.sysChecker.basicCheck()
+        layout = None
+        if True:
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck()
 
-        layout = strict_hdds.get_storage_layout()
-        if layout is None:
-            print("Invalid storage layout.", file=sys.stderr)
-            return 1
+            layout = strict_hdds.get_storage_layout()
+            if layout is None:
+                print("Invalid storage layout.", file=sys.stderr)
+                return 1
+
+            if layout.name not in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
+                print("Storage layout \"%s\" does not support this operation" % (layout.name))
+                return 1
 
         self.param.swapManager.enableSwap(layout)
 
@@ -515,16 +521,19 @@ class FmMain:
             print("Operation is not supported in \"%s\" mode." % (self.param.runMode), file=sys.stderr)
             return 1
 
-        self.param.sysChecker.init(False, False)
-        self.param.sysChecker.basicCheck()
+        layout = None
+        if True:
+            self.param.sysChecker.init(False, False)
+            self.param.sysChecker.basicCheck()
 
-        layout = strict_hdds.get_storage_layout()
-        if layout is None:
-            print("Invalid storage layout.", file=sys.stderr)
-            return 1
+            layout = strict_hdds.get_storage_layout()
+            if layout is None:
+                print("Invalid storage layout.", file=sys.stderr)
+                return 1
 
-        if layout.dev_swap is None:
-            return 0
+            if layout.name not in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
+                print("Storage layout \"%s\" does not support this operation" % (layout.name))
+                return 1
 
         self.param.swapManager.disableSwap(layout)
         return 0
