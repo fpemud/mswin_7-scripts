@@ -24,18 +24,27 @@ class FmSwapManager:
         self.param = param
 
     def enableSwap(self, layout):
-        if layout.name in ["bios-ext4", "efi-ext4"]:
-            if layout.dev_swap is None:
-                layout.create_swap_file()
-        elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
-            if layout.dev_swap is None:
-                raise Exception("no swap partition")
+        if layout.dev_swap is not None:
+            pass
         else:
-            assert False
+            if layout.name in ["bios-ext4", "efi-ext4"]:
+                layout.create_swap_file()
+            elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
+                raise Exception("no swap partition")
+            else:
+                assert False
 
-        serviceName = FmUtil.path2SwapServiceName(layout.dev_swap)
-        self._createSwapService(layout.dev_swap, serviceName)
-        self._enableSwapService(layout.dev_swap, serviceName)
+        serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
+        if serviceName is not None:
+            pass
+        else:
+            serviceName = FmUtil.path2SwapServiceName(layout.dev_swap)
+            self._createSwapService(layout.dev_swap, serviceName)
+
+        if FmUtil.systemdIsServiceEnabled(serviceName):
+            raise Exception("swap has already been enabled")
+        else:
+            self._enableSwapService(layout.dev_swap, serviceName)
 
     def disableSwap(self, layout):
         serviceName = FmUtil.path2SwapServiceName(layout.dev_swap)
