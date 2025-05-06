@@ -499,7 +499,7 @@ class FmMain:
                 return 1
 
             if layout.name not in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
-                print("Storage layout \"%s\" does not support this operation" % (layout.name))
+                print("Storage layout \"%s\" does not support this operation" % (layout.name), file=sys.stderr)
                 return 1
 
         self.param.swapManager.enableSwap(layout)
@@ -532,7 +532,7 @@ class FmMain:
                 return 1
 
             if layout.name not in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
-                print("Storage layout \"%s\" does not support this operation" % (layout.name))
+                print("Storage layout \"%s\" does not support this operation" % (layout.name), file=sys.stderr)
                 return 1
 
         self.param.swapManager.disableSwap(layout)
