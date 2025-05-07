@@ -45,7 +45,7 @@ class FmMain:
         Storage layout:
             Name: efi-bcache-btrfs
             ESP partition: /dev/sdc1
-            Cache partition: /dev/sdc3 (102.7GiB)
+            Cache partition: /dev/sdc2 (102.7GiB)
             HDDs: /dev/sda,bcache0 /dev/sdb,bcache16 (total: 8.2TiB)
         Swap:
             Disabled
