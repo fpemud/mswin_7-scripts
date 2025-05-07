@@ -505,24 +505,23 @@ class FmSysChecker:
                     for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
                         self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
 
-            if layout.name in ["bios-ext4", "efi-ext4"]:
+            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
                 # only standard swap service should exist
                 for sname in FmUtil.systemdFindAllSwapServicesInDirectory("/etc/systemd/system"):
-                    if layout.dev_swap is not None and sname == FmUtil.path2SwapServiceName(layout.dev_swap):
+                    if sname == FmUtil.path2SwapServiceName(layout.get_swap_file()):
                         continue
                     self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join("/etc/systemd/system", sname)))
 
                 # swap should be enabled
-                if layout.dev_swap is not None:
-                    serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
-                    if serviceName is not None:
-                        if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
-                            if FmUtil.systemdIsServiceEnabled(serviceName):
-                                pass
-                            else:
-                                self.infoPrinter.printError("Swap serivce is not enabled.")
-                    else:
-                        self.infoPrinter.printError("Swap service not found.")
+                serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file())
+                if serviceName is not None:
+                    if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
+                        if FmUtil.systemdIsServiceEnabled(serviceName):
+                            pass
+                        else:
+                            self.infoPrinter.printError("Swap serivce is not enabled.")
+                else:
+                    self.infoPrinter.printError("Swap service not found.")
 
         with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
             out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
@@ -530,17 +529,11 @@ class FmSysChecker:
                 self.infoPrinter.printError("Swappiness should be 0 or 1.")
 
         with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
-            if layout.dev_swap is not None:
+            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
                 try:
                     imageSize = int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n"))
-                    if layout.name in ["bios-ext4", "efi-ext4"]:
-                        if os.path.getsize(layout.dev_swap) < imageSize:
-                            self.infoPrinter.printError("/sys/power/image_size is bigger than swap file.")
-                    elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
-                        if FmUtil.getBlkDevSize(layout.dev_swap) < imageSize:
-                            self.infoPrinter.printError("/sys/power/image_size is bigger than swap partition.")
-                    else:
-                        assert False
+                    if layout.get_swap_file_size() < imageSize:
+                        self.infoPrinter.printError("/sys/power/image_size is bigger than swap file.")
                 except FileNotFoundError:
                     pass
 

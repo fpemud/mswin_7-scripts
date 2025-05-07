@@ -25,30 +25,28 @@ class FmSwapManager:
         self.param = param
 
     def enableSwap(self, layout):
-        if layout.dev_swap is not None:
-            pass
-        else:
+        if not layout.has_swap_file():
             layout.create_swap_file()
 
-        serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
-        if serviceName is not None:
-            pass
-        else:
-            serviceName = FmUtil.path2SwapServiceName(layout.dev_swap)
-            self._createSwapService(layout.dev_swap, serviceName)
+        serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file())
+        if serviceName is None:
+            serviceName = FmUtil.path2SwapServiceName(layout.get_swap_file())
+            self._createSwapService(layout.get_swap_file(), serviceName)
 
         if FmUtil.systemdIsServiceEnabled(serviceName):
             raise Exception("swap has already been enabled")
         else:
-            self._enableSwapService(layout.dev_swap, serviceName)
+            self._enableSwapService(layout.get_swap_file(), serviceName)
 
     def disableSwap(self, layout):
-        serviceName = FmUtil.path2SwapServiceName(layout.dev_swap)
-        self._disableSwapService(layout.dev_swap, serviceName)
-        self._removeSwapService(layout.dev_swap, serviceName)
+        if not layout.has_swap_file():
+            return
 
-        if layout.dev_swap is not None:
-            layout.remove_swap_file()
+        serviceName = FmUtil.path2SwapServiceName(layout.get_swap_file())
+        self._disableSwapService(layout.get_swap_file(), serviceName)
+        self._removeSwapService(layout.get_swap_file(), serviceName)
+
+        layout.remove_swap_file()
 
     def _createSwapService(self, path, serviceName):
         fullf = os.path.join("/etc/systemd/system", serviceName)
