@@ -87,17 +87,20 @@ class FmSwapManager:
             assert False
 
     def _disableSwapService(self, path, serviceName):
+        bExists = FmUtil.systemdIsServiceExist(serviceName)
+
         if self.param.runMode == "normal":
-            # this is a "close" operation, which should not fail, but "systemctl stop" returns 1 on error
-            if FmUtil.systemdIsServiceExist(serviceName):
-                subprocess.check_output(["systemctl", "stop", serviceName])
+            # this is a "close" operation, we should ensure that "systemctl stop" does not fail
+            if bExists:
+                subprocess.check_call(["systemctl", "stop", serviceName])
         elif self.param.runMode == "setup":
             subprocess.check_call(["swapoff", path])
         else:
             assert False
 
-        # this is a "close" operation, which should not fail, but "systemctl disable" returns 1 on error
-        subprocess.run(["systemctl", "disable", serviceName, "--quiet"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # this is a "close" operation, we should ensure that "systemctl disable" does not fail
+        if bExists:
+            subprocess.check_call(["systemctl", "disable", serviceName, "--quiet"])
 
     def __genSwapServFile(self, swapfile):
         buf = ""
