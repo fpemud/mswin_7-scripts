@@ -464,6 +464,7 @@ class FmUtil:
 
     @staticmethod
     def systemdIsServiceExist(serviceName):
+        # FIXME: this is not totally accurate, dangling symlink can make the service as not exist
         for d in ["/usr/lib/systemd/system", "/etc/systemd/system"]:
             if os.path.exists(os.path.join(d, serviceName)):
                 return True
