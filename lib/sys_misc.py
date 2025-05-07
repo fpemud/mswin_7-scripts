@@ -26,7 +26,7 @@ class FmSwapManager:
 
     def enableSwap(self, layout):
         if not layout.has_swap_file():
-            layout.create_swap_file()
+            layout.create_swap_file("%dG" % (Util.getSwapSizeInGb()))
 
         serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
         if serviceName is None:

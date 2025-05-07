@@ -500,10 +500,14 @@ class FmSysChecker:
 
         with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
             if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
+                swapSize = os.path.getsize(layout.get_swap_file_path())
+
+                if swapSize < FmUtil.getSwapSize():
+                    self.infoPrinter.printError("Swap file is too small.")
+
                 try:
-                    imageSize = int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n"))
-                    if os.path.getsize(layout.get_swap_file_path()) < imageSize:
-                        self.infoPrinter.printError("/sys/power/image_size is bigger than swap file.")
+                    if swapSize < int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n")):
+                        self.infoPrinter.printError("/sys/power/image_size is larger than swap file.")
                 except FileNotFoundError:
                     pass
 
