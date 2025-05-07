@@ -498,20 +498,30 @@ class FmSysChecker:
                     if mo in mntEntry.mnt_opt_list:
                         self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
+        with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
+            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
+                try:
+                    imageSize = int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n"))
+                    if layout.get_swap_file_size() < imageSize:
+                        self.infoPrinter.printError("/sys/power/image_size is bigger than swap file.")
+                except FileNotFoundError:
+                    pass
+
         with self.infoPrinter.printInfoAndIndent("- Checking swap service"):
             # swap service should only exist in /etc
-            for td in ["/usr/lib/systemd/system", "/lib/systemd/system"]:
-                if os.path.exists(td):
-                    for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
-                        self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
+            td = "/usr/lib/systemd/system"
+            if os.path.exists(td):
+                for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
+                    self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
+
+            # only standard swap service should exist
+            td = "/etc/systemd/system"
+            for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
+                if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file() and sname == FmUtil.path2SwapServiceName(layout.get_swap_file()):
+                    continue
+                self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
 
             if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
-                # only standard swap service should exist
-                for sname in FmUtil.systemdFindAllSwapServicesInDirectory("/etc/systemd/system"):
-                    if sname == FmUtil.path2SwapServiceName(layout.get_swap_file()):
-                        continue
-                    self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join("/etc/systemd/system", sname)))
-
                 # swap should be enabled
                 serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file())
                 if serviceName is not None:
@@ -527,15 +537,6 @@ class FmSysChecker:
             out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
             if out not in ["0", "1"]:
                 self.infoPrinter.printError("Swappiness should be 0 or 1.")
-
-        with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
-            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
-                try:
-                    imageSize = int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n"))
-                    if layout.get_swap_file_size() < imageSize:
-                        self.infoPrinter.printError("/sys/power/image_size is bigger than swap file.")
-                except FileNotFoundError:
-                    pass
 
         return layout
 
