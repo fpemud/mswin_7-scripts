@@ -359,7 +359,7 @@ class FmMain:
 
     def doInitialize(self):
         if self.param.runMode == "normal":
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         if self.param.runMode == "setup":
             self.param.sysChecker.init(False, False)
@@ -389,7 +389,7 @@ class FmMain:
 
     def doCheck(self, bAutoFix, bMoreHardware, bMoreFs):
         if self.param.runMode not in ["normal", "setup"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         self.param.sysChecker.init(False, bAutoFix)
         self.param.sysChecker.fullCheck(bMoreHardware, bMoreFs)
@@ -397,7 +397,7 @@ class FmMain:
 
     def doStablize(self):
         if self.param.runMode != "normal":
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         self.param.sysChecker.init(False, False)
         self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
@@ -408,7 +408,7 @@ class FmMain:
 
     def doHddAdd(self, devpath):
         if self.param.runMode not in ["normal", "setup"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         self.infoPrinter.printInfo(">> Preparing...")
         machine = None
@@ -421,10 +421,10 @@ class FmMain:
 
             layout = strict_hdds.get_storage_layout()
             if layout is None:
-                return self.die("Invalid storage layout.")
+                return self._die("Invalid storage layout.")
 
             if layout.name in ["bios-ext4", "efi-ext4"]:
-                return self.die("Storage layout \"%s\" does not support this operation." % (layout.name))
+                return self._die("Storage layout \"%s\" does not support this operation." % (layout.name))
             assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
 
             print("")
@@ -438,7 +438,7 @@ class FmMain:
 
     def doHddRemove(self, devpath):
         if self.param.runMode not in ["normal", "setup"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         self.infoPrinter.printInfo(">> Preparing...")
         machine = None
@@ -451,10 +451,10 @@ class FmMain:
 
             layout = strict_hdds.get_storage_layout()
             if layout is None:
-                return self.die("Invalid storage layout.")
+                return self._die("Invalid storage layout.")
 
             if layout.name in ["bios-ext4", "efi-ext4"]:
-                return self.die("Storage layout \"%s\" does not support this operation." % (layout.name))
+                return self._die("Storage layout \"%s\" does not support this operation." % (layout.name))
             assert layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]
 
             print("")
@@ -468,7 +468,7 @@ class FmMain:
 
     def doEnableSwap(self):
         if self.param.runMode not in ["normal", "setup"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         layout = None
         if True:
@@ -477,10 +477,10 @@ class FmMain:
 
             layout = strict_hdds.get_storage_layout()
             if layout is None:
-                return self.die("Invalid storage layout.")
+                return self._die("Invalid storage layout.")
 
             if layout.name not in ["bios-ext4", "efi-ext4"]:
-                return self.die("Storage layout \"%s\" does not support this operation." % (layout.name))
+                return self._die("Storage layout \"%s\" does not support this operation." % (layout.name))
 
         self.param.swapManager.enableSwap(layout)
 
@@ -490,7 +490,7 @@ class FmMain:
 
     def doDisableSwap(self):
         if self.param.runMode not in ["normal", "setup"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         layout = None
         if True:
@@ -499,10 +499,10 @@ class FmMain:
 
             layout = strict_hdds.get_storage_layout()
             if layout is None:
-                return self.die("Invalid storage layout.")
+                return self._die("Invalid storage layout.")
 
             if layout.name not in ["bios-ext4", "efi-ext4"]:
-                return self.die("Storage layout \"%s\" does not support this operation." % (layout.name))
+                return self._die("Storage layout \"%s\" does not support this operation." % (layout.name))
 
         self.param.swapManager.disableSwap(layout)
         return 0
@@ -544,7 +544,7 @@ class FmMain:
 
         layman = EbuildOverlays()
         if not layman.isOverlayExist(overlayName):
-            return self.die("Overlay \"%s\" is not installed." % (overlayName))
+            return self._die("Overlay \"%s\" is not installed." % (overlayName))
 
         overlayType = None
         try:
@@ -553,7 +553,7 @@ class FmMain:
             # allow removing corrupted overlay
             overlayType = "trusted"
         if overlayType == "static":
-            return self.die("Overlay \"%s\" is a static overlay." % (overlayName))
+            return self._die("Overlay \"%s\" is a static overlay." % (overlayName))
 
         layman.removeOverlay(overlayName)
         return 0
@@ -565,9 +565,9 @@ class FmMain:
         layman = EbuildOverlays()
 
         if not layman.isOverlayExist(overlayName):
-            return self.die("Overlay \"%s\" is not installed." % (overlayName))
+            return self._die("Overlay \"%s\" is not installed." % (overlayName))
         if layman.getOverlayType(overlayName) != "transient":
-            return self.die("Overlay \"%s\" is not a transient overlay." % (overlayName))
+            return self._die("Overlay \"%s\" is not a transient overlay." % (overlayName))
 
         layman.disableOverlayPackage(overlayName, pkgName)
         return 0
@@ -596,7 +596,7 @@ class FmMain:
             # add overlay
             if overlayVcsType is None:
                 if not cloudDb.hasOverlay(overlayName):
-                    return self.die("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName))
+                    return self._die("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName))
                 overlayVcsType, overlayUrl = cloudDb.getOverlayVcsTypeAndUrl(overlayName)
                 self.infoPrinter.printInfo(">> Adding %s overlay \"%s\" from \"%s\"..." % (overlayVcsType, overlayName, overlayUrl))
             else:
@@ -671,14 +671,14 @@ class FmMain:
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
         if self.param.runMode not in ["normal"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         self.param.otherHostManager.buildAssistDisk(devPath, bWithStage4, bUseCache)
         return 0
 
     def newHost(self, osType, hostname, devPath, bUseCache):
         if self.param.runMode not in ["normal"]:
-            return self.die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
+            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
         self.param.otherHostManager.newHost(osType, hostname, devPath, bUseCache)
         return 0
