@@ -46,7 +46,6 @@ class FmMain:
         Storage layout:
             Name: efi-bcache-lvm
             ESP partition: /dev/sdc1
-            Swap partition: /dev/sdc2 (16.0GiB)
             Cache partition: /dev/sdc3 (102.7GiB)
             LVM PVs: /dev/sda,bcache0 /dev/sdb,bcache16 (total: 8.2TiB)
         Swap:
@@ -164,10 +163,6 @@ class FmMain:
             elif layout.name == "efi-bcache-btrfs":
                 if layout.get_ssd() is not None:
                     print("    SSD: %s (boot disk)" % (layout.get_ssd()))
-                    if layout.get_ssd_swap_partition() is not None:
-                        print("    Swap partition: %s (%s)" % (layout.get_ssd_swap_partition(), __partSize(layout.get_ssd_swap_partition())))
-                    else:
-                        print("    Swap partition: None")
                     print("    Cache partition: %s (%s)" % (layout.get_ssd_cache_partition(), __partSize(layout.get_ssd_cache_partition())))
                 else:
                     print("    SSD: None")
@@ -182,10 +177,6 @@ class FmMain:
             elif layout.name == "efi-bcachefs":
                 if layout.get_ssd() is not None:
                     print("    SSD: %s (boot disk)" % (layout.get_ssd()))
-                    if layout.get_ssd_swap_partition() is not None:
-                        print("    Swap partition: %s (%s)" % (layout.get_ssd_swap_partition(), __partSize(layout.get_ssd_swap_partition())))
-                    else:
-                        print("    Swap partition: None")
                     print("    Cache partition: %s (%s)" % (layout.get_ssd_cache_partition(), __partSize(layout.get_ssd_cache_partition())))
                 else:
                     print("    SSD: None")
@@ -498,22 +489,14 @@ class FmMain:
                 print("Invalid storage layout.", file=sys.stderr)
                 return 1
 
-            if layout.name not in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
+            if layout.name not in ["bios-ext4", "efi-ext4"]:
                 print("Storage layout \"%s\" does not support this operation" % (layout.name), file=sys.stderr)
                 return 1
 
         self.param.swapManager.enableSwap(layout)
 
-        if layout.name in ["bios-ext4", "efi-ext4"]:
-            swapSizeStr = FmUtil.formatSize(os.path.getsize(layout.dev_swap))
-            print("Swap File: %s (size:%s)" % (layout.dev_swap, swapSizeStr))
-        elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
-            uuid = pyudev.Device.from_device_file(pyudev.Context(), layout.dev_swap).get("ID_FS_UUID")
-            swapSizeStr = FmUtil.formatSize(FmUtil.getBlkDevSize(layout.dev_swap))
-            print("Swap Partition: %s (UUID:%s, size:%s)" % (layout.dev_swap, uuid, swapSizeStr))
-        else:
-            assert False
-
+        swapSizeStr = FmUtil.formatSize(os.path.getsize(layout.dev_swap))
+        print("Swap File: %s (size:%s)" % (layout.dev_swap, swapSizeStr))
         return 0
 
     def doDisableSwap(self):
@@ -531,7 +514,7 @@ class FmMain:
                 print("Invalid storage layout.", file=sys.stderr)
                 return 1
 
-            if layout.name not in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
+            if layout.name not in ["bios-ext4", "efi-ext4"]:
                 print("Storage layout \"%s\" does not support this operation" % (layout.name), file=sys.stderr)
                 return 1
 

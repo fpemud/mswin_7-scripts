@@ -28,12 +28,7 @@ class FmSwapManager:
         if layout.dev_swap is not None:
             pass
         else:
-            if layout.name in ["bios-ext4", "efi-ext4"]:
-                layout.create_swap_file()
-            elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
-                raise Exception("no swap partition")
-            else:
-                assert False
+            layout.create_swap_file()
 
         serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.dev_swap)
         if serviceName is not None:
@@ -52,14 +47,8 @@ class FmSwapManager:
         self._disableSwapService(layout.dev_swap, serviceName)
         self._removeSwapService(layout.dev_swap, serviceName)
 
-        if layout.name in ["bios-ext4", "efi-ext4"]:
-            if layout.dev_swap is not None:
-                layout.remove_swap_file()
-        elif layout.name in ["efi-bcache-btrfs", "efi-bcachefs"]:
-            # swap partition can not be removed
-            pass
-        else:
-            assert False
+        if layout.dev_swap is not None:
+            layout.remove_swap_file()
 
     def _createSwapService(self, path, serviceName):
         fullf = os.path.join("/etc/systemd/system", serviceName)

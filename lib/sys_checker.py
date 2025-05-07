@@ -485,7 +485,7 @@ class FmSysChecker:
                 self.infoPrinter.printError(message)
 
             layout.check(auto_fix=self.bAutoFix, error_callback=__errCb)
-            if layout.name in ["bios-ext4", "efi-ext4", "efi-bcache-btrfs", "efi-bcachefs"]:
+            if layout.name in ["bios-ext4", "efi-ext4"]:
                 layout.opt_check("swap", auto_fix=self.bAutoFix, error_callback=__errCb)
             if layout.name == "efi-bcache-btrfs":
                 layout.opt_check("bcache-write-mode", "writeback", auto_fix=self.bAutoFix, error_callback=__errCb)
@@ -505,7 +505,7 @@ class FmSysChecker:
                     for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
                         self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
 
-            if layout.name in ["bios-ext4", "efi-ext4", "efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
+            if layout.name in ["bios-ext4", "efi-ext4"]:
                 # only standard swap service should exist
                 for sname in FmUtil.systemdFindAllSwapServicesInDirectory("/etc/systemd/system"):
                     if layout.dev_swap is not None and sname == FmUtil.path2SwapServiceName(layout.dev_swap):
