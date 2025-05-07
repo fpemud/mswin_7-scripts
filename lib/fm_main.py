@@ -192,10 +192,10 @@ class FmMain:
 
             if self.param.runMode == "normal":
                 if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
-                    serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file())
+                    serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
                     if serviceName is not None and FmUtil.systemdIsServiceEnabled(serviceName):
                         print("Swap:")
-                        print("    Enabled (%s)" % (FmUtil.formatSize(layout.get_swap_file_size())))
+                        print("    Enabled (%s)" % (FmUtil.formatSize(os.path.getsize(layout.get_swap_file_path()))))
 
             # FIXME
             print("Logging:")
@@ -484,8 +484,8 @@ class FmMain:
 
         self.param.swapManager.enableSwap(layout)
 
-        swapSizeStr = FmUtil.formatSize(layout.get_swap_file_size())
-        print("Swap File: %s (size:%s)" % (layout.get_swap_file(), swapSizeStr))
+        swapSizeStr = FmUtil.formatSize(os.path.getsize(layout.get_swap_file_path()))
+        print("Swap File: %s (size:%s)" % (layout.get_swap_file_path(), swapSizeStr))
         return 0
 
     def doDisableSwap(self):
