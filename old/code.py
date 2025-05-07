@@ -1497,3 +1497,149 @@ class CloudCacheGentooReleng:
                     ret[key] = m.group(1)
                     break
         return ret
+
+
+
+
+class SwapLvmLv:
+
+    @staticmethod
+    def proxy(func):
+        if isinstance(func, property):
+            def f_get(self):
+                return getattr(self._swap, func.fget.__name__)
+            f_get.__name__ = func.fget.__name__
+            return property(f_get)
+        else:
+            def f(self, *args):
+                return getattr(self._swap, func.__name__)(*args)
+            return f
+
+    def __init__(self, bSwapLv):
+        self._bSwapLv = bSwapLv
+
+    @property
+    def dev_swap(self):
+        return LvmUtil.swapLvDevPath if self._bSwapLv else None
+
+    def create_swap_lv(self):
+        assert not self._bSwapLv
+        Util.cmdCall("lvm", "lvcreate", "-L", "%dGiB" % (Util.getSwapSizeInGb()), "-n", LvmUtil.swapLvName, LvmUtil.vgName)
+        self._bSwapLv = True
+
+    def remove_swap_lv(self):
+        assert self._bSwapLv
+        Util.cmdCall("lvm", "lvremove", LvmUtil.swapLvDevPath)
+        self._bSwapLv = False
+
+    def get_swap_size(self):
+        assert self._bSwapLv
+        return Util.getBlkDevSize(LvmUtil.swapLvDevPath)
+
+    def check(self, auto_fix, error_callback):
+        if not self._bSwapLv:
+            error_callback(errors.CheckCode.SWAP_NOT_ENABLED)
+        else:
+            if Util.getBlkDevSize(LvmUtil.swapLvDevPath) < Util.getSwapSize():
+                if auto_fix:
+                    if not Util.isSwapFileOrPartitionBusy(LvmUtil.swapLvDevPath):
+                        self.remove_swap_lv()
+                        self.create_swap_lv()
+                        return
+                error_callback(errors.CheckCode.SWAP_SIZE_TOO_SMALL, "LV")
+
+
+    @staticmethod
+    def lvmEnsureVgLvAndGetPvList(storageLayoutName):
+        # check vg
+        if not Util.cmdCallTestSuccess("lvm", "vgdisplay", LvmUtil.vgName):
+            raise errors.StorageLayoutParseError(storageLayoutName, errors.LVM_VG_NOT_FOUND(LvmUtil.vgName))
+
+        # get pv list
+        pvList = []
+        out = Util.cmdCall("lvm", "pvdisplay", "-c")
+        for m in re.finditer("(/dev/\\S+):%s:.*" % (LvmUtil.vgName), out, re.M):
+            pvList.append(m.group(1))
+
+        # find root lv
+        out = Util.cmdCall("lvm", "lvdisplay", "-c")
+        if re.search("/dev/hdd/root:%s:.*" % (LvmUtil.vgName), out, re.M) is None:
+            raise errors.StorageLayoutParseError(storageLayoutName, errors.LVM_LV_NOT_FOUND(LvmUtil.rootLvDevPath))
+
+        return pvList
+
+    @staticmethod
+    def swapLvDetectAndNew(storageLayoutName):
+        out = Util.cmdCall("lvm", "lvdisplay", "-c")
+        if re.search("/dev/hdd/swap:%s:.*" % (LvmUtil.vgName), out, re.M) is not None:
+            if Util.getBlkDevFsType(LvmUtil.swapLvDevPath) != Util.fsTypeSwap:
+                raise errors.StorageLayoutParseError(storageLayoutName, errors.SWAP_DEV_HAS_INVALID_FS_FLAG(LvmUtil.swapLvDevPath))
+            return SwapLvmLv(True)
+        else:
+            return SwapLvmLv(False)
+
+
+class LvmUtil:
+
+    vgName = "hdd"
+
+    rootLvName = "root"
+    rootLvDevPath = "/dev/mapper/hdd.root"
+
+    swapLvName = "swap"
+    swapLvDevPath = "/dev/mapper/hdd.swap"
+
+    class Error(Exception):
+        pass
+
+    @classmethod
+    def getSlaveDevPathList(cls, vgName):
+        ret = []
+        out = Util.cmdCall("lvm", "pvdisplay", "-c")
+        for m in re.finditer("^\\s*(\\S+):%s:.*" % (vgName), out, re.M):
+            if m.group(1) == "[unknown]":
+                raise cls.Error("volume group %s not fully loaded" % (vgName))
+            ret.append(m.group(1))
+        return ret
+
+    @staticmethod
+    def addPvToVg(pvDevPath, vgName, mayCreate=False):
+        Util.cmdCall("lvm", "pvcreate", pvDevPath)
+        if mayCreate and not Util.cmdCallTestSuccess("lvm", "vgdisplay", vgName):
+            Util.cmdCall("lvm", "vgcreate", vgName, pvDevPath)
+        else:
+            Util.cmdCall("lvm", "vgextend", vgName, pvDevPath)
+
+    @classmethod
+    def removePvFromVg(cls, pvDevPath, vgName):
+        rc, out = Util.cmdCallWithRetCode("lvm", "pvmove", pvDevPath)
+        if rc != 5:
+            raise cls.Error("failed")
+
+        if pvDevPath in LvmUtil.getSlaveDevPathList(vgName):
+            Util.cmdCall("lvm", "vgreduce", vgName, pvDevPath)
+
+    @staticmethod
+    def createLvWithDefaultSize(vgName, lvName):
+        out = Util.cmdCall("lvm", "vgdisplay", "-c", vgName)
+        freePe = int(out.split(":")[15])
+        Util.cmdCall("lvm", "lvcreate", "-l", "%d" % (freePe // 2), "-n", lvName, vgName)
+
+    @staticmethod
+    def activateAll():
+        Util.cmdCall("lvm", "vgchange", "-ay")
+
+    @staticmethod
+    def getVgList():
+        out = Util.cmdCall("lvm", "vgdisplay", "-s")
+        return [x for x in out.split("\n") if x != ""]
+
+    @staticmethod
+    def autoExtendLv(lvDevPath):
+        total, used = Util.getBlkDevCapacity(lvDevPath)
+        if used / total < 0.9:
+            return
+        added = int(used / 0.7) - total
+        added = (added // 1024 + 1) * 1024      # change unit from MB to GB
+        Util.cmdCall("lvm", "lvextend", "-L+%dG" % (added), lvDevPath)
+

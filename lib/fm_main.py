@@ -44,10 +44,10 @@ class FmMain:
             None
 
         Storage layout:
-            Name: efi-bcache-lvm
+            Name: efi-bcache-btrfs
             ESP partition: /dev/sdc1
             Cache partition: /dev/sdc3 (102.7GiB)
-            LVM PVs: /dev/sda,bcache0 /dev/sdb,bcache16 (total: 8.2TiB)
+            HDDs: /dev/sda,bcache0 /dev/sdb,bcache16 (total: 8.2TiB)
         Swap:
             Disabled
         Logging:
