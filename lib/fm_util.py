@@ -438,14 +438,14 @@ class FmUtil:
             m = re.search("^MemTotal:\\s+(\\d+)", f.read())
             return int(m.group(1)) // 1024 // 1024 + 1
 
-    @staticmethod
-    def getSwapSizeInGb():
+    @classmethod
+    def getSwapSizeInGb(cls):
         # see: https://opensource.com/article/19/2/swap-space-poll
         # we believe that as long as an on-disk swap exists, it should be ready (have enough capacity) to be used for hibernation
         # zram can always be used if our on-disk swap is not favored due to its (potentially) excessive consumption of disk space, and we think it should be understandable that hibernation is not possible in such cases
         # see also:
         #   https://wiki.manjaro.org/index.php?title=Swap
-        sz = FmUtil.getPhysicalMemorySizeInGb()
+        sz = cls.getPhysicalMemorySizeInGb()
         if sz <= 2:
             return sz * 3
         if sz <= 8:
@@ -454,9 +454,9 @@ class FmUtil:
             return max(8 * 2, sz * 3 // 2)
         return max(64 * 3 // 2, sz)
 
-    @staticmethod
-    def getSwapSize():
-        return FmUtil.getSwapSizeInGb() * 1024 * 1024 * 1024
+    @classmethod
+    def getSwapSize(cls):
+        return cls.getSwapSizeInGb() * 1024 * 1024 * 1024
 
     @staticmethod
     def path2SwapServiceName(path):
