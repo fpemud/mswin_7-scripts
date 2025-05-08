@@ -302,7 +302,7 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent("- Check cooling system..."):
                     self._checkCooling()
                 with self.infoPrinter.printInfoAndIndent("- Check hardware configuration..."):
-                    self._checkHwcfg(machine)
+                    self._checkHwcfg(machine, layout)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking storage..."):
                 with self.infoPrinter.printInfoAndIndent("- Check storage layout"):
@@ -485,23 +485,24 @@ class FmSysChecker:
             if count != 0:
                 self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
-    def _checkHwcfg(self, machine):
+    def _checkHwcfg(self, machine, layout):
         # FIXME: should move all hardware check into machine and machine.get_components()
         machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
         for c in machine.get_components():
             if c.get_type() == strict_hwcfg.ComponentType.HARDDISK:
                 devPath = c.get_udev_device().device_node
-                if c.get_write_safety() == "safe":
-                    pass
-                elif c.get_write_safety() == "safe-uncached":
-                    if FmUtil.getBlkDevHardwareWriteCacheStatus(devPath):
-                        # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
+                if devPath in layout.get_disk_list():
+                    if c.get_write_safety() == "safe":
+                        pass
+                    elif c.get_write_safety() == "safe-uncached":
+                        if FmUtil.getBlkDevHardwareWriteCacheStatus(devPath):
+                            # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
+                            self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
+                    elif c.get_write_safety() == "unsafe":
                         self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
-                elif c.get_write_safety() == "unsafe":
-                    self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
-                else:
-                    assert False
+                    else:
+                        assert False
 
     def _checkStorageLayout(self, layout):
         def __errCb(checkCode, message):
