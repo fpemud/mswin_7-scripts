@@ -925,14 +925,6 @@ class FmSysChecker:
             else:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.distDir))
 
-        # check /etc/portage/make.profile
-        if not os.path.exists(FmConst.portageCfgMakeProfile):
-            raise FmCheckException("%s must exist" % (FmConst.portageCfgMakeProfile))
-        else:
-            tlist = FmUtil.realPathSplit(os.path.realpath(FmConst.portageCfgMakeProfile))
-            if not re.fullmatch("[0-9\\.]+", tlist[-1]):
-                raise FmCheckException("%s must points to a vanilla profile (eg. default/linux/amd64/17.0)" % (FmConst.portageCfgMakeProfile))
-
         # check /etc/portage/make.conf
         if True:
             makeConf = portage_cfg.MakeConf()

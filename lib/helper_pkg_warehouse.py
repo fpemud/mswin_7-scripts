@@ -678,6 +678,16 @@ class EbuildRepositories:
                 else:
                     raise RepositoryCheckError("repository directory \"%s\" has invalid URL" % (repoDir))
 
+        # check /etc/portage/make.profile for gentoo repository
+        if repoName == "gentoo":
+            # no way to auto-fix, we don't know which profile user want to use
+            if not os.path.exists(FmConst.portageCfgMakeProfile):
+                raise RepositoryCheckError("%s must exist" % (FmConst.portageCfgMakeProfile))
+            else:
+                tlist = FmUtil.realPathSplit(os.path.realpath(FmConst.portageCfgMakeProfile))
+                if not re.fullmatch("[0-9\\.]+", tlist[-1]):
+                    raise RepositoryCheckError("%s must points to a vanilla profile (eg. default/linux/amd64/17.0)" % (FmConst.portageCfgMakeProfile))
+
     def createRepository(self, repoName):
         """Business exception should not be raise, but be printed as error message"""
 
