@@ -302,7 +302,9 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent("- Check cooling system..."):
                     self._checkCooling()
                 with self.infoPrinter.printInfoAndIndent("- Check hardware configuration..."):
-                    self._checkHwcfg(machine, layout)
+                    machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+                with self.infoPrinter.printInfoAndIndent("- Check harddisk write safety..."):
+                    self._checkHddWriteSafety(machine, layout)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking storage..."):
                 with self.infoPrinter.printInfoAndIndent("- Check storage layout"):
@@ -485,10 +487,7 @@ class FmSysChecker:
             if count != 0:
                 self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
-    def _checkHwcfg(self, machine, layout):
-        # FIXME: should move all hardware check into machine and machine.get_components()
-        machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
-
+    def _checkHddWriteSafety(self, machine, layout):
         for c in machine.get_components():
             if c.get_type() == strict_hwcfg.ComponentType.HARDDISK:
                 devPath = c.get_udev_device().device_node
