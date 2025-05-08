@@ -495,8 +495,10 @@ class FmSysChecker:
                 if c.get_write_safety() == "safe":
                     pass
                 elif c.get_write_safety() == "safe-uncached":
-                    if FmUtil.getBlkDevWriteCache(devPath) != "off":
-                        # no way to auto-fix, simply switch it off is not enough, it must be set on boot
+                    bSupported, bEnabled = FmUtil.getBlkDevHardwareWriteCacheStatus(devPath)
+                    assert bSupported
+                    if bEnabled:
+                        # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
                         self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
                 elif c.get_write_safety() == "unsafe":
                     self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
