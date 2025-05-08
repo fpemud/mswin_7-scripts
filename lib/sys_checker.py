@@ -490,22 +490,17 @@ class FmSysChecker:
         machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
         for c in machine.get_components():
-            print(c.get_vendor(), c.get_model(), c.get_type())
             if c.get_type() == strict_hwcfg.ComponentType.HARDDISK:
-                devPath = c.get_udev_device().dev["DEVPATH"]
-                print(devPath)
+                devPath = c.get_udev_device()["DEVPATH"]
                 if c.get_write_safety() == "safe":
-                    print("d1")
                     pass
                 elif c.get_write_safety() == "safe-uncached":
-                    print("d2")
                     bSupported, bEnabled = FmUtil.getBlkDevHardwareWriteCacheStatus(devPath)
                     assert bSupported
                     if bEnabled:
                         # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
                         self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
                 elif c.get_write_safety() == "unsafe":
-                    print("d3")
                     self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
                 else:
                     assert False
