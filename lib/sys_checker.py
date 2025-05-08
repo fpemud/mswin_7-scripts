@@ -491,7 +491,7 @@ class FmSysChecker:
 
         for c in machine.get_components():
             print(c.get_vendor(), c.get_model(), c.get_type())
-            if c.get_type() == "harddisk":
+            if c.get_type() == strict_hwcfg.ComponentType.HARDDISK:
                 devPath = c.get_udev_device().dev["DEVPATH"]
                 print(devPath)
                 if c.get_write_safety() == "safe":
