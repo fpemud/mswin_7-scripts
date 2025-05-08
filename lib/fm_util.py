@@ -746,6 +746,16 @@ class FmUtil:
             return ""
 
     @staticmethod
+    def getBlkDevWriteCache(devPath):
+        path = "/sys/block/%s/queue/write_cache" % (devPath.replace('/dev/', ''))
+        try:
+            ret = pathlib.Path(path).read_text()
+            assert ret in ["on", "off"]
+            return ret
+        except FileNotFoundError:
+            return None
+
+    @staticmethod
     def getHostArch():
         # Code copied from linux kernel Makefile:
         #   /usr/bin/uname -m | /bin/sed -e s/i.86/i386/ -e s/sun4u/sparc64/

@@ -296,9 +296,13 @@ class FmSysChecker:
                 layout = strict_hdds.get_storage_layout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
-                self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
-                self._checkCooling()
-                self._checkHwcfg(machine)
+                if True:
+                    # sub-title is dynamically printed in self._checkHarddisks()
+                    self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
+                with self.infoPrinter.printInfoAndIndent("- Check cooling system..."):
+                    self._checkCooling()
+                with self.infoPrinter.printInfoAndIndent("- Check hardware configuration..."):
+                    self._checkHwcfg(machine)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking storage..."):
                 with self.infoPrinter.printInfoAndIndent("- Check storage layout"):
@@ -329,6 +333,7 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent("- Check system configuration..."):
                     self._checkCoredumpCfg(bbkiObj)         # config in /proc
                     self._checkCpuFreqDriver()              # config in /sys
+                    self._checkSeatCfg()                    # config in /etc
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
@@ -413,7 +418,7 @@ class FmSysChecker:
         elif len(tlist) > 1:
             # no multi-seat
             # multi-seat is broken on linux because there's no way to *hide* device from a seat
-            # and there's no way to restrict access to device for a seat (can restrict only for a user).
+            # and there's no way to restrict access to device for a seat (can restrict only for a user, process of seat A can access device of seat B when a user logins to both seats).
             raise Exception("multiple seat udev rules files exist.")
 
     def _checkHarddisks(self, diskList, deepCheck):
@@ -474,17 +479,29 @@ class FmSysChecker:
     def _checkCooling(self):
         # FIXME: check temperature event, too high, cpu throttle, gpu throttle... (_checkCooling)
 
-        with self.infoPrinter.printInfoAndIndent("- Checking cooling system..."):
-            # check cpu thermal throttle history
-            for fullfn in glob.glob("/sys/devices/system/cpu/cpu*/thermal_throttle/*_throttle_count"):
-                count = int(pathlib.Path(fullfn).read_text().rstrip("\n"))
-                if count != 0:
-                    self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
+        # check cpu thermal throttle history
+        for fullfn in glob.glob("/sys/devices/system/cpu/cpu*/thermal_throttle/*_throttle_count"):
+            count = int(pathlib.Path(fullfn).read_text().rstrip("\n"))
+            if count != 0:
+                self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
     def _checkHwcfg(self, machine):
         # FIXME: should move all hardware check into machine and machine.get_components()
-        with self.infoPrinter.printInfoAndIndent("- Checking hardware configuration..."):
-            machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+        machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+
+        for c in machine.get_components():
+            if c.get_type() == "harddisk":
+                devPath = c.get_udev_device().dev["DEVPATH"]
+                if c.get_write_safety() == "safe":
+                    pass
+                elif c.get_write_safety() == "safe-uncached":
+                    if FmUtil.getBlkDevWriteCache(devPath) != "off":
+                        # no way to auto-fix, simply switch it off is not enough, it must be set on boot
+                        self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
+                elif c.get_write_safety() == "unsafe":
+                    self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
+                else:
+                    assert False
 
     def _checkStorageLayout(self, layout):
         def __errCb(checkCode, message):
