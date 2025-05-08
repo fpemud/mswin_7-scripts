@@ -286,6 +286,7 @@ class FmSysChecker:
     def fullCheck(self, deepHardwareCheck, deepFileSystemCheck):
         self.infoPrinter = self.param.infoPrinter
         try:
+            machine = None
             layout = None
             bbkiObj = None
 
@@ -299,10 +300,15 @@ class FmSysChecker:
                 self._checkCooling()
                 self._checkHwcfg(machine)
 
-            with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
-                self._checkStorageLayout(layout)
-
-            with self.infoPrinter.printInfoAndIndent(">> Checking file system layout..."):
+            with self.infoPrinter.printInfoAndIndent(">> Checking storage..."):
+                with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
+                    self._checkStorageLayout(layout)
+                with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
+                    self._checkSwapSize(layout)
+                with self.infoPrinter.printInfoAndIndent("- Checking swap service"):
+                    self._checkSwapService(layout)
+                with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
+                    self._checkSwappiness()
                 with self.infoPrinter.printInfoAndIndent("- Check rootfs..."):
                     self._checkRootfsLayout(deepFileSystemCheck)
                 with self.infoPrinter.printInfoAndIndent("- Check premount rootfs..."):
@@ -326,12 +332,12 @@ class FmSysChecker:
                     self._checkHostsFile()                  # config in /etc
                     self._checkNsswitchFile()               # config in /etc
                     self._checkSystemLocale()               # config in /etc
-                    # self._checkPamCfgFiles()                # config in /etc
+                    # self._checkPamCfgFiles()              # config in /etc
                     self._checkEtcOnlyUserCreatedFiles()    # config in /etc
                     self._checkEtcLmSensorsCfgFiles()       # config in /etc
                     self._checkEtcUdevRuleFiles()           # config in /etc
                     self._checkCcacheFilesAndDirectories()  # config in /etc
-                    self._checkPortageCfg(machine)     # config in /etc
+                    self._checkPortageCfg(machine)          # config in /etc
                     self._checkSystemServiceEnablement()    # config in /etc
                     self._checkSystemService()              # config in /etc
                     self._checkSystemTime()                 # dynamic system status
@@ -480,73 +486,67 @@ class FmSysChecker:
         with self.infoPrinter.printInfoAndIndent("- Checking hardware configuration..."):
             machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
-
-
-
     def _checkStorageLayout(self, layout):
-        with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
-            def __errCb(checkCode, message):
-                self.infoPrinter.printError(message)
+        def __errCb(checkCode, message):
+            self.infoPrinter.printError(message)
 
-            layout.check(auto_fix=self.bAutoFix, error_callback=__errCb)
-            if layout.name in ["bios-ext4", "efi-ext4"]:
-                layout.opt_check("swap", auto_fix=self.bAutoFix, error_callback=__errCb)
-            if layout.name == "efi-bcache-btrfs":
-                layout.opt_check("bcache-write-mode", "writeback", auto_fix=self.bAutoFix, error_callback=__errCb)
-            if True:
-                layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
+        layout.check(auto_fix=self.bAutoFix, error_callback=__errCb)
+        if layout.name in ["bios-ext4", "efi-ext4"]:
+            layout.opt_check("swap", auto_fix=self.bAutoFix, error_callback=__errCb)
+        if layout.name == "efi-bcache-btrfs":
+            layout.opt_check("bcache-write-mode", "writeback", auto_fix=self.bAutoFix, error_callback=__errCb)
+        if True:
+            layout.opt_check("mount-write-mode", auto_fix=False, error_callback=__errCb)    # we don't do auto-fix here, user may want to keep this state
 
-            disallowedMntOpts = ["atime", "relatime", "nodiratime"]
-            for mntEntry in PhysicalDiskMounts.get_entries():
-                for mo in disallowedMntOpts:
-                    if mo in mntEntry.mnt_opt_list:
-                        self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
+        disallowedMntOpts = ["atime", "relatime", "nodiratime"]
+        for mntEntry in PhysicalDiskMounts.get_entries():
+            for mo in disallowedMntOpts:
+                if mo in mntEntry.mnt_opt_list:
+                    self.infoPrinter.printError("%s should not be enabled for mount point \"%s\"." % (mo, mntEntry.mountpoint))
 
-        with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
-            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
-                swapSize = os.path.getsize(layout.get_swap_file_path())
+    def _checkSwapSize(self, layout):
+        if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
+            swapSize = os.path.getsize(layout.get_swap_file_path())
 
-                if swapSize < FmUtil.getSwapSize():
-                    self.infoPrinter.printError("Swap file is too small.")
+            if swapSize < FmUtil.getSwapSize():
+                self.infoPrinter.printError("Swap file is too small.")
 
-                try:
-                    if swapSize < int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n")):
-                        self.infoPrinter.printError("/sys/power/image_size is larger than swap file.")
-                except FileNotFoundError:
-                    pass
+            try:
+                if swapSize < int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n")):
+                    self.infoPrinter.printError("/sys/power/image_size is larger than swap file.")
+            except FileNotFoundError:
+                pass
 
-        with self.infoPrinter.printInfoAndIndent("- Checking swap service"):
-            # swap service should only exist in /etc
-            td = "/usr/lib/systemd/system"
-            if os.path.exists(td):
-                for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
-                    self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
-
-            # only standard swap service should exist
-            td = "/etc/systemd/system"
+    def _checkSwapService(self, layout):
+        # swap service should only exist in /etc
+        td = "/usr/lib/systemd/system"
+        if os.path.exists(td):
             for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
-                if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file() and sname == FmUtil.path2SwapServiceName(layout.get_swap_file_path()):
-                    continue
                 self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
 
-            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
-                # swap should be enabled
-                serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
-                if serviceName is not None:
-                    if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
-                        if FmUtil.systemdIsServiceEnabled(serviceName):
-                            pass
-                        else:
-                            self.infoPrinter.printError("Swap serivce is not enabled.")
-                else:
-                    self.infoPrinter.printError("Swap service not found.")
+        # only standard swap service should exist
+        td = "/etc/systemd/system"
+        for sname in FmUtil.systemdFindAllSwapServicesInDirectory(td):
+            if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file() and sname == FmUtil.path2SwapServiceName(layout.get_swap_file_path()):
+                continue
+            self.infoPrinter.printError("Swap service \"%s\" should not exist." % (os.path.join(td, sname)))
 
-        with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
-            out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
-            if out not in ["0", "1"]:
-                self.infoPrinter.printError("Swappiness should be 0 or 1.")
+        if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
+            # swap should be enabled
+            serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
+            if serviceName is not None:
+                if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
+                    if FmUtil.systemdIsServiceEnabled(serviceName):
+                        pass
+                    else:
+                        self.infoPrinter.printError("Swap serivce is not enabled.")
+            else:
+                self.infoPrinter.printError("Swap service not found.")
 
-        return layout
+    def _checkSwappiness(self):
+        out = pathlib.Path("/proc/sys/vm/swappiness").read_text().rstrip("\n")
+        if out not in ["0", "1"]:
+            self.infoPrinter.printError("Swappiness should be 0 or 1.")
 
     def _checkRootfsLayout(self, deepCheck):
         # general check
