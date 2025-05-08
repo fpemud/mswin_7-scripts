@@ -301,13 +301,13 @@ class FmSysChecker:
                 self._checkHwcfg(machine)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking storage..."):
-                with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
+                with self.infoPrinter.printInfoAndIndent("- Check storage layout"):
                     self._checkStorageLayout(layout)
-                with self.infoPrinter.printInfoAndIndent("- Checking swap size"):
+                with self.infoPrinter.printInfoAndIndent("- Check swap size"):
                     self._checkSwapSize(layout)
-                with self.infoPrinter.printInfoAndIndent("- Checking swap service"):
+                with self.infoPrinter.printInfoAndIndent("- Check swap service"):
                     self._checkSwapService(layout)
-                with self.infoPrinter.printInfoAndIndent("- Checking swappiness"):
+                with self.infoPrinter.printInfoAndIndent("- Check swappiness"):
                     self._checkSwappiness()
                 with self.infoPrinter.printInfoAndIndent("- Check rootfs..."):
                     self._checkRootfsLayout(deepFileSystemCheck)
