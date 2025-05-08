@@ -747,24 +747,13 @@ class FmUtil:
 
     @staticmethod
     def getBlkDevHardwareWriteCacheStatus(devPath):
-        fd = os.open(devPath, os.O_RDONLY)
-        try:
-            identify_data = bytearray(512)
-            fcntl.ioctl(fd, 0x030d, identify_data, True)                        # 0x030d is macro HDIO_GET_IDENTITY in <linux/hdreg.h>
-
-            word85 = struct.unpack('<H', identify_data[85*2:85*2+2])[0]         # command set word
-            word83 = struct.unpack('<H', identify_data[83*2:83*2+2])[0]         # capability word
-
-            bSupported = bool(word85 & (1 << 5)),                               # bit 5 of word 85, supported
-            bEnabled = bool(word83 & (1 << 5))                                  # bit 5 of word 83, enabled
-
-            if bSupported:
-                return (True, bEnabled)
-            else:
-                assert not bEnabled
-                return (False, None)
-        finally:
-            os.close(fd)
+        ret = FmUtil.cmdCall("hdparm", "-W", devPath)
+        if "(on)" in ret:
+            return True
+        elif "(off)" in ret:
+            return False
+        else:
+            assert False
 
     @staticmethod
     def getHostArch():
