@@ -260,7 +260,6 @@ class FmSysChecker:
 
         self.bInit = bInit
         self.bAutoFix = bAutoFix
-        self.machine = strict_hwcfg.probe()
         self.infoPrinter = None
 
     def basicCheck(self, repositoryOverlayCheck=False):
@@ -268,14 +267,15 @@ class FmSysChecker:
 
         self._checkSeatCfg()
 
+        machine = strict_hwcfg.probe()
         try:
-            self._checkPortageCfg(bFullCheck=False)
+            self._checkPortageCfg(machine, bFullCheck=False)
         except FmCheckException:
             if self.bInit:
                 # auto fix aggressively, then check again
                 FmUtil.removeDirContentExclude(FmConst.portageCfgReposDir, [])
                 FmUtil.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
-                self._checkPortageCfg(bFullCheck=False)
+                self._checkPortageCfg(machine, bFullCheck=False)
             else:
                 raise
 
@@ -291,12 +291,13 @@ class FmSysChecker:
 
             with self.infoPrinter.printInfoAndIndent(">> Preparing..."):
                 self._checkNotSystemdFirstBoot()
+                machine = strict_hwcfg.probe()
                 layout = strict_hdds.get_storage_layout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
                 self._checkHarddisks(layout.get_disk_list(), deepHardwareCheck)
                 self._checkCooling()
-                self._checkHwcfg()
+                self._checkHwcfg(machine)
 
             with self.infoPrinter.printInfoAndIndent(">> Checking storage layout..."):
                 self._checkStorageLayout(layout)
@@ -308,7 +309,7 @@ class FmSysChecker:
                     self._checkPreMountRootfsLayout()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking BIOS, bootloader, kernel and initramfs..."):
-                bbkiObj = BbkiWrapper(self.machine, layout)
+                bbkiObj = BbkiWrapper(machine, layout)
                 with self.infoPrinter.printInfoAndIndent("- Check config..."):
                     bbkiObj.check_config(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                 with self.infoPrinter.printInfoAndIndent("- Check boot entries..."):
@@ -330,7 +331,7 @@ class FmSysChecker:
                     self._checkEtcLmSensorsCfgFiles()       # config in /etc
                     self._checkEtcUdevRuleFiles()           # config in /etc
                     self._checkCcacheFilesAndDirectories()  # config in /etc
-                    self._checkPortageCfg()                 # config in /etc
+                    self._checkPortageCfg(machine)     # config in /etc
                     self._checkSystemServiceEnablement()    # config in /etc
                     self._checkSystemService()              # config in /etc
                     self._checkSystemTime()                 # dynamic system status
@@ -343,7 +344,7 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkRepositories()
                     self._checkOverlays()
-                    self._checkPortagePkgwhCfg()
+                    self._checkPortagePkgwhCfg(machine)
                     self._checkSessionTypeMetaPackages()
                     self._checkNews()
                     self._checkWorldFile()
@@ -357,7 +358,7 @@ class FmSysChecker:
             with self.infoPrinter.printInfoAndIndent(">> Checking software packages..."):
                 for pkgNameVer in sorted(FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
                     with self.infoPrinter.printInfoAndIndent("- Package %s:" % (pkgNameVer), bRecallable=True):
-                        # self._checkPackageContentFile(pkgNameVer)
+                        # self._checkPackageContentFile(machine, pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
                         self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
@@ -474,10 +475,13 @@ class FmSysChecker:
                 if count != 0:
                     self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
-    def _checkHwcfg(self):
-        # FIXME: should move all hardware check into self.machine and self.machine.get_components()
+    def _checkHwcfg(self, machine):
+        # FIXME: should move all hardware check into machine and machine.get_components()
         with self.infoPrinter.printInfoAndIndent("- Checking hardware configuration..."):
-            self.machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+            machine.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+
+
+
 
     def _checkStorageLayout(self, layout):
         with self.infoPrinter.printInfoAndIndent("- Checking storage layout"):
@@ -796,7 +800,7 @@ class FmSysChecker:
                 if not FmUtil.systemdIsServiceEnabled(s):
                     self.infoPrinter.printError("\"%s\" is not enabled." % (s))
 
-    def _checkPortageCfg(self, bFullCheck=True):
+    def _checkPortageCfg(self, machine, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
 
         ts = gstage4.TargetSettings()
@@ -947,7 +951,7 @@ class FmSysChecker:
             # check/fix MAKEOPTS variable
             # for bug 559064 and 592660, we need to add -j and -l, it sucks
             # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
-            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self.machine)
+            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(machine)
             value = makeConf.get_var("MAKEOPTS")
             if True:
                 m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
@@ -1322,7 +1326,7 @@ class FmSysChecker:
             # /etc/portage/bbki.kernel_addon/20-cpu
             standardBuf = ""
             if self.param.runMode == "normal":
-                cpu = FmUtil.hwcfgGetCpuComponent(self.machine)
+                cpu = FmUtil.hwcfgGetCpuComponent(machine)
                 if cpu.get_vendor() == "intel":
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_intel\n"
@@ -1570,17 +1574,17 @@ class FmSysChecker:
             else:
                 self.infoPrinter.printError("There are unread portage news items, please use \"eselect news read all\".")
 
-    def _checkPortagePkgwhCfg(self):
+    def _checkPortagePkgwhCfg(self, machine):
         pkgwh = PkgWarehouse()
 
         # /etc/portage/package.use/30-hardware
         # /etc/portage/package.use/90-python-targets
         # /etc/portage/package.use/91-ruby-targets
         if self.bAutoFix:
-            pkgwh.refreshHardwareUseFlags(self.machine)
+            pkgwh.refreshHardwareUseFlags(machine)
             pkgwh.refreshTargetUseFlags()
         else:
-            pkgwh.checkHardwareUseFlags(self.machine)
+            pkgwh.checkHardwareUseFlags(machine)
             pkgwh.checkTargetUseFlags()
 
         # /etc/portage/package.use/97-linguas
@@ -1872,11 +1876,11 @@ class FmSysChecker:
                 if app_stat != barkspider.AppStat.FULLY_ROBUSTIFIED:
                     self.infoPrinter.printError("Application %s is not fully robustified by barkspider." % (app_name))
 
-    def _checkPackageContentFile(self, pkgNameVer):
+    def _checkPackageContentFile(self, machine, pkgNameVer):
         contf = os.path.join(FmConst.portageDbDir, pkgNameVer, "CONTENTS_2")
         if not os.path.exists(contf):
             if self.bAutoFix:
-                PkgMerger(self.machine).reInstallPkg(pkgNameVer)
+                PkgMerger(machine).reInstallPkg(pkgNameVer)
                 if not os.path.exists(contf):
                     self.infoPrinter.printError("Content file %s is missing, auto-fix failed." % (contf))
             else:
