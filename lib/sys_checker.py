@@ -488,20 +488,19 @@ class FmSysChecker:
                 self.infoPrinter.printError("\"%s\" is not 0." % (fullfn))
 
     def _checkHddWriteSafety(self, machine, layout):
-        for c in machine.get_components():
-            if c.get_type() == strict_hwcfg.ComponentType.HARDDISK:
-                devPath = c.get_udev_device().device_node
-                if devPath in layout.get_disk_list():
-                    if c.get_write_safety() == "safe":
-                        pass
-                    elif c.get_write_safety() == "safe-uncached":
-                        if FmUtil.getBlkDevHardwareWriteCacheStatus(devPath):
-                            # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
-                            self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
-                    elif c.get_write_safety() == "unsafe":
+        for devPath in layout.get_disk_list():
+            c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(machine, "harddisk", devPath)
+            if c is not None:
+                if c.get_write_safety() == "safe":
+                    pass
+                elif c.get_write_safety() == "safe-uncached":
+                    if FmUtil.getBlkDevHardwareWriteCacheStatus(devPath):
+                        # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
                         self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
-                    else:
-                        assert False
+                elif c.get_write_safety() == "unsafe":
+                    self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
+                else:
+                    assert False
 
     def _checkStorageLayout(self, layout):
         def __errCb(checkCode, message):

@@ -764,6 +764,10 @@ class FmUtil:
             assert False
 
     @staticmethod
+    def setBlkDevHardwareWriteCacheStatus(devPath, value):
+        FmUtil.cmdCall("hdparm", "-W", "1" if value else "0", devPath)
+
+    @staticmethod
     def getHostArch():
         # Code copied from linux kernel Makefile:
         #   /usr/bin/uname -m | /bin/sed -e s/i.86/i386/ -e s/sun4u/sparc64/

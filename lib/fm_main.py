@@ -406,7 +406,7 @@ class FmMain:
 
         return 0
 
-    def doHddAdd(self, devpath):
+    def doHddAdd(self, devPath):
         if self.param.runMode not in ["normal", "setup"]:
             return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
@@ -430,13 +430,24 @@ class FmMain:
             print("")
 
         self.infoPrinter.printInfo(">> Adding harddisk...")
-        layout.add_disk(devpath)
-        self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
-        print("")
+        if True:
+            c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(machine, "harddisk", devPath)
+            if c is not None:
+                if c.get_write_safety() == "safe":
+                    pass
+                elif c.get_write_safety() == "safe-uncached":
+                    FmUtil.setBlkDevHardwareWriteCacheStatus(devPath, False)
+                elif c.get_write_safety() == "unsafe":
+                    pass
+                else:
+                    assert False
+            layout.add_disk(devPath)
+            self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
+            print("")
 
         return 0
 
-    def doHddRemove(self, devpath):
+    def doHddRemove(self, devPath):
         if self.param.runMode not in ["normal", "setup"]:
             return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
 
@@ -460,9 +471,10 @@ class FmMain:
             print("")
 
         self.infoPrinter.printInfo(">> Removing harddisk...")
-        layout.remove_disk(devpath)
-        self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
-        print("")
+        if True:
+            layout.remove_disk(devPath)
+            self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
+            print("")
 
         return 0
 
