@@ -51,6 +51,14 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def strictHwcfgGetComponentByUdevDeviceNode(machine, componentType, devPath):
+        for c in machine.get_components():
+            if c.get_type() == componentType:
+                if c.get_udev_device().dev["DEVPATH"] == devPath:
+                    return c
+        return None
+
+    @staticmethod
     def die(message):
         print(message, file=sys.stderr)
         sys.exit(1)

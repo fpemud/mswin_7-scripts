@@ -7,6 +7,7 @@ import bbki
 import json
 import pathlib
 import platform
+import functools
 import strict_hdds
 from fm_param import FmConst
 from fm_util import FmUtil
@@ -98,18 +99,7 @@ class BbkiConfig(bbki.ConfigBase):
 
     def __init__(self, machine, layout):
         self._machine = machine
-
-        if layout is not None:
-            self._mpList = [bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts) for x in layout.get_mount_commands()]
-            if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                self._bootMode = bbki.BootMode.EFI
-            elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                self._bootMode = bbki.BootMode.BIOS
-            else:
-                assert False
-        else:
-            self._mpList = None
-            self._bootMode = None
+        self._layout = layout
 
         self._profileDir = os.path.join(FmConst.portageCfgDir, "profile")
         self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
@@ -127,7 +117,7 @@ class BbkiConfig(bbki.ConfigBase):
 
     @property
     def flags(self):
-        if self._mpList is not None:
+        if self._layout is not None:
             return bbki.Flags.BIOS | bbki.Flags.BOOTLOADER | bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
         else:
             return bbki.Flags.KERNEL
@@ -137,7 +127,12 @@ class BbkiConfig(bbki.ConfigBase):
         return self._tOptions["make"].get(var_name, "")
 
     def get_boot_mode(self):
-        return self._bootMode
+        if self._layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+            return bbki.BootMode.EFI
+        elif self._layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+            return bbki.BootMode.BIOS
+        else:
+            assert False
 
     def get_system_init(self):
         return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
@@ -151,8 +146,26 @@ class BbkiConfig(bbki.ConfigBase):
     def get_fs_layout(self):
         return bbki.FsLayout()
 
+    @functools.cache
     def get_mount_points(self):
-        return self._mpList
+        if self._layout is not None:
+            ret = []
+            for x in self._get_mount_commands():
+                m = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
+                for disk in m.underlay_disk.descendants:
+                    c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, "harddisk", disk.device)
+                    if c.get_write_safety() == "safe":
+                        pass
+                    elif c.get_write_safety() == "safe-uncached":
+                        disk.should_disable_write_cache = True
+                    elif c.get_write_safety() == "unsafe":
+                        pass
+                    else:
+                        assert False
+                ret.append(m)
+            return ret
+        else:
+            return None
 
     def get_remount_boot_rw(self):
         self._filltOptions()
