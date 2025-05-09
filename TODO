@@ -21,3 +21,20 @@ set-feature:06 (Volatile Write Cache), value:00000000
 # nvme get-feature -f 6 /dev/nvme0n1 
 get-feature:0x6 (Volatile Write Cache), Current value:00000000
 
+
+
+Any suspend/resume and hibernate/thaw hook scripts need to be in the directory /lib64/elogind/system-sleep/ and use the variables $1 (pre or post) and $2 (suspend, hibernate, or hybrid-sleep).
+
+For example, in the case of elogind a hook script could have the following format:
+Code:
+#!/bin/bash
+case $1/$2 in
+  pre/*)
+    # Put here any commands expected to be run when suspending or hibernating.
+    ;;
+  post/*)
+    # Put here any commands expected to be run when resuming from suspension or 
+    # thawing from hibernation.
+    ;;
+esac
+Big Warning: do not forget to make the hook scripts executable!
