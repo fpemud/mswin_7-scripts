@@ -6,3 +6,18 @@ select governor for cpu
 set cpufreq driver (with overclock) for cpu
 3.
 enable serial driver, specify serial port count
+
+
+
+
+
+
+
+
+# nvme get-feature -f 6 /dev/nvme0n1 
+get-feature:0x6 (Volatile Write Cache), Current value:0x000001
+# nvme set-feature -f 6 -v 0 /dev/nvme0n1 
+set-feature:06 (Volatile Write Cache), value:00000000
+# nvme get-feature -f 6 /dev/nvme0n1 
+get-feature:0x6 (Volatile Write Cache), Current value:00000000
+
