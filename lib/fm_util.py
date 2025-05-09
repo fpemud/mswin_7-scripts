@@ -754,14 +754,14 @@ class FmUtil:
             return ""
 
     @staticmethod
-    def getBlkDevWriteCache(devPath):
-        path = "/sys/block/%s/queue/write_cache" % (devPath.replace('/dev/', ''))
-        try:
-            ret = pathlib.Path(path).read_text()
-            assert ret in ["on", "off"]
-            return ret
-        except FileNotFoundError:
-            return None
+    def getBlkDevHardwareWriteCacheStatus(devPath):
+        ret = FmUtil.cmdCall("hdparm", "-W", devPath)
+        if "(on)" in ret:
+            return True
+        elif "(off)" in ret:
+            return False
+        else:
+            assert False
 
     @staticmethod
     def getHostArch():
