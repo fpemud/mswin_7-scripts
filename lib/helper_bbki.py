@@ -150,7 +150,7 @@ class BbkiConfig(bbki.ConfigBase):
     def get_mount_points(self):
         if self._layout is not None:
             ret = []
-            for x in self._get_mount_commands():
+            for x in self._layout.get_mount_commands():
                 m = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
                 for disk in m.underlay_disk.descendants:
                     c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, "harddisk", disk.device)
