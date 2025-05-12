@@ -153,15 +153,16 @@ class BbkiConfig(bbki.ConfigBase):
             for x in self._layout.get_mount_commands():
                 m = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
                 for disk in m.underlay_disk.descendants:
-                    c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, "harddisk", disk.device)
-                    if c.get_write_safety() == "safe":
-                        pass
-                    elif c.get_write_safety() == "safe-uncached":
-                        disk.should_disable_write_cache = True
-                    elif c.get_write_safety() == "unsafe":
-                        pass
-                    else:
-                        assert False
+                    if isinstance(disk, strict_hdds.HostDiskScsiHdd) or isinstance(disk, strict_hdds.HostDiskNvmeHdd):
+                        c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, "harddisk", disk.device)
+                        if c.get_write_safety() == "safe":
+                            pass
+                        elif c.get_write_safety() == "safe-uncached":
+                            disk.should_disable_write_cache = True
+                        elif c.get_write_safety() == "unsafe":
+                            pass
+                        else:
+                            assert False
                 ret.append(m)
             return ret
         else:
