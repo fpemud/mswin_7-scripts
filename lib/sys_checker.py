@@ -500,6 +500,8 @@ class FmSysChecker:
                     self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
                 else:
                     assert False
+            else:
+                raise Exception("harddisk \"%s\" has no hardware configuration" % (devPath))
 
     def _checkStorageLayout(self, layout):
         def __errCb(checkCode, message):

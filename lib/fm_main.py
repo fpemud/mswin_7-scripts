@@ -431,15 +431,17 @@ class FmMain:
         self.infoPrinter.printInfo(">> Adding harddisk...")
         if True:
             c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(machine, "harddisk", devPath)
-            if c is not None:
-                if c.get_write_safety() == "safe":
-                    pass
-                elif c.get_write_safety() == "safe-uncached":
-                    FmUtil.setBlkDevHardwareWriteCacheStatus(devPath, False)
-                elif c.get_write_safety() == "unsafe":
-                    pass
-                else:
-                    assert False
+            if c is None:
+                return self._die("Harddisk \"%s\" has no hardware configuration" % (devPath))
+
+            if c.get_write_safety() == "safe":
+                pass
+            elif c.get_write_safety() == "safe-uncached":
+                FmUtil.setBlkDevHardwareWriteCacheStatus(devPath, False)
+            elif c.get_write_safety() == "unsafe":
+                pass
+            else:
+                assert False
             layout.add_disk(devPath)
             self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
             print("")
