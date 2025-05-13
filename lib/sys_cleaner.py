@@ -9,7 +9,6 @@ from fm_param import FmConst
 from client_build_server import BuildServerSelector
 from helper_dyncfg import DynCfgModifier
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 
 
 class FmSysCleaner:
@@ -56,7 +55,7 @@ class FmSysCleaner:
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
             bFileRemoved = False
 
-            with BootDirWriter(layout):
+            with strict_hdds.BootDirWriter(layout):
                 self._exec(buildServer, self.opCleanKernel, self.param.runMode, "%d" % (bPretend), resultFile)
                 if buildServer is None:
                     with open(resultFile, "r", encoding="iso8859-1") as f:

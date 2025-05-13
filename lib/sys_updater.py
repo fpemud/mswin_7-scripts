@@ -11,7 +11,6 @@ from fm_param import FmConst
 from client_build_server import BuildServerSelector
 from helper_bbki import BbkiConfig
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_dyncfg import DynCfgModifier
@@ -47,7 +46,7 @@ class FmSysUpdater:
             # set system to unstable status
             if self.param.runMode in ["normal", "setup"]:
                 if bbkiObj.isStable():
-                    with BootDirWriter(layout):
+                    with strict_hdds.BootDirWriter(layout):
                         bbkiObj.setStable(False)
 
             print("")
@@ -185,7 +184,7 @@ class FmSysUpdater:
                 kernelVersion = kernelInstaller.get_kernel_version()
 
             # install kernel, initramfs and bootloader
-            with BootDirWriter(layout):
+            with strict_hdds.BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
                     self._exec(buildServer, self.opInstallKernel, self.param.runMode, "1" if bSync else "0", json.dumps(bootEntrySpec.to_dict_data()), resultFile)
@@ -262,7 +261,7 @@ class FmSysUpdater:
         bbkiObj = BbkiWrapper(machine, layout)
 
         self.infoPrinter.printInfo(">> Stablizing...")
-        with BootDirWriter(layout):
+        with strict_hdds.BootDirWriter(layout):
             bbkiObj.setStable(True)
         print("")
 
@@ -281,7 +280,7 @@ class FmSysUpdater:
             raise Exception("No boot entry found!")
 
         # re-create initramfs
-        with BootDirWriter(layout):
+        with strict_hdds.BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Recreating initramfs...")
             bbkiObj.updateInitramfs()
             print("")

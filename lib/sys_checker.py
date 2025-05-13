@@ -27,7 +27,6 @@ from fm_util import PhysicalDiskMounts
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
@@ -326,7 +325,7 @@ class FmSysChecker:
                     bbkiObj.check_config(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                 with self.infoPrinter.printInfoAndIndent("- Check boot entries..."):
                     if self.bAutoFix:
-                        with BootDirWriter(layout):
+                        with strict_hdds.BootDirWriter(layout):
                             bbkiObj.check_boot_entry_files(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
                     else:
                         bbkiObj.check_boot_entry_files(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)

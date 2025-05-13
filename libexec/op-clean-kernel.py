@@ -8,7 +8,6 @@ import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 
 
 runMode = sys.argv[1]
@@ -27,7 +26,7 @@ else:
 bbkiObj = BbkiWrapper(machine, layout)
 bootFileList, moduleFileList, firmwareFileList = [], [], []
 if not bPretend:
-    with BootDirWriter(layout):
+    with strict_hdds.BootDirWriter(layout):
         bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)
 else:
     bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)

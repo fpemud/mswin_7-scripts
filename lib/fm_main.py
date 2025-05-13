@@ -16,7 +16,6 @@ from datetime import datetime
 from fm_util import FmUtil
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 from helper_dyncfg import DynCfgModifier
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_warehouse import EbuildRepositories
@@ -367,7 +366,7 @@ class FmMain:
             machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
             bbkiObj = BbkiWrapper(machine, layout)
-            with BootDirWriter(layout):
+            with strict_hdds.BootDirWriter(layout):
                 bbkiObj.updateInitramfs()
                 bbkiObj.updateBootloader()
             return 0

@@ -342,25 +342,3 @@ class BbkiConfig(bbki.ConfigBase):
                 raise Exception("invalid %s parameter" % (myName))
 
         return ret
-
-
-class BootDirWriter:
-
-    def __init__(self, layout):
-        if layout is not None and layout.name in ["efi-ext4", "efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
-            self._ctrl = layout.get_bootdir_rw_controller()
-            self._origIsWritable = None
-        else:
-            self._ctrl = None
-
-    def __enter__(self):
-        if self._ctrl is not None:
-            self._origIsWritable = self._ctrl.is_writable()
-            if not self._origIsWritable:
-                self._ctrl.to_read_write()
-        return self
-
-    def __exit__(self, type, value, traceback):
-        if self._ctrl is not None:
-            if not self._origIsWritable:
-                self._ctrl.to_read_only()

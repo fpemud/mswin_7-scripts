@@ -12,7 +12,6 @@ import strict_hwcfg
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import PrintLoadAvgThread
 from helper_bbki import BbkiWrapper
-from helper_bbki import BootDirWriter
 
 
 runMode = sys.argv[1]
@@ -60,7 +59,7 @@ if not kernelBuildNeeded:
 
 if kernelBuildNeeded:
     with PrintLoadAvgThread("        - Building and installing..."):
-        with BootDirWriter(layout):
+        with strict_hdds.BootDirWriter(layout):
             bbkiKernelBuilder.install_kernel()
     bootEntry = bbkiKernelBuilder.get_target_boot_entry()
 else:
