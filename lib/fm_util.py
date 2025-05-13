@@ -754,18 +754,34 @@ class FmUtil:
             return ""
 
     @staticmethod
-    def getBlkDevHardwareWriteCacheStatus(devPath):
-        ret = FmUtil.cmdCall("hdparm", "-W", devPath)
-        if "(on)" in ret:
-            return True
-        elif "(off)" in ret:
-            return False
-        else:
-            assert False
+    def getBlkDevHardwareWriteCacheStatus(diskDevPath):
+        m = re.fullmatch("/dev/sd[a-z]", diskDevPath)
+        if m is not None:
+            ret = FmUtil.cmdCall("hdparm", "-W", diskDevPath)
+            if "(on)" in ret:
+                return True
+            elif "(off)" in ret:
+                return False
+            else:
+                assert False
+
+        m = re.fullmatch("/dev/nvme[0-9]+n[0-9]+", diskDevPath)
+        if m is not None:
+            ret = FmUtil.cmdCall("nvme", "get-feature", "-f", "6", diskDevPath)
+            m = re.search("Current value:0x0000000(0|1)", ret)
+            return (m.group(1) == "1")
 
     @staticmethod
-    def setBlkDevHardwareWriteCacheStatus(devPath, value):
-        FmUtil.cmdCall("hdparm", "-W", "1" if value else "0", devPath)
+    def setBlkDevHardwareWriteCacheStatus(diskDevPath, value):
+        m = re.fullmatch("/dev/sd[a-z]", diskDevPath)
+        if m is not None:
+            FmUtil.cmdCall("hdparm", "-W", "1" if value else "0", devPath)
+            return
+
+        m = re.fullmatch("/dev/nvme[0-9]+n[0-9]+", diskDevPath)
+        if m is not None:
+            # FIXME
+            assert False
 
     @staticmethod
     def getHostArch():

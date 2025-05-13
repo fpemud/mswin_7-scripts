@@ -437,7 +437,9 @@ class FmMain:
             if c.get_write_safety() == "safe":
                 pass
             elif c.get_write_safety() == "safe-uncached":
-                FmUtil.setBlkDevHardwareWriteCacheStatus(devPath, False)
+                # FIXME: currently we don't deal with it yet
+                # FmUtil.setBlkDevHardwareWriteCacheStatus(devPath, False)
+                pass
             elif c.get_write_safety() == "unsafe":
                 pass
             else:
