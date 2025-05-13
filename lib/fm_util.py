@@ -1841,12 +1841,12 @@ class FmUtil:
                     break
                 except subprocess.CalledProcessError as e:
                     bFound = False
-                    for recoverableErrorStr, mode in recoverableError.items():
-                        if mode == "match":
+                    for recoverableErrorStr, ret in recoverableError.items():
+                        if ret == "match":
                             if recoverableErrorStr in str(e.stdout):
                                 bFound = True
                                 break
-                        elif mode == "regex-match":
+                        elif ret == "regex-match":
                             if re.search(recoverableErrorStr, str(e.stdout), re.M):
                                 if not reclone_on_failure:
                                     bFound = True
@@ -1857,7 +1857,7 @@ class FmUtil:
                         if not reclone_on_failure:
                             raise
                         mode = "clone"
-                        continue
+                    continue
 
             if mode == "clone":
                 cls.forceDelete(dest_directory)
