@@ -155,7 +155,7 @@ class BbkiConfig(bbki.ConfigBase):
                 for disk in m.underlay_disk.descendants:
                     if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
                         hddDevPath = FmUtil.devPathDiskOrPartitionToDisk(disk.dev)
-                        c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, "harddisk", hddDevPath)
+                        c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
                         if c is None:
                             raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
                         if c.get_write_safety() == "safe":
