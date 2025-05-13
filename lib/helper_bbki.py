@@ -153,7 +153,7 @@ class BbkiConfig(bbki.ConfigBase):
             for x in self._layout.get_mount_commands():
                 m = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
                 for disk in m.underlay_disk.descendants:
-                    if isinstance(disk, strict_hdds.HostDiskScsiHdd) or isinstance(disk, strict_hdds.HostDiskNvmeHdd):
+                    if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
                         c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, "harddisk", disk.dev)
                         if c.get_write_safety() == "safe":
                             pass
