@@ -54,7 +54,7 @@ class FmUtil:
     def strictHwcfgGetComponentByUdevDeviceNode(machine, componentType, devPath):
         for c in machine.get_components():
             if c.get_type() == componentType:
-                if c.get_udev_device().dev["DEVPATH"] == devPath:
+                if c.get_udev_device().device_node == devPath:
                     return c
         return None
 
