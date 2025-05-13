@@ -9,6 +9,7 @@ import pathlib
 import platform
 import functools
 import strict_hdds
+import strict_hwcfg
 from fm_param import FmConst
 from fm_util import FmUtil
 
