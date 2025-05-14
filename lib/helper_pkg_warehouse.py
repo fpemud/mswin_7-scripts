@@ -1131,17 +1131,17 @@ class EbuildOverlays:
             # static overlay is mantained by other means
             pass
         elif overlayType == "trusted":
-            try:
+            if not FmUtil.isUrlPrivate(overlayUrl) or FmUtil.tryPrivateUrl(overlayUrl):
                 self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                 self._removeDuplicatePackage(overlayDir)
-            except PrivateOverlayNotAccessiableError:
+            else:
                 print("Overlay not accessible, ignored.")
         elif overlayType == "transient":
-            overlayFilesDir = self.getOverlayFilesDir(overlayName)
-            try:
+            if not FmUtil.isUrlPrivate(overlayUrl) or FmUtil.tryPrivateUrl(overlayUrl):
+                overlayFilesDir = self.getOverlayFilesDir(overlayName)
                 self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                 self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
-            except PrivateOverlayNotAccessiableError:
+            else:
                 print("Overlay not accessible, ignored.")
         else:
             assert False
