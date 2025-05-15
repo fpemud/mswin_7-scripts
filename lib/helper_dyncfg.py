@@ -54,19 +54,14 @@ class DynCfgModifier:
     @staticmethod
     def _updateCcache():
         makeConf = portage_cfg.MakeConf()
-
-        value = makeConf.get_var("FEATURES")
-        if value != "":
-            valueList = value.split(" ")
-        else:
-            valueList = []
+        valueList = makeConf.get_var("FEATURES", parse=True)
 
         c = CcacheLocalService()
         if c.is_enabled():
             if "ccache" not in valueList:
                 valueList.append("ccache")
-                makeConf.set_var("FEATURES", " ".join(valueList))
+                makeConf.set_var("FEATURES", valueList, synthesize=True)
         else:
             if "ccache" in valueList:
                 valueList.remove("ccache")
-                makeConf.set_var("FEATURES", " ".join(valueList))
+                makeConf.set_var("FEATURES", valueList, synthesize=True)
