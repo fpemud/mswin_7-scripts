@@ -950,10 +950,10 @@ class FmSysChecker:
             # check/fix ACCEPT_KEYWORDS variable
             pkgwh = PkgWarehouse()
             keywordList = ["~%s" % (x) for x in pkgwh.getKeywordList()]
-            tlist = makeConf.get_var("ACCEPT_KEYWORDS").split(" ")
+            tlist = makeConf.get_var("ACCEPT_KEYWORDS", parse=True)
             if set(tlist) != set(keywordList):
                 if self.bAutoFix:
-                    makeConf.set_var("ACCEPT_KEYWORDS", " ".join(keywordList))
+                    makeConf.set_var("ACCEPT_KEYWORDS", keywordList, synthesize=True)
                 else:
                     raise FmCheckException("invalid value of variable ACCEPT_KEYWORDS in %s" % (FmConst.portageCfgMakeConf))
 
