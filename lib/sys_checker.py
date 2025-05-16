@@ -7,7 +7,6 @@ import pwd
 import glob
 import time
 import stat
-import shutil
 import procfs
 import ntplib
 import pathlib
@@ -883,13 +882,6 @@ class FmSysChecker:
             "/etc/kernel",
         ]
 
-        # check /etc/portage
-        if not os.path.isdir(FmConst.portageCfgDir):
-            if self.bAutoFix:
-                os.makedirs(FmConst.portageCfgDir, exist_ok=True)
-            else:
-                raise FmCheckException("\"%s\" is not a directory" % (FmConst.portageCfgDir))
-
         # check /var/lib/portage
         if not os.path.isdir(FmConst.portageDataDir):
             if self.bAutoFix:
@@ -925,349 +917,161 @@ class FmSysChecker:
             else:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.distDir))
 
-        # check /etc/portage/make.conf
-        if True:
-            makeConf = portage_cfg.MakeConf()
+        portageConfigDir = portage_cfg.PortageConfigDir()
+        checker = portageConfigDir.create_checker(auto_fix=self.bAutoFix)
+        try:
+            # check /etc/portage
+            checker.check_self()
 
-            # check CHOST variable
-            if makeConf.get_var("CHOST") != "":
-                raise FmCheckException("variable CHOST should not exist in %s" % (FmConst.portageCfgMakeConf))
-
-            # check/fix ACCEPT_LICENSE variable
-            if makeConf.get_var("ACCEPT_LICENSE") != "*":
-                if self.bAutoFix:
-                    makeConf.set_var("ACCEPT_LICENSE", "*")
-                else:
-                    raise FmCheckException("invalid value of variable ACCEPT_LICENSE in %s" % (FmConst.portageCfgMakeConf))
-
-            # check/fix DISTDIR variable
-            if makeConf.get_var("DISTDIR") != FmConst.distDir:
-                if self.bAutoFix:
-                    makeConf.set_var("DISTDIR", FmConst.distDir)
-                else:
-                    raise FmCheckException("invalid value of variable DISTDIR in %s" % (FmConst.portageCfgMakeConf))
-
-            # check/fix ACCEPT_KEYWORDS variable
-            pkgwh = PkgWarehouse()
-            keywordList = ["~%s" % (x) for x in pkgwh.getKeywordList()]
-            tlist = makeConf.get_var("ACCEPT_KEYWORDS", parse=True)
-            if set(tlist) != set(keywordList):
-                if self.bAutoFix:
-                    makeConf.set_var("ACCEPT_KEYWORDS", keywordList, synthesize=True)
-                else:
-                    raise FmCheckException("invalid value of variable ACCEPT_KEYWORDS in %s" % (FmConst.portageCfgMakeConf))
-
-            # check/fix MAKEOPTS variable
-            # for bug 559064 and 592660, we need to add -j and -l, it sucks
-            # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
-            jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(machine)
-            value = makeConf.get_var("MAKEOPTS")
+            # check /etc/portage/make.conf
+            makeConf = portageConfigDir.get_make_conf_obj()
             if True:
-                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
-                if m is None:
-                    if self.bAutoFix:
-                        value += " --jobs=%d" % (jobcount)
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(2) is None or int(m.group(2)) != jobcount:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "--jobs=%d" % (jobcount))
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
-            if True:
-                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
-                if m is None:
-                    if self.bAutoFix:
-                        value += " --load-average=%d" % (loadavg)
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(2) is None or int(m.group(2)) != loadavg:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
-            if True:
-                m = re.search("\\B-j([0-9]+)?\\b", value)
-                if m is None:
-                    if self.bAutoFix:
-                        value += " -j%d" % (jobcount)
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s should contain -j argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(1) is None or int(m.group(1)) != jobcount:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "-j%d" % (jobcount))
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -j argument" % (FmConst.portageCfgMakeConf))
-            if True:
-                m = re.search("\\B-l([0-9]+)?\\b", value)
-                if m is None:
-                    if self.bAutoFix:
-                        value += " -l%d" % (loadavg)
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s should contain -l argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(1) is None or int(m.group(1)) != loadavg:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "-l%d" % (loadavg))
-                        makeConf.set_var("MAKEOPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -l argument" % (FmConst.portageCfgMakeConf))
+                makeConf.check(auto_fix=self.bAutoFix)
 
-            # check/fix EMERGE_DEFAULT_OPTS variable
-            value = makeConf.get_var("EMERGE_DEFAULT_OPTS")
-            if re.search("--quiet-build\\b", value) is None:
-                if self.bAutoFix:
-                    value += " --quiet-build"
-                    makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
-                else:
-                    raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --quiet-build argument" % (FmConst.portageCfgMakeConf))
-            if re.search("--verbose-conflicts\\b", value) is None:
-                if self.bAutoFix:
-                    value += " --verbose-conflicts"
-                    makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
-                else:
-                    raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --verbose-conflicts argument" % (FmConst.portageCfgMakeConf))
-            if True:
-                m = re.search("--backtrack(=([0-9]+))?\\b", value)
-                if m is None:
+                # check/fix ACCEPT_LICENSE variable
+                if makeConf.get_var("ACCEPT_LICENSE") != "*":
                     if self.bAutoFix:
-                        value += " --backtrack=%d" % (30)
+                        makeConf.set_var("ACCEPT_LICENSE", "*")
+                    else:
+                        raise FmCheckException("invalid value of variable ACCEPT_LICENSE in %s" % (FmConst.portageCfgMakeConf))
+
+                # check/fix DISTDIR variable
+                if makeConf.get_var("DISTDIR") != FmConst.distDir:
+                    if self.bAutoFix:
+                        makeConf.set_var("DISTDIR", FmConst.distDir)
+                    else:
+                        raise FmCheckException("invalid value of variable DISTDIR in %s" % (FmConst.portageCfgMakeConf))
+
+                # check/fix ACCEPT_KEYWORDS variable
+                pkgwh = PkgWarehouse()
+                keywordList = ["~%s" % (x) for x in pkgwh.getKeywordList()]
+                if set(makeConf.get_var("ACCEPT_KEYWORDS", parse=True)) != set(keywordList):
+                    if self.bAutoFix:
+                        makeConf.set_var("ACCEPT_KEYWORDS", keywordList, synthesize=True)
+                    else:
+                        raise FmCheckException("invalid value of variable ACCEPT_KEYWORDS in %s" % (FmConst.portageCfgMakeConf))
+
+                # check/fix MAKEOPTS variable
+                # for bug 559064 and 592660, we need to add -j and -l, it sucks
+                # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
+                jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(machine)
+                value = makeConf.get_var("MAKEOPTS")
+                if True:
+                    m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                    if m is None:
+                        if self.bAutoFix:
+                            value += " --jobs=%d" % (jobcount)
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s should contain --jobs argument" % (FmConst.portageCfgMakeConf))
+                    elif m.group(2) is None or int(m.group(2)) != jobcount:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "--jobs=%d" % (jobcount))
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --jobs argument" % (FmConst.portageCfgMakeConf))
+                if True:
+                    m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                    if m is None:
+                        if self.bAutoFix:
+                            value += " --load-average=%d" % (loadavg)
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s should contain --load-average argument" % (FmConst.portageCfgMakeConf))
+                    elif m.group(2) is None or int(m.group(2)) != loadavg:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "--load-average=%d" % (loadavg))
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s has an inappropriate --load-average argument" % (FmConst.portageCfgMakeConf))
+                if True:
+                    m = re.search("\\B-j([0-9]+)?\\b", value)
+                    if m is None:
+                        if self.bAutoFix:
+                            value += " -j%d" % (jobcount)
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s should contain -j argument" % (FmConst.portageCfgMakeConf))
+                    elif m.group(1) is None or int(m.group(1)) != jobcount:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "-j%d" % (jobcount))
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -j argument" % (FmConst.portageCfgMakeConf))
+                if True:
+                    m = re.search("\\B-l([0-9]+)?\\b", value)
+                    if m is None:
+                        if self.bAutoFix:
+                            value += " -l%d" % (loadavg)
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s should contain -l argument" % (FmConst.portageCfgMakeConf))
+                    elif m.group(1) is None or int(m.group(1)) != loadavg:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "-l%d" % (loadavg))
+                            makeConf.set_var("MAKEOPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable MAKEOPTS in %s has an inappropriate -l argument" % (FmConst.portageCfgMakeConf))
+
+                # check/fix EMERGE_DEFAULT_OPTS variable
+                value = makeConf.get_var("EMERGE_DEFAULT_OPTS")
+                if re.search("--quiet-build\\b", value) is None:
+                    if self.bAutoFix:
+                        value += " --quiet-build"
                         makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                     else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --backtrack argument" % (FmConst.portageCfgMakeConf))
-                elif m.group(2) is None or int(m.group(2)) < 30:
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --quiet-build argument" % (FmConst.portageCfgMakeConf))
+                if re.search("--verbose-conflicts\\b", value) is None:
                     if self.bAutoFix:
-                        value = value.replace(m.group(0), "--backtrack=%d" % (30))
-                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value)
-                    else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
-            if True:
-                m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
-                if m is not None:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "").replace("  ", " ")
+                        value += " --verbose-conflicts"
                         makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
                     else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --jobs argument" % (FmConst.portageCfgMakeConf))
-            if True:
-                m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
-                if m is not None:
-                    if self.bAutoFix:
-                        value = value.replace(m.group(0), "").replace("  ", " ")
-                        makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
-                    else:
-                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --load-average argument" % (FmConst.portageCfgMakeConf))
+                        raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --verbose-conflicts argument" % (FmConst.portageCfgMakeConf))
+                if True:
+                    m = re.search("--backtrack(=([0-9]+))?\\b", value)
+                    if m is None:
+                        if self.bAutoFix:
+                            value += " --backtrack=%d" % (30)
+                            makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should contain --backtrack argument" % (FmConst.portageCfgMakeConf))
+                    elif m.group(2) is None or int(m.group(2)) < 30:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "--backtrack=%d" % (30))
+                            makeConf.set_var("EMERGE_DEFAULT_OPTS", value)
+                        else:
+                            raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s has an inappropriate --backtrack argument" % (FmConst.portageCfgMakeConf))
+                if True:
+                    m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
+                    if m is not None:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "").replace("  ", " ")
+                            makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --jobs argument" % (FmConst.portageCfgMakeConf))
+                if True:
+                    m = re.search("\\B--load-average(=([0-9\\.]+))?\\b", value)
+                    if m is not None:
+                        if self.bAutoFix:
+                            value = value.replace(m.group(0), "").replace("  ", " ")
+                            makeConf.set_var("EMERGE_DEFAULT_OPTS", value.lstrip())
+                        else:
+                            raise FmCheckException("variable EMERGE_DEFAULT_OPTS in %s should not contain --load-average argument" % (FmConst.portageCfgMakeConf))
 
-        # check /etc/portage/repos.conf directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgReposDir)
+            # check /etc/portage/repos.conf directory
+            inChecker = portageConfigDir.create_repos_conf_dir_checker(auto_fix=self.bAutoFix)
+            inChecker.check_self()
 
-        # check /etc/portage/package.mask directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgMaskDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgMaskDir)
-
-            # gstage4 files
-            # FIXME: need to process self.ts.pkg_mask
-            for fn, buf in ts.pkg_mask_files.items():
-                self.__checkAndFixDirContentFile(FmConst.portageCfgMaskDir, fn, buf)
-
-            # /etc/portage/package.mask/98-manual
-            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgMaskDir, "98-manual")
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgMaskDir)
-
-            # check package atom validity
-            if bFullCheck:
-                pass
-                # porttree = portage.db[portage.root]["porttree"]
-                # cpvAll = porttree.dbapi.cpv_all()
-                # for fn in os.listdir(FmConst.portageCfgMaskDir):
-                #     fullfn = os.path.join(FmConst.portageCfgMaskDir, fn)
-                #     for pkgAtom in FmUtil.portageReadCfgMaskFile(fullfn):
-                #         if len(porttree.dbapi.match(pkgAtom)) == 0:
-                #             raise FmCheckException("invalid package atom \"%s\" in %s" % (pkgAtom, fullfn))
-
-        # check /etc/portage/package.unmask directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgUnmaskDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgUnmaskDir)
-
-            # /etc/portage/package.unmask/98-manual
-            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgUnmaskDir, "98-manual")
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgUnmaskDir)
-
-        # check /etc/portage/package.use directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgUseDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgUseDir)
-
-            # standard files
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base",
-                                                   os.path.join(commonDir, "package.use.base"))
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgUseDir, "?-base_bugfix",
-                                                   os.path.join(commonDir, "package.use.base_bugfix"))
-
-            # gstage4 files
-            # FIXME: need to process self.ts.pkg_use
-            for fn, buf in ts.pkg_use_files.items():
-                self.__checkAndFixDirContentFile(FmConst.portageCfgUseDir, fn, buf)
-
-            # /etc/portage/package.use/98-autouse-manual
-            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgUseDir, "98-autouse-manual")
-
-            # /etc/portage/package.use/99-autouse
-            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgUseDir, "99-autouse")
-            fn = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-            for pkgAtom, useList in FmUtil.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
-                pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
-                if pkgName != pkgAtom:
-                    raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn))
-                for uf in useList:
-                    if uf.startswith("-"):
-                        raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn))
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgUseDir)
-
-            # check use flag existence
-            if bFullCheck:
-                pass
-                # porttree = portage.db[portage.root]["porttree"]
-                # cpvAll = porttree.dbapi.cpv_all()
-                # for fn in os.listdir(FmConst.portageCfgUseDir):
-                #     fullfn = os.path.join(FmConst.portageCfgUseDir, fn)
-                #     for pkgAtom, useList in FmUtil.portageReadCfgUseFile(fullfn):
-                #         if useList[0].endswith(":"):
-                #             # convert EXPAND_USE to normal use flags
-                #             useList = [useList[0][:-1].lower() + "_" + x.lstrip("-") for x in useList[1:] if x != "-*"]
-                #         else:
-                #             useList = [x.lstrip("-") for x in useList]
-
-                #         if pkgAtom == "*/*":
-                #             for u in useList:
-                #                 bFound = False
-                #                 for cpv in cpvAll:
-                #                     iuseList = porttree.dbapi.aux_get(cpv, ["IUSE"])[0].split()
-                #                     iuseList = [x.lstrip("+") for x in iuseList]
-                #                     if u in iuseList:
-                #                         bFound = True
-                #                         break
-                #                 if bFound:
-                #                     break
-                #             if not bFound:
-                #                 raise FmCheckException("invalid USE flag \"%s\" for \"%s\" in %s" % (u, pkgAtom, fullfn))
-                #         else:
-                #             cpvList = porttree.dbapi.match(pkgAtom)
-                #             if len(cpvList) == 0:
-                #                 raise FmCheckException("invalid package atom \"%s\" in %s" % (pkgAtom, fullfn))
-                #             if FmUtil.portageIsSimplePkgAtom(pkgAtom):
-                #                 cpvList = cpvList[-1:]                     # checks only the latest version for simple package atom (eg: media-video/smplayer)
-                #             for cpv in cpvList:
-                #                 iuseList = porttree.dbapi.aux_get(cpv, ["IUSE"])[0].split()
-                #                 iuseList = [x.lstrip("+") for x in iuseList]
-                #                 for u in useList:
-                #                     if u not in iuseList:
-                #                         print(iuseList)
-                #                         raise FmCheckException("invalid USE flag \"%s\" for package atom \"%s\" in %s" % (u, pkgAtom, fullfn))
-
-            # check use flag conflict
-            if bFullCheck:
-                pass
-
-        # check /etc/portage/package.accept_keywords directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgAcceptKeywordsDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgAcceptKeywordsDir)
-
-            self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgAcceptKeywordsDir, "?-base",
-                                                   os.path.join(commonDir, "package.accept_keywords"))
-
-            # /etc/portage/package.accept_keywords/99-autokeyword
-            self.__checkAndFixEtcDirContentEmptyFile(FmConst.portageCfgAcceptKeywordsDir, "99-autokeyword")
-
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgAcceptKeywordsDir)
-
-        # check /etc/portage/package.license file
-        if True:
-            if len(ts.pkg_license) > 0:
-                self.__checkAndFixEtcFile(FmConst.portageCfgLicFile, "".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
-            else:
-                if os.path.exists(FmConst.portageCfgLicFile):
-                    if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" should not exist" % (FmConst.portageCfgLicFile))
-                    else:
-                        os.unlink(FmConst.portageCfgLicFile)
-            assert len(ts.pkg_license_files) == 0
-
-        # check /etc/portage/package.env and /etc/portage/env directory
-        self.__checkAndFixEtcDir(FmConst.portageCfgEnvDir)
-        self.__checkAndFixEtcDir(FmConst.portageCfgEnvDataDir)
-        if True:
-            data = ts.install_mask_files.copy()
-            assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
-            if len(ts.install_mask) > 0:
-                data["00-common"] = {
-                    "*/*": ts.install_mask
-                }
-
-            innerFnDict = dict()
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
-            for file_name, obj in data.items():
-                i = 1
-                for pkgWildcard, installMaskList in obj.items():
-                    if len(obj) > 1:
-                        innerFn = "%s-%d.env" % (file_name, i)
-                        i += 1
-                    else:
-                        innerFn = "%s.env" % (file_name)
-                    self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDataDir, innerFn, "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList]))
-                    innerFnDict[(file_name, pkgWildcard)] = innerFn
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
-
-            self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
-            for file_name, obj in data.items():
-                self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDir, file_name, "".join(['%s %s\n' % (x, innerFnDict[(file_name, x)]) for x in obj.keys()]))
-            self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
-
-        # check /etc/portage/profile/use.mask file
-        if True:
-            fpath = os.path.join(FmConst.portageCfgDir, "profile", "use.mask")
-            if len(ts.use_mask) > 0:
-                os.makedirs(os.path.dirname(fpath), exist_ok=True)
-                self.__checkAndFixEtcFile(fpath, "".join([x + "\n" for x in ts.use_mask]))
-            else:
-                if os.path.exists(fpath):
-                    if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" should not exist" % (fpath))
-                    else:
-                        os.unlink(fpath)
-                if os.listdir(os.path.dirname(fpath)) == 0:
-                    if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" should not exist" % (os.path.dirname(fpath)))
-                    else:
-                        os.rmdir(os.path.dirname(fpath))
-
-        # check /etc/portage/repo.postsync.d directory
-        if True:
+            # check /etc/portage/repo.postsync.d directory
             if len(ts.repo_postsync_patch_directories) > 0:
                 scriptFn = "10-" + os.path.basename(gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
                 scriptDirFn = scriptFn + ".d"
 
-                os.makedirs(FmConst.portageCfgRepoPostsyncDir, exist_ok=True)
-                self.__initCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
-                self.__checkAndFixEtcDirContentSymlink(FmConst.portageCfgRepoPostsyncDir, scriptFn, gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
-                self.__checkAndFixEtcDirContentDir(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
-                self.__endCheckAndFixEtcDirContent(FmConst.portageCfgRepoPostsyncDir)
+                inChecker = portageConfigDir.create_repo_postsync_dir_checker(auto_fix=self.bAutoFix)
+                inChecker.check_self()
+                inChecker.check_link(scriptFn, gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
+                inChecker.check_dir(scriptDirFn)
+                inChecker.finialize()
 
                 scriptDirFullfn = os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
                 self.__initCheckAndFixEtcDirContent(scriptDirFullfn)
@@ -1275,123 +1079,299 @@ class FmSysChecker:
                     self.__checkAndFixEtcDirContentSymlink(scriptDirFullfn, fn, os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn))
                 self.__endCheckAndFixEtcDirContent(scriptDirFullfn)
             else:
-                if os.path.exists(FmConst.portageCfgRepoPostsyncDir):
-                    if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" should not exist" % (FmConst.portageCfgRepoPostsyncDir))
-                    else:
-                        shutil.rmtree(FmConst.portageCfgRepoPostsyncDir)
+                inChecker = portageConfigDir.create_repo_postsync_dir_checker(auto_fix=self.bAutoFix)
+                inChecker.check_remove()
 
-        # check dispatch-conf.conf
-        if True:
-            buf = ""
-            with open(FmConst.cfgDispatchConf, "r") as f:
-                buf = f.read()
-
-            # check the existence of variable "archive-dir"
-            m = re.search("^archive-dir=(.*)$", buf, re.M)
-            if m is None:
-                raise FmCheckException("no config item archive-dir in %s" % (FmConst.cfgDispatchConf))
-
-            # check/fix value for variable "archive-dir"
-            if m.group(1) != os.path.join("${EPREFIX}", FmConst.configArchiveDir):
-                if self.bAutoFix:
-                    newLine = "archive-dir=%s" % (os.path.join("${EPREFIX}", FmConst.configArchiveDir))
-                    buf = buf.replace(m.group(0), newLine)
-                    with open(FmConst.cfgDispatchConf, 'w') as f:
-                        f.write(buf)
-                else:
-                    raise FmCheckException("invalid value of config item archive-dir in %s" % (FmConst.cfgDispatchConf))
-
-        # check /etc/portage/cert.pem & /etc/porage/privkey.pem
-        if not os.path.exists(FmConst.myCertFile) or not os.path.exists(FmConst.myPrivKeyFile):
-            if self.bAutoFix:
-                cert, key = FmUtil.genSelfSignedCertAndKey("-", 1024)
-                FmUtil.dumpCertAndKey(cert, key, FmConst.myCertFile, FmConst.myPrivKeyFile)
-            else:
-                raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
-
-        # check /etc/portage/bbki.kernel
-        # FIXME: version constraint is because "virtualbox_modules"
-        self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
-
-        # check /etc/portage/bbki.kernel_addon directory
-        self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
-        if True:
-            self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
-
-            # /etc/portage/bbki.kernel_addon/10-base
-            standardBuf = ""
-            standardBuf += "pnp\n"
-            standardBuf += "noatime_default\n"
-            standardBuf += "wireless_regdb\n"
+            # check /etc/portage/package.accept_keywords directory
+            inChecker = portageConfigDir.create_package_accept_keywords_dir_checker(auto_fix=self.bAutoFix)
             if True:
-                standardBuf += "linux_firmware strict\n"
-                standardBuf += "fedora_alsa_firmware strict\n"
-                standardBuf += "riptide_firmware strict\n"
-                standardBuf += "ipw2100_firmware strict\n"
-                standardBuf += "ipw2200_firmware strict\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
+                inChecker.check_self()
 
-            # /etc/portage/bbki.kernel_addon/20-cpu
-            standardBuf = ""
-            if self.param.runMode == "normal":
-                cpu = FmUtil.hwcfgGetCpuComponent(machine)
-                if cpu.get_vendor() == "intel":
+                self.check_link("?-base", os.path.join(commonDir, "package.accept_keywords"))
+
+                # /etc/portage/package.accept_keywords/99-autokeyword
+                inChecker.check_file("99-autokeyword", "")
+
+                inChecker.finialize()
+
+            # check /etc/portage/package.license file
+            if len(ts.pkg_license) > 0:
+                checker.check_package_license_file(content="".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
+            else:
+                checker.check_package_license_file(remove=True)
+            assert len(ts.pkg_license_files) == 0
+
+            # check /etc/portage/package.mask directory
+            inChecker = portageConfigDir.create_package_mask_dir_checker(auto_fix=self.bAutoFix)
+            if True:
+                inChecker.check_self()
+
+                # gstage4 files
+                # FIXME: need to process self.ts.pkg_mask
+                for fn, buf in ts.pkg_mask_files.items():
+                    inChecker.check_file(fn, buf)
+
+                # /etc/portage/package.mask/98-manual
+                inChecker.check_file("98-manual", "")
+
+                inChecker.finialize()
+
+                # check package atom validity
+                if bFullCheck:
+                    pass
+                    # porttree = portage.db[portage.root]["porttree"]
+                    # cpvAll = porttree.dbapi.cpv_all()
+                    # for fn in os.listdir(FmConst.portageCfgMaskDir):
+                    #     fullfn = os.path.join(FmConst.portageCfgMaskDir, fn)
+                    #     for pkgAtom in FmUtil.portageReadCfgMaskFile(fullfn):
+                    #         if len(porttree.dbapi.match(pkgAtom)) == 0:
+                    #             raise FmCheckException("invalid package atom \"%s\" in %s" % (pkgAtom, fullfn))
+
+            # check /etc/portage/package.unmask directory
+            inChecker = portageConfigDir.create_package_unmask_dir_checker(auto_fix=self.bAutoFix)
+            if True:
+                inChecker.check_self()
+
+                # /etc/portage/package.unmask/98-manual
+                inChecker.check_file("98-manual", "")
+
+                inChecker.finialize()
+
+            # check /etc/portage/package.use directory
+            inChecker = portageConfigDir.create_package_use_dir_checker(auto_fix=self.bAutoFix)
+            if True:
+                inChecker.check_self()
+
+                # standard files
+                inChecker.check_link("?-base", os.path.join(commonDir, "package.use.base"))
+                inChecker.check_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))
+
+                # gstage4 files
+                # FIXME: need to process self.ts.pkg_use
+                for fn, buf in ts.pkg_use_files.items():
+                    self.check_file(fn, buf)
+
+                # /etc/portage/package.use/98-autouse-manual
+                self.check_file("98-autouse-manual", "")
+
+                # /etc/portage/package.use/99-autouse
+                self.check_file("99-autouse", "")
+                fn = os.path.join(portageConfigDir.package_use_dir_path, "99-autouse")
+                for pkgAtom, useList in FmUtil.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
+                    pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
+                    if pkgName != pkgAtom:
+                        raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn))
+                    for uf in useList:
+                        if uf.startswith("-"):
+                            raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn))
+
+                inChecker.finialize()
+
+                # check use flag existence
+                if bFullCheck:
+                    pass
+                    # porttree = portage.db[portage.root]["porttree"]
+                    # cpvAll = porttree.dbapi.cpv_all()
+                    # for fn in os.listdir(FmConst.portageCfgUseDir):
+                    #     fullfn = os.path.join(FmConst.portageCfgUseDir, fn)
+                    #     for pkgAtom, useList in FmUtil.portageReadCfgUseFile(fullfn):
+                    #         if useList[0].endswith(":"):
+                    #             # convert EXPAND_USE to normal use flags
+                    #             useList = [useList[0][:-1].lower() + "_" + x.lstrip("-") for x in useList[1:] if x != "-*"]
+                    #         else:
+                    #             useList = [x.lstrip("-") for x in useList]
+
+                    #         if pkgAtom == "*/*":
+                    #             for u in useList:
+                    #                 bFound = False
+                    #                 for cpv in cpvAll:
+                    #                     iuseList = porttree.dbapi.aux_get(cpv, ["IUSE"])[0].split()
+                    #                     iuseList = [x.lstrip("+") for x in iuseList]
+                    #                     if u in iuseList:
+                    #                         bFound = True
+                    #                         break
+                    #                 if bFound:
+                    #                     break
+                    #             if not bFound:
+                    #                 raise FmCheckException("invalid USE flag \"%s\" for \"%s\" in %s" % (u, pkgAtom, fullfn))
+                    #         else:
+                    #             cpvList = porttree.dbapi.match(pkgAtom)
+                    #             if len(cpvList) == 0:
+                    #                 raise FmCheckException("invalid package atom \"%s\" in %s" % (pkgAtom, fullfn))
+                    #             if FmUtil.portageIsSimplePkgAtom(pkgAtom):
+                    #                 cpvList = cpvList[-1:]                     # checks only the latest version for simple package atom (eg: media-video/smplayer)
+                    #             for cpv in cpvList:
+                    #                 iuseList = porttree.dbapi.aux_get(cpv, ["IUSE"])[0].split()
+                    #                 iuseList = [x.lstrip("+") for x in iuseList]
+                    #                 for u in useList:
+                    #                     if u not in iuseList:
+                    #                         print(iuseList)
+                    #                         raise FmCheckException("invalid USE flag \"%s\" for package atom \"%s\" in %s" % (u, pkgAtom, fullfn))
+
+                # check use flag conflict
+                if bFullCheck:
+                    pass
+
+            # check /etc/portage/package.env and /etc/portage/env directory
+            self.__checkAndFixEtcDir(FmConst.portageCfgEnvDir)
+            self.__checkAndFixEtcDir(FmConst.portageCfgEnvDataDir)
+            if True:
+                data = ts.install_mask_files.copy()
+                assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
+                if len(ts.install_mask) > 0:
+                    data["00-common"] = {
+                        "*/*": ts.install_mask
+                    }
+
+                innerFnDict = dict()
+                self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
+                for file_name, obj in data.items():
+                    i = 1
+                    for pkgWildcard, installMaskList in obj.items():
+                        if len(obj) > 1:
+                            innerFn = "%s-%d.env" % (file_name, i)
+                            i += 1
+                        else:
+                            innerFn = "%s.env" % (file_name)
+                        self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDataDir, innerFn, "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList]))
+                        innerFnDict[(file_name, pkgWildcard)] = innerFn
+                self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
+
+                self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
+                for file_name, obj in data.items():
+                    self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDir, file_name, "".join(['%s %s\n' % (x, innerFnDict[(file_name, x)]) for x in obj.keys()]))
+                self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
+
+            # check /etc/portage/profile/use.mask file
+            if True:
+                fpath = os.path.join(FmConst.portageCfgDir, "profile", "use.mask")
+                if len(ts.use_mask) > 0:
+                    os.makedirs(os.path.dirname(fpath), exist_ok=True)
+                    self.__checkAndFixEtcFile(fpath, "".join([x + "\n" for x in ts.use_mask]))
+                else:
+                    if os.path.exists(fpath):
+                        if not self.bAutoFix:
+                            raise FmCheckException("\"%s\" should not exist" % (fpath))
+                        else:
+                            os.unlink(fpath)
+                    if os.listdir(os.path.dirname(fpath)) == 0:
+                        if not self.bAutoFix:
+                            raise FmCheckException("\"%s\" should not exist" % (os.path.dirname(fpath)))
+                        else:
+                            os.rmdir(os.path.dirname(fpath))
+
+            # check dispatch-conf.conf
+            if True:
+                buf = ""
+                with open(FmConst.cfgDispatchConf, "r") as f:
+                    buf = f.read()
+
+                # check the existence of variable "archive-dir"
+                m = re.search("^archive-dir=(.*)$", buf, re.M)
+                if m is None:
+                    raise FmCheckException("no config item archive-dir in %s" % (FmConst.cfgDispatchConf))
+
+                # check/fix value for variable "archive-dir"
+                if m.group(1) != os.path.join("${EPREFIX}", FmConst.configArchiveDir):
+                    if self.bAutoFix:
+                        newLine = "archive-dir=%s" % (os.path.join("${EPREFIX}", FmConst.configArchiveDir))
+                        buf = buf.replace(m.group(0), newLine)
+                        with open(FmConst.cfgDispatchConf, 'w') as f:
+                            f.write(buf)
+                    else:
+                        raise FmCheckException("invalid value of config item archive-dir in %s" % (FmConst.cfgDispatchConf))
+
+            # check /etc/portage/cert.pem & /etc/porage/privkey.pem
+            if not os.path.exists(FmConst.myCertFile) or not os.path.exists(FmConst.myPrivKeyFile):
+                if self.bAutoFix:
+                    cert, key = FmUtil.genSelfSignedCertAndKey("-", 1024)
+                    FmUtil.dumpCertAndKey(cert, key, FmConst.myCertFile, FmConst.myPrivKeyFile)
+                else:
+                    raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
+
+            # check /etc/portage/bbki.kernel
+            self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
+
+            # check /etc/portage/bbki.kernel_addon directory
+            self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
+            if True:
+                self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
+
+                # /etc/portage/bbki.kernel_addon/10-base
+                standardBuf = ""
+                standardBuf += "pnp\n"
+                standardBuf += "noatime_default\n"
+                standardBuf += "wireless_regdb\n"
+                if True:
+                    standardBuf += "linux_firmware strict\n"
+                    standardBuf += "fedora_alsa_firmware strict\n"
+                    standardBuf += "riptide_firmware strict\n"
+                    standardBuf += "ipw2100_firmware strict\n"
+                    standardBuf += "ipw2200_firmware strict\n"
+                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
+
+                # /etc/portage/bbki.kernel_addon/20-cpu
+                standardBuf = ""
+                if self.param.runMode == "normal":
+                    cpu = FmUtil.hwcfgGetCpuComponent(machine)
+                    if cpu.get_vendor() == "intel":
+                        standardBuf += "x86_32\n"
+                        standardBuf += "x86_intel\n"
+                    elif cpu.get_vendor() == "amd":
+                        standardBuf += "x86_32\n"
+                        standardBuf += "x86_amd\n"
+                        # FIXME: it seems zenpower3 git website is not accessable anymore
+                        # if "ryzen" in cpu.get_model():
+                        #     standardBuf += "zenpower3\n"
+                    else:
+                        assert False
+                elif self.param.runMode in ["setup", "prepare"]:
                     standardBuf += "x86_32\n"
                     standardBuf += "x86_intel\n"
-                elif cpu.get_vendor() == "amd":
-                    standardBuf += "x86_32\n"
                     standardBuf += "x86_amd\n"
-                    # FIXME: it seems zenpower3 git website is not accessable anymore
-                    # if "ryzen" in cpu.get_model():
-                    #     standardBuf += "zenpower3\n"
                 else:
                     assert False
-            elif self.param.runMode in ["setup", "prepare"]:
-                standardBuf += "x86_32\n"
-                standardBuf += "x86_intel\n"
-                standardBuf += "x86_amd\n"
-            else:
-                assert False
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
+                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
 
-            # /etc/portage/bbki.kernel_addon/20-bluetooth
-            # standardBuf = ""
-            # if True:
-            #     standardBuf += "rtl8761\n"
-            # self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
+                # /etc/portage/bbki.kernel_addon/20-bluetooth
+                # standardBuf = ""
+                # if True:
+                #     standardBuf += "rtl8761\n"
+                # self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
 
-            # /etc/portage/bbki.kernel_addon/30-can-be-virtual-machine
-            standardBuf = ""
-            if True:
-                standardBuf += "vm_as_guest\n"
-                standardBuf += "virtualbox_modules\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
+                # /etc/portage/bbki.kernel_addon/30-can-be-virtual-machine
+                standardBuf = ""
+                if True:
+                    standardBuf += "vm_as_guest\n"
+                    standardBuf += "virtualbox_modules\n"
+                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
 
-            # /etc/portage/bbki.kernel_addon/30-desktop
-            standardBuf = ""
-            if True:
-                standardBuf += "iwd\n"
-                standardBuf += "ddcci_driver\n"
-                standardBuf += "vhba_module\n"
-                standardBuf += "vm_as_host\n"
-                standardBuf += "desktop_functions\n"
-                standardBuf += "xone\n"
-            self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
+                # /etc/portage/bbki.kernel_addon/30-desktop
+                standardBuf = ""
+                if True:
+                    standardBuf += "iwd\n"
+                    standardBuf += "ddcci_driver\n"
+                    standardBuf += "vhba_module\n"
+                    standardBuf += "vm_as_host\n"
+                    standardBuf += "desktop_functions\n"
+                    standardBuf += "xone\n"
+                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
 
-            # remove redundant files
-            self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
+                # remove redundant files
+                self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-        # check /etc/portage/*-
-        if bFullCheck:
-            flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
-            if len(flist) > 0:
-                if self.bAutoFix:
-                    for fn in flist:
-                        FmUtil.forceDelete(fn)
-                else:
-                    for fn in flist:
-                        self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
+            # check /etc/portage/*-
+            if bFullCheck:
+                flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
+                if len(flist) > 0:
+                    if self.bAutoFix:
+                        for fn in flist:
+                            FmUtil.forceDelete(fn)
+                    else:
+                        for fn in flist:
+                            self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
+        except portage_cfg.CheckError as e:
+            raise FmCheckException(str(e))
 
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
