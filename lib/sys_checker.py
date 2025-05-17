@@ -1082,15 +1082,12 @@ class FmSysChecker:
                 reposPostSyncDir = portageConfigDir.get_repo_postsync_dir_obj()
                 with reposPostSyncDir.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
-                    c.check_link(scriptFn, gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
-                    c.check_dir(scriptDirFn)
-                    c.finialize()
-
-                scriptDirFullfn = os.path.join(FmConst.portageCfgRepoPostsyncDir, scriptDirFn)
-                self.__initCheckAndFixEtcDirContent(scriptDirFullfn)
-                for fn in ts.repo_postsync_patch_directories:
-                    self.__checkAndFixEtcDirContentSymlink(scriptDirFullfn, fn, os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn))
-                self.__endCheckAndFixEtcDirContent(scriptDirFullfn)
+                    c.check_member_link(scriptFn, target=gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
+                    c.check_extra_dir(scriptDirFn)
+                    for fn in ts.repo_postsync_patch_directories:
+                        fullfn = os.path.join(reposPostSyncDir.path, scriptDirFn, fn)
+                        if not os.path.islink(fullfn) or os.readlink(fullfn) != os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn):
+                            self.infoPrinter.printError("invalid symlink \"%s\"" % (fullfn))
             else:
                 checker.dont_use_repo_postsync_dir()
 
@@ -1101,8 +1098,8 @@ class FmSysChecker:
                 packageAcceptKeywords = portageConfigDir.get_package_accept_keywords_obj(file_or_dir=False)
                 with packageAcceptKeywords.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
-                    c.check_link("?-base", os.path.join(commonDir, "package.accept_keywords"))
-                    c.check_file("99-autokeyword", "")          # /etc/portage/package.accept_keywords/99-autokeyword
+                    c.check_member_link("?-base", os.path.join(commonDir, "package.accept_keywords"))       # standard files
+                    c.check_member_file("99-autokeyword", "")                                               # /etc/portage/package.accept_keywords/99-autokeyword
 
             # check /etc/portage/package.license file
             if len(ts.pkg_license) > 0:
@@ -1123,8 +1120,8 @@ class FmSysChecker:
                 with packageMask.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
                     for fn, buf in ts.pkg_mask_files.items():   # gstage4 files
-                        c.check_file(fn, buf)                   # FIXME: need to process self.ts.pkg_mask
-                    c.check_file("98-manual", "")               # /etc/portage/package.mask/98-manual
+                        c.check_member_file(fn, buf)            # FIXME: need to process self.ts.pkg_mask
+                    c.check_member_file("98-manual")            # /etc/portage/package.mask/98-manual
 
                 # check package atom validity
                 if bFullCheck:
@@ -1144,7 +1141,7 @@ class FmSysChecker:
                 packageUnmask = portageConfigDir.get_package_unmask_obj(file_or_dir=False)
                 with packageUnmask.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
-                    c.check_file("98-manual", "")               # /etc/portage/package.unmask/98-manual
+                    c.check_member_file("98-manual")            # /etc/portage/package.unmask/98-manual
 
             # check /etc/portage/package.use directory
             if True:
@@ -1153,12 +1150,12 @@ class FmSysChecker:
                 packageUse = portageConfigDir.get_package_use_obj(file_or_dir=False)
                 with packageUse.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
-                    c.check_link("?-base", os.path.join(commonDir, "package.use.base"))                 # standard files
-                    c.check_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))   # standard files
-                    for fn, buf in ts.pkg_use_files.items():                                            # gstage4 files
-                        c.check_file(fn, buf)                                                           # FIXME: need to process self.ts.pkg_use
-                    c.check_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
-                    c.check_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
+                    c.check_member_link("?-base", os.path.join(commonDir, "package.use.base"))                 # standard files
+                    c.check_member_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))   # standard files
+                    for fn, buf in ts.pkg_use_files.items():                                                    # gstage4 files
+                        c.check_member_file(fn, buf)                                                           # FIXME: need to process self.ts.pkg_use
+                    c.check_member_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
+                    c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
                     fn = os.path.join(portageConfigDir.package_use_dir_path, "99-autouse")
                     for pkgAtom, useList in FmUtil.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
