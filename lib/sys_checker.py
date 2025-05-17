@@ -1362,16 +1362,10 @@ class FmSysChecker:
                 # remove redundant files
                 self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
-            # check /etc/portage/*-
+            # redundant files
             if bFullCheck:
-                flist = glob.glob(os.path.join(FmConst.portageCfgDir, "*-"))
-                if len(flist) > 0:
-                    if self.bAutoFix:
-                        for fn in flist:
-                            FmUtil.forceDelete(fn)
-                    else:
-                        for fn in flist:
-                            self.infoPrinter.printError("Redundant file \"%s\" exist." % (fn))
+                if not self.bAutoFix:       # FIXME:
+                    checker.finialize()
 
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
