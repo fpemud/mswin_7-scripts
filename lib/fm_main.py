@@ -736,7 +736,10 @@ class FmMain:
                 wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
             fileList = obj.wildcards_glob(wildcards)
 
-            FmUtil.shellCall("mksquashfs %s %s -comp xz -noappend -quiet" % (rootfsDir, parti))
+            inStr = ""
+            for line in fileList:
+                inStr += "%s\n" % (line)
+            subprocess.check_call("tar -c -f - -T - | tar2sqfs %s" % (parti), input=inStr, shell=True)
 
             FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup Data: %Y-%m-%d %H:%M:%S"))
 
