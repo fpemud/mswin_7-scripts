@@ -1153,20 +1153,13 @@ class FmSysChecker:
                 checker.use_package_use_file_or_dir()
 
                 packageUse = portageConfigDir.get_package_use_obj(file_or_dir=False)
-                with packageUse.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
+                c = packageUse.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
+                if True:
                     c.check_self()
                     c.check_member_link("?-base", os.path.join(commonDir, "package.use.base"))                 # standard files
                     c.check_member_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))   # standard files
                     for fn, buf in ts.pkg_use_files.items():                                                   # gstage4 files
                         c.check_member_file(fn, buf)                                                           # FIXME: need to process self.ts.pkg_use
-                    if packageUse.has_member("30-hardware"):
-                        c.check_member_file("30-hardware")
-                    if packageUse.has_member("90-python-targets"):
-                        c.check_member_file("90-python-targets")
-                    if packageUse.has_member("91-ruby-targets"):
-                        c.check_member_file("91-ruby-targets")
-                    if packageUse.has_member("97-linguas"):
-                        c.check_member_file("97-linguas")
                     c.check_member_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
@@ -1178,6 +1171,8 @@ class FmSysChecker:
                         for uf in useList:
                             if uf.startswith("-"):
                                 raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn))
+
+                    # don't do finalize yet, we have some extra files that are not easy to calculate
 
                 # check use flag existence
                 if bFullCheck:
