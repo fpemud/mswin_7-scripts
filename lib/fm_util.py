@@ -334,7 +334,7 @@ class FmUtil:
         diskPath, partiId = FmUtil.devPathPartitionToDiskAndPartitionId(devPath)
         dev = parted.getDevice(diskPath)
         disk = parted.newDisk(dev)
-        partition = disk.getPartitionByNumber(partiId)
+        partition = disk.partitions(partiId - 1)
         partition.name = label
         disk.commit()
 
