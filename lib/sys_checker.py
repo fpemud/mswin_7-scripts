@@ -1103,6 +1103,7 @@ class FmSysChecker:
                 with packageAcceptKeywords.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
                     c.check_member_link("?-base", os.path.join(commonDir, "package.accept_keywords"))       # standard files
+                    c.check_member_file("98-autokeyword-manual")                                            # /etc/portage/package.accept_keywords/98-autokeyword-manual
                     c.check_member_file("99-autokeyword", "")                                               # /etc/portage/package.accept_keywords/99-autokeyword
 
             # check /etc/portage/package.license file
