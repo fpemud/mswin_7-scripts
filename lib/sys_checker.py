@@ -1157,8 +1157,16 @@ class FmSysChecker:
                     c.check_self()
                     c.check_member_link("?-base", os.path.join(commonDir, "package.use.base"))                 # standard files
                     c.check_member_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))   # standard files
-                    for fn, buf in ts.pkg_use_files.items():                                                    # gstage4 files
+                    for fn, buf in ts.pkg_use_files.items():                                                   # gstage4 files
                         c.check_member_file(fn, buf)                                                           # FIXME: need to process self.ts.pkg_use
+                    if packageUse.has_memeber("30-hardware"):
+                        c.check_member_file("30-hardware")
+                    if packageUse.has_memeber("90-python-targets"):
+                        c.check_member_file("90-python-targets")
+                    if packageUse.has_memeber("91-ruby-targets"):
+                        c.check_member_file("91-ruby-targets")
+                    if packageUse.has_memeber("97-linguas"):
+                        c.check_member_file("97-linguas")
                     c.check_member_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
