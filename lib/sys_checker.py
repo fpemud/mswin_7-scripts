@@ -293,9 +293,6 @@ class FmSysChecker:
                 machine = strict_hwcfg.probe()
                 layout = strict_hdds.get_storage_layout()
 
-            self._checkPortageCfg(machine)          # config in /etc
-            assert False
-
             with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
                 if True:
                     # sub-title is dynamically printed in self._checkHarddisks()
