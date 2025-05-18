@@ -1072,8 +1072,9 @@ class FmSysChecker:
                 checker.use_repos_conf_file_or_dir()
 
                 reposConf = portageConfigDir.get_repos_conf_obj(file_or_dir=False)
-                with reposConf.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
-                    c.check_self()
+                c = reposConf.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
+                c.check_self()
+                # don't finalize, we keep extra files
 
             # check /etc/portage/repo.postsync.d directory
             if len(ts.repo_postsync_patch_directories) > 0:
