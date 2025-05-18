@@ -1368,9 +1368,10 @@ class FmSysChecker:
                 self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
 
             # redundant files
-            if bFullCheck:
-                if not self.bAutoFix:       # FIXME:
-                    checker.finialize()
+            # FIXME:
+            # if bFullCheck:
+            #     if not self.bAutoFix:
+            #         checker.finialize()
 
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
