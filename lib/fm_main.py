@@ -739,9 +739,9 @@ class FmMain:
             inStr = ""
             for line in fileList:
                 inStr += "%s\n" % (line)
-            subprocess.run("tar -c --no-recursion -f - -T - | tar2sqfs -f %s" % (parti), input=inStr, shell=True, text=True, check=True)
+            subprocess.run("tar -c --no-recursion -f - -T - | tar2sqfs -q -f %s" % (parti), input=inStr, shell=True, text=True, check=True)
 
-            FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup Data: %Y-%m-%d %H:%M:%S"))
+            FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup: %Y-%m-%d %H:%M:%S"))
 
     def restore(self, devPath):
         assert False
