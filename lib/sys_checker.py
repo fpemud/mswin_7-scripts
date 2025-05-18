@@ -293,6 +293,9 @@ class FmSysChecker:
                 machine = strict_hwcfg.probe()
                 layout = strict_hdds.get_storage_layout()
 
+            self._checkPortageCfg(machine)          # config in /etc
+            assert False
+
             with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
                 if True:
                     # sub-title is dynamically printed in self._checkHarddisks()
@@ -1066,10 +1069,10 @@ class FmSysChecker:
 
             # check /etc/portage/repos.conf directory
             if True:
-                checker.use_repos_conf_dir()
+                checker.use_repos_conf_file_or_dir()
 
-                reposConfDir = portageConfigDir.get_repos_conf_dir_obj()
-                with reposConfDir.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
+                reposConf = portageConfigDir.get_repos_conf_obj(file_or_dir=False)
+                with reposConf.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
 
             # check /etc/portage/repo.postsync.d directory
