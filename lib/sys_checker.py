@@ -1139,7 +1139,7 @@ class FmSysChecker:
 
             # check /etc/portage/package.unmask directory
             if True:
-                checker.use_package_umask_file_or_dir()
+                checker.use_package_unmask_file_or_dir()
 
                 packageUnmask = portageConfigDir.get_package_unmask_obj(file_or_dir=False)
                 with packageUnmask.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
