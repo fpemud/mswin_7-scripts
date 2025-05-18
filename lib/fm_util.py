@@ -255,9 +255,13 @@ class FmUtil:
         pEnd = disk.device.optimalAlignedConstraint.endAlign.alignDown(freeRegion, freeRegion.end)
         region = parted.Geometry(device=disk.device, start=pStart, end=pEnd)
 
-        partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
-                                     fs=parted.FileSystem(type="fat32", geometry=region),
-                                     geometry=region)
+        if fsType == "fat":
+            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
+                                         fs=parted.FileSystem(type="fat32", geometry=region),
+                                         geometry=region)
+        else:
+            partition = parted.Partition(disk=disk, type=parted.PARTITION_NORMAL,
+                                         geometry=region)
 
         if not disk.addPartition(partition=partition, constraint=disk.device.optimalAlignedConstraint):
             # it sucks that disk.addPartition() won't do the job of restricting region INSIDE constraint
@@ -272,6 +276,8 @@ class FmUtil:
             FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
             if fsUuid is not None:
                 FmUtil.fatSetFsUuid(partDevPath, fsUuid)
+        else:
+            pass
 
         return partDevPath
 
