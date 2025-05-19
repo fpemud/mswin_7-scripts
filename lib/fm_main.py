@@ -748,7 +748,14 @@ class FmMain:
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/jaddy/**"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /root/**"])
             fileList = obj.wildcards_glob(wildcards)
-            totalSize = sum(os.path.getsize(x) for x in fileList)
+
+            totalSize = 0
+            for fullfn in fileList:
+                try:
+                    totalSize += os.path.getsize(fullfn)
+                except FileNotFoundError:
+                    # for broken symlink
+                    pass
 
             inStr = ""
             for line in fileList:
