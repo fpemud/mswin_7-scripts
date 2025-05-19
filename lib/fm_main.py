@@ -742,7 +742,7 @@ class FmMain:
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/parti-garbage/***"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/test*/***"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/workspace/***"])
-                wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/code/***"])
+                wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/codes/***"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/maint/***"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/.local/share/**"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/zhdd/***"])
