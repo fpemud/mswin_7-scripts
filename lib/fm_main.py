@@ -710,6 +710,7 @@ class FmMain:
             if FmUtil.getBlkDevPartitionTableType(devPath) != "gpt":
                 raise Exception("invalid backup device %s" % (devPath))
 
+            # pymagic can not identify "parti" as application/x-squashfs
             out = subprocess.check_output(["file", "-b", "-s", parti], text=True)
             if not (out.startswith("Squashfs filesystem,") or FmUtil.isFileStartWithAllZero(parti, 1024)):
                 raise Exception("invalid backup device %s" % (devPath))
