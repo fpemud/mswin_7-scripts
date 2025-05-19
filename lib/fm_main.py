@@ -709,7 +709,7 @@ class FmMain:
             if FmUtil.getBlkDevPartitionTableType(devPath) != "gpt":
                 raise Exception("invalid backup device %s" % (devPath))
 
-            # pymagic can not identify "parti" as application/x-squashfs
+            # python-magic is not able to identify "parti" as "application/x-squashfs"
             out = subprocess.check_output(["file", "-b", "-s", parti], text=True)
             if not (out.startswith("Squashfs filesystem,") or FmUtil.isFileStartWithAllZero(parti, 1024)):
                 raise Exception("invalid backup device %s" % (devPath))
@@ -761,7 +761,7 @@ class FmMain:
             for line in fileList:
                 inStr += "%s\n" % (line)
             # subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d | tar2sqfs -q -f %s" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
-            subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d > a.tar" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
+            subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d > %s" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
 
             FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup %Y-%m-%d %H:%M:%S"))
 
