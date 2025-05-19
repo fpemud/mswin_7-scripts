@@ -760,7 +760,8 @@ class FmMain:
             inStr = ""
             for line in fileList:
                 inStr += "%s\n" % (line)
-            subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d | tar2sqfs -q -f %s" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
+            # subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d | tar2sqfs -q -f %s" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
+            subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d > a.tar" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
 
             FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup %Y-%m-%d %H:%M:%S"))
 
