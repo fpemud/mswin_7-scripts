@@ -748,22 +748,12 @@ class FmMain:
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/jaddy/**"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /root/**"])
             fileList = obj.wildcards_glob(wildcards)
-
-            totalSize = 0
-            f = open("a.txt", "w")
-            for fullfn in fileList:
-                try:
-                    totalSize += os.path.getsize(fullfn)
-                except FileNotFoundError:
-                    pass
-                f.write("%s\n" % (fullfn))
-            f.close()
-            print(FmUtil.formatSize(totalSize))
+            totalSize = sum(os.path.getsize(x) for x in fileList)
 
             inStr = ""
             for line in fileList:
                 inStr += "%s\n" % (line)
-            subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | tar2sqfs -q -f %s" % (parti), input=inStr, shell=True, text=True, check=True)
+            subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d | tar2sqfs -q -f %s" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
 
             FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup %Y-%m-%d %H:%M:%S"))
 
