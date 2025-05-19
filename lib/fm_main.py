@@ -741,6 +741,9 @@ class FmMain:
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/Downloads/***"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/parti-garbage/***"])
                 wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/test*/***"])
+                wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/workspace/***"])
+                wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/code/***"])
+                wildcards = strict_fsh.deduct_wildcards(wildcards, ["+ /home/fpemud/maint/***"])
             fileList = obj.wildcards_glob(wildcards)
 
             totalSize = 0
