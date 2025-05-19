@@ -750,7 +750,10 @@ class FmMain:
             totalSize = 0
             f = open("a.txt", "w")
             for fullfn in fileList:
-                totalSize += os.path.getsize(fullfn)
+                try:
+                    totalSize += os.path.getsize(fullfn)
+                except FileNotFoundError:
+                    pass
                 f.write("%s\n" % (fullfn))
             f.close()
             print(FmUtil.formatSize(totalSize))
