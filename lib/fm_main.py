@@ -726,15 +726,26 @@ class FmMain:
 
             obj = strict_fsh.RootFs()
             wildcards = []
-            # if True:
-            #     wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
-            #     wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_DATA))
-            #     wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER))
-            #     wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_CACHE))
-            #     wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
             if True:
+                wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_LAYOUT))
                 wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_CFG))
+                # wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_SYSTEM_DATA))
+                wildcards = strict_fsh.merge_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER))
+                wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_CACHE))
+                wildcards = strict_fsh.deduct_wildcards(wildcards, obj.get_wildcards(wildcards_flag=strict_fsh.WILDCARDS_USER_TRASH))
+                # FIXME:
+                wildcards = strict_fsh.deduct_wildcards(wildcards, "/home/fpemud/Downloads/***")
+                wildcards = strict_fsh.deduct_wildcards(wildcards, "/home/fpemud/parti-garbage/***")
+                wildcards = strict_fsh.deduct_wildcards(wildcards, "/home/fpemud/test*/***")
             fileList = obj.wildcards_glob(wildcards)
+
+            totalSize = 0
+            f = open("a.txt", "w")
+            for fullfn in fileList:
+                totalSize += os.path.getsize(fullfn)
+                f.write("%s\n" % (fullfn))
+            f.close()
+            print(FmUtil.formatSize(totalSize))
 
             inStr = ""
             for line in fileList:
