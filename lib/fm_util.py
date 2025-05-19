@@ -781,7 +781,7 @@ class FmUtil:
     def setBlkDevHardwareWriteCacheStatus(diskDevPath, value):
         m = re.fullmatch("/dev/sd[a-z]", diskDevPath)
         if m is not None:
-            FmUtil.cmdCall("hdparm", "-W", "1" if value else "0", devPath)
+            FmUtil.cmdCall("hdparm", "-W", "1" if value else "0", diskDevPath)
             return
 
         m = re.fullmatch("/dev/nvme[0-9]+n[0-9]+", diskDevPath)
