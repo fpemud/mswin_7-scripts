@@ -4,7 +4,6 @@
 import os
 import re
 import sys
-import magic
 import elemlib
 import subprocess
 import strict_pgs
