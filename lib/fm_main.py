@@ -706,10 +706,14 @@ class FmMain:
         if os.path.exists(parti):
             if FmUtil.isMountPoint(parti):
                 raise Exception("%s is already mounted" % (devPath))
+
             if FmUtil.getBlkDevPartitionTableType(devPath) != "gpt":
                 raise Exception("invalid backup device %s" % (devPath))
-            if not (magic.from_file(parti, mime=True) == 'application/x-squashfs' or FmUtil.isFileStartWithAllZero(parti, 1024)):
+
+            out = subprocess.check_output(["file", "-b", "-s", parti], text=True)
+            if not (out.startswith("Squashfs filesystem,") or FmUtil.isFileStartWithAllZero(parti, 1024)):
                 raise Exception("invalid backup device %s" % (devPath))
+
             if os.path.exists(devPath + "2"):
                 raise Exception("invalid backup device %s" % (devPath))
 
