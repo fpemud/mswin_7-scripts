@@ -7,7 +7,6 @@ import bbki
 import json
 import pathlib
 import platform
-import functools
 import strict_hdds
 import strict_hwcfg
 from fm_param import FmConst
@@ -147,8 +146,7 @@ class BbkiConfig(bbki.ConfigBase):
     def get_fs_layout(self):
         return bbki.FsLayout()
 
-    @functools.cache
-    def get_mount_points(self):
+    def get_mount_points(self, online_or_offline):
         if self._layout is not None:
             ret = []
             for x in self._layout.get_mount_commands():
@@ -167,10 +165,12 @@ class BbkiConfig(bbki.ConfigBase):
                             pass
                         else:
                             assert False
+                if not online_or_offline:
+                    mp.offline()
                 ret.append(mp)
             return ret
         else:
-            return None
+            return []
 
     def get_bootloader_extra_time(self):
         self._filltOptions()
