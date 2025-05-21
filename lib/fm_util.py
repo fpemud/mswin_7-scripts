@@ -1634,7 +1634,7 @@ class FmUtil:
     @staticmethod
     def portageDetectJobCountAndLoadAverage(machine):
         # determine parallelism parameters
-        # this is for emerge executed by user, not for emerge executed by fpemud-os-sysman
+        # note: when doing emerge by fpemud-os-sysman, there's other additional filter mechanisms
         if FmUtil.hwcfgGetFanComponent(machine) is None:
             jobcount = 1
             loadavg = 1

@@ -172,10 +172,6 @@ class BbkiConfig(bbki.ConfigBase):
         else:
             return None
 
-    def get_remount_boot_rw(self):
-        self._filltOptions()
-        return self._tOptions["system"]["remount-boot-rw"]
-
     def get_bootloader_extra_time(self):
         self._filltOptions()
         return self._tOptions["bootloader"]["wait-time"]
@@ -290,9 +286,6 @@ class BbkiConfig(bbki.ConfigBase):
             "kernel": {
                 "init-cmdline": "",
             },
-            "system": {
-                "remount-boot-rw": True,
-            },
             "make": {
             },
         }
@@ -309,7 +302,6 @@ class BbkiConfig(bbki.ConfigBase):
                 data = json.load(f)
                 self._tOptions["bootloader"].update(data.get("bootloader", {}))
                 self._tOptions["kernel"].update(data.get("kernel", {}))
-                self._tOptions["system"].update(data.get("system", {}))
 
         # determine parallelism parameters
         jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
