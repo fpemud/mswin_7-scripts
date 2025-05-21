@@ -152,6 +152,7 @@ class BbkiConfig(bbki.ConfigBase):
             for x in self._layout.get_mount_commands():
                 mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
                 for disk in mp.underlay_disk.descendants:
+                    # note: even offline mountpoint also has "write_safety"
                     if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
                         hddDevPath = FmUtil.devPathDiskOrPartitionToDisk(disk.dev)
                         c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
