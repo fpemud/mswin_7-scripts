@@ -152,8 +152,8 @@ class BbkiConfig(bbki.ConfigBase):
         if self._layout is not None:
             ret = []
             for x in self._layout.get_mount_commands():
-                m = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
-                for disk in m.underlay_disk.descendants:
+                mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
+                for disk in mp.underlay_disk.descendants:
                     if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
                         hddDevPath = FmUtil.devPathDiskOrPartitionToDisk(disk.dev)
                         c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
@@ -167,7 +167,7 @@ class BbkiConfig(bbki.ConfigBase):
                             pass
                         else:
                             assert False
-                ret.append(m)
+                ret.append(mp)
             return ret
         else:
             return None
