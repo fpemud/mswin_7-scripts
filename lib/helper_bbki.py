@@ -147,10 +147,12 @@ class BbkiConfig(bbki.ConfigBase):
         return bbki.FsLayout()
 
     def get_mount_points(self, online_or_offline):
+        assert online_or_offline is not None
+
         if self._layout is not None:
             ret = []
             for x in self._layout.get_mount_commands():
-                mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
+                mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts, force_offline=(not online_or_offline))
                 for disk in mp.underlay_disk.descendants:
                     # note: even offline mountpoint also has "write_safety"
                     if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
@@ -166,8 +168,6 @@ class BbkiConfig(bbki.ConfigBase):
                             pass
                         else:
                             assert False
-                if not online_or_offline:
-                    mp.offline()
                 ret.append(mp)
             return ret
         else:
