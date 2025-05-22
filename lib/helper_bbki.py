@@ -147,8 +147,6 @@ class BbkiConfig(bbki.ConfigBase):
         return bbki.FsLayout()
 
     def get_mount_points(self, online_or_offline):
-        assert online_or_offline is not None
-
         if self._layout is not None:
             ret = []
             for x in self._layout.get_mount_commands():
@@ -168,7 +166,8 @@ class BbkiConfig(bbki.ConfigBase):
                             pass
                         else:
                             assert False
-                mp._setOffline()
+                if not online_or_offline:
+                    mp._setOffline()
                 ret.append(mp)
             return ret
         else:
