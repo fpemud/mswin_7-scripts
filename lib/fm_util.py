@@ -32,6 +32,7 @@ import hashlib
 import blessed
 import zipfile
 import portage
+import tenacity
 import tempfile
 import platform
 import functools
@@ -70,19 +71,32 @@ class FmUtil:
         timeoutSeconds = 60
         tryCount, retryWaitSeconds = cls._parseWgetrc()
 
-        i = 0
-        while tryCount == 0 or i < tryCount:
-            try:
-                return urllib.request.urlopen(*kargs, **kwargs, timeout=timeoutSeconds)
-            except http.client.RemoteDisconnected:
-                time.sleep(retryWaitSeconds)
-            except urllib.error.URLError as e:
+        def _retryIfTrue(e):
+            if isinstance(e, http.client.RemoteDisconnected):
+                return True
+            if isinstance(e, urllib.error.URLError):
+                if isinstance(e.reason, socket.gaierror):
+                    return True
                 if isinstance(e.reason, TimeoutError):
-                    time.sleep(retryWaitSeconds)
-                else:
-                    raise
-            if tryCount != 0:
-                i += 1
+                    return True
+            if isinstance(e, TimeoutError):
+                return True
+            return False
+
+        if tryCount == 0:
+            retryer = tenacity.Retrying(wait=tenacity.wait_fixed(retryWaitSeconds),
+                                        retry=tenacity.retry_if_exception(_retryIfTrue),
+                                        reraise=True)
+        else:
+            retryer = tenacity.Retrying(wait=tenacity.wait_fixed(retryWaitSeconds),
+                                        stop=tenacity.stop_after_attempt(tryCount),
+                                        retry=tenacity.retry_if_exception(_retryIfTrue),
+                                        reraise=True)
+        for attempt in retryer:
+            with attempt:
+                with urllib.request.urlopen(*kargs, **kwargs, timeout=timeoutSeconds) as resp:
+                    yield resp
+                    break
 
     @functools.cache
     @staticmethod
@@ -1299,14 +1313,13 @@ class FmUtil:
     @staticmethod
     def downloadIfNewer(url, fullfn):
         if os.path.exists(fullfn):
-            with FmUtil.robustUrlOpen(urllib.request.Request(url, method="HEAD")) as resp:
+            for resp in FmUtil.robustUrlOpen(urllib.request.Request(url, method="HEAD")):
                 remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
                 localTm = datetime.utcfromtimestamp(os.path.getmtime(fullfn))
                 if remoteTm <= localTm:
                     return localTm
-        with FmUtil.robustUrlOpen(url) as resp:
-            with open(fullfn, "wb") as f:
-                f.write(resp.read())
+        for resp in FmUtil.robustUrlOpen(url):
+            pathlib.Path(fullfn).write_text(resp.read())
             remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
             os.utime(fullfn, (remoteTm.timestamp(), remoteTm.timestamp()))
             return remoteTm
