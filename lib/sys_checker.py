@@ -1972,68 +1972,10 @@ class FmSysChecker:
         #     except Ebuild2CheckError as e:
         #         self.infoPrinter.printError(e.message)
 
-    def __checkAndFixEtcFile(self, filename, content):
-        if os.path.exists(filename):
-            with open(filename, "r") as f:
-                if f.read() == content:
-                    return
-                else:
-                    if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" has invalid content" % (filename))
-        else:
-            if not self.bAutoFix:
-                raise FmCheckException("\"%s\" does not exist" % (filename))
-
-        with open(filename, "w") as f:
-            f.write(content)
-
-    def __checkAndFixEtcSymlink(self, filename, target):
-        if os.path.islink(filename) and os.readlink(filename) == target:
-            return
-
-        if not self.bAutoFix:
-            raise FmCheckException("\"%s\" is an invalid symlink" % (filename))
-        else:
-            FmUtil.forceSymlink(target, filename)
-
     def __initCheckAndFixEtcDirContent(self, etcDir):
         self._etcDir = etcDir
         self._etcDirContentIndex = 1
         self._etcDirContentFileList = []
-
-    def __checkAndFixEtcDirContentSymlink(self, etcDir, linkName, target):
-        assert etcDir == self._etcDir
-        assert os.path.exists(target)
-
-        if "?" in linkName:
-            linkName = linkName.replace("?", "%02d" % (self._etcDirContentIndex))
-            self._etcDirContentIndex += 1
-
-        linkFile = os.path.join(self._etcDir, linkName)
-
-        # <linkFile> does not exist, fix: create the symlink
-        if not os.path.lexists(linkFile):
-            if self.bAutoFix:
-                os.symlink(target, linkFile)
-            else:
-                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
-
-        # <linkFile> is not a symlink, fix: keep the original file, create the symlink
-        if not os.path.islink(linkFile):
-            if self.bAutoFix:
-                os.rename(linkFile, os.path.join(self._etcDir, self.__portageGetUnknownFilename(self._etcDir)))
-                os.symlink(target, linkFile)
-            else:
-                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
-
-        # <linkFile> is wrong, fix: re-create the symlink
-        if os.readlink(linkFile) != target:
-            if self.bAutoFix:
-                FmUtil.forceSymlink(target, linkFile)
-            else:
-                raise FmCheckException("\"%s\" must be a symlink to \"%s\"" % (linkFile, target))
-
-        self._etcDirContentFileList.append(linkFile)
 
     def __checkAndFixDirContentFile(self, etcDir, fileName, content):
         assert etcDir == self._etcDir
@@ -2058,38 +2000,6 @@ class FmSysChecker:
 
         with open(fullfn, "w") as f:
             f.write(content)
-
-        self._etcDirContentFileList.append(fullfn)
-
-    def __checkAndFixEtcDirContentEmptyFile(self, etcDir, fileName):
-        assert etcDir == self._etcDir
-
-        if "?" in fileName:
-            fileName = fileName.replace("?", "%02d" % (self._etcDirContentIndex))
-            self._etcDirContentIndex += 1
-
-        fullfn = os.path.join(self._etcDir, fileName)
-        if not os.path.exists(fullfn):
-            if self.bAutoFix:
-                FmUtil.touchFile(fullfn)
-            else:
-                raise FmCheckException("\"%s\" does not exist" % (fullfn))
-
-        self._etcDirContentFileList.append(fullfn)
-
-    def __checkAndFixEtcDirContentDir(self, etcDir, dirName):
-        assert etcDir == self._etcDir
-
-        if "?" in dirName:
-            dirName = dirName.replace("?", "%02d" % (self._etcDirContentIndex))
-            self._etcDirContentIndex += 1
-
-        fullfn = os.path.join(self._etcDir, dirName)
-        if not os.path.exists(fullfn):
-            if self.bAutoFix:
-                os.mkdir(fullfn)
-            else:
-                raise FmCheckException("\"%s\" does not exist" % (fullfn))
 
         self._etcDirContentFileList.append(fullfn)
 
