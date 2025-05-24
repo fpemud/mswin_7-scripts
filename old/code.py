@@ -873,6 +873,34 @@ if True:
 
 
 
+    def write_use_mask(self):
+        # modify and write out use.mask (in chroot)
+        if len(self._ts.use_mask) > 0:
+            fpath = os.path.join(self._dir, "profile", "use.mask")
+            os.makedirs(os.path.dirname(fpath), exist_ok=True)
+            with open(fpath, "w") as myf:
+                for use_flag in self._ts.use_mask:
+                    myf.write("%s\n" % (use_flag))
+
+
+    # check /etc/portage/profile/use.mask file
+    if True:
+        fpath = os.path.join(FmConst.portageCfgDir, "profile", "use.mask")
+        if len(ts.use_mask) > 0:
+            os.makedirs(os.path.dirname(fpath), exist_ok=True)
+            self.__checkAndFixEtcFile(fpath, "".join([x + "\n" for x in ts.use_mask]))
+        else:
+            if os.path.exists(fpath):
+                if not self.bAutoFix:
+                    raise FmCheckException("\"%s\" should not exist" % (fpath))
+                else:
+                    os.unlink(fpath)
+            if os.listdir(os.path.dirname(fpath)) == 0:
+                if not self.bAutoFix:
+                    raise FmCheckException("\"%s\" should not exist" % (os.path.dirname(fpath)))
+                else:
+                    os.rmdir(os.path.dirname(fpath))
+
 
 
     # this function is not used

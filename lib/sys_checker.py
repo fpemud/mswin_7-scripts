@@ -1255,24 +1255,6 @@ class FmSysChecker:
                     self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDir, file_name, "".join(['%s %s\n' % (x, innerFnDict[(file_name, x)]) for x in obj.keys()]))
                 self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
 
-            # check /etc/portage/profile/use.mask file
-            if True:
-                fpath = os.path.join(FmConst.portageCfgDir, "profile", "use.mask")
-                if len(ts.use_mask) > 0:
-                    os.makedirs(os.path.dirname(fpath), exist_ok=True)
-                    self.__checkAndFixEtcFile(fpath, "".join([x + "\n" for x in ts.use_mask]))
-                else:
-                    if os.path.exists(fpath):
-                        if not self.bAutoFix:
-                            raise FmCheckException("\"%s\" should not exist" % (fpath))
-                        else:
-                            os.unlink(fpath)
-                    if os.listdir(os.path.dirname(fpath)) == 0:
-                        if not self.bAutoFix:
-                            raise FmCheckException("\"%s\" should not exist" % (os.path.dirname(fpath)))
-                        else:
-                            os.rmdir(os.path.dirname(fpath))
-
             # check dispatch-conf.conf
             if True:
                 buf = ""
@@ -1326,7 +1308,7 @@ class FmSysChecker:
                 def __defaultContentGenerator():
                     return "linux\n"
 
-                checker.use_and_check_extra_file(FmConst.bbkiKernelFile, checker=__checker, default_content=__defaultContentGenerator)
+                checker.use_and_check_extra_file(FmConst.bbkiKernelFile, checker=__checker, default_content_generator=__defaultContentGenerator)
 
             # check /etc/portage/bbki.kernel_addon directory
             checker.use_and_check_extra_dir(FmConst.bbkiKernelAddonDir)
@@ -1989,21 +1971,6 @@ class FmSysChecker:
         #         e2dir.execPkgCheckScript(fbasename)
         #     except Ebuild2CheckError as e:
         #         self.infoPrinter.printError(e.message)
-
-    def __checkAndFixEtcDir(self, etcDir):
-        if not os.path.exists(etcDir):
-            if self.bAutoFix:
-                os.mkdir(etcDir)
-            else:
-                raise FmCheckException("\"%s\" is not a directory" % (etcDir))
-        elif not os.path.isdir(etcDir):
-            if self.bAutoFix:
-                etcDir2 = etcDir + ".2"
-                os.mkdir(etcDir2)
-                os.rename(etcDir, os.path.join(etcDir2, self.__portageGetUnknownFilename(etcDir2)))
-                os.rename(etcDir2, etcDir)
-            else:
-                raise FmCheckException("\"%s\" is not a directory" % (etcDir))
 
     def __checkAndFixEtcFile(self, filename, content):
         if os.path.exists(filename):
