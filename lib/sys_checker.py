@@ -1217,8 +1217,17 @@ class FmSysChecker:
                     pass
 
             # check /etc/portage/package.env and /etc/portage/env directory
-            self.__checkAndFixEtcDir(FmConst.portageCfgEnvDir)
-            self.__checkAndFixEtcDir(FmConst.portageCfgEnvDataDir)
+            # FIXME
+            if True:
+                checker.use_package_env_file_or_dir()
+
+                packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
+                c = packageEnv.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
+                if True:
+                    c.check_self()
+
+            # check /etc/portage/package.env and /etc/portage/env directory
+            # FIXME
             if True:
                 data = ts.install_mask_files.copy()
                 assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
@@ -1294,13 +1303,34 @@ class FmSysChecker:
                     raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
 
             # check /etc/portage/bbki.kernel
-            self.__checkAndFixEtcFile(FmConst.bbkiKernelFile, "linux\n")
+            if True:
+                def __checker(buf):
+                    tlist = buf.rstrip("\n").split()
+                    if tlist[0] != "linux":
+                        return False
+                    if len(tlist) == 2:
+                        verstr = tlist[1]
+                        if verstr.startswith(">=") or verstr.startswith("<="):
+                            verstr = verstr[2:]
+                        elif verstr.startswith(">") or verstr.startswith("<"):
+                            verstr = verstr[1:]
+                        partList = verstr.split("-")
+                        try:
+                            verList = [int(x) for x in partList[0].split(".")]
+                        except ValueError:
+                            return False
+                        if not (len(verList) == 3 and all([0 <= x <= 99 for x in verList])):
+                            return False
+                    return True
+
+                def __defaultContentGenerator():
+                    return "linux\n"
+
+                checker.use_and_check_extra_file(FmConst.bbkiKernelFile, checker=__checker, default_content=__defaultContentGenerator)
 
             # check /etc/portage/bbki.kernel_addon directory
-            self.__checkAndFixEtcDir(FmConst.bbkiKernelAddonDir)
+            checker.use_and_check_extra_dir(FmConst.bbkiKernelAddonDir)
             if True:
-                self.__initCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
-
                 # /etc/portage/bbki.kernel_addon/10-base
                 standardBuf = ""
                 standardBuf += "pnp\n"
@@ -1312,7 +1342,7 @@ class FmSysChecker:
                     standardBuf += "riptide_firmware strict\n"
                     standardBuf += "ipw2100_firmware strict\n"
                     standardBuf += "ipw2200_firmware strict\n"
-                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "10-base", standardBuf)
+                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "10-base"), content=standardBuf)
 
                 # /etc/portage/bbki.kernel_addon/20-cpu
                 standardBuf = ""
@@ -1335,7 +1365,7 @@ class FmSysChecker:
                     standardBuf += "x86_amd\n"
                 else:
                     assert False
-                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-cpu", standardBuf)
+                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "20-cpu"), content=standardBuf)
 
                 # /etc/portage/bbki.kernel_addon/20-bluetooth
                 # standardBuf = ""
@@ -1348,7 +1378,7 @@ class FmSysChecker:
                 if True:
                     standardBuf += "vm_as_guest\n"
                     standardBuf += "virtualbox_modules\n"
-                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine", standardBuf)
+                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine"), content=standardBuf)
 
                 # /etc/portage/bbki.kernel_addon/30-desktop
                 standardBuf = ""
@@ -1359,10 +1389,7 @@ class FmSysChecker:
                     standardBuf += "vm_as_host\n"
                     standardBuf += "desktop_functions\n"
                     standardBuf += "xone\n"
-                self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "30-desktop", standardBuf)
-
-                # remove redundant files
-                self.__endCheckAndFixEtcDirContent(FmConst.bbkiKernelAddonDir)
+                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-desktop"), content=standardBuf)
 
             # redundant files
             # FIXME:
