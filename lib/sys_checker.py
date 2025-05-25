@@ -1967,61 +1967,6 @@ class FmSysChecker:
         #     except Ebuild2CheckError as e:
         #         self.infoPrinter.printError(e.message)
 
-    def __initCheckAndFixEtcDirContent(self, etcDir):
-        self._etcDir = etcDir
-        self._etcDirContentIndex = 1
-        self._etcDirContentFileList = []
-
-    def __checkAndFixDirContentFile(self, etcDir, fileName, content):
-        assert etcDir == self._etcDir
-
-        if "?" in fileName:
-            fileName = fileName.replace("?", "%02d" % (self._etcDirContentIndex))
-            self._etcDirContentIndex += 1
-
-        fullfn = os.path.join(self._etcDir, fileName)
-
-        if os.path.exists(fullfn):
-            with open(fullfn, "r") as f:
-                if f.read() == content:
-                    self._etcDirContentFileList.append(fullfn)
-                    return
-                else:
-                    if not self.bAutoFix:
-                        raise FmCheckException("\"%s\" has invalid content" % (fullfn))
-        else:
-            if not self.bAutoFix:
-                raise FmCheckException("\"%s\" does not exist" % (fullfn))
-
-        with open(fullfn, "w") as f:
-            f.write(content)
-
-        self._etcDirContentFileList.append(fullfn)
-
-    def __endCheckAndFixEtcDirContent(self, etcDir):
-        assert etcDir == self._etcDir
-
-        if self.bAutoFix:
-            for fn in os.listdir(self._etcDir):
-                fullfn = os.path.join(self._etcDir, fn)
-                if os.path.islink(fullfn) and fullfn not in self._etcDirContentFileList:                               # remove symlinks
-                    os.unlink(fullfn)
-                elif os.path.isfile(fullfn) and fn.startswith("10-") and fullfn not in self._etcDirContentFileList:    # remove redundant "10-*" files
-                    os.unlink(fullfn)
-
-        del self._etcDirContentFileList
-        del self._etcDirContentIndex
-        del self._etcDir
-
-    def __portageGetUnknownFilename(self, dirpath):
-        if not os.path.exists(os.path.join(dirpath, "90-unknown")):
-            return "90-unknown"
-        i = 2
-        while True:
-            if not os.path.exists(os.path.join(dirpath, "90-unknown-%d" % (i))):
-                return "90-unknown-%d" % (i)
-            i += 1
-
 
 class FmCheckException(Exception):
 
