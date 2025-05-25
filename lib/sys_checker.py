@@ -1242,7 +1242,7 @@ class FmSysChecker:
                                 innerFn = "%s.env" % (file_name)
                             buf += "%s %s\n" % (pkgWildcard, innerFn)
                             envData[innerFn] = "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList])
-                        c.check_member_file(file_name, buf, envData)
+                        c.check_member_file(file_name, content=buf, env_data=envData)
 
             # check dispatch-conf.conf
             if True:
