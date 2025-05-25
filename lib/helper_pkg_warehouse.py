@@ -17,9 +17,6 @@ import fileinput
 import subprocess
 import portage_cfg
 import configparser
-import robust_layer.git
-import robust_layer.subversion
-import robust_layer.simple_subversion
 from datetime import datetime
 from fm_util import FmUtil
 from fm_param import FmConst
@@ -1197,8 +1194,7 @@ class EbuildOverlays:
             FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             # overlayFilesDir may already exist
-            # FIXME: url may be "mirror://*", robust_layer.simple_subversion.update() should support it
-            robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
+            FmUtil.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
             FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         elif vcsType == "mercurial":
             # FIXME
@@ -1217,11 +1213,8 @@ class EbuildOverlays:
             FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
             FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
-            try:
-                robust_layer.simple_subversion.update(overlayFilesDir, recheckout_on_failure=True, url=url)
-                FmUtil.repoSetThinManifests(overlayFilesDir, True)                      # with svn, we can know file difference without full manifest
-            except robust_layer.subversion.PrivateUrlNotExistError:
-                raise PrivateOverlayNotAccessiableError()
+            FmUtil.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
+            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         else:
             assert False
 

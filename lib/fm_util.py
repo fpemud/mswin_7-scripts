@@ -1969,6 +1969,10 @@ class FmUtil:
         m = re.search("^URL: (.*)$", ret, re.M)
         return m.group(1)
 
+    @classmethod
+    def svnUpdate(cls, dest_directory, recheckout_on_failure=False, checkout_url=None):
+        assert False
+
     @staticmethod
     def encodePath(src_path):
         # Use the convert algorithm of systemd:
