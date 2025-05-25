@@ -268,8 +268,7 @@ class TargetFeatureFpemudOs:
     def get_custom_action_robustify_by_barkspider(self):
         custom_script_list = []
 
-        # FIXME: now the package is dev-python/robust_layer, it is depended by other package
-        # custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
 
         # re-install packages so that they can be robustified
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 net-misc/wget"))

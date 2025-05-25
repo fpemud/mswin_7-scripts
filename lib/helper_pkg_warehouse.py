@@ -552,7 +552,7 @@ class EbuildRepositories:
         self._repoInfoDict = {
             "gentoo": 5000,
             "guru": 4900,
-            "mirrorshq": 4800,      # app-admin/fpemud-os-sysman in fpemud-os repository needs dev-python/robust_layer in mirrorshq repository
+            "mirrorshq": 4800,
             "bombyx-netutils": 4800,
             "your-own-os": 4800,
         }
