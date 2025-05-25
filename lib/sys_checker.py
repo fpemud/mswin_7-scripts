@@ -1237,7 +1237,7 @@ class FmSysChecker:
                         i = 1
                         for pkgWildcard, installMaskList in obj.items():
                             if len(obj) > 1:
-                                innerFn = "%s-%d.env" % (file_name, i + 1)
+                                innerFn = "%s-%d.env" % (file_name, i)
                             else:
                                 innerFn = "%s.env" % (file_name)
                             envData[innerFn] = "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList])
