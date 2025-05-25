@@ -1234,7 +1234,8 @@ class FmSysChecker:
                     for file_name, obj in data.items():
                         buf = ""
                         envData = dict()
-                        for i, pkgWildcard, installMaskList in FmUtil.flattenTuple(enumerate(obj.items())):
+                        for i, data in enumerate(obj.items()):
+                            pkgWildcard, installMaskList = data
                             if len(obj) > 1:
                                 innerFn = "%s-%d.env" % (file_name, i)
                             else:
