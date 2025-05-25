@@ -51,6 +51,16 @@ from gi.repository import GLib
 
 class FmUtil:
 
+    @classmethod
+    def flattenTuple(cls, tup):
+        ret = []
+        for x in tup:
+            if isinstance(x, tuple):
+                ret.extend(cls.flattenTuple(x))
+            else:
+                ret.append(x)
+        return tuple(ret)
+
     @staticmethod
     def strictHwcfgGetComponentByUdevDeviceNode(machine, componentType, devPath):
         for c in machine.get_components():

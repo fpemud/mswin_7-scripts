@@ -1219,16 +1219,6 @@ class FmSysChecker:
             # check /etc/portage/package.env and /etc/portage/env directory
             # FIXME
             if True:
-                checker.use_package_env_file_or_dir()
-
-                packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
-                c = packageEnv.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
-                if True:
-                    c.check_self()
-
-            # check /etc/portage/package.env and /etc/portage/env directory
-            # FIXME
-            if True:
                 data = ts.install_mask_files.copy()
                 assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
                 if len(ts.install_mask) > 0:
@@ -1236,24 +1226,22 @@ class FmSysChecker:
                         "*/*": ts.install_mask
                     }
 
-                innerFnDict = dict()
-                self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
-                for file_name, obj in data.items():
-                    i = 1
-                    for pkgWildcard, installMaskList in obj.items():
-                        if len(obj) > 1:
-                            innerFn = "%s-%d.env" % (file_name, i)
-                            i += 1
-                        else:
-                            innerFn = "%s.env" % (file_name)
-                        self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDataDir, innerFn, "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList]))
-                        innerFnDict[(file_name, pkgWildcard)] = innerFn
-                self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDataDir)
+                checker.use_package_env_file_or_dir()
 
-                self.__initCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
-                for file_name, obj in data.items():
-                    self.__checkAndFixDirContentFile(FmConst.portageCfgEnvDir, file_name, "".join(['%s %s\n' % (x, innerFnDict[(file_name, x)]) for x in obj.keys()]))
-                self.__endCheckAndFixEtcDirContent(FmConst.portageCfgEnvDir)
+                packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
+                with packageEnv.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
+                    c.check_self()
+                    for file_name, obj in data.items():
+                        buf = ""
+                        envData = dict()
+                        for i, pkgWildcard, installMaskList in FmUtil.flattenTuple(enumerate(obj.items())):
+                            if len(obj) > 1:
+                                innerFn = "%s-%d.env" % (file_name, i)
+                            else:
+                                innerFn = "%s.env" % (file_name)
+                            buf += "%s %s\n" % (pkgWildcard, innerFn)
+                            envData[innerFn] = "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList])
+                        c.check_member_file(file_name, buf, envData)
 
             # check dispatch-conf.conf
             if True:
