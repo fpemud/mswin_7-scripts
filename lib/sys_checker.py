@@ -1281,7 +1281,7 @@ class FmSysChecker:
                     if tlist[0] != "linux":
                         return False
                     if len(tlist) == 2:
-                        m = re.fullmatch('version=".*"', tlist[1])
+                        m = re.fullmatch('version="(.*)"', tlist[1])
                         if m is None:
                             return False
                         verstr = m.group(1)
