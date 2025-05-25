@@ -1280,6 +1280,8 @@ class FmSysChecker:
                     tlist = buf.rstrip("\n").split()
                     if tlist[0] != "linux":
                         return False
+                    if len(tlist) > 2:
+                        return False
                     if len(tlist) == 2:
                         m = re.fullmatch('version="(.*)"', tlist[1])
                         if m is None:
