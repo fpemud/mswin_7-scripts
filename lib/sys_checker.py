@@ -1232,16 +1232,17 @@ class FmSysChecker:
                 with packageEnv.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
                     for file_name, obj in data.items():
-                        buf = ""
                         envData = dict()
-                        for i, data in enumerate(obj.items()):
-                            pkgWildcard, installMaskList = data
+                        buf = ""
+                        i = 1
+                        for pkgWildcard, installMaskList in obj.items():
                             if len(obj) > 1:
-                                innerFn = "%s-%d.env" % (file_name, i)
+                                innerFn = "%s-%d.env" % (file_name, i + 1)
                             else:
                                 innerFn = "%s.env" % (file_name)
-                            buf += "%s %s\n" % (pkgWildcard, innerFn)
                             envData[innerFn] = "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList])
+                            buf += "%s %s\n" % (pkgWildcard, innerFn)
+                            i += 1
                         c.check_member_file(file_name, content=buf, env_data=envData)
 
             # check dispatch-conf.conf
