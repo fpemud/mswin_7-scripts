@@ -2,7 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import mrget
-import portage_cfg
+import strict_portage_cfg
 from fm_util import FmUtil
 from fm_util import CcacheLocalService
 from helper_pkg_warehouse import PkgWarehouse
@@ -21,7 +21,7 @@ class DynCfgModifier:
 
     @staticmethod
     def _updateMirrors():
-        portageCfgDir = portage_cfg.PortageConfigDir()
+        portageCfgDir = strict_portage_cfg.PortageConfigDir()
 
         # update /etc/portage/make.conf
         makeConf = portageCfgDir.get_make_conf_obj()
@@ -53,7 +53,7 @@ class DynCfgModifier:
 
     @staticmethod
     def _updateCcache():
-        makeConf = portage_cfg.MakeConf()
+        makeConf = strict_portage_cfg.MakeConf()
         valueList = makeConf.get_var("FEATURES", parse=True)
 
         c = CcacheLocalService()

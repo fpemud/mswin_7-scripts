@@ -15,7 +15,7 @@ import portage
 import pathlib
 import fileinput
 import subprocess
-import portage_cfg
+import strict_portage_cfg
 import configparser
 from datetime import datetime
 from fm_util import FmUtil
@@ -1675,7 +1675,7 @@ class PkgMerger:
             assert jobcountMake >= 1
 
         # MAKEOPTS
-        value = portage_cfg.MakeConf().get_var("MAKEOPTS")
+        value = strict_portage_cfg.MakeConf().get_var("MAKEOPTS")
         if True:
             m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
             if m is not None:

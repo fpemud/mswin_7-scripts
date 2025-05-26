@@ -9,7 +9,7 @@ import subprocess
 import strict_pgs
 import strict_fsh
 import strict_hdds
-import portage_cfg
+import strict_portage_cfg
 import strict_hwcfg
 from datetime import datetime
 from fm_util import FmUtil
@@ -238,18 +238,18 @@ class FmMain:
                 print("Backend graphics devices:")
                 print("    %s (total: %s)" % (" ".join(ret), totalStr))
 
-            if "net-misc/networkmanager" in portage_cfg.World().get_package_names():
+            if "net-misc/networkmanager" in strict_portage_cfg.World().get_package_names():
                 print("Network:")
-                if "net-wireless/iwd" in portage_cfg.World().get_package_names():
+                if "net-wireless/iwd" in strict_portage_cfg.World().get_package_names():
                     print("    Enabled (wired+wireless)")
                 else:
                     print("    Enabled (wired)")
 
-            if "net-wireless/bluez" in portage_cfg.World().get_package_names():
+            if "net-wireless/bluez" in strict_portage_cfg.World().get_package_names():
                 print("Bluetooth:")
                 print("    Enabled")
 
-            if "net-print/cups-meta" in portage_cfg.World().get_package_names():
+            if "net-print/cups-meta" in strict_portage_cfg.World().get_package_names():
                 print("Printing:")
                 print("    Enabled")
 
@@ -324,7 +324,7 @@ class FmMain:
 
         print("Selected packages:")
         if True:
-            pkgList = portage_cfg.World().get_package_names()
+            pkgList = strict_portage_cfg.World().get_package_names()
             maxLen = max([len(x) for x in pkgList])
 
             for repoName in repoman.getRepositoryList():
