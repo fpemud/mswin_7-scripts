@@ -21,13 +21,7 @@ class FmConst:
     portageCfgMakeProfile = os.path.join(portageCfgDir, "make.profile")
     portageCfgMakeConf = os.path.join(portageCfgDir, "make.conf")
     portageCfgReposDir = os.path.join(portageCfgDir, "repos.conf")
-    portageCfgMaskDir = os.path.join(portageCfgDir, "package.mask")
-    portageCfgUnmaskDir = os.path.join(portageCfgDir, "package.unmask")
     portageCfgUseDir = os.path.join(portageCfgDir, "package.use")
-    portageCfgEnvDir = os.path.join(portageCfgDir, "package.env")
-    portageCfgLicFile = os.path.join(portageCfgDir, "package.license")
-    portageCfgAcceptKeywordsDir = os.path.join(portageCfgDir, "package.accept_keywords")
-    portageCfgEnvDataDir = os.path.join(portageCfgDir, "env")
     portageCfgRepoPostsyncDir = os.path.join(portageCfgDir, "repo.postsync.d")
     portageCfgSetsDir = os.path.join(portageCfgDir, "sets")
 
@@ -35,7 +29,6 @@ class FmConst:
     bbkiKernelAddonDir = os.path.join(portageCfgDir, "bbki.kernel_addon")
 
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
-    worldFile = os.path.join(portageDataDir, "world")
 
     patchesForGentooDir = os.path.join(portageCacheDir, "patches-for-gentoo")
     cloudOverlayDbDir = os.path.join(portageCacheDir, "overlay-db")
