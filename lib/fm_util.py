@@ -534,6 +534,10 @@ class FmUtil:
         return False
 
     @staticmethod
+    def systemdIsServiceEnabledSimple(serviceName):
+        assert False
+
+    @staticmethod
     def systemdIsServiceEnabled(serviceName):
         # FIXME: should not rpc to systemd
         obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
