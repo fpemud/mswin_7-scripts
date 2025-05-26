@@ -483,8 +483,13 @@ class FmUtil:
         return max(64 * 3 // 2, sz)
 
     @classmethod
-    def getSwapSize(cls):
-        return cls.getSwapSizeInGb() * 1024 * 1024 * 1024
+    def getRealSwapSizeInGb(cls):
+        # with kswap, generally we can use 1/3 of the original size
+        return cls.getSwapSizeInGb() // 3
+
+    @classmethod
+    def getRealSwapSize(cls):
+        return cls.getRealSwapSizeInGb() * 1024 * 1024 * 1024
 
     @staticmethod
     def path2SwapServiceName(path):

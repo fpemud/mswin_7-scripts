@@ -307,11 +307,9 @@ class FmSysChecker:
             with self.infoPrinter.printInfoAndIndent(">> Checking storage..."):
                 with self.infoPrinter.printInfoAndIndent("- Check storage layout"):
                     self._checkStorageLayout(layout)
-                with self.infoPrinter.printInfoAndIndent("- Check swap size"):
+                with self.infoPrinter.printInfoAndIndent("- Check swap"):
                     self._checkSwapSize(layout)
-                with self.infoPrinter.printInfoAndIndent("- Check swap service"):
                     self._checkSwapService(layout)
-                with self.infoPrinter.printInfoAndIndent("- Check swappiness"):
                     self._checkSwappiness()
                 with self.infoPrinter.printInfoAndIndent("- Check rootfs..."):
                     self._checkRootfsLayout(deepFileSystemCheck)
@@ -524,7 +522,7 @@ class FmSysChecker:
         if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
             swapSize = os.path.getsize(layout.get_swap_file_path())
 
-            if swapSize < FmUtil.getSwapSize():
+            if swapSize < FmUtil.getRealSwapSize():
                 self.infoPrinter.printError("Swap file is too small.")
 
             try:
