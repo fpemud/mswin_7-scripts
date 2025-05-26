@@ -8,8 +8,9 @@ from fm_util import FmUtil
 
 class SwapManager:
 
-    def __init__(self, layout):
+    def __init__(self, layout, bSimple):
         self._layout = layout
+        self._bSimple = bSimple
 
     def checkSwap(self, bAutoFix, errorCallback):
         if self._layout.name in ["bios-ext4", "efi-ext4"]:
@@ -194,3 +195,150 @@ class SwapManager:
         buf += "[Install]\n"
         buf += "WantedBy=swap.target\n"
         return buf
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import os
+import subprocess
+import sys
+
+
+class ZRAMManager:
+    def __init__(self, size_mb: int, device_id: int = 0):
+        self.size_mb = size_mb
+        self.device_id = device_id
+        self.device_path = f"/dev/zram{device_id}"
+        self.swap_path = "/dev/swap"  # 目标软链接路径
+
+    def _create_device(self):
+        """创建或激活 ZRAM 设备"""
+        try:
+            # 检查设备是否存在，不存在则尝试加载模块并创建
+            if not os.path.exists(self.device_path):
+                subprocess.run(
+                    ["modprobe", "zram", f"num_devices={self.device_id + 1}"],  # 确保至少创建1个设备
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                # 等待设备创建完成
+                for _ in range(5):
+                    if os.path.exists(self.device_path):
+                        break
+                    os.sleep(1)
+                else:
+                    raise FileNotFoundError(f"ZRAM设备 {self.device_path} 未创建")
+            
+            # 强制激活设备（类似 zramctl -f）
+            subprocess.run(
+                ["zramctl", "--force", "--size", f"{self.size_mb}M", self.device_path],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            print(f"ZRAM设备 {self.device_path} 已激活，大小 {self.size_mb}MB")
+        
+        except subprocess.CalledProcessError as e:
+            print(f"创建/激活设备失败: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    def _setup_swap(self):
+        """创建交换空间并激活"""
+        try:
+            # 创建软链接（可选，方便统一路径）
+            if os.path.exists(self.swap_path):
+                os.unlink(self.swap_path)
+            os.symlink(self.device_path, self.swap_path)
+            print(f"创建软链接 {self.swap_path} -> {self.device_path}")
+            
+            # 格式化 swap
+            subprocess.run(
+                ["mkswap", self.device_path],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            print(f"已格式化 {self.device_path} 为 swap")
+            
+            # 激活 swap
+            subprocess.run(
+                ["swapon", self.device_path],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            print(f"已激活 swap: {self.device_path}")
+        
+        except subprocess.CalledProcessError as e:
+            print(f"Swap设置失败: {e}", file=sys.stderr)
+            sys.exit(1)
+
+    def release(self):
+        """释放资源：停用 swap、删除设备、清理链接"""
+        try:
+            # 停用 swap
+            subprocess.run(
+                ["swapoff", self.device_path],
+                check=False,  # 忽略错误（可能已停用）
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            print(f"已停用 swap: {self.device_path}")
+            
+            # 重置设备（可选，根据需要）
+            subprocess.run(
+                ["zramctl", "--reset", self.device_path],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            
+            # 删除软链接
+            if os.path.exists(self.swap_path):
+                os.unlink(self.swap_path)
+                print(f"已删除软链接 {self.swap_path}")
+        
+        except Exception as e:
+            print(f"资源释放失败: {e}", file=sys.stderr)
+
+
+def main():
+    if len(sys.argv) != 2:
+        print(f"用法: {sys.argv[0]} <大小MB>", file=sys.stderr)
+        sys.exit(1)
+    
+    size_mb = int(sys.argv[1])
+    if size_mb <= 0:
+        print("大小必须为正整数", file=sys.stderr)
+        sys.exit(1)
+    
+    manager = ZRAMManager(size_mb=size_mb)
+    
+    try:
+        manager._create_device()
+        manager._setup_swap()
+    except SystemExit:
+        manager.release()
+        sys.exit(1)
+    
+    # 注册退出时释放资源
+    def exit_handler():
+        print("\n正在释放资源...")
+        manager.release()
+    sys.exitfunc = exit_handler
+
+
+if __name__ == "__main__":
+    main()

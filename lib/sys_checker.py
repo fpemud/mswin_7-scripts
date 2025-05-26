@@ -1308,7 +1308,6 @@ class FmSysChecker:
             if True:
                 # /etc/portage/bbki.kernel_addon/10-base
                 standardBuf = ""
-                standardBuf += "swap\n"
                 standardBuf += "pnp\n"
                 standardBuf += "noatime_default\n"
                 standardBuf += "wireless_regdb\n"
