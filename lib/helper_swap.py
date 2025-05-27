@@ -2,11 +2,42 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import re
 import pathlib
+import strict_systemd_cfg
 from fm_util import FmUtil
 
 
 class SwapManager:
+
+    @staticmethod
+    def getOnDiskSwapSizeInGb():
+        # see: https://opensource.com/article/19/2/swap-space-poll
+        # we believe that as long as an on-disk swap exists, it should be ready (have enough capacity) to be used for hibernation
+        # zram can always be used if our on-disk swap is not favored due to its (potentially) excessive consumption of disk space, and we think it should be understandable that hibernation is not possible in such cases
+        # see also:
+        #   https://wiki.manjaro.org/index.php?title=Swap
+        while True:
+            sz = FmUtil.getPhysicalMemorySizeInGb()
+            if sz <= 2:
+                ret = sz * 3
+                break
+            if sz <= 8:
+                ret = max(2 * 3, sz * 2)
+                break
+            if sz <= 64:
+                ret = max(8 * 2, sz * 3 // 2)
+                break
+            ret = max(64 * 3 // 2, sz)
+            break
+
+        # with kswap, generally we can use 1/3 of the original size
+        return ret // 3
+
+    @staticmethod
+    def getInMemorySwapSizeInMb():
+        sz = FmUtil.getPhysicalMemorySizeInGb() * 1024
+        return max(2048, sz // 10)
 
     def __init__(self, layout, bSimple):
         self._layout = layout
@@ -27,26 +58,33 @@ class SwapManager:
                 errorCallback("Swap file not found.")
                 return
 
+        swapSize = os.path.getsize(self._layout.get_swap_file_path())
+
         # check swap file size
-        if self.__swapSize() < FmUtil.getRealSwapSize():
+        if swapSize < self.getOnDiskSwapSizeInGb() * 1024 * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapOnDisk()
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap file is too small.")
+                # we don't return here, we may still be able to use the swap file
+
+        # check swap file size
         try:
-            if self.__swapSize() < int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n")):
+            if swapSize < int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n")):
                 if bAutoFix:
-                    self.__disableSwapOnDisk()
+                    self.__disableSwapOnDisk()        # disable and enable so that we re-create a new swap file
                     self.__enableSwapOnDisk()
                 else:
                     errorCallback("/sys/power/image_size is larger than swap file.")
+                    # we don't return here, we may still be able to use the swap file
         except FileNotFoundError:
             pass
 
-        # check swap service existence
-        serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", self._layout.get_swap_file_path())
-        if serviceName is None:
+        swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
+
+        # swap service should exist
+        if not swapObj.exists():
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
@@ -54,48 +92,84 @@ class SwapManager:
                 return
 
         # swap service should be enabled
-        if not FmUtil.systemdIsServiceEnabledSimple(serviceName):
+        if not swapObj.is_enabled():
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap serivce is not enabled.")
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
-        pass
+        swapLink = "/dev/swap"
 
-    def __swapSize(self):
-        return os.path.getsize(self._layout.get_swap_file_path())
+        # check swap file existence (symlink exists and symlink points to a valid file)
+        if not os.path.exists(swapLink) or not os.path.islink(swapLink) or not re.fullmatch("/dev/zram[0-9]+", os.path.abspath(os.readlink(swapLink))):
+            if bAutoFix:
+                self.__enableSwapInMemory()
+            else:
+                errorCallback("\"%s\" not found or is invalid." % (swapLink))
+                return
+
+        swapSize = int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", swapLink], text=True).strip())
+
+        # check swap file size
+        if swapSize < self.getInMemorySwapSizeInMb() * 1024 * 1024:
+            if bAutoFix:
+                self.__disableSwapInMemory()          # disable and enable so that we re-create a new zram device
+                self.__enableSwapInMemory()
+            else:
+                errorCallback("\"%s\" has too small zram disk size." % (swapLink))
+                # we don't return here, we may still be able to use the swap file
+
+        swapObj = strict_systemd_cfg.Swap(swap_path=swapLink)
+
+        # swap service should exist
+        if not swapObj.exists():
+            if bAutoFix:
+                self.__enableSwapInMemory()
+            else:
+                errorCallback("Swap service not found.")
+                return
+
+        # swap service should be enabled
+        if not swapObj.is_enabled():
+            if bAutoFix:
+                self.__enableSwapInMemory()
+            else:
+                errorCallback("Swap serivce is not enabled.")
 
     def __enableSwapOnDisk(self):
-        self._layout.create_swap_file("%dG" % (FmUtil.getRealSwapSizeInGb()))
+        if not self._layout.has_swap_file():
+            self._layout.create_swap_file("%dG" % (self.getOnDiskSwapSizeInGb()))
 
-        serviceName = FmUtil.path2SwapServiceName(self._layout.get_swap_file_path())
-        if True:
-            fullf = os.path.join("/etc/systemd/system", serviceName)
-            fileContent = self.__genSwapServFile(self._layout.get_swap_file_path())
-            if not os.path.exists(fullf) or pathlib.Path(fullf).read_text() != fileContent:
-                pathlib.Path(fullf).write_text(fileContent)
+        swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
 
+        if not swapObj.exists():
+            swapObj.create()
+        if not swapObj.is_enabled():
+            swapObj.enable()
 
-
-
-        self._createSwapService(layout.get_swap_file_path(), serviceName)
-
-        if FmUtil.systemdIsServiceEnabled(serviceName):
-            raise Exception("swap has already been enabled")
-        else:
-            self._enableSwapService(layout.get_swap_file_path(), serviceName)
-
-
-
+        subprocess.check_call(["systemctl", "start", swapObj.service_name])
 
     def __disableSwapOnDisk(self):
-        assert False
+        if not self._layout.has_swap_file():
+            return 
 
+        swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
+        if not swapObj.exists():
+            self._layout.remove_swap_file()
+            return
 
+        if not self._bSimple:
+            subprocess.check_call(["systemctl", "stop", swapObj.service_name])
+        else:
+            subprocess.check_call(["swapoff", self._layout.get_swap_file_path()])
 
-    def _enable_zram(self):
-        """启用zram作为swap"""
+        swapObj.disable()
+        swapObj.remove()
+
+        self._layout.remove_swap_file()
+
+    def __enableSwapInMemory(self):
         try:
             subprocess.check_call(["modprobe", "zram"])
             subprocess.check_call(["echo", "lz4", ">", "/sys/block/zram0/comp_algorithm"])
