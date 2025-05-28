@@ -26,6 +26,7 @@ from fm_util import PhysicalDiskMounts
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
+from helper_swap import SwapManager
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
