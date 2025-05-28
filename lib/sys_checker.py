@@ -294,6 +294,11 @@ class FmSysChecker:
                 machine = strict_hwcfg.probe()
                 layout = strict_hdds.get_storage_layout()
 
+            with self.infoPrinter.printInfoAndIndent("- Check swap"):
+                sm = SwapManager(layout, self.param.runMode != "normal")
+                sm.check(self.bAutoFix, self.infoPrinter.printError)
+                assert False
+
             with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
                 if True:
                     # sub-title is dynamically printed in self._checkHarddisks()
