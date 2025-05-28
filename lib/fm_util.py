@@ -52,8 +52,13 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
-    def readFlagFile(flagFile):
-        return pathlib.Path(flagFile).read_text().rstrip("\n")
+    def readFlagFile(flagFile, defaultValue=None):
+        try:
+            return pathlib.Path(flagFile).read_text().rstrip("\n")
+        except FileNotFoundError:
+            if defaultValue is not None:
+                return defaultValue
+            raise
 
     @staticmethod
     def writeFlagFile(flagFile, value):

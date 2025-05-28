@@ -46,8 +46,8 @@ class SwapManager:
     def checkSwap(self, bAutoFix, errorCallback):
         # check swappiness
         if FmUtil.readFlagFile("/proc/sys/vm/swappiness") not in ["0", "1"]:
+            # don't abort, we may still be able to use swap
             errorCallback("Swappiness should be 0 or 1.")
-            # we don't return here, we may still be able to use swap
 
         if self._layout.name in ["bios-ext4", "efi-ext4"]:
             if not self._checkSwapOnDisk(bAutoFix, errorCallback):
@@ -60,12 +60,13 @@ class SwapManager:
             errorCallback("Redundant swap service found.")
 
     def _checkSwapOnDisk(self, bAutoFix, errorCallback):
-        # check kernel zswap
+        # our swap space is limited, we have to use zswap
         if not os.path.exists("/sys/module/zswap"):
             errorCallback("zswap is not enabled.")
             return False
+
+        # our swap space is limited, we have to use zstd compressor
         if FmUtil.readFlagFile("/sys/module/zswap/parameters/compressor") != "zstd":
-            # our swap space is limited, we have to use this compressor
             errorCallback("zswap should use zstd as compressor.")
             return False
 
@@ -82,26 +83,23 @@ class SwapManager:
         # check swap file size
         if swapSize < self.getOnDiskSwapSizeInGb() * 1024 * 1024 * 1024:
             if bAutoFix:
-                self.__disableSwapOnDisk()
+                self.__disableSwapOnDisk()            # disable and enable so that we re-create a new swap file
                 self.__enableSwapOnDisk()
             else:
+                # don't abort, we may still be able to use this swap file
                 errorCallback("Swap file is too small.")
-                # we don't return here, we may still be able to use the swap file
 
         # check swap file size
-        try:
-            if swapSize < int(FmUtil.readFlagFile("/sys/power/image_size")):
-                if bAutoFix:
-                    self.__disableSwapOnDisk()        # disable and enable so that we re-create a new swap file
-                    self.__enableSwapOnDisk()
-                else:
-                    errorCallback("/sys/power/image_size is larger than swap file.")
-                    # we don't return here, we may still be able to use the swap file
-        except FileNotFoundError:
-            pass
+        if swapSize < int(FmUtil.readFlagFile("/sys/power/image_size", "0")):
+            if bAutoFix:
+                self.__disableSwapOnDisk()        # disable and enable so that we re-create a new swap file
+                self.__enableSwapOnDisk()
+            else:
+                # don't abort, we may still be able to use this swap file
+                errorCallback("Swap file size is smaller than /sys/power/image_size.")
 
         # check zswap enablement
-        if not FmUtil.readFlagFile("/sys/module/zswap/parameters/enabled") == "1":
+        if FmUtil.readFlagFile("/sys/module/zswap/parameters/enabled") != "1":
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
@@ -120,8 +118,8 @@ class SwapManager:
 
         # swap service should in /etc
         if not swapObj.get_service_file_path().startswith("/etc"):
-            errorCallback("Swap service \"%s\" should not exist." % (swapObj.get_service_file_path()))
-            # we don't return here, we may still be able to use the swap file
+            # don't abort, we may still be able to use this swap file
+            errorCallback("Swap service should be located in /etc.")
 
         # swap service should be enabled
         if not swapObj.is_enabled():
@@ -133,16 +131,24 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if FmUtil.systemdIsServiceEnabled(swapObj.service_name):
+            if FmUtil.systemdIsUnitRunningByDbus(swapObj.service_name):
                 if bAutoFix:
-                    self._enableSwapService(layout.get_swap_file_path(), serviceName)
+                    self.__enableSwapOnDisk()
                 else:
-                    errorCallback("Swap has already been enabled.")
+                    errorCallback("Swap service is not stared.")
                     return False
+        else:
+            # FIMXE
+            assert False
 
         return True
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
+        # zswap must not be enabled
+        if FmUtil.readFlagFile("/sys/module/zswap/parameters/enabled", "0") == "0":
+            errorCallback("zswap should not be enabled.")
+            return False
+
         swapLink = "/dev/swap"
 
         # check swap file existence (symlink exists and symlink points to a valid file)
@@ -153,16 +159,15 @@ class SwapManager:
                 errorCallback("\"%s\" not found or is invalid." % (swapLink))
                 return False
 
-        swapSize = int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", swapLink], text=True).strip())
-
         # check swap file size
+        swapSize = int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", swapLink], text=True).strip())
         if swapSize < self.getInMemorySwapSizeInMb() * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapInMemory()          # disable and enable so that we re-create a new zram device
                 self.__enableSwapInMemory()
             else:
+                # don't abort, we may still be able to use this swap file
                 errorCallback("\"%s\" has too small zram disk size." % (swapLink))
-                # we don't return here, we may still be able to use the swap file
 
         swapObj = strict_systemd_cfg.Swap(swap_path=swapLink)
 
@@ -176,8 +181,8 @@ class SwapManager:
 
         # swap service should in /etc
         if not swapObj.get_service_file_path().startswith("/etc"):
-            errorCallback("Swap service \"%s\" should not exist." % (swapObj.get_service_file_path()))
-            # we don't return here, we may still be able to use the swap file
+            # don't abort, we may still be able to use this swap file
+            errorCallback("Swap service should be located in /etc.")
 
         # swap service should be enabled
         if not swapObj.is_enabled():
@@ -186,6 +191,18 @@ class SwapManager:
             else:
                 errorCallback("Swap serivce is not enabled.")
                 return False
+
+        # swap service should be started
+        if not self._bSimple:
+            if FmUtil.systemdIsUnitRunningByDbus(swapObj.service_name):
+                if bAutoFix:
+                    self.__enableSwapInMemory()
+                else:
+                    errorCallback("Swap service is not stared.")
+                    return False
+        else:
+            # FIMXE
+            assert False
 
         return True
 
