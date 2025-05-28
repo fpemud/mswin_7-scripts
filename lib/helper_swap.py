@@ -247,7 +247,7 @@ class SwapManager:
         if not os.path.exists("/dev/zram0"):
             out = subprocess.check_output(["zramctl", "-f"], text=True).rstrip("\n")
             assert out == "/dev/zram0"
-            FmUtil.writeFlagFile("/sys/block/zram0/disksize", FmUtil.getInMemorySwapSizeInMb() * 1024 * 1024)
+            FmUtil.writeFlagFile("/sys/block/zram0/disksize", self.getInMemorySwapSizeInMb() * 1024 * 1024)
             subprocess.check_call(["mkswap", "/dev/zram0"])
 
         swapObj = strict_systemd_cfg.Swap(swap_path="/dev/zram0")
