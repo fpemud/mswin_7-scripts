@@ -52,6 +52,14 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def readFlagFile(flagFile):
+        return pathlib.Path(flagFile).read_text().rstrip("\n")
+
+    @staticmethod
+    def writeFlagFile(flagFile, value):
+        pathlib.Path(flagFile).write_text(str(value))
+
+    @staticmethod
     def strictHwcfgGetComponentByUdevDeviceNode(machine, componentType, devPath):
         for c in machine.get_components():
             if c.get_type() == componentType:

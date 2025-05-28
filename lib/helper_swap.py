@@ -44,17 +44,22 @@ class SwapManager:
         self._bSimple = bSimple
 
     def checkSwap(self, bAutoFix, errorCallback):
+        # check swappiness
+        if FmUtil.readFlagFile("/proc/sys/vm/swappiness") not in ["0", "1"]:
+            errorCallback("Swappiness should be 0 or 1.")
+            # we don't return here, we may still be able to use swap
+
         if self._layout.name in ["bios-ext4", "efi-ext4"]:
             self._checkSwapOnDisk(bAutoFix, errorCallback)
         else:
             self._checkSwapInMemory(bAutoFix, errorCallback)
 
     def _checkSwapOnDisk(self, bAutoFix, errorCallback):
-        # check zswap kernel module
+        # check zswap
         if not os.path.exists("/sys/module/zswap"):
             errorCallback("zswap is not enabled.")
             return
-        if pathlib.Path("/sys/module/zswap/parameters/compressor").read_text().rstrip("\n") != "zstd":
+        if FmUtil.readFlagFile("/sys/module/zswap/parameters/compressor") != "zstd":
             # our swap space is limited, we have to use this compressor
             errorCallback("zswap should use zstd as compressor.")
             return
@@ -80,7 +85,7 @@ class SwapManager:
 
         # check swap file size
         try:
-            if swapSize < int(pathlib.Path("/sys/power/image_size").read_text().rstrip("\n")):
+            if swapSize < int(FmUtil.readFlagFile("/sys/power/image_size")):
                 if bAutoFix:
                     self.__disableSwapOnDisk()        # disable and enable so that we re-create a new swap file
                     self.__enableSwapOnDisk()
@@ -89,6 +94,14 @@ class SwapManager:
                     # we don't return here, we may still be able to use the swap file
         except FileNotFoundError:
             pass
+
+        # check zswap enablement
+        if not FmUtil.readFlagFile("/sys/module/zswap/parameters/enabled") == "1":
+            if bAutoFix:
+                self.__enableSwapOnDisk()
+            else:
+                errorCallback("zswap is not enabled.")
+                return
 
         swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
 
@@ -106,6 +119,14 @@ class SwapManager:
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap serivce is not enabled.")
+
+        # swap service should be started
+        if not self._bSimple:
+            if FmUtil.systemdIsServiceEnabled(swapObj.service_name):
+                if bAutoFix:
+                    self._enableSwapService(layout.get_swap_file_path(), serviceName)
+                else:
+                    errorCallback("Swap has already been enabled.")
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
         swapLink = "/dev/swap"
@@ -150,7 +171,7 @@ class SwapManager:
         if not self._layout.has_swap_file():
             self._layout.create_swap_file("%dG" % (self.getOnDiskSwapSizeInGb()))
 
-        pathlib.Path("/sys/module/zswap/parameters/enabled").write_text("1")
+        FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
 
         swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
 
@@ -165,23 +186,16 @@ class SwapManager:
             subprocess.check_call(["swapon", self._layout.get_swap_file_path()])
 
     def __disableSwapOnDisk(self):
-        if not self._layout.has_swap_file():
-            return 
-
         swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
-        if not swapObj.exists():
-            self._layout.remove_swap_file()
-            return
+        if swapObj.exists():
+            if not self._bSimple:
+                subprocess.check_call(["systemctl", "stop", swapObj.service_name])
+            else:
+                subprocess.check_call(["swapoff", self._layout.get_swap_file_path()])
+            swapObj.disable()
+            swapObj.remove()
 
-        if not self._bSimple:
-            subprocess.check_call(["systemctl", "stop", swapObj.service_name])
-        else:
-            subprocess.check_call(["swapoff", self._layout.get_swap_file_path()])
-
-        swapObj.disable()
-        swapObj.remove()
-
-        pathlib.Path("/sys/module/zswap/parameters/enabled").write_text("0")
+        FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "0")
 
         self._layout.remove_swap_file()
 
@@ -230,21 +244,6 @@ class SwapManager:
 
         layout.remove_swap_file()
 
-    def _createSwapService(self, path, serviceName):
-        fullf = os.path.join("/etc/systemd/system", serviceName)
-        fileContent = self.__genSwapServFile(path)
-
-        if os.path.exists(fullf):
-            with open(fullf, "r") as f:
-                if f.read() == fileContent:
-                    return
-
-        with open(fullf, "w") as f:
-            f.write(fileContent)
-
-    def _removeSwapService(self, path, serviceName):
-        FmUtil.forceDelete(os.path.join("/etc/systemd/system", serviceName))
-
     def _enableSwapService(self, path, serviceName):
         subprocess.check_call(["systemctl", "enable", serviceName, "--quiet"])
 
@@ -270,23 +269,6 @@ class SwapManager:
         # this is a "close" operation, we should ensure that "systemctl disable" does not fail
         if bExists:
             subprocess.check_call(["systemctl", "disable", serviceName, "--quiet"])
-
-    def __genSwapServFile(self, swapfile):
-        buf = ""
-        buf += "[Unit]\n"
-        if swapfile.startswith("/dev"):
-            buf += "Description=Swap Partition\n"
-        else:
-            buf += "Description=Swap File\n"
-        buf += "\n"
-        buf += "[Swap]\n"
-        buf += "What=%s\n" % (swapfile)
-        buf += "\n"
-        buf += "[Install]\n"
-        buf += "WantedBy=swap.target\n"
-        return buf
-
-
 
 
 

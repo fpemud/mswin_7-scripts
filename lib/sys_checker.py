@@ -308,8 +308,9 @@ class FmSysChecker:
                 with self.infoPrinter.printInfoAndIndent("- Check storage layout"):
                     self._checkStorageLayout(layout)
                 with self.infoPrinter.printInfoAndIndent("- Check swap"):
-                    self._checkSwapSize(layout)
-                    self._checkSwapService(layout)
+                    sm = SwapManager(layout, self.param.runMode != "normal")
+                    sm.check(self.bAutoFix, self.infoPrinter.printError)
+
                     self._checkSwappiness()
                 with self.infoPrinter.printInfoAndIndent("- Check rootfs..."):
                     self._checkRootfsLayout(deepFileSystemCheck)
