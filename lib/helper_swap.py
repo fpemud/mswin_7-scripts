@@ -240,11 +240,8 @@ class SwapManager:
         FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
 
         swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
-
-        if not swapObj.exists():
-            swapObj.create()
-        if not swapObj.is_enabled():
-            swapObj.enable()
+        swapObj.create(exist_ok=True)
+        swapObj.enable()
 
         if not self._bSimple:
             subprocess.check_call(["systemctl", "start", swapObj.service_name])
@@ -275,11 +272,8 @@ class SwapManager:
             subprocess.check_call(["mkswap", "/dev/zram0"])
 
         swapObj = strict_systemd_cfg.Swap(swap_path="/dev/zram0")
-
-        if not swapObj.exists():
-            swapObj.create()
-        if not swapObj.is_enabled():
-            swapObj.enable()
+        swapObj.create(exist_ok=True)
+        swapObj.enable()
 
         if not self._bSimple:
             subprocess.check_call(["systemctl", "start", swapObj.service_name])
