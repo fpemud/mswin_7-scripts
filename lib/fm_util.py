@@ -514,7 +514,14 @@ class FmUtil:
                                              "/org/freedesktop/systemd1",           # object_path
                                              "org.freedesktop.systemd1.Manager")    # interface_name
         unit = obj.GetUnit("(s)", unitName)
-        return (unit.ActiveState == "active")
+
+        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                             Gio.DBusProxyFlags.NONE,
+                                             None,
+                                             "org.freedesktop.systemd1",            # bus_name
+                                             unit,                                  # object_path
+                                             "org.freedesktop.systemd1.Unit")       # interface_name
+        return (obj.ActiveState == "active")
 
     @staticmethod
     def findBackendGraphicsDevices():
