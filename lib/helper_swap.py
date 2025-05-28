@@ -138,8 +138,20 @@ class SwapManager:
                     errorCallback("Swap service is not stared.")
                     return False
         else:
-            # FIMXE
-            assert False
+            lineList = subprocess.check_output(["swapon", "-s"], text=True).split()
+            if len(lineList) < 3:
+                if bAutoFix:
+                    self.__enableSwapOnDisk()
+                else:
+                    errorCallback("Swap service is not stared.")
+                    return False
+            elif len(lineList) == 3:
+                if lineList[1].split()[0] != self._layout.get_swap_file_path():
+                    errorCallback("The running swap is invalid.")
+                    return False
+            else:
+                errorCallback("The running swap is invalid.")
+                return False
 
         return True
 
@@ -204,8 +216,20 @@ class SwapManager:
                     errorCallback("Swap service is not stared.")
                     return False
         else:
-            # FIMXE
-            assert False
+            lineList = subprocess.check_output(["swapon", "-s"], text=True).split()
+            if len(lineList) < 3:
+                if bAutoFix:
+                    self.__enableSwapOnDisk()
+                else:
+                    errorCallback("Swap service is not stared.")
+                    return False
+            elif len(lineList) == 3:
+                if lineList[1].split()[0] != "/dev/ram0":
+                    errorCallback("The running swap is invalid.")
+                    return False
+            else:
+                errorCallback("The running swap is invalid.")
+                return False
 
         return True
 
