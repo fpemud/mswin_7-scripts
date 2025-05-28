@@ -50,19 +50,24 @@ class SwapManager:
             # we don't return here, we may still be able to use swap
 
         if self._layout.name in ["bios-ext4", "efi-ext4"]:
-            self._checkSwapOnDisk(bAutoFix, errorCallback)
+            if not self._checkSwapOnDisk(bAutoFix, errorCallback):
+                return
         else:
-            self._checkSwapInMemory(bAutoFix, errorCallback)
+            if not self._checkSwapInMemory(bAutoFix, errorCallback):
+                return
+
+        if len(strict_systemd_cfg.Swap.find_all()) != 1:
+            errorCallback("Redundant swap service found.")
 
     def _checkSwapOnDisk(self, bAutoFix, errorCallback):
-        # check zswap
+        # check kernel zswap
         if not os.path.exists("/sys/module/zswap"):
             errorCallback("zswap is not enabled.")
-            return
+            return False
         if FmUtil.readFlagFile("/sys/module/zswap/parameters/compressor") != "zstd":
             # our swap space is limited, we have to use this compressor
             errorCallback("zswap should use zstd as compressor.")
-            return
+            return False
 
         # check swap file existence
         if not self._layout.has_swap_file():
@@ -70,7 +75,7 @@ class SwapManager:
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap file not found.")
-                return
+                return False
 
         swapSize = os.path.getsize(self._layout.get_swap_file_path())
 
@@ -101,7 +106,7 @@ class SwapManager:
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("zswap is not enabled.")
-                return
+                return False
 
         swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
 
@@ -111,7 +116,12 @@ class SwapManager:
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap service not found.")
-                return
+                return False
+
+        # swap service should in /etc
+        if not swapObj.get_service_file_path().startswith("/etc"):
+            errorCallback("Swap service \"%s\" should not exist." % (swapObj.get_service_file_path()))
+            # we don't return here, we may still be able to use the swap file
 
         # swap service should be enabled
         if not swapObj.is_enabled():
@@ -119,6 +129,7 @@ class SwapManager:
                 self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap serivce is not enabled.")
+                return False
 
         # swap service should be started
         if not self._bSimple:
@@ -127,6 +138,9 @@ class SwapManager:
                     self._enableSwapService(layout.get_swap_file_path(), serviceName)
                 else:
                     errorCallback("Swap has already been enabled.")
+                    return False
+
+        return True
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
         swapLink = "/dev/swap"
@@ -137,7 +151,7 @@ class SwapManager:
                 self.__enableSwapInMemory()
             else:
                 errorCallback("\"%s\" not found or is invalid." % (swapLink))
-                return
+                return False
 
         swapSize = int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", swapLink], text=True).strip())
 
@@ -158,7 +172,12 @@ class SwapManager:
                 self.__enableSwapInMemory()
             else:
                 errorCallback("Swap service not found.")
-                return
+                return False
+
+        # swap service should in /etc
+        if not swapObj.get_service_file_path().startswith("/etc"):
+            errorCallback("Swap service \"%s\" should not exist." % (swapObj.get_service_file_path()))
+            # we don't return here, we may still be able to use the swap file
 
         # swap service should be enabled
         if not swapObj.is_enabled():
@@ -166,6 +185,9 @@ class SwapManager:
                 self.__enableSwapInMemory()
             else:
                 errorCallback("Swap serivce is not enabled.")
+                return False
+
+        return True
 
     def __enableSwapOnDisk(self):
         if not self._layout.has_swap_file():
