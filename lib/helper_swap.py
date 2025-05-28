@@ -138,7 +138,7 @@ class SwapManager:
                     errorCallback("Swap service is not stared.")
                     return False
         else:
-            lineList = subprocess.check_output(["swapon", "-s"], text=True).split()
+            lineList = subprocess.check_output(["swapon", "-s"], text=True).split("\n")
             if len(lineList) < 3:
                 if bAutoFix:
                     self.__enableSwapOnDisk()
@@ -219,7 +219,7 @@ class SwapManager:
             lineList = subprocess.check_output(["swapon", "-s"], text=True).split()
             if len(lineList) < 3:
                 if bAutoFix:
-                    self.__enableSwapOnDisk()
+                    self.__enableSwapInMemory()
                 else:
                     errorCallback("Swap service is not stared.")
                     return False
@@ -290,4 +290,4 @@ class SwapManager:
             swapObj.disable()
             swapObj.remove()
 
-        subprocess.check_output(["zramctl", "-r", "/dev/zram0"])
+        subprocess.check_call(["zramctl", "-r", "/dev/zram0"])
