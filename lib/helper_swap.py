@@ -10,35 +10,6 @@ from fm_util import FmUtil
 
 class SwapManager:
 
-    @staticmethod
-    def getOnDiskSwapSizeInGb():
-        # see: https://opensource.com/article/19/2/swap-space-poll
-        # we believe that as long as an on-disk swap exists, it should be ready (have enough capacity) to be used for hibernation
-        # zram can always be used if our on-disk swap is not favored due to its (potentially) excessive consumption of disk space, and we think it should be understandable that hibernation is not possible in such cases
-        # see also:
-        #   https://wiki.manjaro.org/index.php?title=Swap
-        while True:
-            sz = FmUtil.getPhysicalMemorySizeInGb()
-            if sz <= 2:
-                ret = sz * 3
-                break
-            if sz <= 8:
-                ret = max(2 * 3, sz * 2)
-                break
-            if sz <= 64:
-                ret = max(8 * 2, sz * 3 // 2)
-                break
-            ret = max(64 * 3 // 2, sz)
-            break
-
-        # with kswap, generally we can use 1/3 of the original size
-        return ret // 3
-
-    @staticmethod
-    def getInMemorySwapSizeInMb():
-        sz = FmUtil.getPhysicalMemorySizeInGb() * 1024
-        return max(2048, sz // 10)
-
     def __init__(self, layout, bSimple):
         self._layout = layout
         self._bSimple = bSimple
@@ -81,7 +52,7 @@ class SwapManager:
         swapSize = os.path.getsize(self._layout.get_swap_file_path())
 
         # check swap file size
-        if swapSize < self.getOnDiskSwapSizeInGb() * 1024 * 1024 * 1024:
+        if swapSize < FmUtil.getOnDiskSwapSizeInGb() * 1024 * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapOnDisk()            # disable and enable so that we re-create a new swap file
                 self.__enableSwapOnDisk()
@@ -176,7 +147,7 @@ class SwapManager:
 
         # check swap file size
         swapSize = int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", "/dev/zram0"], text=True).strip())
-        if swapSize < self.getInMemorySwapSizeInMb() * 1024 * 1024:
+        if swapSize < FmUtil.getInMemorySwapSizeInMb() * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapInMemory()          # disable and enable so that we re-create a new zram device
                 self.__enableSwapInMemory()
@@ -235,7 +206,7 @@ class SwapManager:
 
     def __enableSwapOnDisk(self):
         if not self._layout.has_swap_file():
-            self._layout.create_swap_file("%dG" % (self.getOnDiskSwapSizeInGb()))
+            self._layout.create_swap_file("%dG" % (FmUtil.getOnDiskSwapSizeInGb()))
 
         FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
 
@@ -263,31 +234,26 @@ class SwapManager:
         self._layout.remove_swap_file()
 
     def __enableSwapInMemory(self):
-        subprocess.check_call(["modprobe", "zram"])
+        if os.path.exists("/dev/zram0"):
+            self.__disableSwapInMemory()
 
-        if not os.path.exists("/dev/zram0"):
-            out = subprocess.check_output(["zramctl", "-f"], text=True).rstrip("\n")
-            assert out == "/dev/zram0"
-            FmUtil.writeFlagFile("/sys/block/zram0/disksize", self.getInMemorySwapSizeInMb() * 1024 * 1024)
-            subprocess.check_call(["mkswap", "/dev/zram0"])
-
-        swapObj = strict_systemd_cfg.Swap(swap_path="/dev/zram0")
-        swapObj.create(exist_ok=True)
-        swapObj.enable()
+        servObj = strict_systemd_cfg.Service(service_name="zram-swap.service")
+        servObj.create(exist_ok=True)
+        servObj.enable()
 
         if not self._bSimple:
-            subprocess.check_call(["systemctl", "start", swapObj.service_name])
+            subprocess.check_call(["systemctl", "start", servObj.service_name])
         else:
-            subprocess.check_call(["swapon", "/dev/zram0"])
+            subprocess.check_call(["/usr/libexec/op-zram-swap.py", "init"])
 
     def __disableSwapInMemory(self):
-        swapObj = strict_systemd_cfg.Swap(swap_path="/dev/zram0")
-        if swapObj.exists():
+        servObj = strict_systemd_cfg.Service(service_name="zram-swap.service")
+        if servObj.exists():
             if not self._bSimple:
-                subprocess.check_call(["systemctl", "stop", swapObj.service_name])
-            else:
-                subprocess.check_call(["swapoff", "/dev/zram0"])
-            swapObj.disable()
-            swapObj.remove()
+                subprocess.check_call(["systemctl", "stop", servObj.service_name])
+            servObj.disable()
+            servObj.remove()
 
-        subprocess.check_call(["zramctl", "-r", "/dev/zram0"])
+        # as a "close" action, ensure we are closed
+        if os.path.exists("/dev/zram0"):
+            subprocess.check_call(["/usr/libexec/op-zram-swap.py", "fini"])

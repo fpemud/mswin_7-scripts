@@ -448,6 +448,38 @@ class FmUtil:
         return ", ".join(("%%.%df" % (digits)) % x for x in avg)
 
     @staticmethod
+    def getOnDiskSwapSizeInGb():
+        # see: https://opensource.com/article/19/2/swap-space-poll
+        # we believe that as long as an on-disk swap exists, it should be ready (have enough capacity) to be used for hibernation
+        # zram can always be used if our on-disk swap is not favored due to its (potentially) excessive consumption of disk space, and we think it should be understandable that hibernation is not possible in such cases
+        # see also:
+        #   https://wiki.manjaro.org/index.php?title=Swap
+        while True:
+            sz = FmUtil.getPhysicalMemorySizeInGb()
+            if sz <= 2:
+                ret = sz * 3
+                break
+            if sz <= 8:
+                ret = max(2 * 3, sz * 2)
+                break
+            if sz <= 64:
+                ret = max(8 * 2, sz * 3 // 2)
+                break
+            ret = max(64 * 3 // 2, sz)
+            break
+
+        # with kswap, generally we can use 1/3 of the original size
+        return ret // 3
+
+    @staticmethod
+    def getInMemorySwapSizeInMb():
+        ret = FmUtil.getPhysicalMemorySizeInGb() * 1024
+        ret = ret // 10
+        if ret < 2048:
+            ret = min(ret, 2048)
+        return ret
+
+    @staticmethod
     def formatSize(value):
         # value is in bytes
         if value > 1024 * 1024 * 1024 * 1024:
