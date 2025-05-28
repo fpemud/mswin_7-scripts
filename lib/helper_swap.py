@@ -50,6 +50,15 @@ class SwapManager:
             self._checkSwapInMemory(bAutoFix, errorCallback)
 
     def _checkSwapOnDisk(self, bAutoFix, errorCallback):
+        # check zswap kernel module
+        if not os.path.exists("/sys/module/zswap"):
+            errorCallback("zswap is not enabled.")
+            return
+        if pathlib.Path("/sys/module/zswap/parameters/compressor").read_text().rstrip("\n") != "zstd":
+            # our swap space is limited, we have to use this compressor
+            errorCallback("zswap should use zstd as compressor.")
+            return
+
         # check swap file existence
         if not self._layout.has_swap_file():
             if bAutoFix:
@@ -141,6 +150,8 @@ class SwapManager:
         if not self._layout.has_swap_file():
             self._layout.create_swap_file("%dG" % (self.getOnDiskSwapSizeInGb()))
 
+        pathlib.Path("/sys/module/zswap/parameters/enabled").write_text("1")
+
         swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
 
         if not swapObj.exists():
@@ -148,7 +159,10 @@ class SwapManager:
         if not swapObj.is_enabled():
             swapObj.enable()
 
-        subprocess.check_call(["systemctl", "start", swapObj.service_name])
+        if not self._bSimple:
+            subprocess.check_call(["systemctl", "start", swapObj.service_name])
+        else:
+            subprocess.check_call(["swapon", self._layout.get_swap_file_path()])
 
     def __disableSwapOnDisk(self):
         if not self._layout.has_swap_file():
@@ -166,6 +180,8 @@ class SwapManager:
 
         swapObj.disable()
         swapObj.remove()
+
+        pathlib.Path("/sys/module/zswap/parameters/enabled").write_text("0")
 
         self._layout.remove_swap_file()
 
