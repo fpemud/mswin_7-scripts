@@ -296,7 +296,7 @@ class FmSysChecker:
 
             with self.infoPrinter.printInfoAndIndent("- Check swap"):
                 sm = SwapManager(layout, self.param.runMode != "normal")
-                sm.check(self.bAutoFix, self.infoPrinter.printError)
+                sm.checkSwap(self.bAutoFix, self.infoPrinter.printError)
                 assert False
 
             with self.infoPrinter.printInfoAndIndent(">> Checking hardware..."):
