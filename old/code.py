@@ -1671,3 +1671,66 @@ class LvmUtil:
         added = (added // 1024 + 1) * 1024      # change unit from MB to GB
         Util.cmdCall("lvm", "lvextend", "-L+%dG" % (added), lvDevPath)
 
+
+
+
+    def enable(self):
+        # FIMXE: should call common implementation
+
+        targetFullf, ftype = self._find()
+        assert targetFullf is not None
+
+        # already enabled by system
+        fullf = os.path.join(self._cfgDir.lib_system_dir, "swap.target.wants", self._unitName)
+        if os.path.exists(fullf):
+            return
+
+        fulld = os.path.join(self._cfgDir.etc_system_dir, "swap.target.wants")
+        fullf = os.path.join(fulld, self._unitName)
+        bCreateDir = (not os.path.exists(fulld))
+
+        if bCreateDir:
+            os.mkdir(fulld)
+        else:
+            # "fulld" must be a normal directory
+            if os.path.islink(fulld) or not os.path.isdir(fulld):
+                raise CfgError('"%s" is invalid' % (fulld))
+
+        try:
+            # targetFullf is in /etc
+            if ftype == 0:
+                target = os.path.join("..", self._unitName)
+                if os.path.islink(fullf):
+                    if os.readlink(fullf) == target:
+                        return
+                Util.forceSymlink(target, fullf)
+                return
+
+            # targetFullf is in /usr/lib
+            if ftype == 1:
+                if os.path.islink(fullf):
+                    if os.readlink(fullf) == targetFullf:
+                        return
+                Util.forceSymlink(targetFullf, fullf)
+                return
+
+            assert False
+        except BaseException:
+            if bCreateDir:
+                Util.forceDelete(fulld)
+            raise
+
+    def disable(self):
+        # FIMXE: should call common implementation
+
+        targetFullf, ftype = self._find()
+        assert targetFullf is not None
+
+        fullf = os.path.join(self._cfgDir.lib_system_dir, "swap.target.wants", self._unitName)
+        if os.path.exists(fullf):
+            raise CfgError('"%s" can not be disabled' % (fullf))
+
+        fulld = os.path.join(self._cfgDir.etc_system_dir, "swap.target.wants")
+        fullf = os.path.join(fulld, self._unitName)
+        Util.forceDelete(fullf)
+        Util.removeEmptyDir(fulld)
