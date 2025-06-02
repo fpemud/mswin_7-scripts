@@ -257,7 +257,7 @@ class SwapManager:
         servObj.enable()
 
         if not self._bSimple:
-            servobj.start()
+            servObj.start()
         else:
             subprocess.check_call(["/usr/libexec/op-zram-swap.py", "init"])
 
