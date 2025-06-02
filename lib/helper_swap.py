@@ -4,6 +4,7 @@
 import os
 import glob
 import subprocess
+import strict_systemd
 import strict_systemd_cfg
 from fm_util import FmUtil
 
@@ -12,6 +13,7 @@ class SwapManager:
 
     def __init__(self, layout, bSimple):
         self._layout = layout
+        self._cfgDirObj = strict_systemd.SysCfgDir()
         self._bSimple = bSimple
 
     def checkSwap(self, bAutoFix, errorCallback):
@@ -27,7 +29,7 @@ class SwapManager:
             if not self._checkSwapInMemory(bAutoFix, errorCallback):
                 return
 
-        if len(strict_systemd_cfg.Swap.find_all()) != 1:
+        if len(self._cfgDirObj.query_services(filter=lambda fn, fullfn: fn.endswith(".swap"))) != 1:
             errorCallback("Redundant swap service found.")
 
     def _checkSwapOnDisk(self, bAutoFix, errorCallback):
@@ -77,10 +79,10 @@ class SwapManager:
                 errorCallback("zswap is not enabled.")
                 return False
 
-        swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
+        swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.Service.Type.SWAP, swap_path=self._layout.get_swap_file_path())
 
         # swap service should exist
-        if not swapObj.exists():
+        if swapCfgObj is None:
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
@@ -88,12 +90,12 @@ class SwapManager:
                 return False
 
         # swap service should in /etc
-        if not swapObj.get_service_file_path().startswith("/etc"):
+        if not swapCfgObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
             # don't abort, we may still be able to use this swap file
             errorCallback("Swap service should be located in /etc.")
 
         # swap service should be enabled
-        if not swapObj.is_enabled():
+        if not swapCfgObj.is_enabled():
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
@@ -102,7 +104,7 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if FmUtil.systemdIsUnitRunningByDbus(swapObj.service_name):
+            if FmUtil.systemdIsUnitRunningByDbus(swapCfgObj.unit_name):
                 if bAutoFix:
                     self.__enableSwapOnDisk()
                 else:
@@ -155,10 +157,10 @@ class SwapManager:
                 # don't abort, we may still be able to use this swap file
                 errorCallback('"/dev/zram0" has too small zram disk size.')
 
-        swapObj = strict_systemd_cfg.Swap(swap_path="/dev/zram0")
+        swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.Service.Type.SWAP, swap_path="/dev/zram0")
 
         # swap service should exist
-        if not swapObj.exists():
+        if swapCfgObj is None:
             if bAutoFix:
                 self.__enableSwapInMemory()
             else:
@@ -166,12 +168,12 @@ class SwapManager:
                 return False
 
         # swap service should in /etc
-        if not swapObj.get_service_file_path().startswith("/etc"):
+        if not swapCfgObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
             # don't abort, we may still be able to use this swap file
             errorCallback("Swap service should be located in /etc.")
 
         # swap service should be enabled
-        if not swapObj.is_enabled():
+        if not swapCfgObj.is_enabled():
             if bAutoFix:
                 self.__enableSwapInMemory()
             else:
@@ -180,7 +182,7 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if FmUtil.systemdIsUnitRunningByDbus(swapObj.service_name):
+            if FmUtil.systemdIsUnitRunningByDbus(swapCfgObj.unit_name):
                 if bAutoFix:
                     self.__enableSwapInMemory()
                 else:
@@ -210,24 +212,25 @@ class SwapManager:
 
         FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
 
-        swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
-        swapObj.create(exist_ok=True)
+        swapCfgObj = self._cfgDirObj.create_service(strict_systemd.Service.Type.SWAP, self._cfgDirObj.etc_system_dir, exist_ok=True, swap_path=self._layout.get_swap_file_path())
+        swapObj = strict_systemd.runtime.SwapService(True, cfg=swapCfgObj)
         swapObj.enable()
 
         if not self._bSimple:
-            subprocess.check_call(["systemctl", "start", swapObj.service_name])
+            swapObj.start()
         else:
             subprocess.check_call(["swapon", self._layout.get_swap_file_path()])
 
     def __disableSwapOnDisk(self):
-        swapObj = strict_systemd_cfg.Swap(swap_path=self._layout.get_swap_file_path())
-        if swapObj.exists():
+        swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.Service.Type.SWAP, swap_path=self._layout.get_swap_file_path())
+        if swapCfgObj is not None:
+            swapObj = strict_systemd.runtime.SwapService(True, cfg=swapCfgObj)
             if not self._bSimple:
-                subprocess.check_call(["systemctl", "stop", swapObj.service_name])
+                swapObj.stop()
             else:
                 subprocess.check_call(["swapoff", self._layout.get_swap_file_path()])
             swapObj.disable()
-            swapObj.remove()
+            swapObj.remove_and_dispose()
 
         FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "0")
 
