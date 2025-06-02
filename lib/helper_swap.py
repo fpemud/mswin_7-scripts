@@ -5,7 +5,6 @@ import os
 import glob
 import subprocess
 import strict_systemd
-import strict_systemd_cfg
 from fm_util import FmUtil
 
 
@@ -240,22 +239,36 @@ class SwapManager:
         if os.path.exists("/dev/zram0"):
             self.__disableSwapInMemory()
 
-        servObj = strict_systemd_cfg.Service(service_name="zram-swap.service")
-        servObj.create(exist_ok=True)
+        buf = ""
+        buf += "[Unit]\n"
+        buf += "Description=Swap with zram\n"
+        buf += "\n"
+        buf += "[Service]\n"
+        buf += "Type=oneshot\n"
+        buf += "RemainAfterExit=true\n"
+        buf += "ExecStart=/usr/libexec/fpemud-os-sysman/op-zram-swap.py init\n"
+        buf += "ExecStop=/usr/libexec/fpemud-os-sysman/op-zram-swap.py fini\n"
+        buf += "\n"
+        buf += "[Install]\n"
+        buf += "WantedBy=swap.target\n"
+
+        servCfgObj = self._cfgDirObj.create_service(strict_systemd.Service.Type.DAEMON, self._cfgDirObj.etc_system_dir, exist_ok=True, name="zram-swap", content=buf)
+        servObj = strict_systemd.runtime.SwapService(True, cfg=servCfgObj)
         servObj.enable()
 
         if not self._bSimple:
-            subprocess.check_call(["systemctl", "start", servObj.service_name])
+            servobj.start()
         else:
             subprocess.check_call(["/usr/libexec/op-zram-swap.py", "init"])
 
     def __disableSwapInMemory(self):
-        servObj = strict_systemd_cfg.Service(service_name="zram-swap.service")
-        if servObj.exists():
+        servCfgObj = self._cfgDirObj.try_get_service(strict_systemd.Service.Type.DAEMON, name="zram-swap")
+        if servCfgObj is not None:
+            servObj = strict_systemd.runtime.SwapService(True, cfg=servCfgObj)
             if not self._bSimple:
-                subprocess.check_call(["systemctl", "stop", servObj.service_name])
+                servObj.stop()
             servObj.disable()
-            servObj.remove()
+            servObj.remove_and_dispose()
 
         # as a "close" action, ensure we are closed
         if os.path.exists("/dev/zram0"):
