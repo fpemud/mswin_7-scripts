@@ -21,7 +21,7 @@ class SwapManager:
         else:
             return self._getInfoInMemory()
 
-    def checkSwap(self, bAutoFix, errorCallback):
+    def check(self, bAutoFix, errorCallback):
         # check swappiness
         if FmUtil.readFlagFile("/proc/sys/vm/swappiness") not in ["0", "1"]:
             # don't abort, we may still be able to use swap
