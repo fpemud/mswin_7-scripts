@@ -20,7 +20,7 @@ from helper_dyncfg import DynCfgModifier
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
-from client_build_server import BuildServerSelector
+from helper_remote import BuildServerSelector
 
 
 class FmMain:

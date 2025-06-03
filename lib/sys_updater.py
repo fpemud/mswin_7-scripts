@@ -8,12 +8,12 @@ import strict_hdds
 import strict_hwcfg
 from fm_util import FmUtil
 from fm_param import FmConst
-from client_build_server import BuildServerSelector
 from helper_bbki import BbkiConfig
 from helper_bbki import BbkiWrapper
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_dyncfg import DynCfgModifier
+from helper_remote import BuildServerSelector
 
 
 class FmSysUpdater:
