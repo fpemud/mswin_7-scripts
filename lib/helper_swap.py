@@ -52,7 +52,7 @@ class SwapManager:
         try:
             swapObj = strict_systemd.runtime.DaemonService(True, name="zram-swap")
             if swapObj.is_enabled():
-                return (True, FmUtil.zramDevGetSize("/dev/zram0"))
+                return (False, FmUtil.zramDevGetSize("/dev/zram0"))
         except FileNotFoundError:
             return None
 
