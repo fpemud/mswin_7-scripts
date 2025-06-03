@@ -196,7 +196,7 @@ class SwapManager:
                     errorCallback("Swap service is not stared.")
                     return False
             elif len(lineList) == 3:
-                if lineList[1].split()[0] != "/dev/ram0":
+                if lineList[1].split()[0] != "/dev/zram0":
                     errorCallback("The running swap is invalid.")
                     return False
             else:
