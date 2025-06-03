@@ -103,23 +103,24 @@ class SwapManager:
                 errorCallback("zswap is not enabled.")
                 return False
 
-        swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.SWAP, swap_path=self._layout.get_swap_file_path())
-
         # swap service should exist
+        swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.SWAP, swap_path=self._layout.get_swap_file_path())
         if swapCfgObj is None:
             if bAutoFix:
-                self.__enableSwapOnDisk()
+                swapObj = self.__enableSwapOnDisk()
             else:
                 errorCallback("Swap service not found.")
                 return False
+        else:
+            swapObj = strict_systemd.runtime.SwapService(True, cfg=swapCfgObj)
 
         # swap service should in /etc
-        if not swapCfgObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
+        if not swapObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
             # don't abort, we may still be able to use this swap file
             errorCallback("Swap service should be located in /etc.")
 
         # swap service should be enabled
-        if not swapCfgObj.is_enabled():
+        if not swapObj.is_enabled():
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
@@ -128,7 +129,7 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if FmUtil.systemdIsUnitRunningByDbus(swapCfgObj.unit_name):
+            if swapObj.is_running():
                 if bAutoFix:
                     self.__enableSwapOnDisk()
                 else:
@@ -180,23 +181,24 @@ class SwapManager:
                 # don't abort, we may still be able to use this swap file
                 errorCallback('"/dev/zram0" has too small zram disk size.')
 
-        swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.SWAP, swap_path="/dev/zram0")
-
         # swap service should exist
-        if swapCfgObj is None:
+        servCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.SWAP, swap_path="/dev/zram0")
+        if servCfgObj is None:
             if bAutoFix:
-                self.__enableSwapInMemory()
+                servObj = self.__enableSwapInMemory()
             else:
                 errorCallback("Swap service not found.")
                 return False
+        else:
+            servObj = strict_systemd.runtime.SwapService(True, cfg=servCfgObj)
 
         # swap service should in /etc
-        if not swapCfgObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
+        if not servObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
             # don't abort, we may still be able to use this swap file
             errorCallback("Swap service should be located in /etc.")
 
         # swap service should be enabled
-        if not swapCfgObj.is_enabled():
+        if not servObj.is_enabled():
             if bAutoFix:
                 self.__enableSwapInMemory()
             else:
@@ -205,7 +207,7 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if FmUtil.systemdIsUnitRunningByDbus(swapCfgObj.unit_name):
+            if servObj.is_running():
                 if bAutoFix:
                     self.__enableSwapInMemory()
                 else:
@@ -243,6 +245,8 @@ class SwapManager:
             swapObj.start()
         else:
             subprocess.check_call(["swapon", self._layout.get_swap_file_path()])
+
+        return swapObj
 
     def __disableSwapOnDisk(self):
         swapCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.SWAP, swap_path=self._layout.get_swap_file_path())
@@ -284,6 +288,8 @@ class SwapManager:
             servObj.start()
         else:
             subprocess.check_call(["/usr/libexec/op-zram-swap.py", "init"])
+
+        return servObj
 
     def __disableSwapInMemory(self):
         servCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, name="zram-swap")
