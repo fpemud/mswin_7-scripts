@@ -6,7 +6,7 @@ import re
 import hashlib
 import binascii
 # from gi.repository import Secret
-from fm_util import FmUtil
+from fm_util import Util
 
 
 class UsrSessionManager:
@@ -72,7 +72,7 @@ class WinprSamFile:
     def _save(self):
         if not os.path.exists(self.filename) and len(self.lineList) == 0:
             return
-        FmUtil.ensureAncesterDir(self.filename)
+        Util.ensureAncesterDir(self.filename)
         with open(self.filename, "w") as f:
             for line in self.lineList:
                 f.write(line + "\n")
@@ -92,7 +92,7 @@ class SambaPassdbFile:
             return False
         if not os.path.exists(self.filename):
             return False
-        ret = FmUtil.cmdCall("pdbedit", "-d", "0", "-b", "tdbsam:%s" % (self.filename), "-L")
+        ret = Util.cmdCall("pdbedit", "-d", "0", "-b", "tdbsam:%s" % (self.filename), "-L")
         return re.search("^%s:[0-9]+:$" % (username), ret, re.M) is not None
 
     def setUser(self, username, password):
@@ -107,21 +107,21 @@ class SambaPassdbFile:
         inStr = ""
         inStr += "%s\n" % (password)
         inStr += "%s\n" % (password)
-        FmUtil.cmdCallWithInput("pdbedit", inStr, "-d", "0", "-b", "tdbsam:%s" % (self.filename), "-a", username, "-t")
+        Util.cmdCallWithInput("pdbedit", inStr, "-d", "0", "-b", "tdbsam:%s" % (self.filename), "-a", username, "-t")
 
     def removeUser(self, username):
         """do nothing if the user doesn't exist"""
 
         if not self.hasUser(username):
             return
-        FmUtil.cmdCall("pdbedit", "-d", "0", "-b", "tdbsam:%s" % (self.filename), "-x", username)
+        Util.cmdCall("pdbedit", "-d", "0", "-b", "tdbsam:%s" % (self.filename), "-x", username)
 
     def _tdbFileCreate(self):
-        FmUtil.ensureAncesterDir(self.filename)
+        Util.ensureAncesterDir(self.filename)
         inStr = ""
         inStr += "create %s\n" % (self.filename)
         inStr += "quit\n"
-        FmUtil.cmdCallWithInput("tdbtool", inStr)
+        Util.cmdCallWithInput("tdbtool", inStr)
 
 
 class FpemudVpnServerAccountFile:
@@ -191,7 +191,7 @@ class FpemudVpnServerAccountFile:
     def _save(self):
         if not os.path.exists(self.filename) and len(self.lineList) == 0:
             return
-        FmUtil.ensureAncesterDir(self.filename)
+        Util.ensureAncesterDir(self.filename)
         with open(self.filename, "w") as f:
             for line in self.lineList:
                 f.write(line + "\n")

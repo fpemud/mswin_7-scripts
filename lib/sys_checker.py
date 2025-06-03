@@ -20,7 +20,7 @@ import strict_portage_cfg
 import strict_hwcfg
 import configparser
 import strict_nsswitch
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import CcacheLocalService
 from fm_util import PhysicalDiskMounts
 from fm_util import TmpMount
@@ -272,8 +272,8 @@ class FmSysChecker:
         except FmCheckException:
             if self.bInit:
                 # auto fix aggressively, then check again
-                FmUtil.removeDirContentExclude(FmConst.portageCfgReposDir, [])
-                FmUtil.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
+                Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
+                Util.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
                 self._checkPortageCfg(machine, bFullCheck=False)
             else:
                 raise
@@ -365,7 +365,7 @@ class FmSysChecker:
                     self._checkUsersAndGroups()
 
             with self.infoPrinter.printInfoAndIndent(">> Checking software packages..."):
-                for pkgNameVer in sorted(FmUtil.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
+                for pkgNameVer in sorted(Util.portageGetInstalledPkgAtomList(FmConst.portageDbDir)):
                     with self.infoPrinter.printInfoAndIndent("- Package %s:" % (pkgNameVer), bRecallable=True):
                         # self._checkPackageContentFile(machine, pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
@@ -383,18 +383,18 @@ class FmSysChecker:
         if not os.path.exists("/etc/machine-id"):
             if self.bAutoFix:
                 with open("/etc/machine-id", "w") as f:
-                    f.write(FmUtil.generateRandomMachineId() + "\n")
+                    f.write(Util.generateRandomMachineId() + "\n")
             else:
                 raise Exception("FATAL: systemd first boot detected! /etc/machine-id does not exist.")
 
-        if FmUtil.isMountPoint("/etc/machine-id"):
+        if Util.isMountPoint("/etc/machine-id"):
             raise Exception("FATAL: systemd first boot detected! /etc/machine-id is a mount point.")
 
         machineId = pathlib.Path("/etc/machine-id").read_text().rstrip("\n")
-        if not FmUtil.checkMachineId(machineId):
+        if not Util.checkMachineId(machineId):
             if self.bAutoFix:
                 with open("/etc/machine-id", "w") as f:
-                    f.write(FmUtil.generateRandomMachineId() + "\n")
+                    f.write(Util.generateRandomMachineId() + "\n")
             else:
                 raise Exception("FATAL: systemd first boot detected! /etc/machine-id has invalid content")
 
@@ -406,7 +406,7 @@ class FmSysChecker:
             else:
                 raise Exception("no seat udev rules file exists.")
 
-        tlist = [(fn, fullfn) for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir) if fn.startswith("72-")]
+        tlist = [(fn, fullfn) for fn, fullfn in Util.listDirWithoutKeepFiles(rulesDir) if fn.startswith("72-")]
         if len(tlist) == 0:
             if self.bAutoFix:
                 with open(os.path.join(rulesDir, "72-seat-main.rules"), "w") as f:
@@ -423,28 +423,28 @@ class FmSysChecker:
         # hardware check
         if not deepCheck:
             for hdd in diskList:
-                with self.infoPrinter.printInfoAndIndent("- Doing basic hardware check for %s(%s)" % (hdd, FmUtil.getBlkDevModel(hdd))):
-                    rc, out = FmUtil.cmdCallWithRetCode("smartctl", "-H", hdd)
+                with self.infoPrinter.printInfoAndIndent("- Doing basic hardware check for %s(%s)" % (hdd, Util.getBlkDevModel(hdd))):
+                    rc, out = Util.cmdCallWithRetCode("smartctl", "-H", hdd)
                     if re.search("failure", out, re.I) is not None:
                         self.infoPrinter.printError("HDD health check failed! Run \"smartctl -H %s\" to do future inspection!" % (hdd))
         else:
-            with self.infoPrinter.printInfoAndIndent("- Starting extensive hardware test for %s(%s)" % (hdd, FmUtil.getBlkDevModel(hdd))):
+            with self.infoPrinter.printInfoAndIndent("- Starting extensive hardware test for %s(%s)" % (hdd, Util.getBlkDevModel(hdd))):
                 tlist2 = list(diskList)
                 for hdd in diskList:
                     try:
-                        rc, out = FmUtil.cmdCallWithRetCode("smartctl", "-t", "long", hdd)
+                        rc, out = Util.cmdCallWithRetCode("smartctl", "-t", "long", hdd)
                         if rc == 0:
                             m = re.search("Please wait ([0-9]+) minutes for test to complete\\.", out, re.M)
                             if m is None:
                                 raise Exception("")
-                            self.infoPrinter.printInfo("Test on %s(%s) started, %s minutes needed." % (hdd, FmUtil.getBlkDevModel(hdd), m.group(1)))
+                            self.infoPrinter.printInfo("Test on %s(%s) started, %s minutes needed." % (hdd, Util.getBlkDevModel(hdd), m.group(1)))
                         elif rc == 4:
-                            self.infoPrinter.printInfo("Test on %s(%s) started. Why it is already in progress?" % (hdd, FmUtil.getBlkDevModel(hdd)))
+                            self.infoPrinter.printInfo("Test on %s(%s) started. Why it is already in progress?" % (hdd, Util.getBlkDevModel(hdd)))
                         else:
                             raise Exception("")
                     except:
-                        self.infoPrinter.printError("Failed to start test on %s(%s)!" % (hdd, FmUtil.getBlkDevModel(hdd)))
-                        FmUtil.cmdCallIgnoreResult("smartctl", "-X", hdd)
+                        self.infoPrinter.printError("Failed to start test on %s(%s)!" % (hdd, Util.getBlkDevModel(hdd)))
+                        Util.cmdCallIgnoreResult("smartctl", "-X", hdd)
                         tlist2.remove(hdd)
 
             with self.infoPrinter.printInfoAndIndent("- Waiting..."):
@@ -454,7 +454,7 @@ class FmSysChecker:
                         time.sleep(60 * 5)
                         min_progress = None
                         for hdd in list(tlist2):
-                            out = FmUtil.cmdCall("smartctl", "-l", "selftest", hdd)
+                            out = Util.cmdCall("smartctl", "-l", "selftest", hdd)
                             if re.search("# 1\\s+Extended offline\\s+Completed without error\\s+.*", out, re.M) is not None:
                                 self.infoPrinter.printInfo("Test on %s finished." % (hdd))
                                 tlist2.remove(hdd)
@@ -472,7 +472,7 @@ class FmSysChecker:
                             last_progress = min_progress
                 finally:
                     for hdd in tlist2:
-                        FmUtil.cmdCallIgnoreResult("smartctl", "-X", hdd)
+                        Util.cmdCallIgnoreResult("smartctl", "-X", hdd)
 
     def _checkCooling(self):
         # FIXME: check temperature event, too high, cpu throttle, gpu throttle... (_checkCooling)
@@ -485,12 +485,12 @@ class FmSysChecker:
 
     def _checkHddWriteSafety(self, machine, layout):
         for devPath in layout.get_disk_list():
-            c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
+            c = Util.strictHwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
             if c is not None:
                 if c.get_write_safety() == "safe":
                     pass
                 elif c.get_write_safety() == "safe-uncached":
-                    if FmUtil.getBlkDevHardwareWriteCacheStatus(devPath):
+                    if Util.getBlkDevHardwareWriteCacheStatus(devPath):
                         # no way to auto-fix, it's not enough to simply disable it, it must be set on boot
                         self.infoPrinter.printError("\"%s\" is unsafe." % (devPath))
                 elif c.get_write_safety() == "unsafe":
@@ -565,7 +565,7 @@ class FmSysChecker:
         #     self.infoPrinter.printError("CPU vendor is %s, can not check cpu-freq driver.")
         #     return
 
-        # flist = FmUtil.shellCall("find /sys/devices/system/cpu/cpufreq -name scaling_driver").split("\n")
+        # flist = Util.shellCall("find /sys/devices/system/cpu/cpufreq -name scaling_driver").split("\n")
         # flist = [x for x in flist if x != ""]
         # if len(flist) != hwInfo.hwDict["cpu"]["cores"]:
         #     self.infoPrinter.printError("Incorrent number of scaling_driver files (%d/%d) found in sysfs." % (hwInfo.hwDict["cpu"]["cores"], len(flist)))
@@ -697,7 +697,7 @@ class FmSysChecker:
                 continue
             for fullfn in glob.glob(os.path.join(dn, "*")):
                 if fileSet is None:
-                    fileSet = FmUtil.portageGetInstalledFileSet()
+                    fileSet = Util.portageGetInstalledFileSet()
                 if fullfn in fileSet:
                     self.infoPrinter.printError("\"%s\" should contain only user created files, but \"%s\" is not." % (dn, fullfn))
 
@@ -712,18 +712,18 @@ class FmSysChecker:
         # check /etc/udev/hwdb.d
         hwdbDir = "/etc/udev/hwdb.d"
         if os.path.exists(hwdbDir):
-            for fn, fullfn in FmUtil.listDirWithoutKeepFiles(hwdbDir):
+            for fn, fullfn in Util.listDirWithoutKeepFiles(hwdbDir):
                 self.infoPrinter.printError("\"%s\" should be empty, so \"%s\" should not exist." % (hwdbDir, fullfn))
 
         # check /etc/udev/rules.d
         rulesDir = "/etc/udev/rules.d"
         if os.path.exists(rulesDir):
-            for fn, fullfn in FmUtil.listDirWithoutKeepFiles(rulesDir):
+            for fn, fullfn in Util.listDirWithoutKeepFiles(rulesDir):
                 if fileSet is None:
-                    fileSet = FmUtil.portageGetInstalledFileSet()
+                    fileSet = Util.portageGetInstalledFileSet()
                 if fullfn in fileSet:
                     self.infoPrinter.printError("\"%s\" should contain only user created files, but \"%s\" is not." % (rulesDir, fullfn))
-                if not FmUtil.udevIsPureUaccessRuleFile(fullfn):
+                if not Util.udevIsPureUaccessRuleFile(fullfn):
                     self.infoPrinter.printError("\"%s\" is not a pure uaccess udev rule file." % (fullfn))
 
     def _checkCcacheFilesAndDirectories(self):
@@ -766,8 +766,8 @@ class FmSysChecker:
             libFn = os.path.join("/lib/systemd/system", s)
             if not os.path.exists(libFn):
                 continue
-            if self.param.runMode == "normal":              # FIXME: FmUtil.systemdIsServiceEnabled should not rpc to systemd
-                if not FmUtil.systemdIsServiceEnabled(s):
+            if self.param.runMode == "normal":              # FIXME: Util.systemdIsServiceEnabled should not rpc to systemd
+                if not Util.systemdIsServiceEnabled(s):
                     self.infoPrinter.printError("\"%s\" is not enabled." % (s))
 
     def _checkPortageCfg(self, machine, bFullCheck=True):
@@ -914,7 +914,7 @@ class FmSysChecker:
                 # check/fix MAKEOPTS variable
                 # for bug 559064 and 592660, we need to add -j and -l, it sucks
                 # "jobcount" and "loadavg" is for emerge executed by user, not for emerge executed by fpemud-os-sysman
-                jobcount, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(machine)
+                jobcount, loadavg = Util.portageDetectJobCountAndLoadAverage(machine)
                 value = makeConf.get_var("MAKEOPTS")
                 if True:
                     m = re.search("\\B--jobs(=([0-9]+))?\\b", value)
@@ -1086,7 +1086,7 @@ class FmSysChecker:
                     # cpvAll = porttree.dbapi.cpv_all()
                     # for fn in os.listdir(FmConst.portageCfgMaskDir):
                     #     fullfn = os.path.join(FmConst.portageCfgMaskDir, fn)
-                    #     for pkgAtom in FmUtil.portageReadCfgMaskFile(fullfn):
+                    #     for pkgAtom in Util.portageReadCfgMaskFile(fullfn):
                     #         if len(porttree.dbapi.match(pkgAtom)) == 0:
                     #             raise FmCheckException("invalid package atom \"%s\" in %s" % (pkgAtom, fullfn))
 
@@ -1115,8 +1115,8 @@ class FmSysChecker:
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
                     fn = os.path.join(portageConfigDir.package_use_dir_path, "99-autouse")
-                    for pkgAtom, useList in FmUtil.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
-                        pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
+                    for pkgAtom, useList in Util.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
+                        pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
                         if pkgName != pkgAtom:
                             raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn))
                         for uf in useList:
@@ -1132,7 +1132,7 @@ class FmSysChecker:
                     # cpvAll = porttree.dbapi.cpv_all()
                     # for fn in os.listdir(FmConst.portageCfgUseDir):
                     #     fullfn = os.path.join(FmConst.portageCfgUseDir, fn)
-                    #     for pkgAtom, useList in FmUtil.portageReadCfgUseFile(fullfn):
+                    #     for pkgAtom, useList in Util.portageReadCfgUseFile(fullfn):
                     #         if useList[0].endswith(":"):
                     #             # convert EXPAND_USE to normal use flags
                     #             useList = [useList[0][:-1].lower() + "_" + x.lstrip("-") for x in useList[1:] if x != "-*"]
@@ -1156,7 +1156,7 @@ class FmSysChecker:
                     #             cpvList = porttree.dbapi.match(pkgAtom)
                     #             if len(cpvList) == 0:
                     #                 raise FmCheckException("invalid package atom \"%s\" in %s" % (pkgAtom, fullfn))
-                    #             if FmUtil.portageIsSimplePkgAtom(pkgAtom):
+                    #             if Util.portageIsSimplePkgAtom(pkgAtom):
                     #                 cpvList = cpvList[-1:]                     # checks only the latest version for simple package atom (eg: media-video/smplayer)
                     #             for cpv in cpvList:
                     #                 iuseList = porttree.dbapi.aux_get(cpv, ["IUSE"])[0].split()
@@ -1223,8 +1223,8 @@ class FmSysChecker:
             # check /etc/portage/cert.pem & /etc/porage/privkey.pem
             if not os.path.exists(FmConst.myCertFile) or not os.path.exists(FmConst.myPrivKeyFile):
                 if self.bAutoFix:
-                    cert, key = FmUtil.genSelfSignedCertAndKey("-", 1024)
-                    FmUtil.dumpCertAndKey(cert, key, FmConst.myCertFile, FmConst.myPrivKeyFile)
+                    cert, key = Util.genSelfSignedCertAndKey("-", 1024)
+                    Util.dumpCertAndKey(cert, key, FmConst.myCertFile, FmConst.myPrivKeyFile)
                 else:
                     raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
 
@@ -1278,7 +1278,7 @@ class FmSysChecker:
                 # /etc/portage/bbki.kernel_addon/20-cpu
                 standardBuf = ""
                 if self.param.runMode == "normal":
-                    cpu = FmUtil.hwcfgGetCpuComponent(machine)
+                    cpu = Util.hwcfgGetCpuComponent(machine)
                     if cpu.get_vendor() == "intel":
                         standardBuf += "x86_32\n"
                         standardBuf += "x86_intel\n"
@@ -1357,7 +1357,7 @@ class FmSysChecker:
         infoDict = dict()
         for repoName in repoman.getRepositoryList():
             repoDir = repoman.getRepoDir(repoName)
-            infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
+            infoDict[repoName] = set(Util.repoGetEbuildDirList(repoDir))
 
         tlist = list(infoDict.items())
         for i in range(0, len(tlist)):
@@ -1408,20 +1408,20 @@ class FmSysChecker:
                 infoDict = dict()
                 for repoName in repoman.getRepositoryList():
                     repoDir = repoman.getRepoDir(repoName)
-                    infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
+                    infoDict[repoName] = set(Util.repoGetEbuildDirList(repoDir))
 
-                oDirInfo = set(FmUtil.repoGetEbuildDirList(oDir))
+                oDirInfo = set(Util.repoGetEbuildDirList(oDir))
                 for k, v in infoDict.items():
                     for vi in list(v & oDirInfo):
                         if self.bAutoFix and layman.getOverlayType(overlayName) in ["trusted", "transient"]:
-                            FmUtil.repoRemovePackageAndCategory(oDir, vi)
+                            Util.repoRemovePackageAndCategory(oDir, vi)
                         else:
                             self.infoPrinter.printError("Repository \"%s\" and overlay \"%s\" has same package \"%s\"." % (k, overlayName, vi))
 
             # 3. transient overlay must has at least one enabled package
             #    this should be after check 2 since check 2 may auto remove package from overlay
             if layman.getOverlayType(overlayName) == "transient":
-                if len(FmUtil.repoGetEbuildDirList(oDir)) == 0:
+                if len(Util.repoGetEbuildDirList(oDir)) == 0:
                     if self.bAutoFix:
                         layman.removeOverlay(overlayName)
                         continue
@@ -1457,7 +1457,7 @@ class FmSysChecker:
 #                    for f in vi:
 #                        fname1 = os.path.join(layman.getOverlayFilesDir(k), "set", f)
 #                        fname2 = os.path.join(layman.getOverlayFilesDir(k2), "set", f)
-#                        if not FmUtil.fileHasSameContent(fname1, fname2):
+#                        if not Util.fileHasSameContent(fname1, fname2):
 #                            raise FmCheckException("overlay \"%s\" and \"%s\" has same set file \"%s\"" % (k, k2, f))
 
     def _checkRedundantRepositoryAndOverlay(self):
@@ -1488,7 +1488,7 @@ class FmSysChecker:
             fn = os.path.basename(fullfn)
             if not os.path.exists(os.path.join(FmConst.portageCfgReposDir, "%s.conf" % (fn))):
                 if self.bAutoFix:
-                    FmUtil.forceDelete(fullfn)
+                    Util.forceDelete(fullfn)
                 else:
                     redundantList.append(fullfn)
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
@@ -1499,7 +1499,7 @@ class FmSysChecker:
             libFullfn = os.path.join(FmConst.portageDataDir, "overlay-%s" % (fn))
             if not os.path.exists(libFullfn) or libFullfn in redundantList:
                 if self.bAutoFix:
-                    FmUtil.forceDelete(fullfn)
+                    Util.forceDelete(fullfn)
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
 
@@ -1512,9 +1512,9 @@ class FmSysChecker:
 
     def _checkNews(self):
         # check unread news
-        if FmUtil.cmdCall("eselect", "news", "count") != "0":
+        if Util.cmdCall("eselect", "news", "count") != "0":
             if self.bAutoFix:
-                FmUtil.cmdCallIgnoreResult("eselect", "news", "read", "all")
+                Util.cmdCallIgnoreResult("eselect", "news", "read", "all")
             else:
                 self.infoPrinter.printError("There are unread portage news items, please use \"eselect news read all\".")
 
@@ -1554,7 +1554,7 @@ class FmSysChecker:
 
         realWorldSet = set()
         for pkg in strict_portage_cfg.World().get_package_names():
-            if not FmUtil.portageIsPkgInstallable(pkg):
+            if not Util.portageIsPkgInstallable(pkg):
                 self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (pkg, worldFile.world_filepath))
                 continue
             realWorldSet.add(pkg)
@@ -1628,7 +1628,7 @@ class FmSysChecker:
             return
 
         # check if content of /etc/locale.conf is correct
-        lines = FmUtil.readListFile(fn)
+        lines = Util.readListFile(fn)
         if len(lines) != 1 or lines[0] != content:
             if not self.bAutoFix:
                 self.infoPrinter.printError("System locale should be configured as \"C.utf8\".")
@@ -1641,9 +1641,9 @@ class FmSysChecker:
         # all enabled services should be runnning
         # FIXME: not that simple
         if False:
-            for s in FmUtil.systemdGetAllServicesEnabled():
+            for s in Util.systemdGetAllServicesEnabled():
                 print(s)
-                if not FmUtil.systemdIsUnitRunningByDbus(s):
+                if not Util.systemdIsUnitRunningByDbus(s):
                     self.infoPrinter.printError("Service \"%s\" is enabled but not running.")
 
         # default LimitNOFILE is 1024:524288 (for soft and hard limit)
@@ -1732,7 +1732,7 @@ class FmSysChecker:
             tSet |= set(gstage4.target_features.UsePrinting.get_all_related_packages())
 
         for pkg in tSet:
-            if FmUtil.portageIsPkgInstalled(pkg):
+            if Util.portageIsPkgInstalled(pkg):
                 self.infoPrinter.printError("Package \"%s\" should not be installed." % (pkg))
 
     def _checkSysUsers(self):
@@ -1784,11 +1784,11 @@ class FmSysChecker:
 
     def _checkPkgConfig(self):
         # we don't need pkg-config?
-        if not FmUtil.cmdCallTestSuccess("pkg-config", "--version"):
+        if not Util.cmdCallTestSuccess("pkg-config", "--version"):
             return
 
-        for item in FmUtil.shellCall("pkg-config --list-package-names").split("\n"):
-            if not FmUtil.cmdCallTestSuccess("pkg-config", "--cflags", "--libs", item):
+        for item in Util.shellCall("pkg-config --list-package-names").split("\n"):
+            if not Util.cmdCallTestSuccess("pkg-config", "--cflags", "--libs", item):
                 self.infoPrinter.printError("Invalid build dependency for pkg-config package %s." % (item))
 
     def _checkBarkspider(self):
@@ -1846,7 +1846,7 @@ class FmSysChecker:
         cmdStr += r'| sed -e "s:^obj \(.*\) [[:xdigit:]]\+ [[:digit:]]\+$:\1:" '
         cmdStr += r'| sed -e "s:^sym \(.*\) -> .* .*$:\1:" '
         cmdStr += r'| sed -e "s:^dir \(.*\)$:\1:" '
-        ret = FmUtil.shellCall(cmdStr).split("\n")
+        ret = Util.shellCall(cmdStr).split("\n")
 
         # check
         for fn in strict_fsh.wildcards_filter(ret, wilecards):
@@ -1862,11 +1862,11 @@ class FmSysChecker:
                 # FIXME
                 self.infoPrinter.printError("CONTENTS_2 file for %s is missing." % (pkgNameVer))
                 return
-            itemList = FmUtil.portageParseVarDbPkgContentFile(contf)
+            itemList = Util.portageParseVarDbPkgContentFile(contf)
 
         # filter extra files
         if True:
-            wildcards = FmUtil.repoGetPkgExtraFilesWildcards(FmConst.portageDbDir, pkgNameVer)
+            wildcards = Util.repoGetPkgExtraFilesWildcards(FmConst.portageDbDir, pkgNameVer)
             wildcards = strict_fsh.merge_wildcards(wildcards, ["+ /etc/***"])
             itemList = [x for x in itemList if not strict_fsh.wildcards_match(x[1], wildcards)]
 
@@ -1885,7 +1885,7 @@ class FmSysChecker:
                 if not os.path.exists(item[1]):
                     self.infoPrinter.printError("File %s is missing" % (item[1]))
                 else:
-                    if not FmUtil.verifyFileMd5(item[1], item[2]):
+                    if not Util.verifyFileMd5(item[1], item[2]):
                         self.infoPrinter.printError("File %s fails for MD5 verification." % (item[1]))
                     s = os.stat(item[1])
                     if s.st_mode != item[3]:
@@ -1914,7 +1914,7 @@ class FmSysChecker:
     def _checkPkgByScript(self, pkgNameVer):
         pass
         # e2dir = Ebuild2Dir()
-        # fbasename = FmUtil.portageGetPkgNameFromPkgAtom(pkgNameVer)
+        # fbasename = Util.portageGetPkgNameFromPkgAtom(pkgNameVer)
         # if e2dir.hasPkgCheckScript(fbasename):
         #     try:
         #         e2dir.execPkgCheckScript(fbasename)

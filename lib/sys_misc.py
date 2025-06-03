@@ -7,7 +7,7 @@ import gstage4
 import wstage4
 import subprocess
 import strict_hwcfg
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import PhysicalDiskMounts
 from fm_param import FmConst
 from stage4_gentoo import Stage4GentooBuilder
@@ -26,14 +26,14 @@ class FmSwapManager:
 
     def enableSwap(self, layout):
         if not layout.has_swap_file():
-            layout.create_swap_file("%dG" % (FmUtil.getSwapSizeInGb()))
+            layout.create_swap_file("%dG" % (Util.getSwapSizeInGb()))
 
-        serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
+        serviceName = Util.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
         if serviceName is None:
-            serviceName = FmUtil.path2SwapServiceName(layout.get_swap_file_path())
+            serviceName = Util.path2SwapServiceName(layout.get_swap_file_path())
             self._createSwapService(layout.get_swap_file_path(), serviceName)
 
-        if FmUtil.systemdIsServiceEnabled(serviceName):
+        if Util.systemdIsServiceEnabled(serviceName):
             raise Exception("swap has already been enabled")
         else:
             self._enableSwapService(layout.get_swap_file_path(), serviceName)
@@ -42,7 +42,7 @@ class FmSwapManager:
         if not layout.has_swap_file():
             return
 
-        serviceName = FmUtil.path2SwapServiceName(layout.get_swap_file_path())
+        serviceName = Util.path2SwapServiceName(layout.get_swap_file_path())
         self._disableSwapService(layout.get_swap_file_path(), serviceName)
         self._removeSwapService(layout.get_swap_file_path(), serviceName)
 
@@ -61,7 +61,7 @@ class FmSwapManager:
             f.write(fileContent)
 
     def _removeSwapService(self, path, serviceName):
-        FmUtil.forceDelete(os.path.join("/etc/systemd/system", serviceName))
+        Util.forceDelete(os.path.join("/etc/systemd/system", serviceName))
 
     def _enableSwapService(self, path, serviceName):
         subprocess.check_call(["systemctl", "enable", serviceName, "--quiet"])
@@ -74,7 +74,7 @@ class FmSwapManager:
             assert False
 
     def _disableSwapService(self, path, serviceName):
-        bExists = FmUtil.systemdIsServiceExist(serviceName)
+        bExists = Util.systemdIsServiceExist(serviceName)
 
         if self.param.runMode == "normal":
             # this is a "close" operation, we should ensure that "systemctl stop" does not fail
@@ -128,7 +128,7 @@ class FmOtherHostManager:
         }
 
     def buildAssistDisk(self, devPath, bWithStage4, bUseCache):
-        diskFsUuid = FmUtil.fatGenerateRandomFsUuid()
+        diskFsUuid = Util.fatGenerateRandomFsUuid()
         if bWithStage4:
             diskMinSizeInGb = 15
         else:
@@ -140,11 +140,11 @@ class FmOtherHostManager:
         elif devPath.endswith(".img"):
             pass
         elif re.fullmatch("/dev/sd.*", devPath) is not None:
-            if not FmUtil.isBlkDevUsbStick(devPath):
+            if not Util.isBlkDevUsbStick(devPath):
                 raise Exception("device %s does not seem to be an usb-stick." % (devPath))
-            if FmUtil.getBlkDevSize(devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
+            if Util.getBlkDevSize(devPath) < diskMinSizeInGb * 1024 * 1024 * 1024:
                 raise Exception("device %s needs to be at least %d GB." % (devPath, diskMinSizeInGb))
-            if len(PhysicalDiskMounts.find_entries_by_filter(lambda x: x.device.startswith(devPath) and FmUtil.devPathDiskOrPartitionToDisk(x.device) == devPath)) > 0:
+            if len(PhysicalDiskMounts.find_entries_by_filter(lambda x: x.device.startswith(devPath) and Util.devPathDiskOrPartitionToDisk(x.device) == devPath)) > 0:
                 raise Exception("device %s or any of its partitions is already mounted, umount it first." % (devPath))
         elif re.fullmatch("/dev/sr.*", devPath) is not None:
             pass
@@ -218,44 +218,44 @@ class FmOtherHostManager:
 
         if bWithStage4:
             if wdirStage4GentooAmd64 is not None:
-                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("gentoo"), FmUtil.getArchName("amd64")))
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (Util.getOsName("gentoo"), Util.getArchName("amd64")))
             else:
-                with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("amd64"))):
+                with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (Util.getArchName("amd64"))):
                     wdirStage4GentooAmd64 = stage4GentooBuilder.build("amd64", FmConst.stage4GentooAmd64CacheDir)
             print("")
 
             # if stage4GentooArm64 is not None:
-            #     self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("arm64")))
+            #     self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (Util.getArchName("arm64")))
             # else:
-            #     with self.infoPrinter.printInfo(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName("arm64"))):
+            #     with self.infoPrinter.printInfo(">> Building Gentoo Linux (%s) stage4..." % (Util.getArchName("arm64"))):
             #         stage4GentooArm64 = stage4GentooBuilder.build("arm64", FmConst.stage4GentooArm64CacheDir)
             # print("")
 
             if wdirStage4WinXp is not None:
-                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386")))
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (Util.getOsName("mswin_xp"), Util.getArchName("i386")))
             else:
-                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (FmUtil.getOsName("mswin_xp"), FmUtil.getArchName("i386"))):
+                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (Util.getOsName("mswin_xp"), Util.getArchName("i386"))):
                     wdirStage4WinXp = stage4WinXpBuilder.build(FmConst.stage4WinXpCacheDir)
             print("")
 
             if wdirStage4Win7 is not None:
-                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (FmUtil.getOsName("mswin_7"), FmUtil.getArchName("amd64")))
+                self.infoPrinter.printInfo(">> Using cache for %s (%s) stage4..." % (Util.getOsName("mswin_7"), Util.getArchName("amd64")))
             else:
-                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (FmUtil.getOsName("mswin_7"), FmUtil.getArchName("amd64"))):
+                with self.infoPrinter.printInfoAndIndent(">> Building %s (%s) stage4..." % (Util.getOsName("mswin_7"), Util.getArchName("amd64"))):
                     wdirStage4Win7 = stage4Win7Builder.build(FmConst.stage4Win7CacheDir)
             print("")
 
         if wdirAssistOsAmd64 is not None:
-            self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
+            self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64")))
         else:
-            with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64"))):
+            with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64"))):
                 wdirAssistOsAmd64 = assistOsBuilder.build("amd64", diskFsUuid, FmConst.stage4AssistOsAmd64CacheDir)
         print("")
 
         # if assistOsArm64 is not None:
-        #     self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("amd64")))
+        #     self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64")))
         # else:
-        #     with self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, FmUtil.getArchName("arm64"))):
+        #     with self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("arm64"))):
         #         assistOsArm64 = assistOsBuilder.build("arm64", FmConst.stage4AssistOsArm64CacheDir)
         # print("")
 
@@ -350,7 +350,7 @@ class FmOtherHostManager:
     def _buildAndFlushGentoo(self, machine, arch, wdirStage4Gentoo):
         if wdirStage4Gentoo is not None:
             # use cache directly
-            self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch)))
+            self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (Util.getArchName(arch)))
             print("")
         else:
             # update overlay database
@@ -368,7 +368,7 @@ class FmOtherHostManager:
                 print("")
 
             # build
-            with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (FmUtil.getArchName(arch))):
+            with self.infoPrinter.printInfoAndIndent(">> Building Gentoo Linux (%s) stage4..." % (Util.getArchName(arch))):
                 wdirStage4Gentoo = stage4GentooBuilder.build(arch, self.stage4GentooCacheDirDict[arch])
             print("")
 

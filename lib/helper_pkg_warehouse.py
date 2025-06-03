@@ -18,7 +18,7 @@ import subprocess
 import strict_portage_cfg
 import configparser
 from datetime import datetime
-from fm_util import FmUtil
+from fm_util import Util
 from fm_param import FmConst
 
 
@@ -64,7 +64,7 @@ class PkgWarehouse:
         return ret
 
     def getKeywordList(self):
-        chost = FmUtil.portageGetChost()
+        chost = Util.portageGetChost()
         arch = chost[:chost.index("-")]
         if arch == "x86":
             return ["x86"]
@@ -177,7 +177,7 @@ class PkgWarehouse:
                     if fn.startswith(prefix) and fn not in fnList:
                         fullfn = os.path.join(dirPath, fn)
                         if bAutoFix:
-                            FmUtil.forceDelete(fullfn)
+                            Util.forceDelete(fullfn)
                         else:
                             errorCallback("%s%s \"%s\" should not exist" % (fnType[0].upper(), fnType[1:], fullfn))
                 if bAutoFix:
@@ -191,7 +191,7 @@ class PkgWarehouse:
                 # source file is invalid, error already printed
                 continue
 
-            tlist = FmUtil.realPathSplit(fullfn)
+            tlist = Util.realPathSplit(fullfn)
 
             if True:
                 dstSetFn = "maint-" + tlist[2] + "-" + tlist[4]
@@ -210,12 +210,12 @@ class PkgWarehouse:
         __removeRedundantFiles("USE flag flie", useFnList, FmConst.portageCfgUseDir, "85-maint-")
 
     def touchPortageTree(self):
-        FmUtil.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
+        Util.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
-        cpu = FmUtil.hwcfgGetCpuComponent(machine)
-        gpuCards = FmUtil.hwcfgGetGraphicsCardComponents(machine)
+        cpu = Util.hwcfgGetCpuComponent(machine)
+        gpuCards = Util.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
 
         def __generateUseFlagsFileContent(useFlagsMap):
@@ -298,7 +298,7 @@ class PkgWarehouse:
                 if checkOrRefresh:
                     raise Exception("\"%s\" should not exist" % (usefn))
                 else:
-                    FmUtil.forceDelete(usefn)
+                    Util.forceDelete(usefn)
                     return True
             else:
                 return False
@@ -365,7 +365,7 @@ class PkgWarehouse:
         # get all languages
         useSet = set()
         for repoName in self.repoman.getRepositoryList():
-            for pkgName in FmUtil.repoGetEbuildDirList(self.repoman.getRepoDir(repoName)):
+            for pkgName in Util.repoGetEbuildDirList(self.repoman.getRepoDir(repoName)):
                 for cpv in portree.dbapi.match(pkgName):
                     for use in portree.dbapi.aux_get(cpv, ["IUSE"])[0].split():
                         if use.startswith("l10n_"):
@@ -406,17 +406,17 @@ class PkgWarehouse:
             return []
 
         buf = pathlib.Path(fnAutoUse).read_text()
-        useFlagList = FmUtil.portageParseCfgUseFile(buf)
+        useFlagList = Util.portageParseCfgUseFile(buf)
         pkgAffected = []
 
         # do the real work
-        if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
-            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/cairomm", ["X"]):
+        if Util.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
+            if Util.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/cairomm", ["X"]):
                 pkgAffected.append("dev-cpp/cairomm")
-            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "x11-libs/gtk+", ["X"]):
+            if Util.portageUseFlagListAddUseFlags(useFlagList, "x11-libs/gtk+", ["X"]):
                 pkgAffected.append("x11-libs/gtk+")
-        if FmUtil.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/gtk+", "X"):
-            if FmUtil.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/gtkmm", ["X"]):
+        if Util.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/gtk+", "X"):
+            if Util.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/gtkmm", ["X"]):
                 pkgAffected.append("dev-cpp/gtkmm")
 
         if len(pkgAffected) == 0:
@@ -425,7 +425,7 @@ class PkgWarehouse:
         if checkOrRefresh:
             raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
 
-        buf = FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
+        buf = Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
         with open(fnAutoUse, "w") as f:
             f.write(buf)
 
@@ -442,7 +442,7 @@ class PkgWarehouse:
         return ret
 
     def __pythonGetDefaultTargetsUseFlag(self):
-        rc, out = FmUtil.cmdCallWithRetCode("eselect", "python", "show")
+        rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc == 0:
             return "python_targets_" + out.replace(".", "_")
         else:
@@ -457,7 +457,7 @@ class PkgWarehouse:
         if a.startswith("python") and b.startswith("python"):
             a = a.replace("python", "").replace("_", ".")
             b = b.replace("python", "").replace("_", ".")
-            return FmUtil.compareVersion(a, b)
+            return Util.compareVersion(a, b)
 
         # we think "pypy" always be less than "pythonX.Y", so it won't be selected
         if a.startswith("pypy") and b.startswith("pypy"):
@@ -485,7 +485,7 @@ class PkgWarehouse:
             useFlag = useFlag.replace("python", "")
             slot = useFlag.replace("_", ".")
             pkgName = "dev-lang/python:%s" % (slot)
-            return (FmUtil.portageIsPkgInstallable(pkgName), pkgName)
+            return (Util.portageIsPkgInstallable(pkgName), pkgName)
 
         if useFlag.startswith("pypy"):
             return (False, None)
@@ -496,7 +496,7 @@ class PkgWarehouse:
         assert False
 
     def __rubyGetDefaultTargetsUseFlag(self):
-        rc, out = FmUtil.cmdCallWithRetCode("eselect", "ruby", "show")
+        rc, out = Util.cmdCallWithRetCode("eselect", "ruby", "show")
         if rc == 0:
             m = re.search("ruby[0-9]+", out, re.M)
             return "ruby_targets_" + m.group(0)
@@ -521,7 +521,7 @@ class PkgWarehouse:
         if a.startswith("ruby") and b.startswith("ruby"):
             a = a.replace("ruby", "")
             b = b.replace("ruby", "")
-            return FmUtil.compareVersion(a, b)
+            return Util.compareVersion(a, b)
 
         assert False
 
@@ -532,7 +532,7 @@ class PkgWarehouse:
         if useFlag.startswith("ruby"):
             slot = useFlag[4] + "." + useFlag[5:]         # "ruby27" -> "2.7", "ruby210" -> "2.10"
             pkgName = "dev-lang/ruby:%s" % (slot)
-            return (FmUtil.portageIsPkgInstallable(pkgName), pkgName)
+            return (Util.portageIsPkgInstallable(pkgName), pkgName)
 
         if useFlag.startswith("rbx"):
             # FIXME: I don't know what rbx means...
@@ -588,7 +588,7 @@ class EbuildRepositories:
         assert self.isRepoExist(repoName)
 
         if key == "repo-name":
-            return FmUtil.repoGetRepoName(self.getRepoDir(repoName))
+            return Util.repoGetRepoName(self.getRepoDir(repoName))
         else:
             assert False
 
@@ -604,7 +604,7 @@ class EbuildRepositories:
             if bAutoFix:
                 self.createRepository(repoName)
             elif bAutoRemove:
-                FmUtil.forceDelete(repoDir)         # repoDir may exist
+                Util.forceDelete(repoDir)         # repoDir may exist
                 return
             else:
                 raise RepositoryCheckError("repository \"%s\" does not exist" % (repoName))
@@ -616,8 +616,8 @@ class EbuildRepositories:
                 if bAutoFix:
                     pathlib.Path(cfgFile).write_text(standardContent)
                 elif bAutoRemove:
-                    FmUtil.forceDelete(repoDir)     # repoDir may exist
-                    FmUtil.forceDelete(cfgFile)
+                    Util.forceDelete(repoDir)     # repoDir may exist
+                    Util.forceDelete(cfgFile)
                     return
                 else:
                     raise RepositoryCheckError("file content of \"%s\" is invalid" % (cfgFile))
@@ -627,7 +627,7 @@ class EbuildRepositories:
             if bAutoFix:
                 self.createRepository(repoName)
             elif bAutoRemove:
-                FmUtil.forceDelete(cfgFile)
+                Util.forceDelete(cfgFile)
                 return
             else:
                 raise RepositoryCheckError("repository directory \"%s\" does not exist" % (repoDir))
@@ -635,11 +635,11 @@ class EbuildRepositories:
         # check repository directory validity
         if not os.path.isdir(repoDir):
             if bAutoFix:
-                FmUtil.forceDelete(repoDir)
+                Util.forceDelete(repoDir)
                 self.createRepository(repoName)
             elif bAutoRemove:
                 # we shouldn't delete repoDir here, it may belong to other program
-                FmUtil.forceDelete(cfgFile)
+                Util.forceDelete(cfgFile)
                 return
             else:
                 raise RepositoryCheckError("repository directory \"%s\" is invalid" % (repoDir))
@@ -651,11 +651,11 @@ class EbuildRepositories:
                 repoObj = pygit2.Repository(repoDir)
             except pygit2.GitError:
                 if bAutoFix:
-                    FmUtil.forceDelete(repoDir)
+                    Util.forceDelete(repoDir)
                     self.createRepository(repoName)
                 elif bAutoRemove:
-                    FmUtil.forceDelete(repoDir)
-                    FmUtil.forceDelete(cfgFile)
+                    Util.forceDelete(repoDir)
+                    Util.forceDelete(cfgFile)
                     return
                 else:
                     raise RepositoryCheckError("repository directory \"%s\" has no git information" % (repoDir))
@@ -666,11 +666,11 @@ class EbuildRepositories:
                 dstUrlList = [self._repoGitUrlDict[repoName]]
             if repoObj.remotes["origin"].url not in dstUrlList:
                 if bAutoFix:
-                    FmUtil.forceDelete(repoDir)
+                    Util.forceDelete(repoDir)
                     self.createRepository(repoName)
                 elif bAutoRemove:
-                    FmUtil.forceDelete(repoDir)
-                    FmUtil.forceDelete(cfgFile)
+                    Util.forceDelete(repoDir)
+                    Util.forceDelete(cfgFile)
                     return
                 else:
                     raise RepositoryCheckError("repository directory \"%s\" has invalid URL" % (repoDir))
@@ -681,7 +681,7 @@ class EbuildRepositories:
             if not os.path.exists(FmConst.portageCfgMakeProfile):
                 raise RepositoryCheckError("%s must exist" % (FmConst.portageCfgMakeProfile))
             else:
-                tlist = FmUtil.realPathSplit(os.path.realpath(FmConst.portageCfgMakeProfile))
+                tlist = Util.realPathSplit(os.path.realpath(FmConst.portageCfgMakeProfile))
                 if not re.fullmatch("[0-9\\.]+", tlist[-1]):
                     raise RepositoryCheckError("%s must points to a vanilla profile (eg. default/linux/amd64/17.0)" % (FmConst.portageCfgMakeProfile))
 
@@ -694,12 +694,12 @@ class EbuildRepositories:
             self._repoGuruCreate(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
-                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
-                assert FmUtil.repoGetThinManifests(self.getRepoDir(repoName))
+                Util.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
+                assert Util.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
 
-        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), Util.portageGetJobCount(FmConst.portageCfgMakeConf))
 
         with open(self.getRepoCfgReposFile(repoName), "w") as f:
             f.write(self.__generateReposConfContent(repoName))
@@ -713,20 +713,20 @@ class EbuildRepositories:
             self._repoGuruSync(self.getRepoDir("guru"))
         else:
             if repoName in self._repoGitUrlDict:
-                FmUtil.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
-                assert FmUtil.repoGetThinManifests(self.getRepoDir(repoName))
+                Util.gitPull(self.getRepoDir(repoName), reclone_on_failure=True, clone_url=self._repoGitUrlDict[repoName], depth=1)
+                assert Util.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
 
-        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), Util.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
         self._repoGentooSync(repoDir)
 
     def _repoGentooSync(self, repoDir):
-        FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["gentoo"], depth=1)
-        assert FmUtil.repoGetThinManifests(repoDir)
+        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["gentoo"], depth=1)
+        assert Util.repoGetThinManifests(repoDir)
         # mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
         # subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
@@ -735,15 +735,15 @@ class EbuildRepositories:
         self._repoGuruSync(repoDir)
 
     def _repoGuruSync(self, repoDir):
-        FmUtil.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"], depth=1)
-        assert FmUtil.repoGetThinManifests(repoDir)
+        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"], depth=1)
+        assert Util.repoGetThinManifests(repoDir)
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
 
     def __generateReposConfContent(self, repoName):
         repoDir = self.getRepoDir(repoName)
         buf = ""
-        buf += "[%s]\n" % (FmUtil.repoGetRepoName(repoDir))
+        buf += "[%s]\n" % (Util.repoGetRepoName(repoDir))
         buf += "auto-sync = no\n"
         buf += "priority = %d\n" % (self._repoInfoDict[repoName])
         buf += "location = %s\n" % (repoDir)
@@ -832,7 +832,7 @@ class EbuildOverlays:
         try:
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
-                f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
+                f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         except:
             shutil.rmtree(overlayDir)       # keep overlay files directory
             raise
@@ -848,7 +848,7 @@ class EbuildOverlays:
         try:
             self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
-                f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
+                f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         except:
             shutil.rmtree(overlayDir)       # keep overlay files directory
             raise
@@ -856,9 +856,9 @@ class EbuildOverlays:
     def removeOverlay(self, overlayName):
         assert self.isOverlayExist(overlayName)
 
-        FmUtil.forceDelete(self.getOverlayFilesDir(overlayName))
-        FmUtil.forceDelete(self.getOverlayDir(overlayName))
-        FmUtil.forceDelete(self.getOverlayCfgReposFile(overlayName))
+        Util.forceDelete(self.getOverlayFilesDir(overlayName))
+        Util.forceDelete(self.getOverlayDir(overlayName))
+        Util.forceDelete(self.getOverlayCfgReposFile(overlayName))
 
     def modifyOverlayVcsTypeAndUrl(self, overlayName, overlayVcsType, overlayUrl):
         assert self.isOverlayExist(overlayName)
@@ -871,17 +871,17 @@ class EbuildOverlays:
         if overlayType == "static":
             assert False
         elif overlayType == "trusted":
-            FmUtil.forceDelete(overlayDir)
+            Util.forceDelete(overlayDir)
             self._createOverlaySourceDir(overlayName, overlayDir, overlayVcsType, overlayUrl)
             self._removeDuplicatePackage(overlayDir)
             with open(cfgFile, "w") as f:
-                f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
+                f.write(self._generateCfgReposFile(overlayName, overlayDir, "trusted", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         elif overlayType == "transient":
-            FmUtil.forceDelete(overlayFilesDir)
+            Util.forceDelete(overlayFilesDir)
             self._createOverlaySourceDir(overlayName, overlayFilesDir, overlayVcsType, overlayUrl)
             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
             with open(cfgFile, "w") as f:
-                f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, FmUtil.repoGetRepoName(overlayDir)))
+                f.write(self._generateCfgReposFile(overlayName, overlayDir, "transient", overlayVcsType, overlayUrl, Util.repoGetRepoName(overlayDir)))
         else:
             assert False
 
@@ -941,7 +941,7 @@ class EbuildOverlays:
             # overlay files directory should not exist
             if os.path.exists(overlayFilesDir):
                 if bAutoFix:
-                    FmUtil.forceDelete(overlayFilesDir)
+                    Util.forceDelete(overlayFilesDir)
                 else:
                     raise OverlayCheckError("\"%s\" should not have overlay files directory \"%s\"" % (overlayName, overlayFilesDir))
         elif overlayType == "transient":
@@ -955,7 +955,7 @@ class EbuildOverlays:
             # invalid
             if not os.path.isdir(overlayFilesDir):
                 if bAutoFix:
-                    FmUtil.forceDelete(overlayFilesDir)
+                    Util.forceDelete(overlayFilesDir)
                     self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                     self._createTransientOverlayDirFromOverlayFilesDir(overlayName, overlayDir, overlayFilesDir)
                 else:
@@ -968,7 +968,7 @@ class EbuildOverlays:
                         repoObj = pygit2.Repository(overlayFilesDir)
                     except pygit2.GitError:
                         if bAutoFix:
-                            FmUtil.forceDelete(overlayFilesDir)
+                            Util.forceDelete(overlayFilesDir)
                             self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
                             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                             break
@@ -976,12 +976,12 @@ class EbuildOverlays:
                             raise RepositoryCheckError("overlay files directory \"%s\" has no git information" % (overlayFilesDir))
                     realUrl = repoObj.remotes["origin"].url
                 elif vcsType == "svn":
-                    realUrl = FmUtil.svnGetUrl(overlayFilesDir)
+                    realUrl = Util.svnGetUrl(overlayFilesDir)
                 else:
                     assert False
                 if realUrl not in realUrlList:
                     if bAutoFix:
-                        FmUtil.forceDelete(overlayFilesDir)
+                        Util.forceDelete(overlayFilesDir)
                         self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
                         self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                         break
@@ -1016,7 +1016,7 @@ class EbuildOverlays:
             # invalid
             if not os.path.isdir(overlayDir):
                 if bAutoFix:
-                    FmUtil.forceDelete(overlayDir)
+                    Util.forceDelete(overlayDir)
                     self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                     self._removeDuplicatePackage(overlayDir)
                 else:
@@ -1029,7 +1029,7 @@ class EbuildOverlays:
                         repoObj = pygit2.Repository(overlayDir)
                     except pygit2.GitError:
                         if bAutoFix:
-                            FmUtil.forceDelete(overlayDir)
+                            Util.forceDelete(overlayDir)
                             self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
                             self._removeDuplicatePackage(overlayDir)
                             break
@@ -1037,12 +1037,12 @@ class EbuildOverlays:
                             raise RepositoryCheckError("overlay directory \"%s\" has no git information" % (overlayDir))
                     realUrl = repoObj.remotes["origin"].url
                 elif vcsType == "svn":
-                    realUrl = FmUtil.svnGetUrl(overlayDir)
+                    realUrl = Util.svnGetUrl(overlayDir)
                 else:
                     assert False
                 if realUrl not in realUrlList:
                     if bAutoFix:
-                        FmUtil.forceDelete(overlayDir)
+                        Util.forceDelete(overlayDir)
                         self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
                         self._removeDuplicatePackage(overlayDir)
                         break
@@ -1066,7 +1066,7 @@ class EbuildOverlays:
             assert False
 
         # get repoName of overlay
-        realRepoName = FmUtil.repoGetRepoName(overlayDir)
+        realRepoName = Util.repoGetRepoName(overlayDir)
         if realRepoName is None:
             raise OverlayCheckError("can not get repo-name of overlay \"%s\"" % (overlayName))
 
@@ -1083,28 +1083,28 @@ class EbuildOverlays:
             if overlayType == "static":
                 pass
             elif overlayType == "trusted":
-                masters = set(FmUtil.repoGetMasters(overlayDir))
+                masters = set(Util.repoGetMasters(overlayDir))
                 masters -= set(self._repoman.getRepositoryList())
                 if len(masters) > 0:
                     raise OverlayCheckError("overlay \"%s\" needs the following extra master(s): %s" % (overlayName, ", ".join(masters)))
             elif overlayType == "transient":
                 # all packages must be the same as overlay files directory
-                for d in FmUtil.repoGetEbuildDirList(overlayDir):
+                for d in Util.repoGetEbuildDirList(overlayDir):
                     srcEbuildDir = os.path.join(overlayFilesDir, d)
                     dstEbuildDir = os.path.join(overlayDir, d)
                     if not os.path.exists(srcEbuildDir):
                         if bAutoFix:
-                            FmUtil.forceDelete(dstEbuildDir)
+                            Util.forceDelete(dstEbuildDir)
                         else:
                             raise OverlayCheckError("package \"%s\" in overlay \"%s\" should not exist any more" % (d, overlayName))
-                    if not FmUtil.isTwoDirSame(srcEbuildDir, dstEbuildDir):
+                    if not Util.isTwoDirSame(srcEbuildDir, dstEbuildDir):
                         if bAutoFix:
-                            FmUtil.forceDelete(dstEbuildDir)
+                            Util.forceDelete(dstEbuildDir)
                             shutil.copytree(srcEbuildDir, dstEbuildDir)
                         else:
                             raise OverlayCheckError("package \"%s\" in overlay \"%s\" is corrupt" % (d, overlayName))
                 # no empty category directory
-                for d in FmUtil.repoGetCategoryDirList(overlayDir):
+                for d in Util.repoGetCategoryDirList(overlayDir):
                     fulld = os.path.join(overlayDir, d)
                     if os.listdir(fulld) == []:
                         if bAutoFix:
@@ -1128,13 +1128,13 @@ class EbuildOverlays:
             # static overlay is mantained by other means
             pass
         elif overlayType == "trusted":
-            if not FmUtil.isUrlPrivate(overlayUrl) or FmUtil.tryPrivateUrl(overlayUrl):
+            if not Util.isUrlPrivate(overlayUrl) or Util.tryPrivateUrl(overlayUrl):
                 self._syncOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                 self._removeDuplicatePackage(overlayDir)
             else:
                 print("Overlay not accessible, ignored.")
         elif overlayType == "transient":
-            if not FmUtil.isUrlPrivate(overlayUrl) or FmUtil.tryPrivateUrl(overlayUrl):
+            if not Util.isUrlPrivate(overlayUrl) or Util.tryPrivateUrl(overlayUrl):
                 overlayFilesDir = self.getOverlayFilesDir(overlayName)
                 self._syncOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                 self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
@@ -1184,18 +1184,18 @@ class EbuildOverlays:
         if not os.path.isdir(os.path.join(overlayDir, pkgName)):
             raise Exception("package \"%s\" is not enabled" % (pkgName))
 
-        FmUtil.forceDelete(os.path.join(overlayDir, pkgName))
-        FmUtil.removeEmptyDir(os.path.join(overlayDir, pkgName.split("/")[0]))
+        Util.forceDelete(os.path.join(overlayDir, pkgName))
+        Util.removeEmptyDir(os.path.join(overlayDir, pkgName.split("/")[0]))
 
     def _createOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # overlayFilesDir may already exist
-            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
+            Util.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
+            Util.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
             # overlayFilesDir may already exist
-            FmUtil.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
+            Util.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
+            Util.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         elif vcsType == "mercurial":
             # FIXME
             assert False
@@ -1205,31 +1205,31 @@ class EbuildOverlays:
         else:
             assert False
 
-        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, Util.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # FIXME: we think private URL is optional, how to do this? refer svn code beblow
-            FmUtil.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
+            Util.gitPull(overlayFilesDir, reclone_on_failure=True, clone_url=url, depth=1)
+            Util.repoSetThinManifests(overlayFilesDir, True)                          # with git, we can know file difference without full manifest
         elif vcsType == "svn":
-            FmUtil.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
-            FmUtil.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
+            Util.svnUpdate(overlayFilesDir, recheckout_on_failure=True, checkout_url=url)
+            Util.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         else:
             assert False
 
-        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, FmUtil.portageGetJobCount(FmConst.portageCfgMakeConf))
+        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, Util.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
         infoDict = dict()
         for repoName in self._repoman.getRepositoryList():
             repoDir = self._repoman.getRepoDir(repoName)
-            infoDict[repoName] = set(FmUtil.repoGetEbuildDirList(repoDir))
+            infoDict[repoName] = set(Util.repoGetEbuildDirList(repoDir))
 
         # get to-be-removed packages that duplicates with repository from overlay
         pkgRemoved = []
-        oDirInfo = set(FmUtil.repoGetEbuildDirList(overlayFilesDir))
+        oDirInfo = set(Util.repoGetEbuildDirList(overlayFilesDir))
         for k, v in infoDict.items():
             for item in list(v & oDirInfo):
                 pkgRemoved.append(item)
@@ -1242,11 +1242,11 @@ class EbuildOverlays:
 
         # do remove
         for item in pkgRemoved:
-            FmUtil.repoRemovePackageAndCategory(overlayFilesDir, item)
+            Util.repoRemovePackageAndCategory(overlayFilesDir, item)
             print("Duplicate package \"%s\" is automatically removed." % (item))
 
     def _createEmptyStaticOverlayDir(self, overlayName, overlayDir):
-        FmUtil.forceDelete(overlayDir)
+        Util.forceDelete(overlayDir)
         os.mkdir(overlayDir)
 
         os.mkdir(os.path.join(overlayDir, "profiles"))
@@ -1259,15 +1259,15 @@ class EbuildOverlays:
             f.write("thin-manifests = true\n")
 
     def _createTransientOverlayDirFromOverlayFilesDir(self, overlayName, overlayDir, overlayFilesDir):
-        FmUtil.forceDelete(overlayDir)
+        Util.forceDelete(overlayDir)
         os.mkdir(overlayDir)
 
         # create profile directory
         srcProfileDir = os.path.join(overlayFilesDir, "profiles")
         profileDir = os.path.join(overlayDir, "profiles")
         if os.path.exists(srcProfileDir):
-            FmUtil.cmdCall("cp", "-r", srcProfileDir, profileDir)
-            FmUtil.forceDelete(os.path.join(profileDir, "profiles.desc"))
+            Util.cmdCall("cp", "-r", srcProfileDir, profileDir)
+            Util.forceDelete(os.path.join(profileDir, "profiles.desc"))
         else:
             os.mkdir(profileDir)
             layoutFn = os.path.join(overlayFilesDir, "metadata", "layout.conf")
@@ -1299,13 +1299,13 @@ class EbuildOverlays:
 
     def _refreshTransientOverlayDir(self, overlayName, overlayDir, overlayFilesDir):
         profileDir = os.path.join(overlayDir, "profiles")
-        FmUtil.forceDelete(profileDir)
+        Util.forceDelete(profileDir)
 
         # refresh profile directory
         srcProfileDir = os.path.join(overlayFilesDir, "profiles")
         if os.path.exists(srcProfileDir):
-            FmUtil.cmdCall("cp", "-r", srcProfileDir, profileDir)
-            FmUtil.forceDelete(os.path.join(profileDir, "profiles.desc"))
+            Util.cmdCall("cp", "-r", srcProfileDir, profileDir)
+            Util.forceDelete(os.path.join(profileDir, "profiles.desc"))
         else:
             os.mkdir(profileDir)
             layoutFn = os.path.join(overlayFilesDir, "metadata", "layout.conf")
@@ -1315,35 +1315,35 @@ class EbuildOverlays:
                 repoName = overlayName
             with open(os.path.join(profileDir, "repo_name"), "w") as f:
                 f.write(repoName)
-        FmUtil.touchFile(os.path.join(profileDir, "transient"))
+        Util.touchFile(os.path.join(profileDir, "transient"))
 
         # refresh metadata directory
         srcMetaDataDir = os.path.join(overlayFilesDir, "metadata")
         metaDataDir = os.path.join(overlayDir, "metadata")
         if os.path.exists(srcMetaDataDir):
-            FmUtil.forceDelete(metaDataDir)
+            Util.forceDelete(metaDataDir)
             shutil.copytree(srcMetaDataDir, metaDataDir)
 
         # refresh eclass directory
         srcEclassDir = os.path.join(overlayFilesDir, "eclass")
         dstEclassDir = os.path.join(overlayDir, "eclass")
         if os.path.exists(srcEclassDir):
-            FmUtil.forceDelete(dstEclassDir)
+            Util.forceDelete(dstEclassDir)
             shutil.copytree(srcEclassDir, dstEclassDir)
         else:
-            FmUtil.forceDelete(dstEclassDir)
+            Util.forceDelete(dstEclassDir)
 
         # refresh ebuild directories
-        for d in FmUtil.repoGetEbuildDirList(overlayDir):
+        for d in Util.repoGetEbuildDirList(overlayDir):
             srcEbuildDir = os.path.join(overlayFilesDir, d)
             dstEbuildDir = os.path.join(overlayDir, d)
-            FmUtil.forceDelete(dstEbuildDir)
+            Util.forceDelete(dstEbuildDir)
             if os.path.exists(srcEbuildDir):
                 shutil.copytree(srcEbuildDir, dstEbuildDir)
 
         # remove empty category directories
-        for d in FmUtil.repoGetCategoryDirList(overlayDir):
-            FmUtil.removeEmptyDir(os.path.join(overlayDir, d))
+        for d in Util.repoGetCategoryDirList(overlayDir):
+            Util.removeEmptyDir(os.path.join(overlayDir, d))
 
         # ugly trick
         self.__overlayDirUglyTrick(overlayName, overlayDir)
@@ -1436,7 +1436,7 @@ class CloudOverlayDb:
 
         # parse local cache
         try:
-            self._data = FmUtil.file2json(self._fullfn)
+            self._data = Util.file2json(self._fullfn)
         except (FileNotFoundError, json.decoder.JSONDecodeError):
             self._data = None
 
@@ -1450,7 +1450,7 @@ class CloudOverlayDb:
                 if self._data is not None:
                     return
                 try:
-                    self._data = FmUtil.file2json(self._fullfn)
+                    self._data = Util.file2json(self._fullfn)
                     localTm = tm
                     return
                 except json.decoder.JSONDecodeError:
@@ -1459,7 +1459,7 @@ class CloudOverlayDb:
         if localTm is None:
             self._data = self._modifyData(db.export_data())
             localTm = db.get_last_modified_time()
-            FmUtil.json2file(self._data, self._fullfn)
+            Util.json2file(self._data, self._fullfn)
             os.utime(self._fullfn, (localTm.timestamp(), localTm.timestamp()))
 
         print("%s: %s" % (self._name, localTm.strftime("%Y%m%d%H%M%S")))
@@ -1530,7 +1530,7 @@ class PkgMerger:
                     break
                 for pkgName in PkgWarehouse().refreshUseFlagDeps():
                     # we need to update packages that are modified by refreshUseFlagDeps() together
-                    if FmUtil.portageIsPkgInstalled(pkgName):
+                    if Util.portageIsPkgInstalled(pkgName):
                         cmd += " %s" % (pkgName)
 
             # I found that removing dev-lang/perl instead of updating it can make the update process smooth
@@ -1541,7 +1541,7 @@ class PkgMerger:
 
             # do merge again
             if os.path.exists(self._fnBreakCycle):
-                FmUtil.forceDelete(self._fnBreakCycle)
+                Util.forceDelete(self._fnBreakCycle)
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
@@ -1550,14 +1550,14 @@ class PkgMerger:
                 self._pretendEmerge("perl-cleaner -p --all")
                 subprocess.check_call(["perl-cleaner", "--all"], env=self._prepareEnvVar())
 
-        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
 
     def reInstallPkg(self, pkgNameVer):
         with _FakeUsrSrcLinuxDirectory():
             subprocess.run(["emerge", "-1", "=%s" % (pkgNameVer)], env=self._prepareEnvVar())
 
-        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
 
     def reInstallWorld(self):
@@ -1568,11 +1568,11 @@ class PkgMerger:
         with _FakeUsrSrcLinuxDirectory():
             subprocess.run(["emerge", "-e", "@world", *maintPkgSets], env=self._prepareEnvVar())
 
-        FmUtil.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
         self._pretendOutput = ""
 
     def _pretendEmerge(self, cmd):
-        rc, out = FmUtil.shellCallWithRetCode(cmd)
+        rc, out = Util.shellCallWithRetCode(cmd)
         self._pretendOutput = out
 
     def _updateUseFlag(self):
@@ -1623,7 +1623,7 @@ class PkgMerger:
                 if newLine in buf:
                     # duplicate hint found, it should not happen
                     # return False so that error can be reported to user
-                    FmUtil.forceDelete(self._fnBreakCycle)
+                    Util.forceDelete(self._fnBreakCycle)
                     return False
                 buf += newLine
             else:
@@ -1634,7 +1634,7 @@ class PkgMerger:
 
         if len(listAutoUse) > 0:
             buf = pathlib.Path(self._fnAutoUse).read_text()
-            buf = FmUtil.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
+            buf = Util.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
             with open(self._fnAutoUse, "w") as f:
                 f.write(buf)
 
@@ -1653,7 +1653,7 @@ class PkgMerger:
         envVarDict = os.environ.copy()
 
         # determine parallelism parameters
-        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+        jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
         if True:
             def __match(pkgName):
                 # [ebuild   R    ] net-libs/webkit-gtk-2.14.0
@@ -1661,16 +1661,16 @@ class PkgMerger:
 
             if __match("net-libs/webkit-gtk"):
                 # each CPU consumes 1.6G memory on average when compiling
-                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 1.6), jobcountMake)
+                jobcountMake = min(int(Util.getPhysicalMemorySize() / 1.6), jobcountMake)
             if __match("dev-qt/qtwebengine"):
                 # each CPU consumes 2G memory on average when compiling (in fact 2G for GCC and 1.5G for Clang according to ebuild)
-                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 2), jobcountMake)
+                jobcountMake = min(int(Util.getPhysicalMemorySize() / 2), jobcountMake)
             if __match("www-client/chromium"):
                 # each CPU consumes 3G memory on average when compiling
-                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 3), jobcountMake)
+                jobcountMake = min(int(Util.getPhysicalMemorySize() / 3), jobcountMake)
             if __match("sci-libs/composable-kernel"):
                 # each CPU consumes 2G memory on average when compiling (we guess)
-                jobcountMake = min(int(FmUtil.getPhysicalMemorySize() / 2), jobcountMake)
+                jobcountMake = min(int(Util.getPhysicalMemorySize() / 2), jobcountMake)
 
             assert jobcountMake >= 1
 
@@ -1744,9 +1744,9 @@ class _FakeUsrSrcLinuxDirectory:
             with gzip.open("/proc/config.gz", "rb") as f_in:
                 with open(os.path.join(dstDir, ".config"), "wb") as f_out:
                     shutil.copyfileobj(f_in, f_out)
-            version = FmUtil.shellCall("uname -r | /usr/bin/cut -d '.' -f 1")
-            patchlevel = FmUtil.shellCall("uname -r | /usr/bin/cut -d '.' -f 2")
-            sublevel = FmUtil.shellCall("uname -r | /usr/bin/cut -d '.' -f 3")
+            version = Util.shellCall("uname -r | /usr/bin/cut -d '.' -f 1")
+            patchlevel = Util.shellCall("uname -r | /usr/bin/cut -d '.' -f 2")
+            sublevel = Util.shellCall("uname -r | /usr/bin/cut -d '.' -f 3")
 
         with open(os.path.join(dstDir, "Makefile"), "w") as f:
             f.write("# Faked by fpemud-refsystem to fool linux-info.eclass\n")
@@ -1765,11 +1765,11 @@ class _PatchesForGentoo:
 
     def updateAndPatch(self, repoNameOrOverlayName, repoDirOrOverlayDir, jobCount=1):
         url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
-        FmUtil.gitPull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, clone_url=url)
+        Util.gitPull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, clone_url=url)
 
         for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
             if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
-                FmUtil.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
+                Util.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
 
         cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
-        FmUtil.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
+        Util.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)

@@ -4,7 +4,7 @@
 import os
 import strict_hdds
 import strict_hwcfg
-from fm_util import FmUtil
+from fm_util import Util
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_dyncfg import DynCfgModifier
@@ -110,13 +110,13 @@ class FmSysCleaner:
 
     def _exec(self, buildServer, *args):
         if buildServer is None:
-            FmUtil.cmdExec(*args)
+            Util.cmdExec(*args)
         else:
             buildServer.sshExec(*args)
 
     def _execAndSyncDownQuietly(self, buildServer, *args, directory=None):
         if buildServer is None:
-            FmUtil.cmdExec(*args)
+            Util.cmdExec(*args)
         else:
             buildServer.sshExec(*args)
             buildServer.syncDownDirectory(directory, quiet=True)

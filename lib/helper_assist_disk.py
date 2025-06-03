@@ -15,7 +15,7 @@ import tempfile
 import subprocess
 import grub_install
 import multiprocessing
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
@@ -148,8 +148,8 @@ class AssistOsBuilder:
             s.log_dir = None
             s.verbose_level = 0
             s.host_cpu_core_count = multiprocessing.cpu_count()
-            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_memory_size = Util.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if Util.hwcfgGetFanComponent(self._machine) is not None else 1
             s.host_repo_postsync_patch_source_dir = gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR
             s.host_distfiles_dir = FmConst.distDir
             if c.is_enabled():
@@ -327,7 +327,7 @@ class TargetFeatureAssistOs:
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
 
     def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
-        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+        jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
 
         bbkiParam = {
             "flags": "ki",                                       # only build kernel and initramfs
@@ -374,7 +374,7 @@ class TargetFeatureAssistOs:
 
     def get_custom_action_generate_machine_id(self):
         s = gstage4.scripts.PlacingFilesScript()
-        s.append_file("/etc/machine-id", FmUtil.generateRandomMachineId() + "\n")
+        s.append_file("/etc/machine-id", Util.generateRandomMachineId() + "\n")
         return gstage4.custom_actions.SimpleCustomAction(s)
 
     def get_custom_action_establish_seat_main(self):
@@ -454,26 +454,26 @@ class AssistDiskBuilder:
             os.mkdir(mntDir)
             loopFile = os.path.join(tDir, "loop")
 
-            FmUtil.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir, fsUuid=self._diskFsUuid, label=self._diskLabel)
+            Util.createAndMountFatDiskImage(filePath, imageSize, "mbr", loopFile, mntDir, fsUuid=self._diskFsUuid, label=self._diskLabel)
             try:
                 mp = grub_install.RootfsOrBootMountPoint(filePath, loopFile, mntDir, "vfat", "", False, True)
                 self._exportToDir(mp)
             finally:
                 subprocess.check_call(["umount", mntDir])
-                FmUtil.loopUnMount(loopFile)
+                Util.loopUnMount(loopFile)
         finally:
             shutil.rmtree(tDir)
 
     def exportToUsbStick(self, devPath):
         assert "amd64" in self._targetSysDict or "arm64" in self._targetSysDict
 
-        partDevPath = FmUtil.formatDisk(devPath, "mbr", fsType="fat", fsUuid=self._diskFsUuid, label=self._diskLabel)
+        partDevPath = Util.formatDisk(devPath, "mbr", fsType="fat", fsUuid=self._diskFsUuid, label=self._diskLabel)
         with TmpMount(partDevPath) as mp:
             mp = grub_install.RootfsOrBootMountPoint(devPath, partDevPath, mp.mountpoint, mp.fstype, mp.opts, False, True)
             self._exportToDir(mp)
 
     def _exportToDir(self, mp):
-        uuid = FmUtil.getBlkDevUuid(mp.partition)
+        uuid = Util.getBlkDevUuid(mp.partition)
         if uuid == "":
             raise Exception("can not get FS-UUID for %s" % (mp.partition))
 
@@ -486,17 +486,17 @@ class AssistDiskBuilder:
         for wdir in self._wdirStage4GentooList:
             # each volume must have size of 4G because we are using vfat file system
             dstFile = os.path.join(dataDir, "gentoo-%s.tar.xz" % (wdir.get_arch()))
-            FmUtil.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
+            Util.compressMultiVolumeTarXz(wdir.get_latest_action_dirpath(), dstFile, "2G")    # FIXME: 4G repports too large error, why?
 
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
-                FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
+                Util.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
             with self._wdirStage4Win7.mount_image_file() as m:
-                FmUtil.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
+                Util.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
 
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:
@@ -508,7 +508,7 @@ class AssistDiskBuilder:
             shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-            FmUtil.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+            Util.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
 
         # install target system files (arm64) into usb stick
         if "arm64" in self._targetSysDict:
@@ -627,8 +627,8 @@ class AssistDiskRemote:
             self._sendRequestObj({
                 "command": "init",
                 "hostname": socket.gethostname(),
-                "cpu-arch": FmUtil.getCpuArch(),
-                "cpu-model": FmUtil.getCpuModel(),
+                "cpu-arch": Util.getCpuArch(),
+                "cpu-model": Util.getCpuModel(),
                 "plugin": "gentoo",
             })
             resp = self._recvReponseObj()

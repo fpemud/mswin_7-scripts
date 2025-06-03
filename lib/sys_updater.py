@@ -6,7 +6,7 @@ import json
 import elemlib
 import strict_hdds
 import strict_hwcfg
-from fm_util import FmUtil
+from fm_util import Util
 from fm_param import FmConst
 from helper_bbki import BbkiConfig
 from helper_bbki import BbkiWrapper
@@ -109,7 +109,7 @@ class FmSysUpdater:
                     if ourl is None:
                         raise Exception("no URL for overlay %s" % repo)
                     if buildServer is None:
-                        FmUtil.cmdExec(self.opSync, self.param.runMode, "add-trusted-overlay", repo, vcsType, ourl)
+                        Util.cmdExec(self.opSync, self.param.runMode, "add-trusted-overlay", repo, vcsType, ourl)
                     else:
                         buildServer.sshExec(self.opSync, "add-trusted-overlay", repo, vcsType, ourl)
                         buildServer.syncDownWildcardList([
@@ -130,7 +130,7 @@ class FmSysUpdater:
                     if ourl is None:
                         raise Exception("no URL for overlay %s" % repo)
                     if buildServer is None:
-                        FmUtil.cmdExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
+                        Util.cmdExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
                     else:
                         buildServer.sshExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
                         buildServer.syncDownWildcardList([
@@ -231,7 +231,7 @@ class FmSysUpdater:
                     buildServer.syncDownSystem()
                     print("")
             else:
-                FmUtil.cmdExec(self.opEmergeWorld)
+                Util.cmdExec(self.opEmergeWorld)
 
             # re-emerge all "-9999" packages
             self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
@@ -243,7 +243,7 @@ class FmSysUpdater:
                     buildServer.syncDownSystem()
                     print("")
             else:
-                FmUtil.cmdExec(self.opEmerge9999)
+                Util.cmdExec(self.opEmerge9999)
 
             self.infoPrinter.printInfo(">> Updating all elements...")
             # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
@@ -301,7 +301,7 @@ class FmSysUpdater:
 
     def _exec(self, buildServer, *args, base64=False):
         if buildServer is None:
-            FmUtil.cmdExec(*args)
+            Util.cmdExec(*args)
         else:
             buildServer.sshExec(*args, base64=base64)
 
@@ -314,7 +314,7 @@ class FmSysUpdater:
 
     def _execAndSyncDownQuietly(self, buildServer, *args, directory=None):
         if buildServer is None:
-            FmUtil.cmdExec(*args)
+            Util.cmdExec(*args)
         else:
             buildServer.sshExec(*args)
             buildServer.syncDownDirectory(directory, quiet=True)

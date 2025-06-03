@@ -5,7 +5,7 @@ import os
 import glob
 import subprocess
 import strict_systemd
-from fm_util import FmUtil
+from fm_util import Util
 
 
 class SwapManager:
@@ -23,7 +23,7 @@ class SwapManager:
 
     def check(self, bAutoFix, errorCallback):
         # check swappiness
-        if FmUtil.readFlagFile("/proc/sys/vm/swappiness") not in ["0", "1"]:
+        if Util.readFlagFile("/proc/sys/vm/swappiness") not in ["0", "1"]:
             # don't abort, we may still be able to use swap
             errorCallback("Swappiness should be 0 or 1.")
 
@@ -54,7 +54,7 @@ class SwapManager:
         try:
             swapObj = strict_systemd.runtime.DaemonService(True, name="zram-swap")
             if swapObj.is_running():
-                return (False, FmUtil.zramDevGetSize("/dev/zram0"))
+                return (False, Util.zramDevGetSize("/dev/zram0"))
         except FileNotFoundError:
             return None
 
@@ -65,7 +65,7 @@ class SwapManager:
             return False
 
         # our swap space is limited, we have to use zstd compressor
-        if FmUtil.readFlagFile("/sys/module/zswap/parameters/compressor") != "zstd":
+        if Util.readFlagFile("/sys/module/zswap/parameters/compressor") != "zstd":
             errorCallback("zswap should use zstd as compressor.")
             return False
 
@@ -80,7 +80,7 @@ class SwapManager:
         swapSize = os.path.getsize(self._layout.get_swap_file_path())
 
         # check swap file size
-        if swapSize < FmUtil.getOnDiskSwapSizeInGb() * 1024 * 1024 * 1024:
+        if swapSize < Util.getOnDiskSwapSizeInGb() * 1024 * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapOnDisk()            # disable and enable so that we re-create a new swap file
                 self.__enableSwapOnDisk()
@@ -89,7 +89,7 @@ class SwapManager:
                 errorCallback("Swap file is too small.")
 
         # check swap file size
-        if swapSize < int(FmUtil.readFlagFile("/sys/power/image_size", "0")):
+        if swapSize < int(Util.readFlagFile("/sys/power/image_size", "0")):
             if bAutoFix:
                 self.__disableSwapOnDisk()        # disable and enable so that we re-create a new swap file
                 self.__enableSwapOnDisk()
@@ -98,7 +98,7 @@ class SwapManager:
                 errorCallback("Swap file size is smaller than /sys/power/image_size.")
 
         # check zswap enablement
-        if FmUtil.readFlagFile("/sys/module/zswap/parameters/enabled") != "1":
+        if Util.readFlagFile("/sys/module/zswap/parameters/enabled") != "1":
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
@@ -157,7 +157,7 @@ class SwapManager:
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
         # zswap must not be enabled
-        if FmUtil.readFlagFile("/sys/module/zswap/parameters/enabled", "0") == "0":
+        if Util.readFlagFile("/sys/module/zswap/parameters/enabled", "0") == "0":
             errorCallback("zswap should not be enabled.")
             return False
 
@@ -175,7 +175,7 @@ class SwapManager:
                 return False
 
         # check swap file size
-        if FmUtil.zramDevGetSize("/dev/zram0") < FmUtil.getInMemorySwapSizeInMb() * 1024 * 1024:
+        if Util.zramDevGetSize("/dev/zram0") < Util.getInMemorySwapSizeInMb() * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapInMemory()          # disable and enable so that we re-create a new zram device
                 self.__enableSwapInMemory()
@@ -235,9 +235,9 @@ class SwapManager:
 
     def __enableSwapOnDisk(self):
         if not self._layout.has_swap_file():
-            self._layout.create_swap_file("%dG" % (FmUtil.getOnDiskSwapSizeInGb()))
+            self._layout.create_swap_file("%dG" % (Util.getOnDiskSwapSizeInGb()))
 
-        FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
+        Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
 
         self._cfgDirObj.create_service(strict_systemd.ServiceType.SWAP, self._cfgDirObj.etc_system_dir, exist_ok=True, swap_path=self._layout.get_swap_file_path())
         swapObj = strict_systemd.runtime.SwapService(True, swap_path=self._layout.get_swap_file_path())
@@ -261,7 +261,7 @@ class SwapManager:
             swapObj.disable()
             swapObj.remove_and_dispose()
 
-        FmUtil.writeFlagFile("/sys/module/zswap/parameters/enabled", "0")
+        Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "0")
 
         self._layout.remove_swap_file()
 

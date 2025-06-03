@@ -49,7 +49,7 @@ from gi.repository import Gio
 from gi.repository import GLib
 
 
-class FmUtil:
+class Util:
 
     @staticmethod
     def zramDevGetSize(path):
@@ -216,7 +216,7 @@ class FmUtil:
     def forceSymlink(target, link_path):
         if os.path.islink(link_path) and os.readlink(link_path) == target:      # already exist
             return
-        FmUtil.forceDelete(link_path)                   # os.symlink won't overwrite anything, so we delete it first
+        Util.forceDelete(link_path)                   # os.symlink won't overwrite anything, so we delete it first
         os.symlink(target, link_path)
 
     @staticmethod
@@ -248,13 +248,13 @@ class FmUtil:
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
         if len(exclude) > 0:
-            FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
+            Util.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
         else:
-            FmUtil.shellCall("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile))
-        FmUtil.shellCall("sha512sum %s > %s" % (sqfsFile, sqfsSumFile))
+            Util.shellCall("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile))
+        Util.shellCall("sha512sum %s > %s" % (sqfsFile, sqfsSumFile))
 
         # remove directory prefix in rootfs.sqfs.sha512, sha512sum sucks
-        FmUtil.cmdCall("sed", "-i", "s#%s/\\?##" % (dstDir), sqfsSumFile)
+        Util.cmdCall("sed", "-i", "s#%s/\\?##" % (dstDir), sqfsSumFile)
 
         return (sqfsFile, sqfsSumFile)
 
@@ -304,9 +304,9 @@ class FmUtil:
 
         partDevPath = devPath + "1"
         if fsType == "fat":
-            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
+            Util.cmdCall("mkfs.vfat", "-F", "32", "-n", label, partDevPath)
             if fsUuid is not None:
-                FmUtil.fatSetFsUuid(partDevPath, fsUuid)
+                Util.fatSetFsUuid(partDevPath, fsUuid)
         else:
             pass
 
@@ -348,21 +348,21 @@ class FmUtil:
             # experiments show that disk.commit() blocks until /dev is updated
             raise Exception("failed to create %s" % (filepath))
 
-        FmUtil.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
+        Util.loopMount(filepath, loopFile, region.start * disk.device.sectorSize, region.length * disk.device.sectorSize)
         try:
-            FmUtil.cmdCall("mkfs.vfat", "-F", "32", "-n", label, loopFile)
+            Util.cmdCall("mkfs.vfat", "-F", "32", "-n", label, loopFile)
             if fsUuid is not None:
-                FmUtil.fatSetFsUuid(loopFile, fsUuid)
+                Util.fatSetFsUuid(loopFile, fsUuid)
             subprocess.check_call(["fusefat", loopFile, mntDir, "-o", "rw+"],
                                   stdout=subprocess.DEVNULL,                       # fusefat has no quiet option
                                   stderr=subprocess.DEVNULL)                       # fusefat has no quiet option
         except BaseException:
-            FmUtil.loopUnMount(loopFile)
+            Util.loopUnMount(loopFile)
             raise
 
     @staticmethod
     def gptSetPartitionLabel(devPath, label):
-        diskPath, partiId = FmUtil.devPathPartitionToDiskAndPartitionId(devPath)
+        diskPath, partiId = Util.devPathPartitionToDiskAndPartitionId(devPath)
         dev = parted.getDevice(diskPath)
         disk = parted.newDisk(dev)
         partition = disk.partitions[partiId - 1]
@@ -371,7 +371,7 @@ class FmUtil:
 
     @staticmethod
     def getBlkDevPartitionTableType(devPath):
-        ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
+        ret = Util.cmdCall("blkid", "-o", "export", devPath)
         m = re.search("^PTTYPE=(\\S+)$", ret, re.M)
         if m is not None:
             if m.group(1) == "gpt":
@@ -387,7 +387,7 @@ class FmUtil:
     def syncDirs(srcList, dstDir):
         for fn in os.listdir(dstDir):
             if fn not in srcList:
-                FmUtil.forceDelete(os.path.join(dstDir, fn))
+                Util.forceDelete(os.path.join(dstDir, fn))
         for fn in srcList:
             fullfn = os.path.join(dstDir, fn)
             if not os.path.exists(fullfn):
@@ -421,7 +421,7 @@ class FmUtil:
 
     @staticmethod
     def getDirLastUpdateTime(dirpath):
-        out = FmUtil.shellCall("find \"%s\" -printf \"%%TY%%Tm%%Td%%TH%%TM%%TS\\n\" | /bin/sort | /bin/tail -1" % (dirpath))
+        out = Util.shellCall("find \"%s\" -printf \"%%TY%%Tm%%Td%%TH%%TM%%TS\\n\" | /bin/sort | /bin/tail -1" % (dirpath))
         out = re.search(r'^(.*)\.', out).group(1)
         return datetime.strptime(out, "%Y%m%d%H%M%S")
 
@@ -459,7 +459,7 @@ class FmUtil:
         # see also:
         #   https://wiki.manjaro.org/index.php?title=Swap
         while True:
-            sz = FmUtil.getPhysicalMemorySizeInGb()
+            sz = Util.getPhysicalMemorySizeInGb()
             if sz <= 2:
                 ret = sz * 3
                 break
@@ -477,7 +477,7 @@ class FmUtil:
 
     @staticmethod
     def getInMemorySwapSizeInMb():
-        ret = FmUtil.getPhysicalMemorySizeInGb() * 1024
+        ret = Util.getPhysicalMemorySizeInGb() * 1024
         ret = ret // 10
         if ret < 2048:
             ret = min(ret, 2048)
@@ -692,14 +692,14 @@ class FmUtil:
 
     @staticmethod
     def devPathPartitionToDisk(partitionDevPath):
-        return FmUtil.devPathPartitionToDiskAndPartitionId(partitionDevPath)[0]
+        return Util.devPathPartitionToDiskAndPartitionId(partitionDevPath)[0]
 
     @staticmethod
     def devPathDiskOrPartitionToDisk(diskOrPartitionDevPath):
-        if FmUtil.devPathIsDiskOrPartition(diskOrPartitionDevPath):
+        if Util.devPathIsDiskOrPartition(diskOrPartitionDevPath):
             return diskOrPartitionDevPath
         else:
-            return FmUtil.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
+            return Util.devPathPartitionToDiskAndPartitionId(diskOrPartitionDevPath)[0]
 
     @staticmethod
     def devPathDiskToPartition(diskDevPath, partitionId):
@@ -735,7 +735,7 @@ class FmUtil:
 
     @staticmethod
     def getBlkDevModel(devPath):
-        ret = FmUtil.cmdCall("lsblk", "-o", "MODEL", "-n", devPath)
+        ret = Util.cmdCall("lsblk", "-o", "MODEL", "-n", devPath)
         ret = ret.strip("\r\n")
         if ret == "":
             return "unknown"
@@ -744,14 +744,14 @@ class FmUtil:
 
     @staticmethod
     def getBlkDevSize(devPath):
-        out = FmUtil.cmdCall("blockdev", "--getsz", devPath)
+        out = Util.cmdCall("blockdev", "--getsz", devPath)
         return int(out) * 512        # unit is byte
 
     @staticmethod
     def getBlkDevUuid(devPath):
         """UUID is also called FS-UUID, PARTUUID is another thing"""
 
-        ret = FmUtil.cmdCall("blkid", devPath)
+        ret = Util.cmdCall("blkid", devPath)
         m = re.search("UUID=\"(\\S*)\"", ret, re.M)
         if m is not None:
             return m.group(1)
@@ -760,7 +760,7 @@ class FmUtil:
 
     @staticmethod
     def getBlkDevFsType(devPath):
-        ret = FmUtil.cmdCall("blkid", "-o", "export", devPath)
+        ret = Util.cmdCall("blkid", "-o", "export", devPath)
         m = re.search("^TYPE=(\\S+)$", ret, re.M)
         if m is not None:
             return m.group(1).lower()
@@ -771,7 +771,7 @@ class FmUtil:
     def getBlkDevHardwareWriteCacheStatus(diskDevPath):
         m = re.fullmatch("/dev/sd[a-z]", diskDevPath)
         if m is not None:
-            ret = FmUtil.cmdCall("hdparm", "-W", diskDevPath)
+            ret = Util.cmdCall("hdparm", "-W", diskDevPath)
             if "(on)" in ret:
                 return True
             elif "(off)" in ret:
@@ -781,7 +781,7 @@ class FmUtil:
 
         m = re.fullmatch("/dev/nvme[0-9]+n[0-9]+", diskDevPath)
         if m is not None:
-            ret = FmUtil.cmdCall("nvme", "get-feature", "-f", "6", diskDevPath)
+            ret = Util.cmdCall("nvme", "get-feature", "-f", "6", diskDevPath)
             m = re.search("Current value:0x0000000(0|1)", ret)
             return (m.group(1) == "1")
 
@@ -789,7 +789,7 @@ class FmUtil:
     def setBlkDevHardwareWriteCacheStatus(diskDevPath, value):
         m = re.fullmatch("/dev/sd[a-z]", diskDevPath)
         if m is not None:
-            FmUtil.cmdCall("hdparm", "-W", "1" if value else "0", diskDevPath)
+            Util.cmdCall("hdparm", "-W", "1" if value else "0", diskDevPath)
             return
 
         m = re.fullmatch("/dev/nvme[0-9]+n[0-9]+", diskDevPath)
@@ -820,7 +820,7 @@ class FmUtil:
     @staticmethod
     def isTwoDirSame(dir1, dir2):
         # FIXME: we could use python to do this
-        return FmUtil.cmdCallWithRetCode("diff", "-r", dir1, dir2)[0] == 0
+        return Util.cmdCallWithRetCode("diff", "-r", dir1, dir2)[0] == 0
 
     @staticmethod
     def touchFile(filename):
@@ -873,7 +873,7 @@ class FmUtil:
     def removeDirContentExclude(dirPath, excludeList):
         for fn in os.listdir(dirPath):
             if fn not in excludeList:
-                FmUtil.forceDelete(os.path.join(dirPath, fn))
+                Util.forceDelete(os.path.join(dirPath, fn))
 
     @staticmethod
     def removeEmptyDir(dirname):
@@ -912,13 +912,13 @@ class FmUtil:
     def getDirFreeSpace(dirname):
         """Returns free space in MB"""
 
-        ret = FmUtil.cmdCall("df", "-m", dirname)
+        ret = Util.cmdCall("df", "-m", dirname)
         m = re.search("^.* + [0-9]+ +[0-9]+ +([0-9]+) + [0-9]+% .*$", ret, re.M)
         return int(m.group(1))
 
     @staticmethod
     def getMountDeviceForPath(pathname):
-        buf = FmUtil.cmdCall("mount")
+        buf = Util.cmdCall("mount")
         for line in buf.split("\n"):
             m = re.search("^(.*) on (.*) type ", line)
             if m is not None and m.group(2) == pathname:
@@ -927,7 +927,7 @@ class FmUtil:
 
     @staticmethod
     def isMountPoint(pathname):
-        return FmUtil.getMountDeviceForPath(pathname) is not None
+        return Util.getMountDeviceForPath(pathname) is not None
 
     @staticmethod
     def isDirAncestor(path1, path2):
@@ -1006,7 +1006,7 @@ class FmUtil:
     @staticmethod
     def shellCall(cmd):
         # call command with shell to execute backstage job
-        # scenarios are the same as FmUtil.cmdCall
+        # scenarios are the same as Util.cmdCall
 
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              shell=True, text=True)
@@ -1041,7 +1041,7 @@ class FmUtil:
         #   * caller detects child-process failure and do appopriate treatment
         #   * callee should print termination information
 
-        # FIXME, the above condition is not met, FmUtil.shellExec has the same problem
+        # FIXME, the above condition is not met, Util.shellExec has the same problem
 
         ret = subprocess.run([cmd] + list(kargs), text=True)
         if ret.returncode > 128:
@@ -1084,7 +1084,7 @@ class FmUtil:
     def waitTcpService(ip, port):
         ip = ip.replace(".", "\\.")
         while True:
-            out = FmUtil.cmdCall("netstat", "-lant")
+            out = Util.cmdCall("netstat", "-lant")
             m = re.search("tcp +[0-9]+ +[0-9]+ +(%s:%d) +.*" % (ip, port), out)
             if m is not None:
                 return
@@ -1118,7 +1118,7 @@ class FmUtil:
             if m is None:
                 break
             varName2 = m.group(1)
-            varVal2 = FmUtil.getMakeConfVar(makeConfFile, varName2)
+            varVal2 = Util.getMakeConfVar(makeConfFile, varName2)
             if varVal2 is None:
                 varVal2 = ""
 
@@ -1164,7 +1164,7 @@ class FmUtil:
 
     @staticmethod
     def getCpuModel():
-        return FmUtil.cmdCall("uname", "-p")
+        return Util.cmdCall("uname", "-p")
 
     @staticmethod
     def repoIsSysFile(fbasename):
@@ -1184,14 +1184,14 @@ class FmUtil:
 
     @staticmethod
     def repoGetCategoryDirList(repoDir):
-        ret = FmUtil.getFileList(repoDir, 1, "d")
-        ret = [x for x in ret if not FmUtil.repoIsSysFile(x)]
+        ret = Util.getFileList(repoDir, 1, "d")
+        ret = [x for x in ret if not Util.repoIsSysFile(x)]
         return ret
 
     @staticmethod
     def repoGetEbuildDirList(repoDir):
-        ret = FmUtil.getFileList(repoDir, 2, "d")
-        ret = [x for x in ret if not FmUtil.repoIsSysFile(x)]
+        ret = Util.getFileList(repoDir, 2, "d")
+        ret = [x for x in ret if not Util.repoIsSysFile(x)]
         return ret
 
     @staticmethod
@@ -1273,7 +1273,7 @@ class FmUtil:
         # run pkg_extra_files(), get the result
         # FIXME: not the context only have CHOST, it lacks a lot
         funcContent = "\n".join(lineList[startIdx:endIdx+1])
-        ret = FmUtil.cmdCall("bash", "-c", "%s\nexport CHOST=%s\npkg_extra_files" % (funcContent, FmUtil.portageGetChost()))
+        ret = Util.cmdCall("bash", "-c", "%s\nexport CHOST=%s\npkg_extra_files" % (funcContent, Util.portageGetChost()))
 
         # convert the result to wildcards
         wildcards = []
@@ -1291,28 +1291,28 @@ class FmUtil:
 
     @staticmethod
     def wgetSpider(url):
-        return FmUtil.cmdCallTestSuccess("wget", "--spider", url)
+        return Util.cmdCallTestSuccess("wget", "--spider", url)
 
     @staticmethod
     def wgetDownload(url, localFile=None, bUseTmpFile=False):
         if localFile is None:
             assert not bUseTmpFile
-            FmUtil.cmdExec("wget", "-q", "--show-progress", url)
+            Util.cmdExec("wget", "-q", "--show-progress", url)
         else:
             tmpFile = localFile + ".__download__" if bUseTmpFile else localFile
-            FmUtil.cmdExec("wget", "-q", "--show-progress", "-O", tmpFile, url)
+            Util.cmdExec("wget", "-q", "--show-progress", "-O", tmpFile, url)
             if bUseTmpFile:
                 os.rename(tmpFile, localFile)
 
     @staticmethod
     def downloadIfNewer(url, fullfn):
         if os.path.exists(fullfn):
-            for resp in FmUtil.robustUrlOpen(urllib.request.Request(url, method="HEAD")):
+            for resp in Util.robustUrlOpen(urllib.request.Request(url, method="HEAD")):
                 remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
                 localTm = datetime.utcfromtimestamp(os.path.getmtime(fullfn))
                 if remoteTm <= localTm:
                     return localTm
-        for resp in FmUtil.robustUrlOpen(url):
+        for resp in Util.robustUrlOpen(url):
             pathlib.Path(fullfn).write_text(resp.read())
             remoteTm = datetime.strptime(resp.headers["Last-Modified"], "%a, %d %b %Y %H:%M:%S %Z")
             os.utime(fullfn, (remoteTm.timestamp(), remoteTm.timestamp()))
@@ -1364,7 +1364,7 @@ class FmUtil:
 
     @staticmethod
     def portageGetMakeConfList():
-        return FmUtil._portageGetMakeConfListImpl(os.path.realpath("/etc/portage/make.profile"))
+        return Util._portageGetMakeConfListImpl(os.path.realpath("/etc/portage/make.profile"))
 
     @staticmethod
     def _portageGetMakeConfListImpl(curDir):
@@ -1375,7 +1375,7 @@ class FmUtil:
             with open(parentFn) as f:
                 for line in f.read().split("\n"):
                     if line.strip() != "":
-                        ret += FmUtil._portageGetMakeConfListImpl(os.path.realpath(os.path.join(curDir, line)))
+                        ret += Util._portageGetMakeConfListImpl(os.path.realpath(os.path.join(curDir, line)))
 
         makeConfFn = os.path.join(curDir, "make.defaults")
         if os.path.exists(makeConfFn):
@@ -1448,8 +1448,8 @@ class FmUtil:
     @staticmethod
     def portageGetInstalledPkgAtomList(portageDbDir):
         pkgAtomList = []
-        for fbasename in sorted(FmUtil.getFileList(portageDbDir, 2, "d")):
-            if FmUtil.repoIsSysFile(fbasename):
+        for fbasename in sorted(Util.getFileList(portageDbDir, 2, "d")):
+            if Util.repoIsSysFile(fbasename):
                 continue
             if fbasename.split("/")[1].startswith("-MERGING"):
                 continue
@@ -1465,7 +1465,7 @@ class FmUtil:
             cmdStr += r'| sed -e "s:^obj \(.*\) [[:xdigit:]]\+ [[:digit:]]\+$:\1:" '
             cmdStr += r'| sed -e "s:^sym \(.*\) -> .* .*$:\1:" '
             cmdStr += r'| sed -e "s:^dir \(.*\)$:\1:" '
-            ret = FmUtil.shellCall(cmdStr)
+            ret = Util.shellCall(cmdStr)
             fileSet = set(ret.split("\n"))
 
         if expanded:
@@ -1488,7 +1488,7 @@ class FmUtil:
 
             # deal with __pycache__
             for dn in ["/usr/lib", "/usr/lib64", "/usr/libexec"]:
-                ret = FmUtil.cmdCall("find", dn, "-regex", r'.*/__pycache__\(/.*\)?')
+                ret = Util.cmdCall("find", dn, "-regex", r'.*/__pycache__\(/.*\)?')
                 fileSet |= set(ret.split("\n"))
 
             # deal with directory symlink
@@ -1546,24 +1546,24 @@ class FmUtil:
         for pkgName in sorted(useMap.keys()):
             item = (pkgName, sorted(list(useMap[pkgName])))
             useFlagList.append(item)
-        return FmUtil.portageGenerateCfgUseFileByUseFlagList(useFlagList)
+        return Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
 
     @staticmethod
     def portageMergeCfgUseFileByUseFlagList(buf, useFlagList):
         useMap = dict()
-        for pkgAtom, useList in FmUtil.portageParseCfgUseFile(buf):
-            pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
+        for pkgAtom, useList in Util.portageParseCfgUseFile(buf):
+            pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
             if pkgName in useMap:
                 useMap[pkgName] |= set(useList)
             else:
                 useMap[pkgName] = set(useList)
         for pkgAtom, useList in useFlagList:
-            pkgName = FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom)
+            pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
             if pkgName in useMap:
                 useMap[pkgName] |= set(useList)
             else:
                 useMap[pkgName] = set(useList)
-        return FmUtil.portageGenerateCfgUseFileByUseMap(useMap)
+        return Util.portageGenerateCfgUseFileByUseMap(useMap)
 
     @staticmethod
     def portageReadRepoThirdPartyMirrors(repoDir):
@@ -1588,11 +1588,11 @@ class FmUtil:
 
     @staticmethod
     def portageGetChost():
-        return FmUtil.shellCall("portageq envvar CHOST 2>/dev/null").rstrip("\n")
+        return Util.shellCall("portageq envvar CHOST 2>/dev/null").rstrip("\n")
 
     @staticmethod
     def portageGetJobCount(makeConf):
-        s = FmUtil.getMakeConfVar(makeConf, "MAKEOPTS")
+        s = Util.getMakeConfVar(makeConf, "MAKEOPTS")
         m = re.search("--jobs=([0-9]+)", s)
         if m is not None:
             return int(m.group(1))
@@ -1642,7 +1642,7 @@ class FmUtil:
     def portageDetectJobCountAndLoadAverage(machine):
         # determine parallelism parameters
         # note: when doing emerge by fpemud-os-sysman, there's other additional filter mechanisms
-        if FmUtil.hwcfgGetFanComponent(machine) is None:
+        if Util.hwcfgGetFanComponent(machine) is None:
             jobcount = 1
             loadavg = 1
         else:
@@ -1683,7 +1683,7 @@ class FmUtil:
             fname = os.path.join(dirName, fbasename)
 
             if os.path.isdir(fname) and level - 1 > 0:
-                for i in FmUtil.getFileList(fname, level - 1, typeList):
+                for i in Util.getFileList(fname, level - 1, typeList):
                     ret.append(os.path.join(fbasename, i))
                 continue
 
@@ -1748,7 +1748,7 @@ class FmUtil:
         # return True: the private domain name is accessabile
         # return False: the private domain name is not accessabile after some test
 
-        assert FmUtil.isDomainNamePrivate(domainName)
+        assert Util.isDomainNamePrivate(domainName)
 
         while True:
             try:
@@ -1771,17 +1771,17 @@ class FmUtil:
         ret = urllib.parse.urlparse(url)
         if ret.scheme == "mirror":
             return False
-        return FmUtil.isDomainNamePrivate(ret.hostname)
+        return Util.isDomainNamePrivate(ret.hostname)
 
     @staticmethod
     def tryPrivateUrl(url):
         # return True: the private URL is accessabile
         # return False: the private URL is not accessabile after some test
 
-        assert FmUtil.isUrlPrivate(url)
+        assert Util.isUrlPrivate(url)
 
         domainName = urllib.parse.urlparse(url).hostname
-        return FmUtil.tryPrivateDomainName(domainName)
+        return Util.tryPrivateDomainName(domainName)
 
     @staticmethod
     def gitConfigGet(dirName, name):
@@ -1933,7 +1933,7 @@ class FmUtil:
 
     @staticmethod
     def gitIsDirty(dirName):
-        ret = FmUtil._gitCall(dirName, "status")
+        ret = Util._gitCall(dirName, "status")
         if re.search("^You have unmerged paths.$", ret, re.M) is not None:
             return True
         if re.search("^Changes to be committed:$", ret, re.M) is not None:
@@ -1946,7 +1946,7 @@ class FmUtil:
 
     @staticmethod
     def gitHasUntrackedFiles(dirName):
-        ret = FmUtil._gitCall(dirName, "status")
+        ret = Util._gitCall(dirName, "status")
         if re.search("^Untracked files:$", ret, re.M) is not None:
             return True
         return False
@@ -1955,11 +1955,11 @@ class FmUtil:
     def _gitCall(dirName, command):
         gitDir = os.path.join(dirName, ".git")
         cmdStr = "git --git-dir=\"%s\" --work-tree=\"%s\" %s" % (gitDir, dirName, command)
-        return FmUtil.shellCall(cmdStr)
+        return Util.shellCall(cmdStr)
 
     @staticmethod
     def svnGetUrl(dirName):
-        ret = FmUtil.cmdCall("svn", "info", dirName)
+        ret = Util.cmdCall("svn", "info", dirName)
         m = re.search("^URL: (.*)$", ret, re.M)
         return m.group(1)
 
@@ -2047,7 +2047,7 @@ class FmUtil:
         LDD_STYLE2 = re.compile(r'^\t(.+?)\s\(0x.+?\)$')
 
         try:
-            raw_output = FmUtil.cmdCall("ldd", "--", binFile)
+            raw_output = Util.cmdCall("ldd", "--", binFile)
         except subprocess.CalledProcessError as e:
             if 'not a dynamic executable' in e.output:
                 raise Exception("not a dynamic executable")
@@ -2142,7 +2142,7 @@ class FmUtil:
 
     @staticmethod
     def loopMount(filepath, loopFile, offset, length):
-        FmUtil.touchFile(loopFile)
+        Util.touchFile(loopFile)
         try:
             cmdList = [
                 "fuseloop",
@@ -2369,7 +2369,7 @@ class TmpMount:
 
     @property
     def fstype(self):
-        return FmUtil.getBlkDevFsType(self._path)
+        return Util.getBlkDevFsType(self._path)
 
     @property
     def opts(self):
@@ -2410,12 +2410,12 @@ class DirListMount:
                 os.makedirs(dir)
             for i in range(1, len(item)):
                 mcmd = "mount %s" % (item[i])
-                rc, out = FmUtil.shellCallWithRetCode(mcmd)
+                rc, out = Util.shellCallWithRetCode(mcmd)
                 if rc == 0:
                     self.okList.insert(0, dir)
                 else:
                     for dir2 in self.okList:
-                        FmUtil.cmdCallIgnoreResult("umount", "-l", dir2)
+                        Util.cmdCallIgnoreResult("umount", "-l", dir2)
                     raise Exception("error when executing \"%s\"" % (mcmd))
 
     def __enter__(self):
@@ -2423,7 +2423,7 @@ class DirListMount:
 
     def __exit__(self, type, value, traceback):
         for d in self.okList:
-            FmUtil.cmdCallIgnoreResult("umount", "-l", d)
+            Util.cmdCallIgnoreResult("umount", "-l", d)
 
 
 class SingletonProcess:
@@ -2597,7 +2597,7 @@ class PrintLoadAvgThread(threading.Thread):
 
         sys.stdout.write(self._msg)                                                        # print message
         sys.stdout.write(" " * (self._width - len(self._msg)))                             # print padding
-        sys.stdout.write("Load avg: %s" % (FmUtil.getLoadAvgStr()))                        # print load average
+        sys.stdout.write("Load avg: %s" % (Util.getLoadAvgStr()))                        # print load average
         sys.stdout.flush()
 
 
@@ -2718,18 +2718,18 @@ class CloudCacheGentoo:
         os.makedirs(self._snapshotsDir, exist_ok=True)
 
         # fill arch directories
-        FmUtil.syncDirs(self._cloudReleases.get_arch_list(), self._releasesDir)
+        Util.syncDirs(self._cloudReleases.get_arch_list(), self._releasesDir)
 
         # fill variant and release directories, we only accept stage3 variant
         for arch in self._cloudReleases.get_arch_list():
             archDir = os.path.join(self._releasesDir, arch)
             stage3ReleaseVariantList = [x for x in self._cloudReleases.get_release_variant_list(arch) if x.startswith("stage3-")]
-            FmUtil.syncDirs(stage3ReleaseVariantList, archDir)
+            Util.syncDirs(stage3ReleaseVariantList, archDir)
             for variant in stage3ReleaseVariantList:
-                FmUtil.syncDirs(self._cloudReleases.get_release_version_list(arch), os.path.join(archDir, variant))
+                Util.syncDirs(self._cloudReleases.get_release_version_list(arch), os.path.join(archDir, variant))
 
         # fill snapshots directory
-        FmUtil.syncDirs(self._cloudSnapshots.get_snapshot_version_list(), self._snapshotsDir)
+        Util.syncDirs(self._cloudSnapshots.get_snapshot_version_list(), self._snapshotsDir)
 
         self._bSynced = True
 
@@ -2773,8 +2773,8 @@ class CloudCacheGentoo:
             raise FileNotFoundError("the specified stage3 does not exist")
 
         url, urlDigest = self._cloudReleases.gen_stage3_url(arch, fullReleaseVariant, release_version)
-        FmUtil.wgetDownload(url, fullfn)
-        FmUtil.wgetDownload(urlDigest, fullfnDigest)
+        Util.wgetDownload(url, fullfn)
+        Util.wgetDownload(urlDigest, fullfnDigest)
 
         return (fullfn, fullfnDigest)
 
@@ -2796,9 +2796,9 @@ class CloudCacheGentoo:
 
             if not cached_only:
                 url, urlDigest = self._cloudReleases.gen_stage3_url(arch, fullReleaseVariant, ver)
-                if FmUtil.wgetSpider(url):
-                    FmUtil.wgetDownload(url, fullfn)
-                    FmUtil.wgetDownload(urlDigest, fullfnDigest)
+                if Util.wgetSpider(url):
+                    Util.wgetDownload(url, fullfn)
+                    Util.wgetDownload(urlDigest, fullfnDigest)
                     return (fullfn, fullfnDigest)
 
         raise FileNotFoundError("no stage3 found")
@@ -2816,7 +2816,7 @@ class CloudCacheGentoo:
             raise FileNotFoundError("the specified snapshot does not exist")
 
         url = self._cloudSnapshots.gen_snapshot_url(snapshot_version)
-        FmUtil.wgetDownload(url, fullfn, True)
+        Util.wgetDownload(url, fullfn, True)
         return fullfn
 
     def get_latest_snapshot(self, cached_only=False):
@@ -2832,8 +2832,8 @@ class CloudCacheGentoo:
 
             if not cached_only:
                 url = self._cloudSnapshots.gen_snapshot_url(ver)
-                if FmUtil.wgetSpider(url):
-                    FmUtil.wgetDownload(url, fullfn, True)
+                if Util.wgetSpider(url):
+                    Util.wgetDownload(url, fullfn, True)
                     return fullfn
 
         raise FileNotFoundError("no snapshot found")

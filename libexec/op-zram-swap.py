@@ -5,14 +5,14 @@ import os
 import sys
 import subprocess
 sys.path.append('/usr/lib64/fpemud-os-sysman')
-from fm_util import FmUtil
+from fm_util import Util
 
 
 if sys.argv[1] == "init":
     subprocess.check_call(["modprobe", "zram"])
     out = subprocess.check_output(["zramctl", "-f"], text=True).rstrip("\n")
     assert out == "/dev/zram0"
-    FmUtil.writeFlagFile("/sys/block/zram0/disksize", FmUtil.getInMemorySwapSizeInMb() * 1024 * 1024)
+    Util.writeFlagFile("/sys/block/zram0/disksize", Util.getInMemorySwapSizeInMb() * 1024 * 1024)
     subprocess.check_call(["mkswap", "/dev/zram0"])
     subprocess.check_call(["swapon", "/dev/zram0"])
     sys.exit(0)

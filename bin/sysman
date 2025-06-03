@@ -11,7 +11,7 @@ if os.getuid() != 0:
     sys.exit(1)
 
 sys.path.append("/usr/lib64/fpemud-os-sysman")
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import DynObject
 from fm_util import InfoPrinter
 from fm_util import SingletonProcess
@@ -97,7 +97,7 @@ if True:
                 args.devpath = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "devpath" must be specified.')
+                Util.die('Error: Argument "devpath" must be specified.')
             break
         if sys.argv[i] == "restore":
             args.op = "restore"
@@ -106,7 +106,7 @@ if True:
                 args.devpath = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "devpath" must be specified.')
+                Util.die('Error: Argument "devpath" must be specified.')
             break
         if sys.argv[i] == "build-assist-disk":
             args.op = "build-assist-disk"
@@ -117,7 +117,7 @@ if True:
                 args.devpath = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "devpath" must be specified.')
+                Util.die('Error: Argument "devpath" must be specified.')
             while i < len(sys.argv):
                 if sys.argv[i] == "--with-stage4":
                     args.with_stage4 = True
@@ -137,17 +137,17 @@ if True:
                 args.os = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "os" must be specified.')
+                Util.die('Error: Argument "os" must be specified.')
             if i < len(sys.argv):
                 args.hostname = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "hostname" must be specified.')
+                Util.die('Error: Argument "hostname" must be specified.')
             if i < len(sys.argv):
                 args.devpath = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "devpath" must be specified.')
+                Util.die('Error: Argument "devpath" must be specified.')
             while i < len(sys.argv):
                 if sys.argv[i] == "--use-cache":
                     args.use_cache = True
@@ -162,7 +162,7 @@ if True:
                 args.devpath = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "devpath" must be specified.')
+                Util.die('Error: Argument "devpath" must be specified.')
             break
         if sys.argv[i] == "remove-harddisk":
             args.op = "remove-harddisk"
@@ -171,7 +171,7 @@ if True:
                 args.devpath = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "devpath" must be specified.')
+                Util.die('Error: Argument "devpath" must be specified.')
             break
         if sys.argv[i] == "enable-swap":
             args.op = "enable-swap"
@@ -189,7 +189,7 @@ if True:
                 args.username = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "username" must be specified.')
+                Util.die('Error: Argument "username" must be specified.')
             while i < len(sys.argv):
                 if sys.argv[i] == "--wheel":
                     args.wheel = True
@@ -204,7 +204,7 @@ if True:
                 args.username = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "username" must be specified.')
+                Util.die('Error: Argument "username" must be specified.')
             break
         if sys.argv[i] == "reset-user-password":
             args.op = "reset-user-password"
@@ -213,7 +213,7 @@ if True:
                 args.username = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "username" must be specified.')
+                Util.die('Error: Argument "username" must be specified.')
             break
         if sys.argv[i] == "modify-user":
             args.op = "modify-user"
@@ -222,7 +222,7 @@ if True:
                 args.username = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "username" must be specified.')
+                Util.die('Error: Argument "username" must be specified.')
             break
         if sys.argv[i] == "flush-user":
             args.op = "flush-user"
@@ -231,7 +231,7 @@ if True:
                 args.username = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "username" must be specified.')
+                Util.die('Error: Argument "username" must be specified.')
             break
         if sys.argv[i] == "install-package":
             args.op = "install-package"
@@ -244,7 +244,7 @@ if True:
                 args.package_name = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "package-name" must be specified.')
+                Util.die('Error: Argument "package-name" must be specified.')
             while i < len(sys.argv):
                 if sys.argv[i] == "--test":
                     args.test = True
@@ -252,25 +252,25 @@ if True:
                     continue
                 if sys.argv[i] == "--use-overlay":
                     if not (i + 1 < len(sys.argv)):
-                        FmUtil.die('Error: "--use-overlay" must be followed by an overlay name.')
+                        Util.die('Error: "--use-overlay" must be followed by an overlay name.')
                     args.overlay = sys.argv[i + 1]
                     i += 2
                     while i < len(sys.argv):
                         if sys.argv[i] == "--vcs-type":
                             if not (i + 1 < len(sys.argv)):
-                                FmUtil.die('Error: "--vcs-type" must be followed by a VCS type name.')
+                                Util.die('Error: "--vcs-type" must be followed by a VCS type name.')
                             args.vcs_type = sys.argv[i + 1]
                             i += 2
                             continue
                         if sys.argv[i] == "--url":
                             if not (i + 1 < len(sys.argv)):
-                                FmUtil.die('Error: "--url" must be followed by an URL string.')
+                                Util.die('Error: "--url" must be followed by an URL string.')
                             args.url = sys.argv[i + 1]
                             i += 2
                             continue
                         break
                     if (args.vcs_type is None and args.url is not None) or (args.vcs_type is not None and args.url is None):
-                        FmUtil.die('Error: "--vcs-type" and "--url" must be specified together.')
+                        Util.die('Error: "--vcs-type" and "--url" must be specified together.')
                     continue
                 break
             break
@@ -281,7 +281,7 @@ if True:
                 args.package_name = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "package-name" must be specified.')
+                Util.die('Error: Argument "package-name" must be specified.')
             break
         if sys.argv[i] == "install-element":
             args.op = "install-element"
@@ -290,7 +290,7 @@ if True:
                 args.element_id = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "element-id" must be specified.')
+                Util.die('Error: Argument "element-id" must be specified.')
             break
         if sys.argv[i] == "uninstall-element":
             args.op = "uninstall-element"
@@ -299,13 +299,13 @@ if True:
                 args.element_id = sys.argv[i]
                 i += 1
             else:
-                FmUtil.die('Error: Argument "element-id" must be specified.')
+                Util.die('Error: Argument "element-id" must be specified.')
             break
         break
     if i < len(sys.argv):
-        FmUtil.die("Error: Redundant argument(s) found.")
+        Util.die("Error: Redundant argument(s) found.")
     if args.op is None:
-        FmUtil.die("Error: No operation specified.")
+        Util.die("Error: No operation specified.")
 
 
 if args.op == "help":
@@ -484,7 +484,7 @@ else:
 
 try:
     with SingletonProcess(param.singletonFile):
-        FmUtil.forceDelete(param.tmpDir)
+        Util.forceDelete(param.tmpDir)
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
         param.infoPrinter = InfoPrinter()
@@ -543,8 +543,8 @@ try:
         else:
             assert False
 
-        FmUtil.forceDelete(param.tmpDirOnHdd)
-        FmUtil.forceDelete(param.tmpDir)
+        Util.forceDelete(param.tmpDirOnHdd)
+        Util.forceDelete(param.tmpDir)
         if ret != 0:
             sys.exit(ret)
 

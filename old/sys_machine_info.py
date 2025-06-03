@@ -8,7 +8,7 @@ import copy
 import pathlib
 import multiprocessing
 from collections import OrderedDict
-from fm_util import FmUtil
+from fm_util import Util
 from fm_param import FmConst
 
 
@@ -84,14 +84,14 @@ class _PcAliyun:
     ]
 
     def info(self):
-        self.manu = FmUtil.dmiDecodeWithCache("system-manufacturer")
+        self.manu = Util.dmiDecodeWithCache("system-manufacturer")
         if self.manu != "Alibaba Cloud":
             return None
-        assert FmUtil.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
+        assert Util.dmiDecodeWithCache("system-product-name") == "Alibaba Cloud ECS"
 
-        self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
+        self.sn = Util.dmiDecodeWithCache("system-serial-number")
 
-        self.model = FmUtil.getMachineInfoWithCache("ALIYUN-HWNAME")
+        self.model = Util.getMachineInfoWithCache("ALIYUN-HWNAME")
         assert self.model in self._MODELS
 
         ret = HwInfoPcBranded()
@@ -146,12 +146,12 @@ class _PcAsus:
             "ASUSTeK COMPUTER INC.",
         ]
 
-        self.manu = FmUtil.dmiDecodeWithCache("system-manufacturer")
+        self.manu = Util.dmiDecodeWithCache("system-manufacturer")
         if self.manu not in manuStrList:
             return None
 
-        self.model = FmUtil.dmiDecodeWithCache("system-product-name")
-        self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
+        self.model = Util.dmiDecodeWithCache("system-product-name")
+        self.sn = Util.dmiDecodeWithCache("system-serial-number")
 
         ret = HwInfoPcBranded()
         ret.vendor = "ASUS"
@@ -199,12 +199,12 @@ class _PcAsus:
 class _PcHp:
 
     def info(self):
-        self.manu = FmUtil.dmiDecodeWithCache("system-manufacturer")
+        self.manu = Util.dmiDecodeWithCache("system-manufacturer")
         if self.manu not in ["Hewlett-Packard", "HP"]:
             return None
 
-        self.model = FmUtil.dmiDecodeWithCache("system-product-name")
-        self.sn = FmUtil.dmiDecodeWithCache("system-serial-number")
+        self.model = Util.dmiDecodeWithCache("system-product-name")
+        self.sn = Util.dmiDecodeWithCache("system-serial-number")
 
         ret = HwInfoPcBranded()
         ret.vendor = "HP"
@@ -503,7 +503,7 @@ class _UtilHwDict:
     @staticmethod
     def _getMemInfo(ret):
         ret["memory"] = {
-            "size": FmUtil.getPhysicalMemorySize(),         # memory size in GiB
+            "size": Util.getPhysicalMemorySize(),         # memory size in GiB
         }
 
     @staticmethod

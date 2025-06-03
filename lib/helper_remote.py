@@ -10,7 +10,7 @@ import asyncio
 import tempfile
 import subprocess
 from OpenSSL import SSL
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import AvahiServiceBrowser
 from fm_param import FmConst
 
@@ -144,8 +144,8 @@ class BuildServer:
             self._sendRequestObj({
                 "command": "init",
                 "hostname": socket.gethostname(),
-                "cpu-arch": FmUtil.getCpuArch(),
-                "cpu-model": FmUtil.getCpuModel(),
+                "cpu-arch": Util.getCpuArch(),
+                "cpu-model": Util.getCpuModel(),
                 "plugin": "gentoo",
             })
             resp = self._recvReponseObj()
@@ -219,7 +219,7 @@ class BuildServer:
             cmd += "-f '+ /var/lib/portage/***' "
             cmd += "-f '- /**' "
             cmd += "/ rsync://127.0.0.1:%d/main" % (newPort)
-            FmUtil.shellExec(cmd)
+            Util.shellExec(cmd)
         finally:
             proc.terminate()
             proc.wait()
@@ -276,7 +276,7 @@ class BuildServer:
         # "-t" can get Ctrl+C controls remote process
         # XXXXX so that we forward signal to remote process, FIXME
         cmd = "ssh -t -e none -p %d -F %s %s %s" % (self.wSshPort, self.cfgFile, self.hostname, " ".join(args2))
-        FmUtil.shellExec(cmd)
+        Util.shellExec(cmd)
 
     async def asyncStartSshExec(self, cmd, *kargs, loop=None):
         assert self.wSshPort is not None
@@ -336,7 +336,7 @@ class BuildServer:
             cmd += "-f '+ /lib/firmware/***' "
             cmd += "-f '- /**' "
             cmd += "rsync://127.0.0.1:%d/main /" % (newPort)
-            FmUtil.shellExec(cmd)
+            Util.shellExec(cmd)
         finally:
             proc.terminate()
             proc.wait()
@@ -374,7 +374,7 @@ class BuildServer:
             cmd += "-f '+ /var/lib/portage/***' "
             cmd += "-f '- /**' "
             cmd += "rsync://127.0.0.1:%d/main /" % (newPort)
-            FmUtil.shellExec(cmd)
+            Util.shellExec(cmd)
         finally:
             proc.terminate()
             proc.wait()
@@ -400,7 +400,7 @@ class BuildServer:
                 cmd += buf
             cmd += "-f '- /**' "
             cmd += "rsync://127.0.0.1:%d/main /" % (newPort)
-            FmUtil.shellExec(cmd)
+            Util.shellExec(cmd)
         finally:
             proc.terminate()
             proc.wait()
@@ -425,7 +425,7 @@ class BuildServer:
                 cmd += buf
             cmd += "-f '- /**' "
             cmd += "rsync://127.0.0.1:%d/main /" % (newPort)
-            FmUtil.shellExec(cmd)
+            Util.shellExec(cmd)
         finally:
             proc.terminate()
             proc.wait()
@@ -447,7 +447,7 @@ class BuildServer:
 
     def _createStunnelProcess(self, port):
         stunnelCfgFile = tempfile.mktemp()
-        newPort = FmUtil.getFreeTcpPort()
+        newPort = Util.getFreeTcpPort()
         try:
             buf = ""
             buf += "cert = %s\n" % (FmConst.myCertFile)
@@ -463,7 +463,7 @@ class BuildServer:
                 f.write(buf)
 
             proc = subprocess.Popen("stunnel %s 2>/dev/null" % (stunnelCfgFile), shell=True)
-            FmUtil.waitTcpService("0.0.0.0", newPort)
+            Util.waitTcpService("0.0.0.0", newPort)
 
             return (stunnelCfgFile, newPort, proc)
         except:

@@ -4,7 +4,7 @@
 import os
 import gstage4
 import multiprocessing
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
@@ -35,7 +35,7 @@ class Stage4GentooBuilder:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s files..." % (FmUtil.getOsName("gentoo")))
+            self._p.printInfo("- Downloading %s files..." % (Util.getOsName("gentoo")))
 
         cache = CloudCacheGentoo(FmConst.gentooLinuxCacheDir)
         cache.sync()
@@ -84,8 +84,8 @@ class Stage4GentooBuilder:
             s.log_dir = None
             s.verbose_level = 2
             s.host_cpu_core_count = multiprocessing.cpu_count()
-            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_memory_size = Util.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if Util.hwcfgGetFanComponent(self._machine) is not None else 1
             s.host_repo_postsync_patch_source_dir = gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR
             s.host_distfiles_dir = FmConst.distDir
             if c.is_enabled():

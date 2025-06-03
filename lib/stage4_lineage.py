@@ -3,7 +3,7 @@
 
 import lineage_stage4
 import multiprocessing
-from fm_util import FmUtil
+from fm_util import Util
 from fm_param import FmConst
 
 
@@ -14,7 +14,7 @@ class Stage4LineageOs:
 
     def downloadFiles(self, bTitle):
         if bTitle:
-            self._p.printInfo("- Downloading %s %s files..." % (FmUtil.getOsName("lineage"), self._ver))
+            self._p.printInfo("- Downloading %s %s files..." % (Util.getOsName("lineage"), self._ver))
 
     def build(self, workDir):
         # step
@@ -27,8 +27,8 @@ class Stage4LineageOs:
             s.log_dir = None
             s.verbose_level = 2
             s.host_cpu_core_count = multiprocessing.cpu_count()
-            s.host_memory_size = FmUtil.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            s.host_cooling_level = 10 if FmUtil.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_memory_size = Util.getPhysicalMemorySize() * 1024 * 1024 * 1024
+            s.host_cooling_level = 10 if Util.hwcfgGetFanComponent(self._machine) is not None else 1
 
             ts = lineage_stage4.TargetSettings()
 

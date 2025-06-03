@@ -6,7 +6,7 @@ import pwd
 import grp
 import getpass
 import strict_pgs
-from fm_util import FmUtil
+from fm_util import Util
 from fm_param import FmConst
 from helper_user_cfg import WinprSamFile
 from helper_user_cfg import SambaPassdbFile
@@ -21,9 +21,9 @@ class FmUserManager:
         winprSamFile = WinprSamFile()
         sambaPassdbFile = SambaPassdbFile()
 
-        if FmUtil.unixHasUser(username):
+        if Util.unixHasUser(username):
             raise Exception("user already exists")
-        if FmUtil.unixHasGroup(username):
+        if Util.unixHasGroup(username):
             raise Exception("per-user group exists, please use \"sysman remove-user %s\" first" % (username))
         if winprSamFile.hasUser(username):
             raise Exception("duplicate user in %s, please use \"sysman remove-user %s\" first" % (winprSamFile, username))
@@ -72,7 +72,7 @@ class FmUserManager:
             pgs.removeNormalUser(username)
 
     def resetUserPassword(self, username):
-        if not FmUtil.unixHasUser(username):
+        if not Util.unixHasUser(username):
             raise Exception("user does not exist")
 
         winprSamFile = WinprSamFile()
@@ -90,14 +90,14 @@ class FmUserManager:
                 os.remove("/home/%s/.local/share/keyring/login.keyring" % (username))
 
     def flushUser(self, username):
-        if not FmUtil.unixHasUser(username):
+        if not Util.unixHasUser(username):
             raise Exception("user does not exist")
 
         winprSamFile = WinprSamFile()
         sambaPassdbFile = SambaPassdbFile()
 
         passwd = getpass.getpass("Password for user %s: " % (username))
-        if not FmUtil.unixVerifyUserPassword(username, passwd):
+        if not Util.unixVerifyUserPassword(username, passwd):
             raise Exception("incorrect password")
 
         with strict_pgs.PasswdGroupShadow(readOnly=False, msrc="fpemud-os") as pgs:
@@ -108,7 +108,7 @@ class FmUserManager:
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "games")
             if "vboxusers" in pgs.getSystemGroupList():
                 pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "vboxusers")
-            if FmUtil.unixIsUserInGroup(username, "wheel"):
+            if Util.unixIsUserInGroup(username, "wheel"):
                 if "lpadmin" in pgs.getSystemGroupList():
                     pgs.modifyNormalUser(username, strict_pgs.MUSER_JOIN_GROUP, "lpadmin")
 

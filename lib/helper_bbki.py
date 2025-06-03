@@ -10,7 +10,7 @@ import platform
 import strict_hdds
 import strict_hwcfg
 from fm_param import FmConst
-from fm_util import FmUtil
+from fm_util import Util
 
 
 class BbkiWrapper:
@@ -75,7 +75,7 @@ class BbkiWrapper:
             return []
 
         ret = []
-        for line in FmUtil.cmdCall("os-prober").split("\n"):
+        for line in Util.cmdCall("os-prober").split("\n"):
             itemList = line.split(":")
             if len(itemList) != 4:
                 continue
@@ -154,8 +154,8 @@ class BbkiConfig(bbki.ConfigBase):
                 for disk in mp.underlay_disk.descendants:
                     # note: even offline mountpoint also has "write_safety"
                     if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
-                        hddDevPath = FmUtil.devPathDiskOrPartitionToDisk(disk.dev)
-                        c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
+                        hddDevPath = Util.devPathDiskOrPartitionToDisk(disk.dev)
+                        c = Util.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
                         if c is None:
                             raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
                         if c.get_write_safety() == "safe":
@@ -305,7 +305,7 @@ class BbkiConfig(bbki.ConfigBase):
                 self._tOptions["kernel"].update(data.get("kernel", {}))
 
         # determine parallelism parameters
-        jobcountMake, loadavg = FmUtil.portageDetectJobCountAndLoadAverage(self._machine)
+        jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
         self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
 
         # check

@@ -12,7 +12,7 @@ import strict_hdds
 import strict_portage_cfg
 import strict_hwcfg
 from datetime import datetime
-from fm_util import FmUtil
+from fm_util import Util
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_swap import SwapManager
@@ -138,8 +138,8 @@ class FmMain:
 
         if self.param.runMode in ["normal", "setup"]:
             def __partSize(devpath):
-                sz = FmUtil.getBlkDevSize(devpath)
-                return FmUtil.formatSize(sz)
+                sz = Util.getBlkDevSize(devpath)
+                return Util.formatSize(sz)
 
             print("Storage layout:")
             print("    Name: %s" % (layout.name))
@@ -156,8 +156,8 @@ class FmMain:
                 for hddDevPath in layout.get_hdd_list():
                     parti = layout.get_hdd_data_partition(hddDevPath)
                     pvStrList.append("%s" % (parti))
-                    totalSize += FmUtil.getBlkDevSize(parti)
-                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
+                    totalSize += Util.getBlkDevSize(parti)
+                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), Util.formatSize(totalSize)))
             elif layout.name == "efi-bcache-btrfs":
                 if layout.get_ssd() is not None:
                     print("    SSD: %s (boot disk)" % (layout.get_ssd()))
@@ -170,8 +170,8 @@ class FmMain:
                 for hddDevPath in layout.get_hdd_list():
                     bcacheDevPath = layout.get_hdd_bcache_dev(hddDevPath)
                     pvStrList.append("%s,%s" % (hddDevPath, bcacheDevPath.replace("/dev/", "")))
-                    totalSize += FmUtil.getBlkDevSize(bcacheDevPath)
-                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
+                    totalSize += Util.getBlkDevSize(bcacheDevPath)
+                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), Util.formatSize(totalSize)))
             elif layout.name == "efi-bcachefs":
                 if layout.get_ssd() is not None:
                     print("    SSD: %s (boot disk)" % (layout.get_ssd()))
@@ -184,8 +184,8 @@ class FmMain:
                 for hddDevPath in layout.get_hdd_list():
                     parti = layout.get_hdd_data_partition(hddDevPath)
                     pvStrList.append("%s" % (parti))
-                    totalSize += FmUtil.getBlkDevSize(parti)
-                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), FmUtil.formatSize(totalSize)))
+                    totalSize += Util.getBlkDevSize(parti)
+                print("    HDDs: %s (total: %s)" % (" ".join(pvStrList), Util.formatSize(totalSize)))
             else:
                 assert False
 
@@ -194,7 +194,7 @@ class FmMain:
                 ret = SwapManager(layout, False).getInfo()
                 if ret is not None:
                     bOnDiskOrInMemory, swapSize = ret
-                    print("    Enabled (%s, %s)" % ("swap file" if bOnDiskOrInMemory else "zram", FmUtil.formatSize(swapSize)))
+                    print("    Enabled (%s, %s)" % ("swap file" if bOnDiskOrInMemory else "zram", Util.formatSize(swapSize)))
                 else:
                     print("    Disabled")
 
@@ -212,12 +212,12 @@ class FmMain:
             else:
                 print("    DIY PC")
 
-            ret = FmUtil.findBackendGraphicsDevices()
+            ret = Util.findBackendGraphicsDevices()
             if len(ret) > 0:
                 totalMem = 0
                 totalFlopsForFp32 = 0
                 for path in ret:
-                    rc = FmUtil.getVendorIdAndDeviceIdByDevNode(path)
+                    rc = Util.getVendorIdAndDeviceIdByDevNode(path)
                     if rc is None:
                         totalMem = None
                         break
@@ -236,7 +236,7 @@ class FmMain:
 
                 totalStr = "unknown"
                 if totalMem is not None:
-                    totalStr = "%s %s" % (FmUtil.formatSize(totalMem), FmUtil.formatFlops(totalFlopsForFp32))
+                    totalStr = "%s %s" % (Util.formatSize(totalMem), Util.formatFlops(totalFlopsForFp32))
 
                 print("Backend graphics devices:")
                 print("    %s (total: %s)" % (" ".join(ret), totalStr))
@@ -273,7 +273,7 @@ class FmMain:
                 s += " " * (7 - len(ui))
                 s += business
                 s += " " * (15 - len(business))
-                s += "yes" if FmUtil.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
+                s += "yes" if Util.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
                 print(s)
 
             print("")
@@ -282,11 +282,11 @@ class FmMain:
         repoman = EbuildRepositories()
         repoList = repoman.getRepositoryList()
         if len(repoList) > 0:
-            maxLen = FmUtil.strListMaxLen(repoList)
+            maxLen = Util.strListMaxLen(repoList)
             for repoName in repoList:
-                s1 = FmUtil.pad(repoName, maxLen)
+                s1 = Util.pad(repoName, maxLen)
                 if repoman.isRepoExist(repoName):
-                    print("    %s [Good     ] Last Update: %s" % (s1, FmUtil.getDirLastUpdateTime(repoman.getRepoDir(repoName))))
+                    print("    %s [Good     ] Last Update: %s" % (s1, Util.getDirLastUpdateTime(repoman.getRepoDir(repoName))))
                 else:
                     print("    %s [Not Exist]" % (s1))
         else:
@@ -313,14 +313,14 @@ class FmMain:
                         assert False
                 tlist2.append(ltype)
                 tlist3.append(lurl)
-            maxLen1 = FmUtil.strListMaxLen(overlayList)
-            maxLen2 = FmUtil.strListMaxLen(tlist2)
-            maxLen3 = FmUtil.strListMaxLen(tlist3)
+            maxLen1 = Util.strListMaxLen(overlayList)
+            maxLen2 = Util.strListMaxLen(tlist2)
+            maxLen3 = Util.strListMaxLen(tlist3)
             for i in range(0, len(overlayList)):
-                s1 = FmUtil.pad(overlayList[i], maxLen1)
-                s2 = FmUtil.pad(tlist2[i], maxLen2)
-                s3 = FmUtil.pad(tlist3[i], maxLen3)
-                print("    %s [%s %s] Last Update: %s" % (s1, s2, s3, FmUtil.getDirLastUpdateTime(layman.getOverlayDir(overlayList[i]))))
+                s1 = Util.pad(overlayList[i], maxLen1)
+                s2 = Util.pad(tlist2[i], maxLen2)
+                s3 = Util.pad(tlist3[i], maxLen3)
+                print("    %s [%s %s] Last Update: %s" % (s1, s2, s3, Util.getDirLastUpdateTime(layman.getOverlayDir(overlayList[i]))))
         else:
             print("    None")
         print("")
@@ -334,7 +334,7 @@ class FmMain:
                 tempList = []
                 for pkg in pkgList:
                     if os.path.exists(os.path.join(repoman.getRepoDir(repoName), pkg)):
-                        print("    %s (repo-%s)" % (FmUtil.pad(pkg, maxLen), repoName))
+                        print("    %s (repo-%s)" % (Util.pad(pkg, maxLen), repoName))
                     else:
                         tempList.append(pkg)
                 pkgList = tempList
@@ -343,7 +343,7 @@ class FmMain:
                 tempList = []
                 for pkg in pkgList:
                     if os.path.exists(os.path.join(layman.getOverlayDir(overlayName), pkg)):
-                        print("    %s (overlay-%s)" % (FmUtil.pad(pkg, maxLen), overlayName))
+                        print("    %s (overlay-%s)" % (Util.pad(pkg, maxLen), overlayName))
                     else:
                         tempList.append(pkg)
                 pkgList = tempList
@@ -432,7 +432,7 @@ class FmMain:
 
         self.infoPrinter.printInfo(">> Adding harddisk...")
         if True:
-            c = FmUtil.strictHwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
+            c = Util.strictHwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
             if c is None:
                 return self._die("Harddisk \"%s\" has no hardware configuration" % (devPath))
 
@@ -440,7 +440,7 @@ class FmMain:
                 pass
             elif c.get_write_safety() == "safe-uncached":
                 # FIXME: currently we don't deal with it yet
-                # FmUtil.setBlkDevHardwareWriteCacheStatus(devPath, False)
+                # Util.setBlkDevHardwareWriteCacheStatus(devPath, False)
                 pass
             elif c.get_write_safety() == "unsafe":
                 pass
@@ -501,7 +501,7 @@ class FmMain:
 
         self.param.swapManager.enableSwap(layout)
 
-        swapSizeStr = FmUtil.formatSize(os.path.getsize(layout.get_swap_file_path()))
+        swapSizeStr = Util.formatSize(os.path.getsize(layout.get_swap_file_path()))
         print("Swap File: %s (size:%s)" % (layout.get_swap_file_path(), swapSizeStr))
         return 0
 
@@ -655,7 +655,7 @@ class FmMain:
                 buildServer.syncDownSystem()
                 print("")
         else:
-            FmUtil.cmdExec(cmd, pkgName, tmpOp)
+            Util.cmdExec(cmd, pkgName, tmpOp)
 
         # end remote build
         if buildServer is not None:
@@ -706,15 +706,15 @@ class FmMain:
 
         parti = devPath + "1"
         if os.path.exists(parti):
-            if FmUtil.isMountPoint(parti):
+            if Util.isMountPoint(parti):
                 raise Exception("%s is already mounted" % (devPath))
 
-            if FmUtil.getBlkDevPartitionTableType(devPath) != "gpt":
+            if Util.getBlkDevPartitionTableType(devPath) != "gpt":
                 raise Exception("invalid backup device %s" % (devPath))
 
             # python-magic is not able to identify "parti" as "application/x-squashfs"
             out = subprocess.check_output(["file", "-b", "-s", parti], text=True)
-            if not (out.startswith("Squashfs filesystem,") or FmUtil.isFileStartWithAllZero(parti, 1024)):
+            if not (out.startswith("Squashfs filesystem,") or Util.isFileStartWithAllZero(parti, 1024)):
                 raise Exception("invalid backup device %s" % (devPath))
 
             if os.path.exists(devPath + "2"):
@@ -729,7 +729,7 @@ class FmMain:
         self.infoPrinter.printInfo(">> Doing backup...")
         if True:
             if not os.path.exists(parti):
-                FmUtil.formatDisk(devPath, "gpt")
+                Util.formatDisk(devPath, "gpt")
 
             obj = strict_fsh.RootFs()
             wildcards = []
@@ -765,7 +765,7 @@ class FmMain:
                 inStr += "%s\n" % (line)
             subprocess.run("tar -c --no-recursion --absolute-names -f - -T - | pv -s %d | tar2sqfs -q -f %s" % (totalSize, parti), input=inStr, shell=True, text=True, check=True)
 
-            FmUtil.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup %Y-%m-%d %H:%M:%S"))
+            Util.gptSetPartitionLabel(parti, datetime.now().strftime("Fpemud OS Backup %Y-%m-%d %H:%M:%S"))
 
     def restore(self, devPath):
         assert False

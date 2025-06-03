@@ -5,14 +5,14 @@ import sys
 import subprocess
 import strict_hwcfg
 sys.path.append('/usr/lib64/fpemud-os-sysman')
-from fm_util import FmUtil
+from fm_util import Util
 from helper_pkg_warehouse import PkgMerger
 
 
 pkgName = sys.argv[1]
 tmpOp = {"1": True, "0": False}[sys.argv[2]]
 
-if not tmpOp and FmUtil.portageIsPkgInstalled(pkgName):
+if not tmpOp and Util.portageIsPkgInstalled(pkgName):
     print("The specified package is already installed.")
 else:
     PkgMerger(strict_hwcfg.probe()).doEmerge("-1 -uDN --with-bdeps=y %s" % (pkgName))

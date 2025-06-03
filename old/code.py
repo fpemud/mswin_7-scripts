@@ -4,15 +4,15 @@
     def githubGetFileContent(user, repo, filepath):
         with TempCreateFile() as tmpFile:
             url = "https://github.com/%s/%s/trunk/%s" % (user, repo, filepath)
-            FmUtil.cmdCall("svn", "export", "-q", "--force", url, tmpFile)
+            Util.cmdCall("svn", "export", "-q", "--force", url, tmpFile)
             return pathlib.Path(tmpFile).read_text()
 
 
     @staticmethod
     def isInChroot():
         # This technique is used in a few maintenance scripts in Debian
-        out1 = FmUtil.cmdCall("/usr/bin/stat", "-c", "%%d:%%i", "/")
-        out2 = FmUtil.cmdCall("/usr/bin/stat", "-c", "%%d:%%i", "/proc/1/root/.")
+        out1 = Util.cmdCall("/usr/bin/stat", "-c", "%%d:%%i", "/")
+        out2 = Util.cmdCall("/usr/bin/stat", "-c", "%%d:%%i", "/proc/1/root/.")
         return out1 != out2
 
     @staticmethod
@@ -172,15 +172,15 @@ class _InterProcessCounter:
             #     if isinstance(layout, FmStorageLayoutBiosSimple):
             #         pass
             #     elif isinstance(layout, FmStorageLayoutEfiSimple):
-            #         FmUtil.shellExec("%s %s" % (fatFsckCmd, layout.hddEspParti))
+            #         Util.shellExec("%s %s" % (fatFsckCmd, layout.hddEspParti))
             #     elif isinstance(layout, FmStorageLayoutEfiLvm):
             #         for hdd in layout.lvmPvHddList:
-            #             FmUtil.shellExec("%s %s" % (fatFsckCmd, FmUtil.devPathDiskToPartition(hdd, 1)))
+            #             Util.shellExec("%s %s" % (fatFsckCmd, Util.devPathDiskToPartition(hdd, 1)))
             #     elif isinstance(layout, FmStorageLayoutEfiBcacheLvm):
             #         if layout.ssd is not None:
-            #             FmUtil.shellExec("%s %s" % (fatFsckCmd, layout.ssdEspParti))
+            #             Util.shellExec("%s %s" % (fatFsckCmd, layout.ssdEspParti))
             #         for hdd in layout.lvmPvHddDict:
-            #             FmUtil.shellExec("%s %s" % (fatFsckCmd, FmUtil.devPathDiskToPartition(hdd, 1)))
+            #             Util.shellExec("%s %s" % (fatFsckCmd, Util.devPathDiskToPartition(hdd, 1)))
             #     else:
             #         assert False
             pass
@@ -189,7 +189,7 @@ class _InterProcessCounter:
 
     @staticmethod
     def getBlkDevCapacity(devPath):
-        ret = FmUtil.cmdCall("/bin/df", "-BM", devPath)
+        ret = Util.cmdCall("/bin/df", "-BM", devPath)
         m = re.search("%s +(\\d+)M +(\\d+)M +\\d+M", ret, re.M)
         total = int(m.group(1))
         used = int(m.group(2))
@@ -201,7 +201,7 @@ class _InterProcessCounter:
         """Returns (vg-name, lv-name)
            Returns None if the device is not lvm"""
 
-        rc, out = FmUtil.shellCallWithRetCode("/sbin/dmsetup info %s" % (devPath))
+        rc, out = Util.shellCallWithRetCode("/sbin/dmsetup info %s" % (devPath))
         if rc == 0:
             m = re.search("^Name: *(\\S+)$", out, re.M)
             assert m is not None
@@ -214,7 +214,7 @@ class _InterProcessCounter:
 
         m = re.fullmatch("(/dev/mapper/\\S+)-(\\S+)", devPath)          # compatible with old lvm version
         if m is not None:
-            return FmUtil.getBlkDevLvmInfo("%s-%s" % (m.group(1), m.group(2)))
+            return Util.getBlkDevLvmInfo("%s-%s" % (m.group(1), m.group(2)))
 
         return None
 
@@ -232,7 +232,7 @@ def fetchPkg(self, pkgName):
         # do fetch
         subprocess.check_call("emerge", "--fetchonly", pkgName)
         if os.path.exists(self._fnBreakCycle):
-            FmUtil.forceDelete(self._fnBreakCycle)
+            Util.forceDelete(self._fnBreakCycle)
     
     self._pretendOutput = ""
 
@@ -377,23 +377,23 @@ class ArchLinuxBasedOsBuilder:
     def bootstrapDownload(self):
         os.makedirs(self.cacheDir, exist_ok=True)
         mr = self.mirrorList[0]
-        FmUtil.wgetDownload("%s/iso/latest/%s" % (mr, self.dataFile), os.path.join(self.cacheDir, self.dataFile))
-        FmUtil.wgetDownload("%s/iso/latest/%s" % (mr, self.signFile), os.path.join(self.cacheDir, self.signFile))
+        Util.wgetDownload("%s/iso/latest/%s" % (mr, self.dataFile), os.path.join(self.cacheDir, self.dataFile))
+        Util.wgetDownload("%s/iso/latest/%s" % (mr, self.signFile), os.path.join(self.cacheDir, self.signFile))
 
     def bootstrapExtract(self):
         os.makedirs(self.tmpDir, exist_ok=True)
-        FmUtil.cmdCall("/bin/tar", "-xzf", os.path.join(self.cacheDir, self.dataFile), "-C", self.tmpDir)
-        FmUtil.forceDelete(self.bootstrapDir)
+        Util.cmdCall("/bin/tar", "-xzf", os.path.join(self.cacheDir, self.dataFile), "-C", self.tmpDir)
+        Util.forceDelete(self.bootstrapDir)
         os.rename(os.path.join(self.tmpDir, "root.x86_64"), self.bootstrapDir)
 
     def createRootfs(self, initcpioHooksDir=None, pkgList=[], localPkgFileList=[], fileList=[], cmdList=[]):
-        FmUtil.forceDelete(self.rootfsDir)
+        Util.forceDelete(self.rootfsDir)
         os.mkdir(self.rootfsDir)
 
         os.makedirs(self.pkgCacheDir, exist_ok=True)
 
         # copy resolv.conf
-        FmUtil.cmdCall("/bin/cp", "-L", "/etc/resolv.conf", os.path.join(self.bootstrapDir, "etc"))
+        Util.cmdCall("/bin/cp", "-L", "/etc/resolv.conf", os.path.join(self.bootstrapDir, "etc"))
 
         # modify mirror
         with open(os.path.join(self.bootstrapDir, "etc", "pacman.d", "mirrorlist"), "w") as f:
@@ -408,15 +408,15 @@ class ArchLinuxBasedOsBuilder:
         mountList.append((tstr, "--bind %s %s" % (self.rootfsDir, tstr)))     # mount rootfs directory as /mnt
         with DirListMount(mountList):
             # prepare pacman
-            FmUtil.cmdCall("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacman-key", "--init")
-            FmUtil.cmdCall("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacman-key", "--populate", "archlinux")
+            Util.cmdCall("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacman-key", "--init")
+            Util.cmdCall("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacman-key", "--populate", "archlinux")
 
             # install basic system files
-            FmUtil.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "base")
-            FmUtil.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "lvm2")
+            Util.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "base")
+            Util.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "lvm2")
 
             # install mkinitcpio and modify it's configuration
-            FmUtil.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "mkinitcpio")
+            Util.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "mkinitcpio")
             if initcpioHooksDir is not None:
                 # copy /etc/mkinitcpio/hooks files
                 for fullfn in glob.glob(os.path.join(initcpioHooksDir, "hooks", "*")):
@@ -446,11 +446,11 @@ class ArchLinuxBasedOsBuilder:
                     self._addMkInitcpioHook(confFile, name, afterDict.get(name))
 
             # install linux kernel
-            FmUtil.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "linux-lts")
+            Util.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", "linux-lts")
 
             # install packages
             for pkg in pkgList:
-                FmUtil.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", pkg)
+                Util.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "/mnt", pkg)
 
             # install packages from local repository
             for fullfn in localPkgFileList:
@@ -459,7 +459,7 @@ class ArchLinuxBasedOsBuilder:
                 shutil.copy(fullfn, dstFn)
                 try:
                     fn2 = os.path.join("/var", "cache", "pacman", "pkg", fn)
-                    FmUtil.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "-U", "/mnt", fn2)
+                    Util.cmdExec("/usr/bin/chroot", self.bootstrapDir,  "/sbin/pacstrap", "-c", "-U", "/mnt", fn2)
                 finally:
                     os.remove(dstFn)
 
@@ -474,7 +474,7 @@ class ArchLinuxBasedOsBuilder:
 
         # exec custom script
         for cmd in cmdList:
-            FmUtil.shellCall("/usr/bin/chroot %s %s" % (self.rootfsDir, cmd))
+            Util.shellCall("/usr/bin/chroot %s %s" % (self.rootfsDir, cmd))
 
     def squashRootfs(self, rootfsDataFile, rootfsMd5File, kernelFile, initcpioFile):
         assert rootfsDataFile.startswith("/")
@@ -482,17 +482,17 @@ class ArchLinuxBasedOsBuilder:
         assert kernelFile.startswith("/")
         assert initcpioFile.startswith("/")
 
-        FmUtil.cmdCall("/bin/mv", os.path.join(self.rootfsDir, "boot", "vmlinuz-linux-lts"), kernelFile)
-        FmUtil.cmdCall("/bin/mv", os.path.join(self.rootfsDir, "boot", "initramfs-linux-lts-fallback.img"), initcpioFile)
+        Util.cmdCall("/bin/mv", os.path.join(self.rootfsDir, "boot", "vmlinuz-linux-lts"), kernelFile)
+        Util.cmdCall("/bin/mv", os.path.join(self.rootfsDir, "boot", "initramfs-linux-lts-fallback.img"), initcpioFile)
         shutil.rmtree(os.path.join(self.rootfsDir, "boot"))
 
-        FmUtil.cmdExec("/usr/bin/mksquashfs", self.rootfsDir, rootfsDataFile, "-no-progress", "-noappend", "-quiet")
+        Util.cmdExec("/usr/bin/mksquashfs", self.rootfsDir, rootfsDataFile, "-no-progress", "-noappend", "-quiet")
         with TempChdir(os.path.dirname(rootfsDataFile)):
-            FmUtil.shellExec("/usr/bin/sha512sum \"%s\" > \"%s\"" % (os.path.basename(rootfsDataFile), rootfsMd5File))
+            Util.shellExec("/usr/bin/sha512sum \"%s\" > \"%s\"" % (os.path.basename(rootfsDataFile), rootfsMd5File))
 
     def clean(self):
-        FmUtil.forceDelete(self.rootfsDir)
-        FmUtil.forceDelete(self.bootstrapDir)
+        Util.forceDelete(self.rootfsDir)
+        Util.forceDelete(self.bootstrapDir)
         del self.rootfsDir
         del self.bootstrapDir
         del self.signFile
@@ -575,7 +575,7 @@ class StructUtil:
                 for name, mlist in localPortageMirrorDict.items():
                     f.write(name + "\t" + " ".join(mlist) + "\n")
         else:
-            FmUtil.forceDelete(FmConst.portageMirrorsFile)
+            Util.forceDelete(FmConst.portageMirrorsFile)
 
 
     @staticmethod
@@ -590,13 +590,13 @@ class StructUtil:
                 subdir = "v%d.x" % (i)
         assert subdir is not None
 
-        mirrorList = FmUtil.getMakeConfVar(makeConf, "KERNEL_MIRRORS").split()
+        mirrorList = Util.getMakeConfVar(makeConf, "KERNEL_MIRRORS").split()
 
         # try file structure 1
         for mr in mirrorList:
             good = True
             for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/%s" % (mr, fn)):
+                if not Util.wgetSpider("%s/%s" % (mr, fn)):
                     good = False
                     break
             if good:
@@ -606,7 +606,7 @@ class StructUtil:
         for mr in mirrorList:
             good = True
             for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/%s/%s" % (mr, subdir, fn)):
+                if not Util.wgetSpider("%s/%s/%s" % (mr, subdir, fn)):
                     good = False
                     break
             if good:
@@ -618,10 +618,10 @@ class StructUtil:
     @staticmethod
     def portageGetLinuxFirmwareMirror(makeConf, defaultMirror, filesWanted):
         ret = defaultMirror
-        for mr in FmUtil.getMakeConfVar(makeConf, "KERNEL_MIRRORS").split():
+        for mr in Util.getMakeConfVar(makeConf, "KERNEL_MIRRORS").split():
             good = True
             for fn in filesWanted:
-                if not FmUtil.wgetSpider("%s/firmware/%s" % (mr, fn)):
+                if not Util.wgetSpider("%s/firmware/%s" % (mr, fn)):
                     good = False
                     break
             if good:
@@ -664,8 +664,8 @@ class Resolution:
                     startCoro = buildServer.asyncStartSshExec
                     waitCoro = buildServer.asyncWaitSshExec
                 else:
-                    startCoro = FmUtil.asyncStartCmdExec
-                    waitCoro = FmUtil.asyncWaitCmdExec
+                    startCoro = Util.asyncStartCmdExec
+                    waitCoro = Util.asyncWaitCmdExec
                 for repo in pkgwh.layman.getOverlayList():
                     if pkgwh.layman.getOverlayType(repo) == "static":
                         continue
@@ -916,7 +916,7 @@ if True:
         pretendCmd2 = "emerge -p %s" % (pretendCmd)
         realCmd2 = "%s /usr/bin/emerge %s" % (cpStr, realCmd)
 
-        rc, out = FmUtil.shellCallWithRetCode(pretendCmd2)
+        rc, out = Util.shellCallWithRetCode(pretendCmd2)
         if rc != 0:
             smartEmergeUseFile = os.path.join(FmConst.portageCfgUseDir, "smart-emerge")
 
@@ -937,7 +937,7 @@ if True:
                                 f.write("=%s %s" % (info[0], info[1]))
                             self.smartEmergePkg(pretendCmd, realCmd, cfgProtect=cfgProtect, pkgName=pkgName)
                         finally:
-                            FmUtil.forceDelete(smartEmergeUseFile)
+                            Util.forceDelete(smartEmergeUseFile)
                         self.smartEmergePkg(pretendCmd, realCmd, cfgProtect=cfgProtect, pkgName=pkgName)
             elif "Multiple package instances within a single package slot" in out:
                 # use (strict one-by-one) mode when slot conflict occured
@@ -945,29 +945,29 @@ if True:
                     m = re.search("^\\[ebuild(.*?)\\] (\\S+)", line)
                     if m is not None:
                         pkgAtom = m.group(2)
-                        if pkgName is not None and pkgName == FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom):
+                        if pkgName is not None and pkgName == Util.portageGetPkgNameFromPkgAtom(pkgAtom):
                             # this is the target package
-                            FmUtil.shellExec(realCmd2)
+                            Util.shellExec(realCmd2)
                         else:
-                            rc2, out2 = FmUtil.shellCallWithRetCode("emerge -p -uN -1 =%s" % (pkgAtom))
+                            rc2, out2 = Util.shellCallWithRetCode("emerge -p -uN -1 =%s" % (pkgAtom))
                             if rc2 != 0:
                                 if "Multiple package instances within a single package slot" in out2:
                                     # ignore slot conflict package currently
                                     continue
-                            FmUtil.shellExec("emerge -uN -1 =%s" % (pkgAtom))
+                            Util.shellExec("emerge -uN -1 =%s" % (pkgAtom))
             else:
                 # we need user intervention
-                FmUtil.shellExec(realCmd2)
+                Util.shellExec(realCmd2)
         else:
             try:
-                FmUtil.shellExec(realCmd2)
+                Util.shellExec(realCmd2)
             except subprocess.CalledProcessError as e:
                 # terminated by signal, no further processing needed
                 if e.returncode > 128:
                     raise
 
                 # use (one-by-one + try-version) mode when failure
-                out = FmUtil.shellCall(pretendCmd2)
+                out = Util.shellCall(pretendCmd2)
                 complete = False
                 while not complete:
                     complete = True
@@ -977,9 +977,9 @@ if True:
                             continue
                         pkgAtom = m.group(1)
 
-                        if pkgName is not None and pkgName == FmUtil.portageGetPkgNameFromPkgAtom(pkgAtom):
+                        if pkgName is not None and pkgName == Util.portageGetPkgNameFromPkgAtom(pkgAtom):
                             # this is the target package
-                            FmUtil.shellExec(realCmd2)
+                            Util.shellExec(realCmd2)
                         else:
                             rc2 = None
                             out2 = None
@@ -987,17 +987,17 @@ if True:
                                 tempMaskFile = os.path.join(FmConst.portageCfgMaskDir, "temp-")
                                 with open(tempMaskFile, "w") as f:
                                     f.write("=%s" % (pkgAtom))
-                                rc2, out2 = FmUtil.cmdCallWithRetCode(pretendCmd2)
+                                rc2, out2 = Util.cmdCallWithRetCode(pretendCmd2)
                             finally:
-                                FmUtil.forceDelete(tempMaskFile)
+                                Util.forceDelete(tempMaskFile)
 
                             if rc2 != 0:
                                 # we need this specific package version
-                                FmUtil.shellExec("emerge -uN -1 =%s" % (pkgAtom))
+                                Util.shellExec("emerge -uN -1 =%s" % (pkgAtom))
                             else:
                                 # alternative package version exists
                                 try:
-                                    FmUtil.shellExec("emerge -uN -1 =%s" % (pkgAtom))
+                                    Util.shellExec("emerge -uN -1 =%s" % (pkgAtom))
                                 except subprocess.CalledProcessError as e:
                                     # terminated by signal, no further processing needed
                                     if e.returncode > 128:
@@ -1049,7 +1049,7 @@ if True:
                 f.add_file(os.path.join(tmpRootfsDir, "boot", "initramfs.img"), os.path.join(dstOsDir, "initramfs.img"))
                 f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest.efi64"), os.path.join(dstOsDir, "memtest.efi64"))
                 f.add_file(os.path.join(tmpRootfsDir, "usr", "share", "memtest86+", "memtest64.bios"), os.path.join(dstOsDir, "memtest64.bios"))
-                FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
+                Util.makeSquashedRootfsFiles(tmpRootfsDir, dstOsDir)
 
             # add boot files
             pass
@@ -1237,11 +1237,11 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
            Elements in keepList are glob patterns, and they should not appear in newDir"""
 
         assert os.path.isabs(oriDir) and os.path.isabs(newDir)
-        keepList = FmUtil.getAbsPathList(oriDir, keepList)
+        keepList = Util.getAbsPathList(oriDir, keepList)
 
         # call assistant
         dirCmpObj = filecmp.dircmp(oriDir, newDir)
-        FmUtil._updateDirImpl(oriDir, newDir, keepList, dirCmpObj)
+        Util._updateDirImpl(oriDir, newDir, keepList, dirCmpObj)
 
     @staticmethod
     def _updateDirImpl(oriDir, newDir, keepAbsList, dirCmpObj):
@@ -1265,7 +1265,7 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
             of = os.path.join(oriDir, fb)
             nf = os.path.join(newDir, fb)
             assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
+            assert Util.isTrivalFileOrDir(of)
             if os.path.isdir(of):
                 shutil.copytree(nf, of)
             else:
@@ -1277,7 +1277,7 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
             of = os.path.join(oriDir, fb)
             nf = os.path.join(newDir, fb)
             assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
+            assert Util.isTrivalFileOrDir(of)
             shutil.copystat(nf, of)
             os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
 
@@ -1286,7 +1286,7 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
             of = os.path.join(oriDir, fb)
             nf = os.path.join(newDir, fb)
             assert not any(x for x in keepAbsList if fnmatch.fnmatch(of, x))
-            assert FmUtil.isTrivalFileOrDir(of)
+            assert Util.isTrivalFileOrDir(of)
             shutil.copy2(nf, of)
             os.chown(of, os.stat(nf).st_uid, os.stat(nf).st_gid)
 
@@ -1294,7 +1294,7 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
         for fb2, dirCmpObj2 in list(dirCmpObj.subdirs().items()):
             of2 = os.path.join(oriDir, fb2)
             nf2 = os.path.join(newDir, fb2)
-            FmUtil._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
+            Util._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
 
 
 
@@ -1326,14 +1326,14 @@ class FmRescueManager:
 
         self.infoPrinter.printInfo(">> Building Rescue OS...")
         tmpRootfsDir = os.path.join(self.param.tmpDirOnHdd, "rescue-os-rootfs")
-        targetSysBuilder.build(FmUtil.getCpuArch(), tmpRootfsDir)
+        targetSysBuilder.build(Util.getCpuArch(), tmpRootfsDir)
         print("")
 
         with BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Installing Rescue OS into /boot...")
             if True:
                 # create os directory
-                FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
+                Util.forceDelete(bbkiObj.rescue_os_spec.root_dir)
                 os.makedirs(bbkiObj.rescue_os_spec.root_dir)
 
                 # place kernel and initramfs
@@ -1346,7 +1346,7 @@ class FmRescueManager:
                     f.write("")
 
                 # generate rootfs squash image
-                sqfsFile, _ = FmUtil.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+                sqfsFile, _ = Util.makeSquashedRootfsFiles(tmpRootfsDir, bbkiObj.rescue_os_spec.root_dir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
 
                 # generate kernel cmdline file
                 if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
@@ -1373,7 +1373,7 @@ class FmRescueManager:
                         "gk.hw.use-modules_load=1",            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
                     ]))
                     # "docache",
-                    # "cdroot=UUID=%s" % (FmUtil.getBlkDevUuid(devPath)),
+                    # "cdroot=UUID=%s" % (Util.getBlkDevUuid(devPath)),
             print("")
 
             self.infoPrinter.printInfo(">> Updating boot-loader...")
@@ -1398,7 +1398,7 @@ class FmRescueManager:
 
         with BootDirWriter(layout):
             self.infoPrinter.printInfo(">> Uninstalling Rescue OS...")
-            FmUtil.forceDelete(bbkiObj.rescue_os_spec.root_dir)
+            Util.forceDelete(bbkiObj.rescue_os_spec.root_dir)
             print("")
 
             self.infoPrinter.printInfo(">> Updating boot-loader...")

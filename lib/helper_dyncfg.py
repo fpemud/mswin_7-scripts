@@ -3,7 +3,7 @@
 
 import mrget
 import strict_portage_cfg
-from fm_util import FmUtil
+from fm_util import Util
 from fm_util import CcacheLocalService
 from helper_pkg_warehouse import PkgWarehouse
 
@@ -49,7 +49,7 @@ class DynCfgModifier:
             with open(portageCfgDir.mirrors_file_path, "w") as f:
                 f.write(buf)
         else:
-            FmUtil.forceDelete(portageCfgDir.mirrors_file_path)
+            Util.forceDelete(portageCfgDir.mirrors_file_path)
 
     @staticmethod
     def _updateCcache():
