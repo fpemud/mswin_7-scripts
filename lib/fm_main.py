@@ -190,11 +190,13 @@ class FmMain:
                 assert False
 
             if self.param.runMode == "normal":
+                print("Swap:")
                 ret = SwapManager(layout, False).getInfo()
                 if ret is not None:
                     bOnDiskOrInMemory, swapSize = ret
-                    print("Swap:")
                     print("    Enabled (%s, %s)" % ("swap file" if bOnDiskOrInMemory else "zram", FmUtil.formatSize(swapSize)))
+                else:
+                    print("    Disabled")
 
             # FIXME
             print("Logging:")
