@@ -43,7 +43,7 @@ class SwapManager:
         if self._layout.has_swap_file():
             try:
                 swapObj = strict_systemd.runtime.SwapService(True, swap_path=self._layout.get_swap_file_path())
-                if swapObj.is_enabled():
+                if swapObj.is_running():
                     return (True, os.path.getsize(self._layout.get_swap_file_path()))
             except FileNotFoundError:
                 return None
@@ -53,7 +53,7 @@ class SwapManager:
     def _getInfoInMemory(self):
         try:
             swapObj = strict_systemd.runtime.DaemonService(True, name="zram-swap")
-            if swapObj.is_enabled():
+            if swapObj.is_running():
                 return (False, FmUtil.zramDevGetSize("/dev/zram0"))
         except FileNotFoundError:
             return None
