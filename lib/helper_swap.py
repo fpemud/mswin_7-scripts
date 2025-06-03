@@ -30,11 +30,13 @@ class SwapManager:
         if self._layout.name in ["bios-ext4", "efi-ext4"]:
             if not self._checkSwapOnDisk(bAutoFix, errorCallback):
                 return
+            swapServiceCount = 1
         else:
             if not self._checkSwapInMemory(bAutoFix, errorCallback):
                 return
+            swapServiceCount = 0
 
-        if len(self._cfgDirObj.query_services(filter=lambda fn, fullfn: fn.endswith(".swap"))) != 1:
+        if len(self._cfgDirObj.query_services(filter=lambda fn, fullfn: fn.endswith(".swap"))) != swapServiceCount:
             errorCallback("Redundant swap service found.")
 
     def _getInfoOnDisk(self):
