@@ -12,8 +12,8 @@ class SwapManager:
 
     def __init__(self, layout, bSimple):
         self._layout = layout
-        self._cfgDirObj = strict_systemd.cfg.SysCfgDir()
         self._bSimple = bSimple
+        self._cfgDirObj = strict_systemd.cfg.SysCfgDir()
 
     def getInfo(self):
         if self._layout.name in ["bios-ext4", "efi-ext4"]:
