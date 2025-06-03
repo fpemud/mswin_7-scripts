@@ -40,7 +40,7 @@ class SwapManager:
     def _getInfoOnDisk(self):
         if self._layout.has_swap_file():
             try:
-                swapObj = strict_systemd.SwapService(swap_path=self._layout.get_swap_file_path())
+                swapObj = strict_systemd.SwapService(True, swap_path=self._layout.get_swap_file_path())
                 if swapObj.is_enabled():
                     return (True, os.path.getsize(self._layout.get_swap_file_path()))
             except FileNotFoundError:
@@ -50,7 +50,7 @@ class SwapManager:
 
     def _getInfoInMemory(self):
         try:
-            swapObj = strict_systemd.SwapService(swap_path="/dev/zram0")
+            swapObj = strict_systemd.DaemonService(True, name="zram-swap")
             if swapObj.is_enabled():
                 return (True, FmUtil.zramDevGetSize("/dev/zram0"))
         except FileNotFoundError:
@@ -277,7 +277,7 @@ class SwapManager:
         buf += "WantedBy=swap.target\n"
 
         self._cfgDirObj.create_service(strict_systemd.ServiceType.DAEMON, self._cfgDirObj.etc_system_dir, exist_ok=True, name="zram-swap", content=buf)
-        servObj = strict_systemd.runtime.SwapService(True, name="zram-swap")
+        servObj = strict_systemd.runtime.DaemonService(True, name="zram-swap")
         servObj.enable()
 
         if not self._bSimple:
@@ -288,7 +288,7 @@ class SwapManager:
     def __disableSwapInMemory(self):
         servCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, name="zram-swap")
         if servCfgObj is not None:
-            servObj = strict_systemd.runtime.SwapService(True, cfg=servCfgObj)
+            servObj = strict_systemd.runtime.DaemonService(True, cfg=servCfgObj)
             if not self._bSimple:
                 servObj.stop()
             servObj.disable()
