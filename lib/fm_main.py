@@ -190,7 +190,7 @@ class FmMain:
                 assert False
 
             if self.param.runMode == "normal":
-                ret = SwapManager(layout).getInfo()
+                ret = SwapManager(layout, False).getInfo()
                 if ret is not None:
                     bOnDiskOrInMemory, swapSize = ret
                     print("Swap:")
