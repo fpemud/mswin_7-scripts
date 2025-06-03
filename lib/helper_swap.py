@@ -15,6 +15,12 @@ class SwapManager:
         self._cfgDirObj = strict_systemd.cfg.SysCfgDir()
         self._bSimple = bSimple
 
+    def getInfo(self):
+        if self._layout.name in ["bios-ext4", "efi-ext4"]:
+            return self._getInfoOnDisk()
+        else:
+            return self._getInfoInMemory()
+
     def checkSwap(self, bAutoFix, errorCallback):
         # check swappiness
         if FmUtil.readFlagFile("/proc/sys/vm/swappiness") not in ["0", "1"]:
@@ -30,6 +36,25 @@ class SwapManager:
 
         if len(self._cfgDirObj.query_services(filter=lambda fn, fullfn: fn.endswith(".swap"))) != 1:
             errorCallback("Redundant swap service found.")
+
+    def _getInfoOnDisk(self):
+        if self._layout.has_swap_file():
+            try:
+                swapObj = strict_systemd.SwapService(swap_path=self._layout.get_swap_file_path())
+                if swapObj.is_enabled():
+                    return (True, os.path.getsize(self._layout.get_swap_file_path()))
+            except FileNotFoundError:
+                return None
+        else:
+            return None
+
+    def _getInfoInMemory(self):
+        try:
+            swapObj = strict_systemd.SwapService(swap_path="/dev/zram0")
+            if swapObj.is_enabled():
+                return (True, FmUtil.zramDevGetSize("/dev/zram0"))
+        except FileNotFoundError:
+            return None
 
     def _checkSwapOnDisk(self, bAutoFix, errorCallback):
         # our swap space is limited, we have to use zswap
@@ -147,8 +172,7 @@ class SwapManager:
                 return False
 
         # check swap file size
-        swapSize = int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", "/dev/zram0"], text=True).strip())
-        if swapSize < FmUtil.getInMemorySwapSizeInMb() * 1024 * 1024:
+        if FmUtil.zramDevGetSize("/dev/zram0") < FmUtil.getInMemorySwapSizeInMb() * 1024 * 1024:
             if bAutoFix:
                 self.__disableSwapInMemory()          # disable and enable so that we re-create a new zram device
                 self.__enableSwapInMemory()

@@ -52,6 +52,10 @@ from gi.repository import GLib
 class FmUtil:
 
     @staticmethod
+    def zramDevGetSize(path):
+        return int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", path], text=True).strip())
+
+    @staticmethod
     def readFlagFile(flagFile, defaultValue=None):
         try:
             return pathlib.Path(flagFile).read_text().rstrip("\n")

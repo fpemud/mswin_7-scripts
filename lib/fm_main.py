@@ -15,6 +15,7 @@ from datetime import datetime
 from fm_util import FmUtil
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
+from helper_swap import SwapManager
 from helper_dyncfg import DynCfgModifier
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_warehouse import EbuildRepositories
@@ -189,11 +190,11 @@ class FmMain:
                 assert False
 
             if self.param.runMode == "normal":
-                if layout.name in ["bios-ext4", "efi-ext4"] and layout.has_swap_file():
-                    serviceName = FmUtil.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
-                    if serviceName is not None and FmUtil.systemdIsServiceEnabled(serviceName):
-                        print("Swap:")
-                        print("    Enabled (%s)" % (FmUtil.formatSize(os.path.getsize(layout.get_swap_file_path()))))
+                ret = SwapManager(layout).getInfo()
+                if ret is not None:
+                    bOnDiskOrInMemory, swapSize = ret
+                    print("Swap:")
+                    print("    Enabled (%s, %s)" % ("swap file" if bOnDiskOrInMemory else "zram", FmUtil.formatSize(swapSize)))
 
             # FIXME
             print("Logging:")
