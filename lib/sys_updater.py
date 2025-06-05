@@ -32,6 +32,7 @@ class FmSysUpdater:
         self.infoPrinter.printInfo(">> Preparing...")
         machine = None
         layout = None
+        bootEntrySpec = None
         if True:
             self.param.sysChecker.init(False, False)
             self.param.sysChecker.basicCheck()
@@ -39,9 +40,21 @@ class FmSysUpdater:
             DynCfgModifier.update()
 
             machine = strict_hwcfg.probe()
+
             if self.param.runMode in ["normal", "setup"]:
                 layout = strict_hdds.get_storage_layout()
+
             bbkiObj = BbkiWrapper(machine, layout)
+
+            bootEntrySpec = None
+            if bSync:
+                bootEntrySpec = BbkiConfig(machine, layout).get_spec()
+            else:
+                be = bbkiObj.getPendingBootEntry()
+                if be is None:
+                    bootEntrySpec = BbkiConfig(machine, layout).get_spec()
+                else:
+                    bootEntrySpec = be.spec
 
             # set system to unstable status
             if self.param.runMode in ["normal", "setup"]:
@@ -67,23 +80,16 @@ class FmSysUpdater:
             print("")
 
         # sync data and sync down
-        self._exec(buildServer, self.opSync, self.param.runMode, "sync", self.infoPrinter.getIndent(), bSync, BbkiConfig(machine, layout).get_spec())
-        if buildServer is not None:
+        if bSync:
+            self._exec(buildServer, self.opSync, "sync", str(self.infoPrinter.getIndent()), "1", json.dumps(BbkiConfig(machine, layout).get_spec()))
+        else:
+            self._exec(buildServer, self.opSync, "sync", str(self.infoPrinter.getIndent()), "0")
+        if buildServer is not None:             # FIXME: this should always be called no matter exception is raised
             buildServer.syncDownSystem()
 
         # do fetch and build
         if True:
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
-
-            bootEntrySpec = None
-            if bSync:
-                bootEntrySpec = BbkiConfig(machine, layout).get_spec()
-            else:
-                be = bbkiObj.getPendingBootEntry()
-                if be is None:
-                    bootEntrySpec = BbkiConfig(machine, layout).get_spec()
-                else:
-                    bootEntrySpec = be.spec
 
             kernelVersion = None
             with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
@@ -93,7 +99,7 @@ class FmSysUpdater:
             with strict_hdds.BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, "1" if bSync else "0", json.dumps(bootEntrySpec.to_dict_data()), resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, "1" if bSync else "0", json.dumps(bootEntrySpec), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 

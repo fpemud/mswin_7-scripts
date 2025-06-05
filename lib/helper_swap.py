@@ -276,8 +276,8 @@ class SwapManager:
         buf += "[Service]\n"
         buf += "Type=oneshot\n"
         buf += "RemainAfterExit=true\n"
-        buf += "ExecStart=/usr/libexec/fpemud-os-sysman/op-zram-swap.py init\n"
-        buf += "ExecStop=/usr/libexec/fpemud-os-sysman/op-zram-swap.py fini\n"
+        buf += "ExecStart=/usr/libexec/fpemud-os-sysman/zram-swap.py init\n"
+        buf += "ExecStop=/usr/libexec/fpemud-os-sysman/zram-swap.py fini\n"
         buf += "\n"
         buf += "[Install]\n"
         buf += "WantedBy=swap.target\n"
@@ -289,7 +289,7 @@ class SwapManager:
         if not self._bSimple:
             servObj.start()
         else:
-            subprocess.check_call(["/usr/libexec/op-zram-swap.py", "init"])
+            subprocess.check_call(["/usr/libexec/fpemud-os-sysman/zram-swap.py", "init"])
 
         return servObj
 
@@ -304,4 +304,4 @@ class SwapManager:
 
         # as a "close" action, ensure we are closed
         if os.path.exists("/dev/zram0"):
-            subprocess.check_call(["/usr/libexec/op-zram-swap.py", "fini"])
+            subprocess.check_call(["/usr/libexec/fpemud-os-sysman/zram-swap.py", "fini"])
