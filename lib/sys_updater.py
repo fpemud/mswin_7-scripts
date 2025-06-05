@@ -66,104 +66,10 @@ class FmSysUpdater:
             buildServer.startWorking()
             print("")
 
-        if True:
-            # sync BBKI information
-            if bSync:
-                self.infoPrinter.printInfo(">> Synchronizing BBKI information...")
-                with bbkiObj.getKernelInstaller(BbkiConfig(machine, layout).get_spec()) as kernelInstaller:
-                    kernelInstaller.sync()
-                print("")
-
-            # update cloud overlay db
-            overlayDb = CloudOverlayDb()
-            if bSync or not overlayDb.isUpdateComplete():
-                self.infoPrinter.printInfo(">> Synchronizing cloud overlay database...")
-                overlayDb.update()
-                print("")
-
-            # sync repository directories
-            pkgwh = PkgWarehouse()
-            for repoName in pkgwh.repoman.getRepositoryList():
-                if bSync or not pkgwh.repoman.isRepoExist(repoName):
-                    repoDir = pkgwh.repoman.getRepoDir(repoName)
-                    self.infoPrinter.printInfo(">> Synchronizing repository \"%s\"..." % (repoName))
-                    self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-repo", repoName, directory=repoDir)
-                    print("")
-
-            # sync overlay directories
-            for overlayName in pkgwh.layman.getOverlayList():
-                if pkgwh.layman.getOverlayType(overlayName) == "static":
-                    continue
-                if bSync or not pkgwh.layman.isOverlayExist(overlayName):
-                    self.infoPrinter.printInfo(">> Synchronizing overlay \"%s\"..." % (overlayName))
-                    self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "sync-overlay", overlayName, directory=pkgwh.layman.getOverlayDir(overlayName))
-                    print("")
-
-            # add pre-enabled overlays
-            for repo, ourl in pkgwh.getPreEnableOverlays().items():
-                if not pkgwh.layman.isOverlayExist(repo):
-                    self.infoPrinter.printInfo(">> Installing overlay \"%s\"..." % repo)
-                    vcsType = "git"
-                    if overlayDb.hasOverlay(repo):
-                        vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
-                    if ourl is None:
-                        raise Exception("no URL for overlay %s" % repo)
-                    if buildServer is None:
-                        Util.cmdExec(self.opSync, self.param.runMode, "add-trusted-overlay", repo, vcsType, ourl)
-                    else:
-                        buildServer.sshExec(self.opSync, "add-trusted-overlay", repo, vcsType, ourl)
-                        buildServer.syncDownWildcardList([
-                            os.path.join(pkgwh.layman.getOverlayFilesDir(repo), "***"),
-                            pkgwh.layman.getOverlayDir(repo),
-                            pkgwh.layman.getOverlayCfgReposFile(repo),
-                        ], quiet=True)
-                    print("")
-
-            # add pre-enabled overlays by pre-enabled package
-            for repo, data in pkgwh.getPreEnablePackages().items():
-                ourl = data[0]
-                if not pkgwh.layman.isOverlayExist(repo):
-                    self.infoPrinter.printInfo(">> Installing overlay \"%s\"..." % repo)
-                    vcsType = "git"
-                    if overlayDb.hasOverlay(repo):
-                        vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
-                    if ourl is None:
-                        raise Exception("no URL for overlay %s" % repo)
-                    if buildServer is None:
-                        Util.cmdExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
-                    else:
-                        buildServer.sshExec(self.opSync, self.param.runMode, "add-transient-overlay", repo, vcsType, ourl)
-                        buildServer.syncDownWildcardList([
-                            os.path.join(pkgwh.layman.getOverlayFilesDir(repo), "***"),
-                            pkgwh.layman.getOverlayDir(repo),
-                            pkgwh.layman.getOverlayCfgReposFile(repo),
-                        ], quiet=True)
-                    print("")
-
-            # add pre-enabled packages
-            for repo, data in pkgwh.getPreEnablePackages().items():
-                tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
-                if tlist != []:
-                    self.infoPrinter.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
-                    self._exec(buildServer, self.opSync, self.param.runMode, "enable-overlay-package", repo, *tlist)
-                    print("")
-            if buildServer is not None:
-                buildServer.syncDownDirectory(os.path.join(FmConst.portageDataDir, "overlay-*"), quiet=True)
-
-            # refresh package related stuff
-            self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "refresh-package-related-stuff", directory=FmConst.portageCfgDir)
-
-            # eliminate "Performing Global Updates"
-            self._execAndSyncDownQuietly(buildServer, self.opSync, self.param.runMode, "touch-portage-tree", directory=FmConst.portageDbDir)     # FIXME
-
-            # sync element storage
-            if bSync:
-                self.infoPrinter.printInfo(">> Synchronizing elements information...")
-                # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-                #     for etype in locStor.all_etypes():
-                #         self.infoPrinter.printInfo("        - Type: %s..." % (etype))
-                #         locStor.sync(etype)
-                print("")
+        # sync data and sync down
+        self._exec(buildServer, self.opSync, self.param.runMode, "sync", self.infoPrinter.getIndent(), bSync, BbkiConfig(machine, layout).get_spec())
+        if buildServer is not None:
+            buildServer.syncDownSystem()
 
         # do fetch and build
         if True:

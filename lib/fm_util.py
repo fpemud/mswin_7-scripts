@@ -2500,9 +2500,9 @@ class InfoPrinter:
 
             self._parent._curIndenter = self._savedIndenter
 
-    def __init__(self):
+    def __init__(self, indent=0):
         self._t = blessed.Terminal()
-        self._indent = 0
+        self._indent = indent
         self._curIndenter = None
 
     def incIndent(self):
