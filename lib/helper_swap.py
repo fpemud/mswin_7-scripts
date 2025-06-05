@@ -131,7 +131,7 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if swapObj.is_running():
+            if not swapObj.is_running():
                 if bAutoFix:
                     self.__enableSwapOnDisk()
                 else:
@@ -209,7 +209,7 @@ class SwapManager:
 
         # swap service should be started
         if not self._bSimple:
-            if servObj.is_running():
+            if not servObj.is_running():
                 if bAutoFix:
                     self.__enableSwapInMemory()
                 else:
