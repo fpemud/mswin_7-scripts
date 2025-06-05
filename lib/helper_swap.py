@@ -184,7 +184,7 @@ class SwapManager:
                 errorCallback('"/dev/zram0" has too small zram disk size.')
 
         # swap service should exist
-        servCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.SWAP, swap_path="/dev/zram0")
+        servCfgObj = self._cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, name="zram-swap")
         if servCfgObj is None:
             if bAutoFix:
                 servObj = self.__enableSwapInMemory()
@@ -192,7 +192,7 @@ class SwapManager:
                 errorCallback("Swap service not found.")
                 return False
         else:
-            servObj = strict_systemd.runtime.SwapService(True, cfg=servCfgObj)
+            servObj = strict_systemd.runtime.DaemonService(True, cfg=servCfgObj)
 
         # swap service should in /etc
         if not servObj.unit_file_path.startswith(self._cfgDirObj.etc_system_dir + "/"):
