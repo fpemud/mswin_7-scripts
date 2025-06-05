@@ -135,7 +135,7 @@ class SwapManager:
                 if bAutoFix:
                     self.__enableSwapOnDisk()
                 else:
-                    errorCallback("Swap service is not stared.")
+                    errorCallback("Swap service is not started.")
                     return False
         else:
             lineList = subprocess.check_output(["swapon", "-s"], text=True).split("\n")
@@ -143,7 +143,7 @@ class SwapManager:
                 if bAutoFix:
                     self.__enableSwapOnDisk()
                 else:
-                    errorCallback("Swap service is not stared.")
+                    errorCallback("Swap service is not started.")
                     return False
             elif len(lineList) == 3:
                 if lineList[1].split()[0] != self._layout.get_swap_file_path():
@@ -213,7 +213,7 @@ class SwapManager:
                 if bAutoFix:
                     self.__enableSwapInMemory()
                 else:
-                    errorCallback("Swap service is not stared.")
+                    errorCallback("Swap service is not started.")
                     return False
         else:
             lineList = subprocess.check_output(["swapon", "-s"], text=True).split()
@@ -221,7 +221,7 @@ class SwapManager:
                 if bAutoFix:
                     self.__enableSwapInMemory()
                 else:
-                    errorCallback("Swap service is not stared.")
+                    errorCallback("Swap service is not started.")
                     return False
             elif len(lineList) == 3:
                 if lineList[1].split()[0] != "/dev/zram0":
