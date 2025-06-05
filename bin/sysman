@@ -17,7 +17,6 @@ from fm_util import InfoPrinter
 from fm_util import SingletonProcess
 from fm_param import FmParam
 from fm_main import FmMain
-from sys_misc import FmSwapManager
 from sys_misc import FmLoggingManager
 from sys_misc import FmOtherHostManager
 from sys_user_manager import FmUserManager
@@ -172,14 +171,6 @@ if True:
                 i += 1
             else:
                 Util.die('Error: Argument "devpath" must be specified.')
-            break
-        if sys.argv[i] == "enable-swap":
-            args.op = "enable-swap"
-            i += 1
-            break
-        if sys.argv[i] == "disable-swap":
-            args.op = "disable-swap"
-            i += 1
             break
         if sys.argv[i] == "add-user":
             args.op = "add-user"
@@ -392,14 +383,6 @@ if args.op == "help":
     print("    * Wipe the harddisk")
     print("    * Recreate initramfs and bootloader")
     print("")
-    print("  sysman enable-swap")
-    print("    * Create swap files")
-    print("    * Add and start swap mount unit")
-    print("")
-    print("  sysman disable-swap")
-    print("    * Disable all swap mount unit")
-    print("    * Remove swap files")
-    print("")
     print("  sysman transientify-var-log")
     print("    * Record logging information to memory (default)")
     print("    * Directory /var/log on disk should be empty")
@@ -488,7 +471,6 @@ try:
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
         param.infoPrinter = InfoPrinter()
-        param.swapManager = FmSwapManager(param)
         param.logManager = FmLoggingManager(param)
         param.otherHostManager = FmOtherHostManager(param)
         param.userManager = FmUserManager(param)
@@ -512,10 +494,6 @@ try:
             ret = FmMain(param).doHddAdd(args.devpath)
         elif args.op == "remove-harddisk":
             ret = FmMain(param).doHddRemove(args.devpath)
-        elif args.op == "enable-swap":
-            ret = FmMain(param).doEnableSwap()
-        elif args.op == "disable-swap":
-            ret = FmMain(param).doDisableSwap()
         elif args.op == "add_user":
             ret = FmMain(param).doAddUser(args.username, args.wheel)
         elif args.op == "remove_user":

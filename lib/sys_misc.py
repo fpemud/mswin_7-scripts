@@ -5,7 +5,6 @@ import os
 import re
 import gstage4
 import wstage4
-import subprocess
 import strict_hwcfg
 from fm_util import Util
 from fm_util import PhysicalDiskMounts
@@ -17,92 +16,6 @@ from helper_dyncfg import DynCfgModifier
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_assist_disk import AssistOsBuilder
 from helper_assist_disk import AssistDiskBuilder
-
-
-class FmSwapManager:
-
-    def __init__(self, param):
-        self.param = param
-
-    def enableSwap(self, layout):
-        if not layout.has_swap_file():
-            layout.create_swap_file("%dG" % (Util.getSwapSizeInGb()))
-
-        serviceName = Util.systemdFindSwapServiceInDirectory("/etc/systemd/system", layout.get_swap_file_path())
-        if serviceName is None:
-            serviceName = Util.path2SwapServiceName(layout.get_swap_file_path())
-            self._createSwapService(layout.get_swap_file_path(), serviceName)
-
-        if Util.systemdIsServiceEnabled(serviceName):
-            raise Exception("swap has already been enabled")
-        else:
-            self._enableSwapService(layout.get_swap_file_path(), serviceName)
-
-    def disableSwap(self, layout):
-        if not layout.has_swap_file():
-            return
-
-        serviceName = Util.path2SwapServiceName(layout.get_swap_file_path())
-        self._disableSwapService(layout.get_swap_file_path(), serviceName)
-        self._removeSwapService(layout.get_swap_file_path(), serviceName)
-
-        layout.remove_swap_file()
-
-    def _createSwapService(self, path, serviceName):
-        fullf = os.path.join("/etc/systemd/system", serviceName)
-        fileContent = self.__genSwapServFile(path)
-
-        if os.path.exists(fullf):
-            with open(fullf, "r") as f:
-                if f.read() == fileContent:
-                    return
-
-        with open(fullf, "w") as f:
-            f.write(fileContent)
-
-    def _removeSwapService(self, path, serviceName):
-        Util.forceDelete(os.path.join("/etc/systemd/system", serviceName))
-
-    def _enableSwapService(self, path, serviceName):
-        subprocess.check_call(["systemctl", "enable", serviceName, "--quiet"])
-
-        if self.param.runMode == "normal":
-            subprocess.check_call(["systemctl", "start", serviceName])
-        elif self.param.runMode == "setup":
-            subprocess.check_call(["swapon", path])
-        else:
-            assert False
-
-    def _disableSwapService(self, path, serviceName):
-        bExists = Util.systemdIsServiceExist(serviceName)
-
-        if self.param.runMode == "normal":
-            # this is a "close" operation, we should ensure that "systemctl stop" does not fail
-            if bExists:
-                subprocess.check_call(["systemctl", "stop", serviceName])
-        elif self.param.runMode == "setup":
-            subprocess.check_call(["swapoff", path])
-        else:
-            assert False
-
-        # this is a "close" operation, we should ensure that "systemctl disable" does not fail
-        if bExists:
-            subprocess.check_call(["systemctl", "disable", serviceName, "--quiet"])
-
-    def __genSwapServFile(self, swapfile):
-        buf = ""
-        buf += "[Unit]\n"
-        if swapfile.startswith("/dev"):
-            buf += "Description=Swap Partition\n"
-        else:
-            buf += "Description=Swap File\n"
-        buf += "\n"
-        buf += "[Swap]\n"
-        buf += "What=%s\n" % (swapfile)
-        buf += "\n"
-        buf += "[Install]\n"
-        buf += "WantedBy=swap.target\n"
-        return buf
 
 
 class FmLoggingManager:

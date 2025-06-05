@@ -483,47 +483,6 @@ class FmMain:
 
         return 0
 
-    def doEnableSwap(self):
-        if self.param.runMode not in ["normal", "setup"]:
-            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
-
-        layout = None
-        if True:
-            self.param.sysChecker.init(False, False)
-            self.param.sysChecker.basicCheck()
-
-            layout = strict_hdds.get_storage_layout()
-            if layout is None:
-                return self._die("Invalid storage layout.")
-
-            if layout.name not in ["bios-ext4", "efi-ext4"]:
-                return self._die("Storage layout \"%s\" does not support this operation." % (layout.name))
-
-        self.param.swapManager.enableSwap(layout)
-
-        swapSizeStr = Util.formatSize(os.path.getsize(layout.get_swap_file_path()))
-        print("Swap File: %s (size:%s)" % (layout.get_swap_file_path(), swapSizeStr))
-        return 0
-
-    def doDisableSwap(self):
-        if self.param.runMode not in ["normal", "setup"]:
-            return self._die("Operation is not supported in \"%s\" mode." % (self.param.runMode))
-
-        layout = None
-        if True:
-            self.param.sysChecker.init(False, False)
-            self.param.sysChecker.basicCheck()
-
-            layout = strict_hdds.get_storage_layout()
-            if layout is None:
-                return self._die("Invalid storage layout.")
-
-            if layout.name not in ["bios-ext4", "efi-ext4"]:
-                return self._die("Storage layout \"%s\" does not support this operation." % (layout.name))
-
-        self.param.swapManager.disableSwap(layout)
-        return 0
-
     def doAddUser(self, username, bWheel):
         self.param.sysChecker.init(False, False)
         self.param.sysChecker.basicCheck()
