@@ -2,10 +2,10 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import sys
+import json
 sys.path.append('/usr/lib64/fpemud-os-sysman')
+from fm_util import InfoPrinter
 from helper_pkg_warehouse import PkgWarehouse
-from helper_pkg_warehouse import EbuildRepositories
-from helper_pkg_warehouse import EbuildOverlays
 
 
 p = InfoPrinter(indent=int(sys.argv[1]))
