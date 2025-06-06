@@ -3,9 +3,11 @@
 
 import sys
 import json
+# import elemlib
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import InfoPrinter
 from helper_pkg_warehouse import PkgWarehouse
+from helper_pkg_warehouse import CloudOverlayDb
 
 
 p = InfoPrinter(indent=int(sys.argv[1]))
@@ -16,6 +18,7 @@ if bSync:
 # sync BBKI information
 if bSync:
     p.printInfo(">> Synchronizing BBKI information...")
+    bbkiObj = BbkiWrapper(machine, layout)
     with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
         kernelInstaller.sync()
     print("")
@@ -73,11 +76,11 @@ for repo, data in pkgwh.getPreEnablePackages().items():
 # add pre-enabled packages
 for repo, data in pkgwh.getPreEnablePackages().items():
     tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
-    if tlist != []:
+    if len(tlist) > 0:
         p.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
-        for pkg in packageList:
+        for pkg in tlist:
             print("        - \"%s\"..." % (pkg))
-            layman.enableOverlayPackage(repo, pkg, quiet=True)
+            pkgwh.layman.enableOverlayPackage(repo, pkg, quiet=True)
         print("")
 
 # refresh package related stuff
