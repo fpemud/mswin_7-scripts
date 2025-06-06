@@ -13,7 +13,7 @@ from helper_pkg_warehouse import CloudOverlayDb
 p = InfoPrinter(indent=int(sys.argv[1]))
 bSync = (sys.argv[2] == "1")
 if bSync:
-    bootEntrySpec = json.loads(sys.argv[3])
+    bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 
 # sync BBKI information
 if bSync:
