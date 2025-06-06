@@ -98,6 +98,9 @@ class BbkiWrapper:
 class BbkiConfig(bbki.ConfigBase):
 
     def __init__(self, machine, layout):
+        if machine is None:
+            assert layout is None
+
         self._machine = machine
         self._layout = layout
 
@@ -123,10 +126,14 @@ class BbkiConfig(bbki.ConfigBase):
             return bbki.Flags.KERNEL
 
     def get_build_variable(self, var_name):
-        self._filltOptions()
+        assert self._machine is not None
+
+        self._filltOptions("make")
         return self._tOptions["make"].get(var_name, "")
 
     def get_boot_mode(self):
+        assert self._layout is not None
+
         if self._layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
             return bbki.BootMode.EFI
         elif self._layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
@@ -147,38 +154,42 @@ class BbkiConfig(bbki.ConfigBase):
         return bbki.FsLayout()
 
     def get_mount_points(self, online_or_offline):
-        if self._layout is not None:
-            ret = []
-            for x in self._layout.get_mount_commands():
-                mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
-                for disk in mp.underlay_disk.descendants:
-                    # note: even offline mountpoint also has "write_safety"
-                    if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
-                        hddDevPath = Util.devPathDiskOrPartitionToDisk(disk.dev)
-                        c = Util.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
-                        if c is None:
-                            raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
-                        if c.get_write_safety() == "safe":
-                            pass
-                        elif c.get_write_safety() == "safe-uncached":
-                            disk.should_disable_write_cache = True
-                        elif c.get_write_safety() == "unsafe":
-                            pass
-                        else:
-                            assert False
-                if not online_or_offline:
-                    mp._setOffline()
-                ret.append(mp)
+        assert self._machine is not None
+
+        ret = []
+
+        if self._layout is None:
             return ret
-        else:
-            return []
+
+        for x in self._layout.get_mount_commands():
+            mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
+            for disk in mp.underlay_disk.descendants:
+                # note: even offline mountpoint also has "write_safety"
+                if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
+                    hddDevPath = Util.devPathDiskOrPartitionToDisk(disk.dev)
+                    c = Util.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
+                    if c is None:
+                        raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
+                    if c.get_write_safety() == "safe":
+                        pass
+                    elif c.get_write_safety() == "safe-uncached":
+                        disk.should_disable_write_cache = True
+                    elif c.get_write_safety() == "unsafe":
+                        pass
+                    else:
+                        assert False
+            if not online_or_offline:
+                mp._setOffline()
+            ret.append(mp)
+
+        return ret
 
     def get_bootloader_extra_time(self):
-        self._filltOptions()
+        self._filltOptions("bootloader")
         return self._tOptions["bootloader"]["wait-time"]
 
     def get_kernel_extra_init_cmdline(self):
-        self._filltOptions()
+        self._filltOptions("kernel")
         return self._tOptions["kernel"]["init-cmdline"]
 
     def get_spec(self):
@@ -275,46 +286,57 @@ class BbkiConfig(bbki.ConfigBase):
                     else:
                         self._tKernelAddonDict.pop(addonName)
 
-    def _filltOptions(self):
-        if self._tOptions is not None:
+    def _filltOptions(self, key):
+        if key in self._tOptions:
             return
 
-        # default value
-        self._tOptions = {
-            "bootloader": {
-                "wait-time": 0,
-            },
-            "kernel": {
-                "init-cmdline": "",
-            },
-            "make": {
-            },
-        }
-
-        # read from config file
         fileList = [
             self._profileOptionsFile,   # step1: use /etc/portage/profile/bbki.*
             self._cfgOptionsFile,       # step2: use /etc/portage/bbki.*
         ]
-        for filePath in fileList:
-            if not os.path.exists(filePath):
-                continue
-            with open(filePath) as f:
-                data = json.load(f)
-                self._tOptions["bootloader"].update(data.get("bootloader", {}))
-                self._tOptions["kernel"].update(data.get("kernel", {}))
 
-        # determine parallelism parameters
-        jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
-        self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
+        if key == "make":
+            self._tOptions["make"] = {}
 
-        # check
-        try:
-            v = int(self._tOptions["bootloader"]["wait-time"])
-            if not (0 <= v <= 3600):
+            # determine parallelism parameters
+            jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
+            self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
+
+            return
+
+        if key == "bootloader":
+            self._tOptions["bootloader"] = {
+                "wait-time": 0,
+            }
+
+            # read from config file
+            for filePath in fileList:
+                if os.path.exists(filePath):
+                    with open(filePath) as f:
+                        data = json.load(f)
+                        self._tOptions["bootloader"].update(data.get("bootloader", {}))
+
+            # check
+            try:
+                v = int(self._tOptions["bootloader"]["wait-time"])
+                if not (0 <= v <= 3600):
+                    raise Exception("invalid value of BBKI option bootloader/wait-time")
+            except ValueError:
                 raise Exception("invalid value of BBKI option bootloader/wait-time")
-        except ValueError:
-            raise Exception("invalid value of BBKI option bootloader/wait-time")
+
+        if key == "kernel":
+            self._tOptions["kernel"] = {
+                "init-cmdline": "",
+            }
+
+            # read from config file
+            for filePath in fileList:
+                if os.path.exists(filePath):
+                    with open(filePath) as f:
+                        data = json.load(f)
+                        self._tOptions["kernel"].update(data.get("bootloader", {}))
+
+        assert False
 
     def _parseParameters(self, myName, s):
         ret = {}

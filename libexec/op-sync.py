@@ -3,6 +3,7 @@
 
 import sys
 import json
+import bbki
 # import elemlib
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import InfoPrinter
@@ -18,7 +19,7 @@ if bSync:
 # sync BBKI information
 if bSync:
     p.printInfo(">> Synchronizing BBKI information...")
-    bbkiObj = BbkiWrapper(machine, layout)
+    bbkiObj = bbki.BbkiWrapper(None, None)
     with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
         kernelInstaller.sync()
     print("")
