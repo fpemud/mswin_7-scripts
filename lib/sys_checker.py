@@ -485,7 +485,7 @@ class FmSysChecker:
 
     def _checkHddWriteSafety(self, machine, layout):
         for devPath in layout.get_disk_list():
-            c = Util.strictHwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
+            c = Util.hwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
             if c is not None:
                 if c.get_write_safety() == "safe":
                     pass

@@ -432,7 +432,7 @@ class FmMain:
 
         self.infoPrinter.printInfo(">> Adding harddisk...")
         if True:
-            c = Util.strictHwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
+            c = Util.hwcfgGetComponentByUdevDeviceNode(machine, strict_hwcfg.ComponentType.HARDDISK, devPath)
             if c is None:
                 return self._die("Harddisk \"%s\" has no hardware configuration" % (devPath))
 

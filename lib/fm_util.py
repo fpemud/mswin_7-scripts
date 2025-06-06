@@ -69,14 +69,6 @@ class Util:
         pathlib.Path(flagFile).write_text(str(value))
 
     @staticmethod
-    def strictHwcfgGetComponentByUdevDeviceNode(machine, componentType, devPath):
-        for c in machine.get_components():
-            if c.get_type() == componentType:
-                if c.get_udev_device().device_node == devPath:
-                    return c
-        return None
-
-    @staticmethod
     def die(message):
         print(message, file=sys.stderr)
         sys.exit(1)
@@ -2117,6 +2109,14 @@ class Util:
     def geoGetCountry():
         """Returns (country-code, country-name)"""
         return ("CN", "China")
+
+    @staticmethod
+    def hwcfgGetComponentByUdevDeviceNode(machine, componentType, devPath):
+        for c in machine.get_components():
+            if c.get_type() == componentType:
+                if c.get_udev_device().device_node == devPath:
+                    return c
+        return None
 
     @staticmethod
     def hwcfgGetCpuComponent(machine):
