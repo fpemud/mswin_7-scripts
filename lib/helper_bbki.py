@@ -32,7 +32,7 @@ class BbkiWrapper:
         return self._bbkiObj.get_pending_boot_entry()
 
     def getKernelInstaller(self, bootEntrySpec):
-        return self._bbkiObj.get_kernel_installer(bootEntrySpec)
+        return self._bbkiObj.obtain_kernel_installer(bootEntrySpec)
 
     def updateInitramfs(self):
         beList = self._bbkiObj.get_boot_entries()
@@ -40,7 +40,7 @@ class BbkiWrapper:
             raise Exception("no boot entry")
         if len(beList) > 1:
             raise Exception("multiple boot entries")
-        updater = self._bbkiObj.get_kernel_updater(beList[0])
+        updater = self._bbkiObj.obtain_kernel_updater(beList[0])
         try:
             updater.update_initramfs()
         finally:
