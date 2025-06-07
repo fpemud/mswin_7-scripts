@@ -410,7 +410,8 @@ class Util:
     @staticmethod
     def listCheckTrueFalse(theList, key=None):
         if key is None:
-            key = lambda x: x
+            def key(x):
+                return x
 
         bAlwaysTrue = True
         for item in theList:

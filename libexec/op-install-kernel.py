@@ -6,7 +6,6 @@ import sys
 import json
 import bbki
 import bbki.util
-import platform
 import strict_hdds
 import strict_hwcfg
 
