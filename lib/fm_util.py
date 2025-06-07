@@ -52,6 +52,10 @@ from gi.repository import GLib
 class Util:
 
     @staticmethod
+    def boolTo01(b):
+        return 1 if b else 0
+
+    @staticmethod
     def zramDevGetSize(path):
         return int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", path], text=True).strip())
 
@@ -402,6 +406,19 @@ class Util:
                 ret.append(k)
                 theSet.add(k)
         return ret
+
+    @staticmethod
+    def listCheckTrueFalse(theList, key=None):
+        if key is None:
+            key = lambda x: x
+
+        bAlwaysTrue = True
+        for item in tlist:
+            ret = key(item)
+            if ret:
+                assert bAlwaysTrue
+            else:
+                bAlwaysTrue = False
 
     @staticmethod
     def pad(string, length):

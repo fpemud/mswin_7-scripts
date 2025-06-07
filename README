@@ -112,3 +112,41 @@ Notes:
 
 https://rog-forum.asus.com/t5/zenith-extreme-x399-e/x399-e-gaming-with-256gb-8x32gb-ram/td-p/903321
 
+
+
+fpemud@fpemud-workstation ~ $ cat /etc/mrget/mrget.conf 
+{
+    "source": {
+        "local-config": {
+            "backend": {
+                "local-file": {
+                    "path": "/etc/mrget/mirrors"
+                }
+            }
+        },
+        "mirrors": {
+            "backend": {
+                "zeroconf-mirrors-api": {}
+            }
+        },
+        "public-mirror-db": {
+            "backend": {
+                "http-dir": {
+                    "urls": [
+                        "https://public-mirror-db.srht.site",
+                        "https://public-mirror-db.codeberg.page",
+                        "https://public-mirror-db.github.io"
+                    ]
+                }
+            }
+        },
+        "fallback": {
+            "backend": {
+                "local-dir": {
+                    "path": "/usr/share/mrget"
+                }
+            }
+        }
+    },
+    "retry_count": 0
+}

@@ -7,7 +7,6 @@ import bbki
 import json
 import pathlib
 import platform
-import strict_hdds
 import strict_hwcfg
 from fm_param import FmConst
 from fm_util import Util
@@ -97,77 +96,42 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, machine, layout):
-        if machine is None:
-            assert layout is None
+    def __init__(self, machine, eif_or_bios, mount_points):
+        if all(x is not None for x in [machine, bootMode, mountPoints]):
+            self._flags = bbki.Flags.KERNEL | bbki.Flags.INITRAMFS | bbki.Flags.BOOTLOADER | bbki.Flags.BIOS
+        elif self._machine is not None:
+            self._flags = bbki.Flags.KERNEL
+        else:
+            self._flags = 0
 
         self._machine = machine
-        self._layout = layout
+        self._bootMode = eif_or_bios
+        self._mountPoints = mount_points
 
-        self._profileDir = os.path.join(FmConst.portageCfgDir, "profile")
-        self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
-        self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
-        self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
+        # self._layout = layout
 
-        self._cfgKernelFile = os.path.join(FmConst.portageCfgDir, "bbki.kernel")
-        self._cfgKernelAddonDir = os.path.join(FmConst.portageCfgDir, "bbki.kernel_addon")
-        self._cfgOptionsFile = os.path.join(FmConst.portageCfgDir, "bbki.options")
-
-        self._tKernelType = None
-        self._tKernelParams = None
-        self._tKernelAddonDict = None       # dict<addon-name,addon-params>
         self._tOptions = None
 
     @property
     def flags(self):
-        if self._layout is not None:
-            return bbki.Flags.BIOS | bbki.Flags.BOOTLOADER | bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
-        else:
-            return bbki.Flags.KERNEL
-
-    def get_build_variable(self, var_name):
-        assert self._machine is not None
-
-        self._filltOptions("make")
-        return self._tOptions["make"].get(var_name, "")
-
-    def get_boot_mode(self):
-        assert self._layout is not None
-
-        if self._layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-            return bbki.BootMode.EFI
-        elif self._layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-            return bbki.BootMode.BIOS
-        else:
-            assert False
-
-    def get_system_init(self):
-        return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
-
-    def get_core_dump_handler(self):
-        coreDumpHandlerFullfn = os.path.join(FmConst.libexecDir, "coredump-handler.py")
-        return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.CUSTOM,
-                                    core_pattern="|%s %%P %%u %%g %%s %%t %%h %%e" % (coreDumpHandlerFullfn),
-                                    core_pipe_limit="0x7fffffff")
+        return self._flags
 
     def get_fs_layout(self):
         return bbki.FsLayout()
 
+    def get_build_variable(self, var_name):
+        self._filltOptions("make")
+        return self._tOptions["make"].get(var_name, "")
+
     def get_mount_points(self, online_or_offline):
-        assert self._machine is not None
-
         ret = []
-
-        if self._layout is None:
-            return ret
-
         for x in self._layout.get_mount_commands():
             mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
             for disk in mp.underlay_disk.descendants:
                 # note: even offline mountpoint also has "write_safety"
                 if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
                     hddDevPath = Util.devPathDiskOrPartitionToDisk(disk.dev)
-                    c = Util.strictHwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
+                    c = Util.hwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
                     if c is None:
                         raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
                     if c.get_write_safety() == "safe":
@@ -181,8 +145,25 @@ class BbkiConfig(bbki.ConfigBase):
             if not online_or_offline:
                 mp._setOffline()
             ret.append(mp)
-
         return ret
+
+    def get_system_init(self):
+        return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
+
+    def get_core_dump_handler(self):
+        coreDumpHandlerFullfn = os.path.join(FmConst.libexecDir, "coredump-handler.py")
+        return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.CUSTOM,
+                                    core_pattern="|%s %%P %%u %%g %%s %%t %%h %%e" % (coreDumpHandlerFullfn),
+                                    core_pipe_limit="0x7fffffff")
+
+    def get_online_mount_points(self):
+        assert False
+
+    def get_boot_mode(self):
+        if self._bootMode:
+            return bbki.BootMode.EFI
+        else:
+            return bbki.BootMode.BIOS
 
     def get_bootloader_extra_time(self):
         self._filltOptions("bootloader")
@@ -191,6 +172,77 @@ class BbkiConfig(bbki.ConfigBase):
     def get_kernel_extra_init_cmdline(self):
         self._filltOptions("kernel")
         return self._tOptions["kernel"]["init-cmdline"]
+
+    def _filltOptions(self, key):
+        if key in self._tOptions:
+            return
+
+        fileList = [
+            self._profileOptionsFile,   # step1: use /etc/portage/profile/bbki.*
+            self._cfgOptionsFile,       # step2: use /etc/portage/bbki.*
+        ]
+
+        if key == "make":
+            self._tOptions["make"] = {}
+
+            # determine parallelism parameters
+            jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
+            self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
+
+            return
+
+        if key == "bootloader":
+            self._tOptions["bootloader"] = {
+                "wait-time": 0,
+            }
+
+            # read from config file
+            for filePath in fileList:
+                if os.path.exists(filePath):
+                    with open(filePath) as f:
+                        data = json.load(f)
+                        self._tOptions["bootloader"].update(data.get("bootloader", {}))
+
+            # check
+            try:
+                v = int(self._tOptions["bootloader"]["wait-time"])
+                if not (0 <= v <= 3600):
+                    raise Exception("invalid value of BBKI option bootloader/wait-time")
+            except ValueError:
+                raise Exception("invalid value of BBKI option bootloader/wait-time")
+
+        if key == "kernel":
+            self._tOptions["kernel"] = {
+                "init-cmdline": "",
+            }
+
+            # read from config file
+            for filePath in fileList:
+                if os.path.exists(filePath):
+                    with open(filePath) as f:
+                        data = json.load(f)
+                        self._tOptions["kernel"].update(data.get("bootloader", {}))
+
+        assert False
+
+
+class BbkiSpecInEtc:
+
+    def __init__(self):
+        cfgDir = strict_portage_cfg.PortageConfigDir()
+
+        self._profileDir = os.path.join(cfgDir.path, "profile")
+        self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
+        self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
+        self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
+
+        self._cfgKernelFile = os.path.join(cfgDir.path, "bbki.kernel")
+        self._cfgKernelAddonDir = os.path.join(cfgDir.path, "bbki.kernel_addon")
+        self._cfgOptionsFile = os.path.join(cfgDir.path, "bbki.options")
+
+        self._tKernelType = None
+        self._tKernelParams = None
+        self._tKernelAddonDict = None       # dict<addon-name,addon-params>
 
     def get_spec(self):
         self._filltKernel()
@@ -285,58 +337,6 @@ class BbkiConfig(bbki.ConfigBase):
                         self._tKernelAddonDict[addonName] = addonParams
                     else:
                         self._tKernelAddonDict.pop(addonName)
-
-    def _filltOptions(self, key):
-        if key in self._tOptions:
-            return
-
-        fileList = [
-            self._profileOptionsFile,   # step1: use /etc/portage/profile/bbki.*
-            self._cfgOptionsFile,       # step2: use /etc/portage/bbki.*
-        ]
-
-        if key == "make":
-            self._tOptions["make"] = {}
-
-            # determine parallelism parameters
-            jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
-            self._tOptions["make"]["MAKEOPTS"] = "--jobs=%d --load-average=%d" % (jobcountMake, loadavg)
-
-            return
-
-        if key == "bootloader":
-            self._tOptions["bootloader"] = {
-                "wait-time": 0,
-            }
-
-            # read from config file
-            for filePath in fileList:
-                if os.path.exists(filePath):
-                    with open(filePath) as f:
-                        data = json.load(f)
-                        self._tOptions["bootloader"].update(data.get("bootloader", {}))
-
-            # check
-            try:
-                v = int(self._tOptions["bootloader"]["wait-time"])
-                if not (0 <= v <= 3600):
-                    raise Exception("invalid value of BBKI option bootloader/wait-time")
-            except ValueError:
-                raise Exception("invalid value of BBKI option bootloader/wait-time")
-
-        if key == "kernel":
-            self._tOptions["kernel"] = {
-                "init-cmdline": "",
-            }
-
-            # read from config file
-            for filePath in fileList:
-                if os.path.exists(filePath):
-                    with open(filePath) as f:
-                        data = json.load(f)
-                        self._tOptions["kernel"].update(data.get("bootloader", {}))
-
-        assert False
 
     def _parseParameters(self, myName, s):
         ret = {}

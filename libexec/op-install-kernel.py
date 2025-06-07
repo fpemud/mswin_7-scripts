@@ -6,6 +6,7 @@ import sys
 import json
 import bbki
 import bbki.util
+import platform
 import strict_hdds
 import strict_hwcfg
 
@@ -42,20 +43,25 @@ print("        - Generating .config file...")
 bbkiKernelBuilder.generate_kernel_config_file()
 
 # is build needed?
-oldBootEntry = bbkiObj.getPendingBootEntry()
 kernelBuildNeeded = bSync
-if not kernelBuildNeeded:
-    if oldBootEntry is None:
-        kernelBuildNeeded = True
-if not kernelBuildNeeded:
-    if not oldBootEntry.has_kernel_files():
-        kernelBuildNeeded = True
-if not kernelBuildNeeded:
-    if oldBootEntry.spec != bbkiKernelBuilder.spec:
-        kernelBuildNeeded = True
-if not kernelBuildNeeded:
-    if not bbki.util.compare_kernel_config_files(oldBootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
-        kernelBuildNeeded = True
+if True:
+    if runMode in ["normal", "setup"]:
+        oldBootEntry = bbkiObj.getPendingBootEntry()
+    else:
+        oldBootEntry = None
+
+    if not kernelBuildNeeded:
+        if oldBootEntry is None:
+            kernelBuildNeeded = True
+    if not kernelBuildNeeded:
+        if not oldBootEntry.has_kernel_files():
+            kernelBuildNeeded = True
+    if not kernelBuildNeeded:
+        if oldBootEntry.spec != bbkiKernelBuilder.spec:
+            kernelBuildNeeded = True
+    if not kernelBuildNeeded:
+        if not bbki.util.compare_kernel_config_files(oldBootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
+            kernelBuildNeeded = True
 
 if kernelBuildNeeded:
     with PrintLoadAvgThread("        - Building and installing..."):

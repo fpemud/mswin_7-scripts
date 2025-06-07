@@ -7,8 +7,8 @@ import strict_hdds
 import strict_hwcfg
 from fm_util import Util
 from fm_param import FmConst
-from helper_bbki import BbkiConfig
 from helper_bbki import BbkiWrapper
+from helper_bbki import BbkiSpecInEtc
 from helper_dyncfg import DynCfgModifier
 from helper_remote import BuildServerSelector
 
@@ -45,11 +45,11 @@ class FmSysUpdater:
 
             bootEntrySpec = None
             if bSync:
-                bootEntrySpec = BbkiConfig(machine, layout).get_spec()
+                bootEntrySpec = BbkiSpecInEtc.get_spec()
             else:
                 be = bbkiObj.getPendingBootEntry()
                 if be is None:
-                    bootEntrySpec = BbkiConfig(machine, layout).get_spec()
+                    bootEntrySpec = BbkiSpecInEtc.get_spec()
                 else:
                     bootEntrySpec = be.spec
 
@@ -77,12 +77,11 @@ class FmSysUpdater:
             print("")
 
         # sync data and sync down
-        if bSync:
-            self._exec(buildServer, self.opSync, "sync", str(self.infoPrinter.getIndent()), "1", json.dumps(BbkiConfig(machine, layout).get_spec()))
-        else:
-            self._exec(buildServer, self.opSync, "sync", str(self.infoPrinter.getIndent()), "0")
-        if buildServer is not None:             # FIXME: this should always be called no matter exception is raised
-            buildServer.syncDownSystem()
+        try:
+            self._exec(buildServer, self.opSync, str(self.infoPrinter.getIndent()), str(Util.boolTo01(bSync)), json.dumps(bootEntrySpec))
+        finally:
+            if buildServer is not None:
+                buildServer.syncDownSystem()
 
         # do fetch and build
         if True:
@@ -96,7 +95,7 @@ class FmSysUpdater:
             with strict_hdds.BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, "1" if bSync else "0", json.dumps(bootEntrySpec), resultFile)
+                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, str(Util.boolTo01(bSync)), json.dumps(bootEntrySpec), resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 
