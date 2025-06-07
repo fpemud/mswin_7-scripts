@@ -26,30 +26,31 @@ if runMode in ["normal", "setup"]:
 else:
     layout = None
 bbkiObj = BbkiWrapper(machine, layout)
-bbkiKernelBuilder = bbkiObj.getKernelInstaller(bootEntrySpec)
 
-print("        - Fetching...")
-bbkiKernelBuilder.fetch_kernel()
-for name in bbkiKernelBuilder.spec.kernel_addons:
-    bbkiKernelBuilder.fetch_kernel_addon(name)
+kernelBuildNeeded = None
+bootEntry = None
+with bbkiObj.getKernelInstaller(bootEntrySpec) as bbkiKernelBuilder:
+    print("        - Fetching...")
+    bbkiKernelBuilder.fetch_kernel()
+    for name in bbkiKernelBuilder.spec.kernel_addons:
+        bbkiKernelBuilder.fetch_kernel_addon(name)
 
-print("        - Extracting...")
-bbkiKernelBuilder.unpack()
+    print("        - Extracting...")
+    bbkiKernelBuilder.unpack()
 
-print("        - Patching...")
-bbkiKernelBuilder.patch_kernel()
+    print("        - Patching...")
+    bbkiKernelBuilder.patch_kernel()
 
-print("        - Generating .config file...")
-bbkiKernelBuilder.generate_kernel_config_file()
+    print("        - Generating .config file...")
+    bbkiKernelBuilder.generate_kernel_config_file()
 
-# is build needed?
-kernelBuildNeeded = bSync
-if True:
     if runMode in ["normal", "setup"]:
         oldBootEntry = bbkiObj.getPendingBootEntry()
     else:
         oldBootEntry = None
 
+    # is build needed?
+    kernelBuildNeeded = bSync
     if not kernelBuildNeeded:
         if oldBootEntry is None:
             kernelBuildNeeded = True
@@ -63,17 +64,14 @@ if True:
         if not bbki.util.compare_kernel_config_files(oldBootEntry.kernel_config_filepath, bbkiKernelBuilder.get_kernel_config_filepath()):
             kernelBuildNeeded = True
 
-if kernelBuildNeeded:
-    with PrintLoadAvgThread("        - Building and installing..."):
-        with strict_hdds.BootDirWriter(layout):
-            bbkiKernelBuilder.install_kernel()
-    bootEntry = bbkiKernelBuilder.get_target_boot_entry()
-else:
-    print("        - Same kernel, no need for building and installing...")
-    bootEntry = oldBootEntry
-
-if kernelBuildNeeded:
-    bbkiKernelBuilder.dispose()
+    if kernelBuildNeeded:
+        with PrintLoadAvgThread("        - Building and installing..."):
+            with strict_hdds.BootDirWriter(layout):
+                bbkiKernelBuilder.install_kernel()
+        bootEntry = bbkiKernelBuilder.get_target_boot_entry()
+    else:
+        print("        - Same kernel, no need for building and installing...")
+        bootEntry = oldBootEntry
 
 os.makedirs(os.path.dirname(resultFile), exist_ok=True)
 with open(resultFile, "w", encoding="iso8859-1") as f:
