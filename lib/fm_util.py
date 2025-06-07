@@ -413,7 +413,7 @@ class Util:
             key = lambda x: x
 
         bAlwaysTrue = True
-        for item in tlist:
+        for item in theList:
             ret = key(item)
             if ret:
                 assert bAlwaysTrue
