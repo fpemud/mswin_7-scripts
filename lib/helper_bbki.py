@@ -143,7 +143,7 @@ class BbkiConfig(bbki.ConfigBase):
                     else:
                         assert False
             if not online_or_offline:
-                mp._setOffline()
+                mp.set_offline()
             ret.append(mp)
         return ret
 
