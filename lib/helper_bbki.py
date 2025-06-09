@@ -160,7 +160,7 @@ class BbkiConfig(bbki.ConfigBase):
             self._offlineMountPoints = [x.copy(offline=True) for x in self._onlineMountPoints]
         elif mount_points_json is not None:
             self._onlineMountPoints = None
-            self._offlineMountPoints = [bbki.HostMountPoint(json.loads(x)) for x in mount_points_json]
+            self._offlineMountPoints = [bbki.HostMountPoint(**json.loads(x)) for x in mount_points_json]
         else:
             self._onlineMountPoints = None
             self._offlineMountPoints = None
