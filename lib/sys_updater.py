@@ -21,7 +21,6 @@ class FmSysUpdater:
 
         self.opSync = os.path.join(FmConst.libexecDir, "op-sync.py")
         self.opFetch = os.path.join(FmConst.libexecDir, "op-fetch.py")
-        self.opInstallKernel = os.path.join(FmConst.libexecDir, "op-install-kernel.py")
         self.opEmergeWorld = os.path.join(FmConst.libexecDir, "op-emerge-world.py")
         self.opEmerge9999 = os.path.join(FmConst.libexecDir, "op-emerge-9999.py")
 
@@ -95,7 +94,14 @@ class FmSysUpdater:
             with strict_hdds.BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
-                    self._exec(buildServer, self.opInstallKernel, self.param.runMode, str(Util.boolTo01(bSync)), json.dumps(bootEntrySpec), resultFile)
+                    self._exec(buildServer,
+                               os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
+                               self.param.runMode,
+                               str(Util.boolTo01(bSync)),
+                               json.dumps(bootEntrySpec),
+                               str(bbkiObj.cfg.get_boot_mode()),
+                               json.dumps(bbkiObj.cfg.get_offline_mount_points()),
+                               resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
 

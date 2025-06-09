@@ -3,7 +3,6 @@
 
 import os
 import sys
-import strict_hdds
 import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
@@ -23,11 +22,7 @@ print("        - Processing...")
 machine = strict_hwcfg.probe()
 bbkiObj = BbkiWrapper(machine, boot_mode_str=bootMode, mount_points_json=mountPoints)
 bootFileList, moduleFileList, firmwareFileList = [], [], []
-if not bPretend:
-    with strict_hdds.BootDirWriter(layout):
-        bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)
-else:
-    bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)
+bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)
 
 # show file list to be removed in boot directory
 print("            Items %sremoved in \"/boot\":" % (pretendPrefix))

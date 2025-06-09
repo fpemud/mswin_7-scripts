@@ -6,7 +6,6 @@ import sys
 import json
 import bbki
 import bbki.util
-import strict_hdds
 import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
@@ -63,8 +62,7 @@ with bbkiObj.getKernelInstaller(bootEntrySpec) as bbkiKernelBuilder:
 
     if kernelBuildNeeded:
         with PrintLoadAvgThread("        - Building and installing..."):
-            with strict_hdds.BootDirWriter(layout):
-                bbkiKernelBuilder.install_kernel()
+            bbkiKernelBuilder.install_kernel()
         bootEntry = bbkiKernelBuilder.get_target_boot_entry()
     else:
         print("        - Same kernel, no need for building and installing...")

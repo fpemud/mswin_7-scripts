@@ -2,6 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import json
 import strict_hdds
 import strict_hwcfg
 from fm_util import Util
@@ -17,7 +18,6 @@ class FmSysCleaner:
         self.param = param
         self.infoPrinter = self.param.infoPrinter
 
-        self.opCleanKernel = os.path.join(FmConst.libexecDir, "op-clean-kernel.py")
         self.opCleanPkgAndUse = os.path.join(FmConst.libexecDir, "op-clean-packages-useflags.py")
 
     def clean(self, bPretend):
@@ -56,13 +56,14 @@ class FmSysCleaner:
             bFileRemoved = False
 
             with strict_hdds.BootDirWriter(layout):
-                self._exec(buildServer, self.opCleanKernel, self.param.runMode, "%d" % (bPretend), resultFile)
-                if buildServer is None:
-                    with open(resultFile, "r", encoding="iso8859-1") as f:
-                        data = f.read()
-                else:
-                    data = buildServer.getFile(resultFile).decode("iso8859-1")
-                bFileRemoved = self._parseKernelCleanResult(data)
+                self._exec(buildServer,
+                           os.path.join(FmConst.libexecDir, "op-clean-kernel.py"),
+                           self.param.runMode,
+                           str(bbkiObj.cfg.get_boot_mode()),
+                           json.dumps(bbkiObj.cfg.get_offline_mount_points()),
+                           str(Util.boolTo01(bPretend)),
+                           resultFile)
+                bFileRemoved = self._parseKernelCleanResult(self._getFile(buildServer, resultFile, "iso8859-1"))
                 print("")
 
                 if bFileRemoved:
@@ -120,6 +121,13 @@ class FmSysCleaner:
         else:
             buildServer.sshExec(*args)
             buildServer.syncDownDirectory(directory, quiet=True)
+
+    def _getFile(buildServer, resultFile, encoding):
+        if buildServer is None:
+            with open(resultFile, "r", encoding=encoding) as f:
+                return f.read()
+        else:
+            return buildServer.getFile(resultFile).decode(encoding)
 
     def _parseKernelCleanResult(self, result):
         lines = result.split("\n")
