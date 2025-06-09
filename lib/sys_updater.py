@@ -45,11 +45,11 @@ class FmSysUpdater:
 
             bootEntrySpec = None
             if bSync:
-                bootEntrySpec = BbkiSpecInEtc.get_spec()
+                bootEntrySpec = BbkiSpecInEtc().get_spec()
             else:
                 be = bbkiObj.getPendingBootEntry()
                 if be is None:
-                    bootEntrySpec = BbkiSpecInEtc.get_spec()
+                    bootEntrySpec = BbkiSpecInEtc().get_spec()
                 else:
                     bootEntrySpec = be.spec
 
