@@ -139,6 +139,7 @@ class BbkiConfig(bbki.ConfigBase):
         # self._offlineMountPoints & self._onlineMountPoints
         if layout is not None:
             self._onlineMountPoints = []
+            self._offlineMountPoints = []
             for x in layout.get_mount_commands():
                 mp = bbki.HostMountPoint(mountpoint=x.mountpoint, device=x.device, fstype=x.fstype, opts=x.opts)
                 for disk in mp.underlay_disk.descendants:
@@ -157,7 +158,10 @@ class BbkiConfig(bbki.ConfigBase):
                         else:
                             assert False
                 self._onlineMountPoints.append(mp)
-            self._offlineMountPoints = [x.copy(offline=True) for x in self._onlineMountPoints]
+            for mp in self._onlineMountPoints:
+                mp = mp.copy()
+                mp.set_offline()
+                self._offlineMountPoints.append(mp)
         elif mountPointJson is not None:
             self._onlineMountPoints = None
             self._offlineMountPoints = [bbki.HostMountPoint(**json.loads(x)) for x in mountPointJson]
