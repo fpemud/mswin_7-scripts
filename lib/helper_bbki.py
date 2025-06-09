@@ -7,6 +7,7 @@ import bbki
 import json
 import pathlib
 import platform
+import strict_hdds
 import strict_hwcfg
 import strict_portage_cfg
 from fm_param import FmConst
@@ -15,8 +16,8 @@ from fm_util import Util
 
 class BbkiWrapper:
 
-    def __init__(self, machine, layout):
-        self._cfg = BbkiConfig(machine, layout)
+    def __init__(self, machine, layout=None, boot_mode=None, mount_points=None):
+        self._cfg = BbkiConfig(machine, layout, boot_mode, mount_points)
         self._bbkiObj = bbki.Bbki(self._cfg)
 
     def dispose(self):
@@ -97,19 +98,72 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, machine, eif_or_bios, mount_points):
-        if all(x is not None for x in [machine, bootMode, mountPoints]):
+    def __init__(self, machine, layout, boot_mode, mount_points):
+        if machine is None:
+            assert layout is None and boot_mode is None and mount_points is None
+        if layout is not None:
+            assert boot_mode is None and mount_points is None
+        if boot_mode is not None:
+            assert layout is None
+        assert (boot_mode is None) == (mount_points is None)
+
+        # self._flags
+        if layout is not None or boot_mode is not None:
             self._flags = bbki.Flags.KERNEL | bbki.Flags.INITRAMFS | bbki.Flags.BOOTLOADER | bbki.Flags.BIOS
         elif self._machine is not None:
             self._flags = bbki.Flags.KERNEL
         else:
             self._flags = 0
 
+        # self._machine
         self._machine = machine
-        self._bootMode = eif_or_bios
-        self._mountPoints = mount_points
 
-        # self._layout = layout
+        # self._bootMode
+        if layout is not None:
+            if layout.boot_mode == strict_hdds.BootMode.EFI:
+                self._bootMode = bbki.BootMode.EFI
+            elif layout.boot_mode == strict_hdds.BootMode.BIOS:
+                self._bootMode = bbki.BootMode.BIOS
+            else:
+                assert False
+        elif boot_mode is not None:
+            if boot_mode == "efi":
+                self._bootMode = bbki.BootMode.EFI
+            elif boot_mode == "bios":
+                self._bootMode = bbki.BootMode.BIOS
+            else:
+                assert False
+        else:
+            self._bootMode = None
+
+        # self._offlineMountPoints & self._onlineMountPoints
+        if layout is not None:
+            self._onlineMountPoints = []
+            for x in self._layout.get_mount_commands():
+                mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
+                for disk in mp.underlay_disk.descendants:
+                    # note: even offline mountpoint also has "write_safety"
+                    if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
+                        hddDevPath = Util.devPathDiskOrPartitionToDisk(disk.dev)
+                        c = Util.hwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
+                        if c is None:
+                            raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
+                        if c.get_write_safety() == "safe":
+                            pass
+                        elif c.get_write_safety() == "safe-uncached":
+                            disk.should_disable_write_cache = True
+                        elif c.get_write_safety() == "unsafe":
+                            pass
+                        else:
+                            assert False
+                self._onlineMountPoints.append(mp)
+            self._offlineMountPoints = [x.copy(offline=True) for x in self._onlineMountPoints]
+        elif mount_points is not None:
+            self._onlineMountPoints = None
+            self._offlineMountPoints = [bbki.HostMountPoint(x) for x in mount_points]
+        else:
+            self._onlineMountPoints = None
+            self._offlineMountPoints = None
 
         self._tOptions = None
 
@@ -124,29 +178,8 @@ class BbkiConfig(bbki.ConfigBase):
         self._filltOptions("make")
         return self._tOptions["make"].get(var_name, "")
 
-    def get_mount_points(self, online_or_offline):
-        ret = []
-        for x in self._layout.get_mount_commands():
-            mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
-            for disk in mp.underlay_disk.descendants:
-                # note: even offline mountpoint also has "write_safety"
-                if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
-                    hddDevPath = Util.devPathDiskOrPartitionToDisk(disk.dev)
-                    c = Util.hwcfgGetComponentByUdevDeviceNode(self._machine, strict_hwcfg.ComponentType.HARDDISK, hddDevPath)
-                    if c is None:
-                        raise Exception("harddisk \"%s\" has no hardware configuration" % (hddDevPath))
-                    if c.get_write_safety() == "safe":
-                        pass
-                    elif c.get_write_safety() == "safe-uncached":
-                        disk.should_disable_write_cache = True
-                    elif c.get_write_safety() == "unsafe":
-                        pass
-                    else:
-                        assert False
-            if not online_or_offline:
-                mp.set_offline()
-            ret.append(mp)
-        return ret
+    def get_mount_points(self):
+        return self._offlineMountPoints
 
     def get_system_init(self):
         return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
@@ -158,13 +191,10 @@ class BbkiConfig(bbki.ConfigBase):
                                     core_pipe_limit="0x7fffffff")
 
     def get_online_mount_points(self):
-        assert False
+        return self._onlineMountPoints
 
     def get_boot_mode(self):
-        if self._bootMode:
-            return bbki.BootMode.EFI
-        else:
-            return bbki.BootMode.BIOS
+        return self._bootMode
 
     def get_bootloader_extra_time(self):
         self._filltOptions("bootloader")
