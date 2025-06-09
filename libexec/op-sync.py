@@ -7,6 +7,7 @@ import bbki
 # import elemlib
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import InfoPrinter
+from helper_bbki import BbkiWrapper
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import CloudOverlayDb
 
@@ -18,7 +19,7 @@ bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 # sync BBKI information
 if bSync:
     p.printInfo(">> Synchronizing BBKI information...")
-    bbkiObj = bbki.BbkiWrapper(None, None)
+    bbkiObj = BbkiWrapper(None, None)
     with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
         kernelInstaller.sync()
     print("")
