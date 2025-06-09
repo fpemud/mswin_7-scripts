@@ -16,8 +16,8 @@ from fm_util import Util
 
 class BbkiWrapper:
 
-    def __init__(self, machine, layout=None, boot_mode_str=None, mount_points_json=None):
-        self._cfg = BbkiConfig(machine, layout, boot_mode_str, mount_points_json)
+    def __init__(self, machine, layout=None, bootModeStr=None, mountPointJson=None):
+        self._cfg = BbkiConfig(machine, layout, bootModeStr, mountPointJson)
         self._bbkiObj = bbki.Bbki(self._cfg)
 
     def dispose(self):
@@ -98,17 +98,17 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, machine, layout, boot_mode_str, mount_points_json):
+    def __init__(self, machine, layout, bootModeStr, mountPointJson):
         if machine is None:
-            assert layout is None and boot_mode_str is None and mount_points_json is None
+            assert layout is None and bootModeStr is None and mountPointJson is None
         if layout is not None:
-            assert boot_mode_str is None and mount_points_json is None
-        if boot_mode_str is not None:
+            assert bootModeStr is None and mountPointJson is None
+        if bootModeStr is not None:
             assert layout is None
-        assert (boot_mode_str is None) == (mount_points_json is None)
+        assert (bootModeStr is None) == (mountPointJson is None)
 
         # self._flags
-        if layout is not None or boot_mode_str is not None:
+        if layout is not None or bootModeStr is not None:
             self._flags = bbki.Flags.KERNEL | bbki.Flags.INITRAMFS | bbki.Flags.BOOTLOADER | bbki.Flags.BIOS
         elif self._machine is not None:
             self._flags = bbki.Flags.KERNEL
@@ -126,10 +126,10 @@ class BbkiConfig(bbki.ConfigBase):
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
-        elif boot_mode_str is not None:
-            if boot_mode_str == "efi":
+        elif bootModeStr is not None:
+            if bootModeStr == "efi":
                 self._bootMode = bbki.BootMode.EFI
-            elif boot_mode_str == "bios":
+            elif bootModeStr == "bios":
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
@@ -158,9 +158,9 @@ class BbkiConfig(bbki.ConfigBase):
                             assert False
                 self._onlineMountPoints.append(mp)
             self._offlineMountPoints = [x.copy(offline=True) for x in self._onlineMountPoints]
-        elif mount_points_json is not None:
+        elif mountPointJson is not None:
             self._onlineMountPoints = None
-            self._offlineMountPoints = [bbki.HostMountPoint(**json.loads(x)) for x in mount_points_json]
+            self._offlineMountPoints = [bbki.HostMountPoint(**json.loads(x)) for x in mountPointJson]
         else:
             self._onlineMountPoints = None
             self._offlineMountPoints = None
