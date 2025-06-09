@@ -1673,3 +1673,26 @@ class LvmUtil:
         fullf = os.path.join(fulld, self._unitName)
         Util.forceDelete(fullf)
         Util.removeEmptyDir(fulld)
+
+
+
+    @staticmethod
+    def portageGetMakeConfList():
+        return Util._portageGetMakeConfListImpl(os.path.realpath("/etc/portage/make.profile"))
+
+    @staticmethod
+    def _portageGetMakeConfListImpl(curDir):
+        ret = []
+
+        parentFn = os.path.join(curDir, "parent")
+        if os.path.exists(parentFn):
+            with open(parentFn) as f:
+                for line in f.read().split("\n"):
+                    if line.strip() != "":
+                        ret += Util._portageGetMakeConfListImpl(os.path.realpath(os.path.join(curDir, line)))
+
+        makeConfFn = os.path.join(curDir, "make.defaults")
+        if os.path.exists(makeConfFn):
+            ret.append(makeConfFn)
+
+        return ret
