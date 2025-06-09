@@ -41,7 +41,7 @@ class FmSysUpdater:
             if self.param.runMode in ["normal", "setup"]:
                 layout = strict_hdds.get_storage_layout()
 
-            bbkiObj = BbkiWrapper(machine, layout)
+            bbkiObj = BbkiWrapper(machine, layout=layout)
 
             bootEntrySpec = None
             if bSync:
@@ -166,7 +166,7 @@ class FmSysUpdater:
     def stablize(self):
         machine = strict_hwcfg.probe()
         layout = strict_hdds.get_storage_layout()
-        bbkiObj = BbkiWrapper(machine, layout)
+        bbkiObj = BbkiWrapper(machine, layout=layout)
 
         self.infoPrinter.printInfo(">> Stablizing...")
         with strict_hdds.BootDirWriter(layout):

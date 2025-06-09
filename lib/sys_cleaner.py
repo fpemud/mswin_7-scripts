@@ -51,7 +51,7 @@ class FmSysCleaner:
                 layout = strict_hdds.get_storage_layout()
             else:
                 layout = None
-            bbkiObj = BbkiWrapper(machine, layout)
+            bbkiObj = BbkiWrapper(machine, layout=layout)
             resultFile = os.path.join(self.param.tmpDir, "result.txt")
             bFileRemoved = False
 

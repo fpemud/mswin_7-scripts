@@ -97,7 +97,7 @@ class FmMain:
             layout = None
         else:
             assert False
-        bbkiObj = BbkiWrapper(machine, layout)
+        bbkiObj = BbkiWrapper(machine, layout=layout)
 
         if self.param.runMode in ["normal", "setup"]:
             print("System status:")
@@ -367,7 +367,7 @@ class FmMain:
             self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
             machine = strict_hwcfg.probe()
             layout = strict_hdds.get_storage_layout()
-            bbkiObj = BbkiWrapper(machine, layout)
+            bbkiObj = BbkiWrapper(machine, layout=layout)
             with strict_hdds.BootDirWriter(layout):
                 bbkiObj.updateInitramfs()
                 bbkiObj.updateBootloader()
@@ -447,7 +447,7 @@ class FmMain:
             else:
                 assert False
             layout.add_disk(devPath)
-            self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
+            self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout=layout))
             print("")
 
         return 0
@@ -478,7 +478,7 @@ class FmMain:
         self.infoPrinter.printInfo(">> Removing harddisk...")
         if True:
             layout.remove_disk(devPath)
-            self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout))
+            self.param.sysUpdater.updateAfterHddAddOrRemove(layout, BbkiWrapper(machine, layout=layout))
             print("")
 
         return 0
