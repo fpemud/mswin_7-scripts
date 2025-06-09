@@ -139,7 +139,7 @@ class BbkiConfig(bbki.ConfigBase):
         # self._offlineMountPoints & self._onlineMountPoints
         if layout is not None:
             self._onlineMountPoints = []
-            for x in self._layout.get_mount_commands():
+            for x in layout.get_mount_commands():
                 mp = bbki.HostMountPoint(x.mountpoint, x.device, x.fstype, x.opts)
                 for disk in mp.underlay_disk.descendants:
                     # note: even offline mountpoint also has "write_safety"
