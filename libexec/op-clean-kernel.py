@@ -21,7 +21,7 @@ pretendPrefix = "to be " if bPretend else ""
 # do clean
 print("        - Processing...")
 machine = strict_hwcfg.probe()
-bbkiObj = BbkiWrapper(machine, boot_mode=bootMode, mount_points=mountPoints)
+bbkiObj = BbkiWrapper(machine, boot_mode_str=bootMode, mount_points_json=mountPoints)
 bootFileList, moduleFileList, firmwareFileList = [], [], []
 if not bPretend:
     with strict_hdds.BootDirWriter(layout):

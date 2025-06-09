@@ -22,7 +22,7 @@ mountPoints = sys.argv[5] if sys.argv[5] != "" else None
 resultFile = sys.argv[6]
 
 machine = strict_hwcfg.probe()
-bbkiObj = BbkiWrapper(machine, boot_mode=bootMode, mount_points=mountPoints)
+bbkiObj = BbkiWrapper(machine, boot_mode_str=bootMode, mount_points_json=mountPoints)
 
 kernelBuildNeeded = None
 bootEntry = None
