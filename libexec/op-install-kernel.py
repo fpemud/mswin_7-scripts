@@ -17,14 +17,12 @@ from helper_bbki import BbkiWrapper
 runMode = sys.argv[1]
 bSync = (sys.argv[2] == "1")
 bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
-resultFile = sys.argv[4]
+bootMode = sys.argv[4] if sys.argv[4] != "" else None
+mountPoints = sys.argv[5] if sys.argv[5] != "" else None
+resultFile = sys.argv[6]
 
 machine = strict_hwcfg.probe()
-if runMode in ["normal", "setup"]:
-    layout = strict_hdds.get_storage_layout()
-else:
-    layout = None
-bbkiObj = BbkiWrapper(machine, layout)
+bbkiObj = BbkiWrapper(machine, boot_mode=bootMode, mount_points=mountPoints)
 
 kernelBuildNeeded = None
 bootEntry = None

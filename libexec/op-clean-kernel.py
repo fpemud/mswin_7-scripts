@@ -11,19 +11,17 @@ from helper_bbki import BbkiWrapper
 
 
 runMode = sys.argv[1]
-bPretend = (sys.argv[2] != "0")
+bootMode = sys.argv[2] if sys.argv[2] != "" else None
+mountPoints = sys.argv[3] if sys.argv[3] != "" else None
+bPretend = (sys.argv[4] != "0")
+resultFile = sys.argv[5]
 pretendPrefix = "to be " if bPretend else ""
-resultFile = sys.argv[3]
 
 
 # do clean
 print("        - Processing...")
 machine = strict_hwcfg.probe()
-if runMode in ["normal", "setup"]:
-    layout = strict_hdds.get_storage_layout()
-else:
-    layout = None
-bbkiObj = BbkiWrapper(machine, layout)
+bbkiObj = BbkiWrapper(machine, boot_mode=bootMode, mount_points=mountPoints)
 bootFileList, moduleFileList, firmwareFileList = [], [], []
 if not bPretend:
     with strict_hdds.BootDirWriter(layout):

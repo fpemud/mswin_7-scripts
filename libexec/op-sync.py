@@ -19,7 +19,7 @@ bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 # sync BBKI information
 if bSync:
     p.printInfo(">> Synchronizing BBKI information...")
-    bbkiObj = BbkiWrapper(None, None)
+    bbkiObj = BbkiWrapper(None)
     with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
         kernelInstaller.sync()
     print("")
