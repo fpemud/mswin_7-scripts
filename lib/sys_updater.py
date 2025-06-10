@@ -95,8 +95,10 @@ class FmSysUpdater:
                 if True:
                     self._exec(buildServer,
                                os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
-                               Util.boolToStr01(bSync or layout is None),                                       # bKernelBuildNeeded
+                               str(self.infoPrinter.getIndent()),
+                               Util.boolToStr01(bSync),
                                json.dumps(bootEntrySpec),
+                               kernelVersion,
                                bbkiObj.cfg.get_boot_mode().value if layout is not None else "",
                                json.dumps(bbkiObj.cfg.get_mount_points()) if layout is not None else "",
                                resultFile)
@@ -104,7 +106,6 @@ class FmSysUpdater:
                     print("")
 
                     if buildServer is not None:
-                        self.infoPrinter.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
                         buildServer.syncDownKernel()
                         print("")
 

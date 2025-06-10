@@ -14,15 +14,17 @@ from fm_util import PrintLoadAvgThread
 from helper_bbki import BbkiWrapper
 
 
-bKernelBuildNeeded = Util.str01ToBool(sys.argv[1])
-bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[2]))
-bootMode = sys.argv[3] if sys.argv[3] != "" else None
-mountPoints = sys.argv[4] if sys.argv[4] != "" else None
-resultFile = sys.argv[5]
+p = InfoPrinter(indent=int(sys.argv[1]))                        # FIXME: print should be done by infoPrinter
+bSync = Util.str01ToBool(sys.argv[2])
+bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
+kernelVersion = sys.argv[4]
+bootMode = sys.argv[5] if sys.argv[5] != "" else None
+mountPoints = sys.argv[6] if sys.argv[6] != "" else None
+resultFile = sys.argv[7]
 
 machine = strict_hwcfg.probe()
 bbkiObj = BbkiWrapper(machine, bootModeStr=bootMode, mountPointJson=mountPoints)
-
+bKernelBuildNeeded = None
 bootEntry = None
 with bbkiObj.getKernelInstaller(bootEntrySpec) as bbkiKernelBuilder:
     print("        - Fetching...")
@@ -40,9 +42,13 @@ with bbkiObj.getKernelInstaller(bootEntrySpec) as bbkiKernelBuilder:
     bbkiKernelBuilder.generate_kernel_config_file()
 
     # is build needed?
+    bKernelBuildNeeded = bSync
     if not bKernelBuildNeeded:
-        oldBootEntry = bbkiObj.getPendingBootEntry()
-        if oldBootEntry is None:
+        if bbki.Flags.BOOTLOADER in bbkiObj.cfg.flags:
+            oldBootEntry = bbkiObj.getPendingBootEntry()
+            if oldBootEntry is None:
+                bKernelBuildNeeded = True
+        else:
             bKernelBuildNeeded = True
     if not bKernelBuildNeeded:
         if not oldBootEntry.has_kernel_files():
