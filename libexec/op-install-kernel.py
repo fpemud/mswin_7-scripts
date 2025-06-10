@@ -24,7 +24,7 @@ mountPoints = sys.argv[6] if sys.argv[6] != "" else None
 resultFile = sys.argv[7]
 
 machine = strict_hwcfg.probe()
-bbkiObj = BbkiWrapper(machine, bootModeStr=bootMode, mountPointJson=mountPoints)
+bbkiObj = BbkiWrapper(machine, mountPointJson=mountPoints, bootModeStr=bootMode)
 bKernelBuildNeeded = None
 bootEntry = None
 with bbkiObj.getKernelInstaller(bootEntrySpec) as bbkiKernelBuilder:

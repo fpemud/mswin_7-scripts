@@ -16,8 +16,8 @@ from fm_util import Util
 
 class BbkiWrapper:
 
-    def __init__(self, machine, layout=None, bootModeStr=None, mountPointJson=None):
-        self._cfg = BbkiConfig(machine, layout, bootModeStr, mountPointJson)
+    def __init__(self, machine, layout=None, mountPointJson=None, bootModeStr=None):
+        self._cfg = BbkiConfig(machine, layout, mountPointJson, bootModeStr)
         self._bbkiObj = bbki.Bbki(self._cfg)
 
     def dispose(self):
@@ -162,7 +162,7 @@ class BbkiConfig(bbki.ConfigBase):
                 mp = mp.copy()
                 mp.set_offline()
                 self._offlineMountPoints.append(mp)
-        elif mountPointJson is not None:
+        elif bootModeStr is not None:
             self._onlineMountPoints = None
             self._offlineMountPoints = [bbki.HostMountPoint(**x) for x in json.loads(mountPointJson)]
         else:
