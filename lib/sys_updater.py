@@ -97,7 +97,7 @@ class FmSysUpdater:
                                os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
                                Util.boolToStr01(bSync or layout is None),                                       # bKernelBuildNeeded
                                json.dumps(bootEntrySpec),
-                               str(bbkiObj.cfg.get_boot_mode()) if layout is not None else "",
+                               bbkiObj.cfg.get_boot_mode().value if layout is not None else "",
                                json.dumps(bbkiObj.cfg.get_mount_points()) if layout is not None else "",
                                resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
