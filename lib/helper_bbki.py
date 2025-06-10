@@ -136,7 +136,7 @@ class BbkiConfig(bbki.ConfigBase):
         else:
             self._bootMode = None
 
-        # self._offlineMountPoints & self._onlineMountPoints
+        # self._onlineMountPoints & self._offlineMountPoints
         if layout is not None:
             self._onlineMountPoints = []
             self._offlineMountPoints = []
@@ -160,16 +160,17 @@ class BbkiConfig(bbki.ConfigBase):
                 self._onlineMountPoints.append(mp)
             for mp in self._onlineMountPoints:
                 mp = mp.copy()
-                print(json.dumps(mp, indent=4))
                 mp.set_offline()
                 self._offlineMountPoints.append(mp)
+            print(len(self._onlineMountPoints), len(self._offlineMountPoints))
         elif mountPointJson is not None:
             self._onlineMountPoints = None
-            self._offlineMountPoints = [bbki.HostMountPoint(**json.loads(x)) for x in mountPointJson]
+            self._offlineMountPoints = [bbki.HostMountPoint(**x) for x in json.loads(mountPointJson)]
         else:
             self._onlineMountPoints = None
             self._offlineMountPoints = None
 
+        # option cache
         self._tOptions = None
 
     @property
