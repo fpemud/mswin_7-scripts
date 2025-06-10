@@ -43,14 +43,13 @@ class FmSysUpdater:
             bbkiObj = BbkiWrapper(machine, layout=layout)
 
             bootEntrySpec = None
-            if bSync:
+            if not bSync:
+                if self.param.runMode in ["normal", "setup"]:
+                    be = bbkiObj.getPendingBootEntry()
+                    if be is not None:
+                        bootEntrySpec = be.spec
+            if bootEntrySpec is None:
                 bootEntrySpec = BbkiSpecInEtc().get_spec()
-            else:
-                be = bbkiObj.getPendingBootEntry()
-                if be is None:
-                    bootEntrySpec = BbkiSpecInEtc().get_spec()
-                else:
-                    bootEntrySpec = be.spec
 
             # set system to unstable status
             if self.param.runMode in ["normal", "setup"]:
@@ -96,11 +95,10 @@ class FmSysUpdater:
                 if True:
                     self._exec(buildServer,
                                os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
-                               self.param.runMode,
-                               Util.boolToStr01(bSync),
+                               Util.boolToStr01(bSync or layout is None),                                       # bKernelBuildNeeded
                                json.dumps(bootEntrySpec),
-                               str(bbkiObj.cfg.get_boot_mode()),
-                               json.dumps(bbkiObj.cfg.get_mount_points()),
+                               str(bbkiObj.cfg.get_boot_mode()) if layout is not None else "",
+                               json.dumps(bbkiObj.cfg.get_mount_points()) if layout is not None else "",
                                resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")

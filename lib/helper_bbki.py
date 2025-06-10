@@ -132,6 +132,7 @@ class BbkiConfig(bbki.ConfigBase):
             elif bootModeStr == "bios":
                 self._bootMode = bbki.BootMode.BIOS
             else:
+                print(bootModeStr)
                 assert False
         else:
             self._bootMode = None
