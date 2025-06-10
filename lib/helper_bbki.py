@@ -160,6 +160,7 @@ class BbkiConfig(bbki.ConfigBase):
                 self._onlineMountPoints.append(mp)
             for mp in self._onlineMountPoints:
                 mp = mp.copy()
+                print(json.dumps(mp, indent=4))
                 mp.set_offline()
                 self._offlineMountPoints.append(mp)
         elif mountPointJson is not None:
