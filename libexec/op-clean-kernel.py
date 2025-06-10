@@ -9,18 +9,17 @@ sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_bbki import BbkiWrapper
 
 
-runMode = sys.argv[1]
-bootMode = sys.argv[2] if sys.argv[2] != "" else None
-mountPoints = sys.argv[3] if sys.argv[3] != "" else None
-bPretend = (sys.argv[4] != "0")
-resultFile = sys.argv[5]
+bootMode = sys.argv[1] if sys.argv[1] != "" else None
+mountPoints = sys.argv[2] if sys.argv[2] != "" else None
+bPretend = (sys.argv[3] != "0")
+resultFile = sys.argv[4]
 pretendPrefix = "to be " if bPretend else ""
 
 
 # do clean
 print("        - Processing...")
 machine = strict_hwcfg.probe()
-bbkiObj = BbkiWrapper(machine, boot_mode_str=bootMode, mount_points_json=mountPoints)
+bbkiObj = BbkiWrapper(machine, bootModeStr=bootMode, mountPointJson=mountPoints)
 bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)
 
 # show file list to be removed in boot directory
