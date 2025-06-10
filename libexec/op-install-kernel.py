@@ -10,6 +10,7 @@ import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import Util
+from fm_util import InfoPrinter
 from fm_util import PrintLoadAvgThread
 from helper_bbki import BbkiWrapper
 
