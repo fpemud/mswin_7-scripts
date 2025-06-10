@@ -98,19 +98,21 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, machine, layout, bootModeStr, mountPointJson):
+    def __init__(self, machine, layout, mountPointJson, bootModeStr):
         if machine is None:
-            assert layout is None and bootModeStr is None and mountPointJson is None
+            assert layout is None and mountPointJson is None and bootModeStr is None
         if layout is not None:
-            assert bootModeStr is None and mountPointJson is None
-        if bootModeStr is not None:
+            assert mountPointJson is None and bootModeStr is None
+        if mountPointJson is not None:
             assert layout is None
-        assert (bootModeStr is None) == (mountPointJson is None)
+        assert (mountPointJson is None) == (bootModeStr is None)
 
         # self._flags
-        if layout is not None or bootModeStr is not None:
+        if layout is not None:
             self._flags = bbki.Flags.KERNEL | bbki.Flags.INITRAMFS | bbki.Flags.BOOTLOADER | bbki.Flags.BIOS
-        elif self._machine is not None:
+        elif mountPointJson is not None:
+            self._flags = bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
+        elif machine is not None:
             self._flags = bbki.Flags.KERNEL
         else:
             self._flags = 0
@@ -118,28 +120,10 @@ class BbkiConfig(bbki.ConfigBase):
         # self._machine
         self._machine = machine
 
-        # self._bootMode
+        # self._offlineMountPoints & self._onlineMountPoints
         if layout is not None:
-            if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
-                self._bootMode = bbki.BootMode.EFI
-            elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
-                self._bootMode = bbki.BootMode.BIOS
-            else:
-                assert False
-        elif bootModeStr is not None:
-            if bootModeStr == "efi":
-                self._bootMode = bbki.BootMode.EFI
-            elif bootModeStr == "bios":
-                self._bootMode = bbki.BootMode.BIOS
-            else:
-                assert False
-        else:
-            self._bootMode = None
-
-        # self._onlineMountPoints & self._offlineMountPoints
-        if layout is not None:
-            self._onlineMountPoints = []
             self._offlineMountPoints = []
+            self._onlineMountPoints = []
             for x in layout.get_mount_commands():
                 mp = bbki.HostMountPoint(mountpoint=x.mountpoint, dev_path_or_uuid=x.device, fstype=x.fstype, opts=x.opts)
                 for disk in mp.underlay_disk.descendants:
@@ -162,12 +146,17 @@ class BbkiConfig(bbki.ConfigBase):
                 mp = mp.copy()
                 mp.set_offline()
                 self._offlineMountPoints.append(mp)
-        elif bootModeStr is not None:
-            self._onlineMountPoints = None
+        elif mountPointJson is not None:
             self._offlineMountPoints = [bbki.HostMountPoint(**x) for x in json.loads(mountPointJson)]
-        else:
-            self._onlineMountPoints = None
-            self._offlineMountPoints = None
+
+        # self._bootMode
+        if layout is not None:
+            if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+                self._bootMode = bbki.BootMode.EFI
+            elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+                self._bootMode = bbki.BootMode.BIOS
+            else:
+                assert False
 
         # option cache
         self._tOptions = None
