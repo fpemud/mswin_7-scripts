@@ -60,8 +60,8 @@ class FmSysCleaner:
                            os.path.join(FmConst.libexecDir, "op-clean-kernel.py"),
                            self.param.runMode,
                            str(bbkiObj.cfg.get_boot_mode()),
-                           json.dumps(bbkiObj.cfg.get_offline_mount_points()),
-                           str(Util.boolTo01(bPretend)),
+                           json.dumps(bbkiObj.cfg.get_mount_points()),
+                           Util.boolToStr01(bPretend),
                            resultFile)
                 bFileRemoved = self._parseKernelCleanResult(self._getFile(buildServer, resultFile, "iso8859-1"))
                 print("")

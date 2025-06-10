@@ -605,7 +605,7 @@ class FmMain:
         # emerge package
         self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
         cmd = "/usr/libexec/fpemud-os-sysman/op-emerge-package.py"
-        tmpOp = "1" if bTest else "0"
+        tmpOp = Util.boolToStr01(bTest)
         if buildServer is not None:
             try:
                 buildServer.sshExec(cmd, pkgName, tmpOp)

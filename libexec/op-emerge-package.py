@@ -10,7 +10,7 @@ from helper_pkg_warehouse import PkgMerger
 
 
 pkgName = sys.argv[1]
-tmpOp = {"1": True, "0": False}[sys.argv[2]]
+tmpOp = Util.str01ToBool(sys.argv[2])
 
 if not tmpOp and Util.portageIsPkgInstalled(pkgName):
     print("The specified package is already installed.")

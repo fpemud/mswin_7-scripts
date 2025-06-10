@@ -6,6 +6,7 @@ import json
 import bbki
 # import elemlib
 sys.path.append('/usr/lib64/fpemud-os-sysman')
+from fm_util import Util
 from fm_util import InfoPrinter
 from helper_bbki import BbkiWrapper
 from helper_pkg_warehouse import PkgWarehouse
@@ -13,7 +14,7 @@ from helper_pkg_warehouse import CloudOverlayDb
 
 
 p = InfoPrinter(indent=int(sys.argv[1]))
-bSync = (sys.argv[2] == "1")
+bSync = Util.str01ToBool(sys.argv[2])
 bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 
 # sync BBKI information

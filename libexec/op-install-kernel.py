@@ -9,12 +9,13 @@ import bbki.util
 import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
+from fm_util import Util
 from fm_util import PrintLoadAvgThread
 from helper_bbki import BbkiWrapper
 
 
 runMode = sys.argv[1]
-bSync = (sys.argv[2] == "1")
+bSync = Util.str01ToBool(sys.argv[2])
 bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 bootMode = sys.argv[4] if sys.argv[4] != "" else None
 mountPoints = sys.argv[5] if sys.argv[5] != "" else None

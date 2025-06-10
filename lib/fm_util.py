@@ -52,8 +52,17 @@ from gi.repository import GLib
 class Util:
 
     @staticmethod
-    def boolTo01(b):
-        return 1 if b else 0
+    def boolToStr01(b):
+        return "1" if b else "0"
+
+    @staticmethod
+    def str01ToBool(s):
+        if s == "1":
+            return True
+        elif s == "0":
+            return False
+        else:
+            assert False
 
     @staticmethod
     def zramDevGetSize(path):
@@ -734,7 +743,7 @@ class Util:
         remfile = "/sys/block/%s/removable" % (devName)
         if not os.path.exists(remfile):
             return False
-        if pathlib.Path(remfile).read_text().rstrip("\n") != "1":
+        if not Util.str01ToBool(pathlib.Path(remfile).read_text().rstrip("\n")):
             return False
 
         ueventFile = "/sys/block/%s/device/uevent" % (devName)
