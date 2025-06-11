@@ -20,9 +20,7 @@ bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
 # sync BBKI information
 if bSync:
     p.printInfo(">> Synchronizing BBKI information...")
-    bbkiObj = BbkiWrapper(None, bStrict=False)
-    with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
-        kernelInstaller.sync()
+    BbkiWrapper(None, bStrict=False).sync(bootEntrySpec)
     print("")
 
 # update cloud overlay db
