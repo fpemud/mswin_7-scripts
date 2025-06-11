@@ -19,7 +19,7 @@ pretendPrefix = "to be " if bPretend else ""
 # do clean
 print("        - Processing...")
 machine = strict_hwcfg.probe()
-bbkiObj = BbkiWrapper(machine, mountPointJson=mountPoints, bootModeStr=bootMode)
+bbkiObj = BbkiWrapper(machine, mountPointJson=mountPoints, bStrict=False)
 bootFileList, moduleFileList, firmwareFileList = bbkiObj.clean_boot_entry_files(pretend=bPretend)
 
 # show file list to be removed in boot directory

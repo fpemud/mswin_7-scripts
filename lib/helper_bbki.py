@@ -16,9 +16,9 @@ from fm_util import Util
 
 class BbkiWrapper:
 
-    def __init__(self, machine, layout=None, mountPointJson=None, bootModeStr=None):
-        self._cfg = BbkiConfig(machine, layout, mountPointJson, bootModeStr)
-        self._bbkiObj = bbki.Bbki(self._cfg)
+    def __init__(self, machine, layout=None, mountPointJson=None, bStrict=True):
+        self._cfg = BbkiConfig(machine, layout, mountPointJson)
+        self._bbkiObj = bbki.Bbki(self._cfg, strict=bStrict)
 
     def dispose(self):
         return self._bbkiObj.dispose()
@@ -98,14 +98,13 @@ class BbkiWrapper:
 
 class BbkiConfig(bbki.ConfigBase):
 
-    def __init__(self, machine, layout, mountPointJson, bootModeStr):
+    def __init__(self, machine, layout, mountPointJson):
         if machine is None:
-            assert layout is None and mountPointJson is None and bootModeStr is None
+            assert layout is None and mountPointJson is None
         if layout is not None:
-            assert mountPointJson is None and bootModeStr is None
+            assert mountPointJson is None
         if mountPointJson is not None:
             assert layout is None
-        assert (mountPointJson is None) == (bootModeStr is None)
 
         # self._flags
         if layout is not None:
@@ -147,7 +146,10 @@ class BbkiConfig(bbki.ConfigBase):
                 mp.set_offline()
                 self._offlineMountPoints.append(mp)
         elif mountPointJson is not None:
-            self._offlineMountPoints = [bbki.HostMountPoint(**x) for x in json.loads(mountPointJson)]
+            for mp in json.loads(mountPointJson):
+                mp = bbki.HostMountPoint(**mp)
+                assert not mp.is_online()
+                self._offlineMountPoints.append(mp)
 
         # self._bootMode
         if layout is not None:
