@@ -93,14 +93,19 @@ class FmSysUpdater:
             with strict_hdds.BootDirWriter(layout):
                 self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                 if True:
+                    bKernelBuildNeeded = True
+                    if self.param.runMode in ["normal", "setup"]:
+                        oldBootEntry = bbkiObj.getPendingBootEntry()
+                        if oldBootEntry is not None and oldBootEntry.has_kernel_files() and oldBootEntry.spec != bootEntrySpec:
+                            bKernelBuildNeeded = False
+
                     self._exec(buildServer,
                                os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
                                str(self.infoPrinter.getIndent()),
-                               Util.boolToStr01(bSync),
                                json.dumps(bootEntrySpec),
-                               kernelVersion,
-                               bbkiObj.cfg.get_boot_mode().value if layout is not None else "",
-                               json.dumps(bbkiObj.cfg.get_mount_points()) if layout is not None else "",
+                               Util.boolToStr01(bKernelBuildNeeded),
+                               oldBootEntry.postfix if not bKernelBuildNeeded else "",
+                               oldBootEntry.kernel_config_filepath if not bKernelBuildNeeded else "",
                                resultFile)
                     # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
                     print("")
