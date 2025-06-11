@@ -239,8 +239,8 @@ class SwapManager:
 
         Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
 
-        self._cfgDirObj.create_service(strict_systemd.ServiceType.SWAP, self._cfgDirObj.etc_system_dir, exist_ok=True, swap_path=self._layout.get_swap_file_path())
-        swapObj = strict_systemd.runtime.SwapService(True, swap_path=self._layout.get_swap_file_path())
+        swapCfgObj = self._cfgDirObj.create_service(strict_systemd.ServiceType.SWAP, self._cfgDirObj.etc_system_dir, exist_ok=True, swap_path=self._layout.get_swap_file_path())
+        swapObj = strict_systemd.runtime.SwapService(True, cfg=swapCfgObj)
         swapObj.enable()
 
         if not self._bSimple:
@@ -282,8 +282,8 @@ class SwapManager:
         buf += "[Install]\n"
         buf += "WantedBy=swap.target\n"
 
-        self._cfgDirObj.create_service(strict_systemd.ServiceType.DAEMON, self._cfgDirObj.etc_system_dir, exist_ok=True, name="zram-swap", content=buf)
-        servObj = strict_systemd.runtime.DaemonService(True, name="zram-swap")
+        servCfgObj = self._cfgDirObj.create_service(strict_systemd.ServiceType.DAEMON, self._cfgDirObj.etc_system_dir, exist_ok=True, name="zram-swap", content=buf)
+        servObj = strict_systemd.runtime.DaemonService(True, cfg=servCfgObj)
         servObj.enable()
 
         if not self._bSimple:
