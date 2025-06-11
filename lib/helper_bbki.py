@@ -142,9 +142,7 @@ class BbkiConfig(bbki.ConfigBase):
                             assert False
                 self._onlineMountPoints.append(mp)
             for mp in self._onlineMountPoints:
-                mp = mp.copy()
-                mp.set_offline()
-                self._offlineMountPoints.append(mp)
+                self._offlineMountPoints.append(mp.to_offline_mount_point())
         elif mountPointJson is not None:
             for mp in json.loads(mountPointJson):
                 mp = bbki.HostMountPoint(**mp)

@@ -2125,10 +2125,15 @@ class Util:
         return None
 
     @staticmethod
-    def hwcfgGetCpuComponent(machine):
+    def hwcfgGetCpuCoreDevice(machine):
+        for d in machine.get_devices():
+            if d.get_type() == strict_hwcfg.DeviceType.CPU_CORE:
+                return d
         for c in machine.get_components():
             if c.get_type() == strict_hwcfg.ComponentType.CPU:
-                return c
+                for d in c.get_devices():
+                    if d.get_type() == strict_hwcfg.DeviceType.CPU_CORE:
+                        return d
         assert False
 
     @staticmethod
