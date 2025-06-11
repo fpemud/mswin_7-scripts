@@ -33,6 +33,9 @@ class BbkiWrapper:
     def getPendingBootEntry(self):
         return self._bbkiObj.get_pending_boot_entry()
 
+    def sync(self, bootEntrySpec):
+        self._bbkiObj.sync(bootEntrySpec)
+
     def getKernelInstaller(self, bootEntrySpec):
         return self._bbkiObj.obtain_kernel_installer(bootEntrySpec)
 
