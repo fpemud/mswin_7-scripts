@@ -214,7 +214,7 @@ class PkgWarehouse:
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
-        cpu = Util.hwcfgGetCpuComponent(machine)
+        cpu = Util.hwcfgGetCpuCoreDevice(machine)
         gpuCards = Util.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
 

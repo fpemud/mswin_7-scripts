@@ -1278,7 +1278,7 @@ class FmSysChecker:
                 # /etc/portage/bbki.kernel_addon/20-cpu
                 standardBuf = ""
                 if self.param.runMode == "normal":
-                    cpu = Util.hwcfgGetCpuComponent(machine)
+                    cpu = Util.hwcfgGetCpuCoreDevice(machine)
                     if cpu.get_vendor() == "intel":
                         standardBuf += "x86_32\n"
                         standardBuf += "x86_intel\n"
