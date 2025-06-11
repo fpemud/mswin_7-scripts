@@ -58,8 +58,6 @@ class FmSysCleaner:
             with strict_hdds.BootDirWriter(layout):
                 self._exec(buildServer,
                            os.path.join(FmConst.libexecDir, "op-clean-kernel.py"),
-                           bbkiObj.cfg.get_boot_mode().value if layout is not None else "",
-                           json.dumps(bbkiObj.cfg.get_mount_points()) if layout is not None else "",
                            Util.boolToStr01(bPretend),
                            resultFile)
                 bFileRemoved = self._parseKernelCleanResult(self._getFile(buildServer, resultFile, "iso8859-1"))
