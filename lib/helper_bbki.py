@@ -114,7 +114,7 @@ class BbkiConfig(bbki.ConfigBase):
         elif machine is not None:
             self._flags = bbki.Flags.KERNEL
         else:
-            self._flags = 0
+            self._flags = bbki.Flags(0)
 
         # self._machine
         self._machine = machine
