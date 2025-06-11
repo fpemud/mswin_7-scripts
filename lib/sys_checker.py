@@ -1042,7 +1042,7 @@ class FmSysChecker:
                     for fn in ts.repo_postsync_patch_directories:
                         fullfn = os.path.join(reposPostSyncDir.path, scriptDirFn, fn)
                         if not os.path.islink(fullfn) or os.readlink(fullfn) != os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn):
-                            self.infoPrinter.printError("invalid symlink \"%s\"" % (fullfn))
+                            raise FmCheckException("invalid symlink \"%s\"" % (fullfn))
             else:
                 checker.dont_use_repo_postsync_dir()
 
