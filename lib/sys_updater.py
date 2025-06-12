@@ -76,7 +76,7 @@ class FmSysUpdater:
 
         # sync data and sync down
         try:
-            self._exec(buildServer, self.opSync, str(self.infoPrinter.getIndent()), Util.boolToStr01(bSync), json.dumps(bootEntrySpec))
+            self._exec(buildServer, self.opSync, str(self.infoPrinter.getIndent()), Util.boolToStr01(bSync), json.dumps(bootEntrySpec.to_dict()))
         finally:
             if buildServer is not None:
                 buildServer.syncDownSystem()
@@ -102,7 +102,7 @@ class FmSysUpdater:
                     self._exec(buildServer,
                                os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
                                str(self.infoPrinter.getIndent()),
-                               json.dumps(bootEntrySpec),
+                               json.dumps(bootEntrySpec.to_dict()),
                                Util.boolToStr01(bKernelBuildNeeded),
                                oldBootEntry.postfix if not bKernelBuildNeeded else "",
                                oldBootEntry.kernel_config_filepath if not bKernelBuildNeeded else "",
