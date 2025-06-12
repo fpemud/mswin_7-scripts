@@ -162,7 +162,7 @@ class BbkiConfig(bbki.ConfigBase):
                 assert False
 
         # option cache
-        self._tOptions = None
+        self._tOptions = {}
 
     @property
     def flags(self):
