@@ -42,6 +42,7 @@ with bbkiObj.getKernelInstaller(bootEntrySpec) as bbkiKernelBuilder:
     if bKernelBuildNeeded or not bbki.util.compare_kernel_config_files(oldBootEntryKernelConfigFile, bbkiKernelBuilder.get_kernel_config_filepath()):
         with PrintLoadAvgThread("        - Building and installing..."):
             bbkiKernelBuilder.install_kernel()
+        bKernelBuildNeeded = True
         bootEntryPostfix = bbkiKernelBuilder.get_target_boot_entry().postfix
     else:
         print("        - Same kernel, no need for building and installing...")
