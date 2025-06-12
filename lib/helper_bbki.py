@@ -161,6 +161,11 @@ class BbkiConfig(bbki.ConfigBase):
             else:
                 assert False
 
+        # directories
+        cfgDir = strict_portage_cfg.PortageConfigDir()
+        self._profileOptionsFile = os.path.join(cfgDir.path, "profile", "bbki.options")
+        self._cfgOptionsFile = os.path.join(cfgDir.path, "bbki.options")
+
         # option cache
         self._tOptions = {}
 
@@ -259,14 +264,11 @@ class BbkiSpecInEtc:
     def __init__(self):
         cfgDir = strict_portage_cfg.PortageConfigDir()
 
-        self._profileDir = os.path.join(cfgDir.path, "profile")
-        self._profileKernelFile = os.path.join(self._profileDir, "bbki.kernel")
-        self._profileKernelAddonDir = os.path.join(self._profileDir, "bbki.kernel_addon")
-        self._profileOptionsFile = os.path.join(self._profileDir, "bbki.options")
+        self._profileKernelFile = os.path.join(cfgDir.path, "profile", "bbki.kernel")
+        self._profileKernelAddonDir = os.path.join(cfgDir.path, "profile", "bbki.kernel_addon")
 
         self._cfgKernelFile = os.path.join(cfgDir.path, "bbki.kernel")
         self._cfgKernelAddonDir = os.path.join(cfgDir.path, "bbki.kernel_addon")
-        self._cfgOptionsFile = os.path.join(cfgDir.path, "bbki.options")
 
         self._tKernelType = None
         self._tKernelParams = None
