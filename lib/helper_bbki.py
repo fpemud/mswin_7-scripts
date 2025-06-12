@@ -231,10 +231,11 @@ class BbkiConfig(bbki.ConfigBase):
 
             # read from config file
             for filePath in fileList:
-                if os.path.exists(filePath):
-                    with open(filePath) as f:
-                        data = json.load(f)
-                        self._tOptions["bootloader"].update(data.get("bootloader", {}))
+                try:
+                    data = Util.file2json(filePath)
+                    self._tOptions["bootloader"].update(data.get("bootloader", {}))
+                except FileNotFoundError:
+                    pass
 
             # check
             try:
@@ -244,6 +245,8 @@ class BbkiConfig(bbki.ConfigBase):
             except ValueError:
                 raise Exception("invalid value of BBKI option bootloader/wait-time")
 
+            return
+
         if key == "kernel":
             self._tOptions["kernel"] = {
                 "init-cmdline": "",
@@ -251,10 +254,13 @@ class BbkiConfig(bbki.ConfigBase):
 
             # read from config file
             for filePath in fileList:
-                if os.path.exists(filePath):
-                    with open(filePath) as f:
-                        data = json.load(f)
-                        self._tOptions["kernel"].update(data.get("bootloader", {}))
+                try:
+                    data = Util.file2json(filePath)
+                    self._tOptions["kernel"].update(data.get("bootloader", {}))
+                except FileNotFoundError:
+                    pass
+
+            return
 
         assert False
 
