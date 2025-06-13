@@ -1226,7 +1226,7 @@ class FmSysChecker:
             # check /etc/portage/cert.pem & /etc/porage/privkey.pem
             if not os.path.exists(FmConst.myCertFile) or not os.path.exists(FmConst.myPrivKeyFile):
                 if self.bAutoFix:
-                    cert, key = Util.genSelfSignedCertAndKey("-", 1024)
+                    cert, key = Util.genSelfSignedCertAndKey("-", FmConst.myKeySize)
                     Util.dumpCertAndKey(cert, key, FmConst.myCertFile, FmConst.myPrivKeyFile)
                 else:
                     raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))

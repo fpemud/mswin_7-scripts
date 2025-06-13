@@ -62,6 +62,7 @@ class FmConst:
     buildServerConfFile = os.path.join(portageCfgDir, "build-server.conf")
     myCertFile = os.path.join(portageCfgDir, "cert.pem")
     myPrivKeyFile = os.path.join(portageCfgDir, "privkey.pem")
+    myKeySize = 2048
 
 
 class FmParam:
