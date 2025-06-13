@@ -62,7 +62,6 @@ virtual/rust                                            -~x86 -~amd64
 dev-lang/vala                                                               -~x86 -~amd64
 
 # core components
-# note: stable dev-lang/vala needs stable dev-libs/gobject-introspection
 dev-libs/gobject-introspection-common                                       -~x86 -~amd64
 dev-libs/gobject-introspection                                              -~x86 -~amd64
 
