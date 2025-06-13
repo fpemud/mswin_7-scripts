@@ -48,7 +48,6 @@ class FmConst:
     ccacheDir = "/var/cache/ccache"
 
     cfgDispatchConf = "/etc/dispatch-conf.conf"
-    machineInfoFile = "/etc/machine-info"
 
     userUsrmanCfgDir = ".config/usrman"     # FIXME: decouple with usrman?
     userUsrmanCacheDir = ".cache/usrman"    # FIXME: decouple with usrman?

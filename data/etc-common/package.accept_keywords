@@ -12,84 +12,88 @@ sys-devel/binutils         -~x86 -~amd64
 sys-devel/libtool          -~x86 -~amd64
 
 # llvm
-llvm-core/libclc                      -~x86 -~amd64
-llvm-core/llvm-common                 -~x86 -~amd64
-llvm-core/llvm                        -~x86 -~amd64
-llvm-core/llvmgold                    -~x86 -~amd64
-llvm-core/llvm-toolchain-symlinks     -~x86 -~amd64
-llvm-core/clang                       -~x86 -~amd64
-llvm-core/clang-toolchain-symlinks    -~x86 -~amd64
-llvm-core/clang-runtime               -~x86 -~amd64
-llvm-core/lld                         -~x86 -~amd64
-llvm-core/lld-toolchain-symlinks      -~x86 -~amd64
-llvm-runtimes/compiler-rt-sanitizers  -~x86 -~amd64
+llvm-core/libclc                                        -~x86 -~amd64
+llvm-core/llvm-common                                   -~x86 -~amd64
+llvm-core/llvm                                          -~x86 -~amd64
+llvm-core/llvmgold                                      -~x86 -~amd64
+llvm-core/llvm-toolchain-symlinks                       -~x86 -~amd64
+llvm-core/clang                                         -~x86 -~amd64
+llvm-core/clang-toolchain-symlinks                      -~x86 -~amd64
+llvm-core/clang-runtime                                 -~x86 -~amd64
+llvm-core/lld                                           -~x86 -~amd64
+llvm-core/lld-toolchain-symlinks                        -~x86 -~amd64
+llvm-runtimes/compiler-rt-sanitizers                    -~x86 -~amd64
 
 # system utilities
-sys-apps/sandbox           -~x86 -~amd64
+sys-apps/sandbox                                        -~x86 -~amd64
 
 # boost library
-dev-libs/boost             -~x86 -~amd64
-dev-util/boost-build       -~x86 -~amd64
+dev-libs/boost                                          -~x86 -~amd64
+dev-util/boost-build                                    -~x86 -~amd64
 
 # mono
-dev-lang/mono              -~x86 -~amd64
+dev-lang/mono                                           -~x86 -~amd64
 
 # nasm
-dev-lang/nasm              -~x86 -~amd64
+dev-lang/nasm                                           -~x86 -~amd64
 
 # perl
-dev-lang/perl              -~x86 -~amd64
-dev-perl/*                 -~x86 -~amd64
-virtual/perl-*             -~x86 -~amd64
+dev-lang/perl                                           -~x86 -~amd64
+dev-perl/*                                              -~x86 -~amd64
+virtual/perl-*                                          -~x86 -~amd64
 
 # python
-dev-lang/python            -~x86 -~amd64
+dev-lang/python                                         -~x86 -~amd64
 
 # php
 # there're so many packages with no stable version
-#dev-lang/php               -~x86 -~amd64
-#dev-php/*                  -~x86 -~amd64
+#dev-lang/php                                           -~x86 -~amd64
+#dev-php/*                                              -~x86 -~amd64
 
 # ruby
-dev-lang/ruby              -~x86 -~amd64
+dev-lang/ruby                                           -~x86 -~amd64
 
 # rust
-dev-lang/rust              -~x86 -~amd64
-dev-lang/rust-bin          -~x86 -~amd64
-virtual/rust               -~x86 -~amd64
+dev-lang/rust                                           -~x86 -~amd64
+dev-lang/rust-bin                                       -~x86 -~amd64
+virtual/rust                                            -~x86 -~amd64
 
 # vala
-dev-lang/vala              -~x86 -~amd64
+dev-lang/vala                                                               -~x86 -~amd64
+
+# core components
+# note: stable dev-lang/vala needs stable dev-libs/gobject-introspection
+dev-libs/gobject-introspection                                              -~x86 -~amd64
 
 # nodejs
-net-libs/nodejs            -~x86 -~amd64
+net-libs/nodejs                                                             -~x86 -~amd64
 
 # web component
-net-libs/webkit-gtk        -~x86 -~amd64
-dev-lang/spidermonkey      -~x86 -~amd64
-www-client/chromium        -~x86 -~amd64
-www-client/google-chrome   -~x86 -~amd64
-www-client/firefox         -~x86 -~amd64
-www-client/firefox-bin     -~x86 -~amd64
+net-libs/webkit-gtk                                     -~x86 -~amd64
+dev-lang/spidermonkey                                   -~x86 -~amd64
+www-client/chromium                                     -~x86 -~amd64
+www-client/google-chrome                                -~x86 -~amd64
+www-client/firefox                                      -~x86 -~amd64
+www-client/firefox-bin                                  -~x86 -~amd64
 
 # office
-app-office/libreoffice     -~x86 -~amd64
-app-office/libreoffice-bin -~x86 -~amd64
+app-office/libreoffice                                  -~x86 -~amd64
+app-office/libreoffice-bin                              -~x86 -~amd64
 
 # database
-dev-db/mysql               -~x86 -~amd64
-dev-db/mariadb             -~x86 -~amd64
-dev-db/postgresql          -~x86 -~amd64
+dev-db/mysql                                            -~x86 -~amd64
+dev-db/mariadb                                          -~x86 -~amd64
+dev-db/postgresql                                       -~x86 -~amd64
 
 # virtuals
-virtual/libcrypt           -~x86 -~amd64
+virtual/libcrypt                                        -~x86 -~amd64
 
 
 # ???
-net-fs/samba               -~x86 -~amd64
+net-fs/samba                                            -~x86 -~amd64
 
 # ???
-media-video/ffmpeg         -~x86 -~amd64
+media-video/ffmpeg                                      -~x86 -~amd64
 
 # ???
-sys-apps/man-pages         -~x86 -~amd64
+sys-apps/man-pages                                      -~x86 -~amd64
