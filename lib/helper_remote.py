@@ -234,11 +234,13 @@ class BuildServer:
         self._wRsyncPort = resp["return"]["rsync-port"]
         self._wCatFilePort = resp["return"]["catfile-port"]
 
-        self._identityFile = tempfile.mktemp()
+        self._identityFile = None
         if True:
-            with open(self._identityFile, "w") as f:
+            fullfn = tempfile.mktemp()
+            with open(fullfn, "w") as f:
                 f.write(resp["return"]["ssh-key"])
-            os.chmod(self._identityFile, 0o600)
+            os.chmod(fullfn, 0o600)
+            self._identityFile = fullfn
 
         self._cfgFile = tempfile.mktemp()
         if True:
