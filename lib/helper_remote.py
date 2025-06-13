@@ -21,11 +21,11 @@ class BuildServerSelector:
     def hasBuildServerCfgFile():
         return os.path.exists(FmConst.buildServerConfFile)
 
-    @staticmethod
-    def selectBuildServer():
-        bForce, bAutoDiscover, serverList = BuildServerSelector._getVariables()
+    @classmethod
+    def selectBuildServer(cls):
+        bForce, bAutoDiscover, serverList = cls._getVariables()
 
-        ret = BuildServerSelector._selectBuildServer(bForce, bAutoDiscover, serverList)
+        ret = cls._selectBuildServer(bForce, bAutoDiscover, serverList)
         if ret is None:
             ss = "No build server defined, fallback to normal process."
             if bAutoDiscover:
@@ -41,12 +41,12 @@ class BuildServerSelector:
             ip = server
             ctrlPort = FmConst.buildServerDefaultPort
 
-        buildServer = BuildServer(ip, ctrlPort)
-        buildServer.checkCertKey()
+        ret = BuildServer(ip, ctrlPort)
+        ret.checkCertKey()
         try:
-            buildServer.connectAndInit()
+            ret.connectAndInit()
             print("Use build server \"%s\"." % (name))
-            return buildServer
+            return ret
         except:
             if not bForce:
                 print("Failed to use build server \"%s\", fallback to normal process." % (name))
@@ -54,6 +54,7 @@ class BuildServerSelector:
             else:
                 raise                                   # fail
 
+    @staticmethod
     def _getVariables():
         # get variables
         bForce = False
@@ -85,6 +86,7 @@ class BuildServerSelector:
 
         return (bForce, bAutoDiscover, serverList)
 
+    @staticmethod
     def _selectBuildServer(bForce, bAutoDiscover, serverList):
         # we prefer static configured build servers
         if serverList != []:
@@ -106,25 +108,19 @@ class BuildServerSelector:
 class BuildServer:
 
     def __init__(self, server, ctrlPort):
-        self.hostname = server
-        self.ctrlPort = ctrlPort
+        self._hostname = server
+        self._ctrlPort = ctrlPort
 
         self.sock = None
         self.sslSock = None
 
-        self.wSshPort = None
-        self.wRsyncPort = None
-        self.wCatFilePort = None
-        self.identityFile = None
-        self.cfgFile = None
+        self._wSshPort = None
+        self._wRsyncPort = None
+        self._wCatFilePort = None
+        self._identityFile = None
+        self._cfgFile = None
 
-        self.asyncJobCount = 0
-
-    def getHostname(self):
-        return self.hostname
-
-    def getCtrlPort(self):
-        return self.ctrlPort
+        self._asyncJobCount = 0
 
     def checkCertKey(self):
         if not os.path.exists(FmConst.myCertFile) or not os.path.exists(FmConst.myPrivKeyFile):
@@ -133,7 +129,7 @@ class BuildServer:
     def connectAndInit(self):
         try:
             self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.sock.connect((self.hostname, self.ctrlPort))
+            self.sock.connect((self._hostname, self._ctrlPort))
 
             ctx = SSL.Context(SSL.TLSv1_2_METHOD)
             ctx.use_certificate_file(FmConst.myCertFile)
@@ -156,17 +152,17 @@ class BuildServer:
             raise
 
     def dispose(self):
-        assert self.asyncJobCount == 0
+        assert self._asyncJobCount == 0
 
-        if self.identityFile is None:
-            os.unlink(self.identityFile)
-            self.identityFile = None
-        if self.cfgFile is None:
-            os.unlink(self.cfgFile)
-            self.cfgFile = None
-        self.wSshPort = None
-        self.wRsyncPort = None
-        self.wCatFilePort = None
+        if self._identityFile is None:
+            os.unlink(self._identityFile)
+            self._identityFile = None
+        if self._cfgFile is None:
+            os.unlink(self._cfgFile)
+            self._cfgFile = None
+        self._wSshPort = None
+        self._wRsyncPort = None
+        self._wCatFilePort = None
 
         if self.sslSock is not None:
             self.sslSock.close()
@@ -175,8 +171,8 @@ class BuildServer:
             self.sock.close()
             self.sock = None
 
-        self.ctrlPort = None
-        self.hostname = None
+        self._ctrlPort = None
+        self._hostname = None
 
     def syncUp(self):
         # enter stage
@@ -234,17 +230,17 @@ class BuildServer:
             raise Exception(resp["error"])
         assert resp["return"]["stage"] == "working"
 
-        self.wSshPort = resp["return"]["ssh-port"]
-        self.wRsyncPort = resp["return"]["rsync-port"]
-        self.wCatFilePort = resp["return"]["catfile-port"]
+        self._wSshPort = resp["return"]["ssh-port"]
+        self._wRsyncPort = resp["return"]["rsync-port"]
+        self._wCatFilePort = resp["return"]["catfile-port"]
 
-        self.identityFile = tempfile.mktemp()
+        self._identityFile = tempfile.mktemp()
         if True:
-            with open(self.identityFile, "w") as f:
+            with open(self._identityFile, "w") as f:
                 f.write(resp["return"]["ssh-key"])
-            os.chmod(self.identityFile, 0o600)
+            os.chmod(self._identityFile, 0o600)
 
-        self.cfgFile = tempfile.mktemp()
+        self._cfgFile = tempfile.mktemp()
         if True:
             buf = ""
             buf += "LogLevel QUIET\n"
@@ -254,16 +250,16 @@ class BuildServer:
             buf += "PubkeyAuthentication yes\n"
             buf += "PreferredAuthentications publickey\n"
             buf += "\n"
-            buf += "IdentityFile %s\n" % (self.identityFile)
+            buf += "IdentityFile %s\n" % (self._identityFile)
             buf += "UserKnownHostsFile /dev/null\n"
             buf += "StrictHostKeyChecking no\n"
             buf += "\n"
             buf += "SendEnv LANG LC_*\n"
-            with open(self.cfgFile, "w") as f:
+            with open(self._cfgFile, "w") as f:
                 f.write(buf)
 
     def sshExec(self, *args, base64=False):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
 
         # FIXME: ssh sucks that it must use a shell to execute remote command
         if base64:
@@ -275,16 +271,16 @@ class BuildServer:
 
         # "-t" can get Ctrl+C controls remote process
         # XXXXX so that we forward signal to remote process, FIXME
-        cmd = "ssh -t -e none -p %d -F %s %s %s" % (self.wSshPort, self.cfgFile, self.hostname, " ".join(args2))
+        cmd = "ssh -t -e none -p %d -F %s %s %s" % (self._wSshPort, self._cfgFile, self._hostname, " ".join(args2))
         Util.shellExec(cmd)
 
     async def asyncStartSshExec(self, cmd, *kargs, loop=None):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
         assert loop is not None
 
-        cmd = "ssh -t -e none -p %d -F %s %s %s %s" % (self.wSshPort, self.cfgFile, self.hostname, cmd, " ".join(kargs))
+        cmd = "ssh -t -e none -p %d -F %s %s %s %s" % (self._wSshPort, self._cfgFile, self._hostname, cmd, " ".join(kargs))
         proc = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, loop=loop)
-        self.asyncJobCount += 1
+        self._asyncJobCount += 1
         return (proc, proc.stdout)
 
     async def asyncWaitSshExec(self, proc):
@@ -293,12 +289,12 @@ class BuildServer:
             if retcode != 0:
                 raise subprocess.CalledProcessError(retcode, proc.args)      # use subprocess.CalledProcessError since there's no equivalent in asyncio
         finally:
-            self.asyncJobCount -= 1
+            self._asyncJobCount -= 1
 
     def getFile(self, filename):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
 
-        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self.wCatFilePort)
+        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wCatFilePort)
         try:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             try:
@@ -319,9 +315,9 @@ class BuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownKernel(self):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
 
-        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self.wRsyncPort)
+        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
         try:
             cmd = ""
             cmd += "rsync -a -z -hhh --delete --info=progress2 "
@@ -343,9 +339,9 @@ class BuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownSystem(self):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
 
-        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self.wRsyncPort)
+        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
         try:
             cmd = ""
             cmd += "rsync -a -z -hhh --delete --info=progress2 "
@@ -381,11 +377,11 @@ class BuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownDirectory(self, dirname, quiet=False):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
         assert dirname.startswith("/")
 
         dirname = os.path.realpath(dirname)
-        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self.wRsyncPort)
+        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
         try:
             cmd = ""
             cmd += "rsync -a -z -hhh --delete %s " % ("--quiet" if quiet else "--info=progress2")
@@ -407,10 +403,10 @@ class BuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownWildcardList(self, wildcardList, quiet=False):
-        assert self.wSshPort is not None
+        assert self._wSshPort is not None
         assert [x.startswith("/") for x in wildcardList]
 
-        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self.wRsyncPort)
+        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
         try:
             cmd = ""
             cmd += "rsync -a -z -hhh --delete %s " % ("--quiet" if quiet else "--info=progress2")
@@ -458,7 +454,7 @@ class BuildServer:
             buf += "\n"
             buf += "[rsync]\n"
             buf += "accept = %d\n" % (newPort)
-            buf += "connect = %s:%d\n" % (self.hostname, port)
+            buf += "connect = %s:%d\n" % (self._hostname, port)
             with open(stunnelCfgFile, "w") as f:
                 f.write(buf)
 
