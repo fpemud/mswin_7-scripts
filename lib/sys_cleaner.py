@@ -2,7 +2,6 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
-import json
 import strict_hdds
 import strict_hwcfg
 from fm_util import Util
@@ -17,8 +16,6 @@ class FmSysCleaner:
     def __init__(self, param):
         self.param = param
         self.infoPrinter = self.param.infoPrinter
-
-        self.opCleanPkgAndUse = os.path.join(FmConst.libexecDir, "op-clean-packages-useflags.py")
 
     def clean(self, bPretend):
         self.infoPrinter.printInfo(">> Preparing...")
@@ -87,7 +84,9 @@ class FmSysCleaner:
 
         # clean not-used packages and USE flags
         self.infoPrinter.printInfo(">> Cleaning packages...")
-        self._exec(buildServer, self.opCleanPkgAndUse, "%d" % (bPretend))
+        self._exec(buildServer,
+                   os.path.join(FmConst.libexecDir, "op-clean-packages-useflags.py"),
+                   Util.boolToStr01(bPretend))
         print("")
 
         # sync down system files

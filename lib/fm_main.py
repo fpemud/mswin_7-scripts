@@ -13,6 +13,7 @@ import strict_portage_cfg
 import strict_hwcfg
 from datetime import datetime
 from fm_util import Util
+from fm_const import FmConst
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_swap import SwapManager
@@ -604,7 +605,7 @@ class FmMain:
 
         # emerge package
         self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
-        cmd = "/usr/libexec/fpemud-os-sysman/op-emerge-package.py"
+        cmd = os.path.join(FmConst.libexecDir, "op-emerge-package.py")
         tmpOp = Util.boolToStr01(bTest)
         if buildServer is not None:
             try:
