@@ -111,8 +111,8 @@ class BuildServer:
         self._hostname = server
         self._ctrlPort = ctrlPort
 
-        self.sock = None
-        self.sslSock = None
+        self._sock = None
+        self._sslSock = None
 
         self._wSshPort = None
         self._wRsyncPort = None
@@ -128,14 +128,14 @@ class BuildServer:
 
     def connectAndInit(self):
         try:
-            self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.sock.connect((self._hostname, self._ctrlPort))
+            self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self._sock.connect((self._hostname, self._ctrlPort))
 
             ctx = SSL.Context(SSL.TLSv1_2_METHOD)
             ctx.use_certificate_file(FmConst.myCertFile)
             ctx.use_privatekey_file(FmConst.myPrivKeyFile)
-            self.sslSock = SSL.Connection(ctx, self.sock)
-            self.sslSock.set_connect_state()
+            self._sslSock = SSL.Connection(ctx, self._sock)
+            self._sslSock.set_connect_state()
 
             self._sendRequestObj({
                 "command": "init",
@@ -164,12 +164,12 @@ class BuildServer:
         self._wRsyncPort = None
         self._wCatFilePort = None
 
-        if self.sslSock is not None:
-            self.sslSock.close()
-            self.sslSock = None
-        if self.sock is not None:
-            self.sock.close()
-            self.sock = None
+        if self._sslSock is not None:
+            self._sslSock.close()
+            self._sslSock = None
+        if self._sock is not None:
+            self._sock.close()
+            self._sock = None
 
         self._ctrlPort = None
         self._hostname = None
@@ -296,19 +296,19 @@ class BuildServer:
 
         stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wCatFilePort)
         try:
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            _sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             try:
-                sock.connect(("127.0.0.1", newPort))
-                sock.sendall(struct.pack("!I", len(filename.encode("utf-8"))))
-                sock.sendall(filename.encode("utf-8"))
-                errCode = struct.unpack("!c", self._sockRecvAll(sock, 1))[0]
-                dataLen = struct.unpack("!Q", self._sockRecvAll(sock, 8))[0]
-                data = self._sockRecvAll(sock, dataLen)
+                _sock.connect(("127.0.0.1", newPort))
+                _sock.sendall(struct.pack("!I", len(filename.encode("utf-8"))))
+                _sock.sendall(filename.encode("utf-8"))
+                errCode = struct.unpack("!c", self._sockRecvAll(_sock, 1))[0]
+                dataLen = struct.unpack("!Q", self._sockRecvAll(_sock, 8))[0]
+                data = self._sockRecvAll(_sock, dataLen)
                 if errCode != b'\x00':
                     raise Exception(data.decode("utf-8"))
                 return data
             finally:
-                sock.close()
+                _sock.close()
         finally:
             proc.terminate()
             proc.wait()
@@ -468,21 +468,21 @@ class BuildServer:
 
     def _sendRequestObj(self, requestObj):
         s = json.dumps(requestObj) + "\n"
-        self.sslSock.send(s.encode("iso8859-1"))
+        self._sslSock.send(s.encode("iso8859-1"))
 
     def _recvReponseObj(self):
         buf = b''
         while True:
-            buf += self.sslSock.recv(4096)
+            buf += self._sslSock.recv(4096)
             i = buf.find(b'\n')
             if i >= 0:
                 assert i == len(buf) - 1
                 return json.loads(buf[:i].decode("iso8859-1"))
 
-    def _sockRecvAll(self, sock, datasize):
+    def _sockRecvAll(self, _sock, datasize):
         buf = b''
         while len(buf) < datasize:
-            buf2 = sock.recv(datasize - len(buf))
+            buf2 = _sock.recv(datasize - len(buf))
             if len(buf2) == 0:
                 raise EOFError()
             buf += buf2
