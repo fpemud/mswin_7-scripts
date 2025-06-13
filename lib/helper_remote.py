@@ -154,10 +154,10 @@ class BuildServer:
     def dispose(self):
         assert self._asyncJobCount == 0
 
-        if self._identityFile is None:
+        if self._identityFile is not None:
             os.unlink(self._identityFile)
             self._identityFile = None
-        if self._cfgFile is None:
+        if self._cfgFile is not None:
             os.unlink(self._cfgFile)
             self._cfgFile = None
         self._wSshPort = None
