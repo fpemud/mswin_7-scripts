@@ -21,7 +21,7 @@ from helper_dyncfg import DynCfgModifier
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
-from helper_remote import BuildServerFactory
+from helper_remote import RemoteOrLocalBuild
 
 
 class FmMain:
