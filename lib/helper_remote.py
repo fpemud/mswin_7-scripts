@@ -7,6 +7,7 @@ import json
 import socket
 import struct
 import asyncio
+import pathlib
 import tempfile
 import subprocess
 from OpenSSL import SSL
@@ -326,9 +327,9 @@ class RemoteBuildServer:
         self._identityFile = None
         if True:
             fullfn = tempfile.mktemp()
-            with open(fullfn, "w") as f:
-                f.write(resp["return"]["ssh-key"])
+            pathlib.Path(fullfn).write_text("")
             os.chmod(fullfn, 0o600)
+            pathlib.Path(fullfn).write_text(resp["return"]["ssh-key"])
             self._identityFile = fullfn
 
         self._cfgFile = tempfile.mktemp()
