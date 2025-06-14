@@ -29,7 +29,7 @@ class RemoteOrLocalBuild:
             self._obj._execContext = self
 
         def dispose(self):
-            assert self._obj.execContext is self
+            assert self._obj._execContext is self
 
             while self._obj.buildServer is not None:
                 if self._syncDownType == "system":
