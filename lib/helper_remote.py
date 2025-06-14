@@ -15,17 +15,52 @@ from fm_util import AvahiServiceBrowser
 from fm_param import FmConst
 
 
-class BuildServerSelector:
+class RemoteBuild:
 
-    @staticmethod
-    def hasBuildServerCfgFile():
-        return os.path.exists(FmConst.buildServerConfFile)
+    def __init__(self, infoPrinter):
+        self._p = infoPrinter
+        self._buildServer = None
+        self._execContext = None
+
+        if not os.path.exists(FmConst.buildServerConfFile):
+            return
+
+        self._p.printInfo(">> Selecting build server...")
+        self._buildServer = self._getBuildServer()
+        print("")
+
+        if self._buildServer is None:
+            return
+
+        # sync up and start working
+        self._p.printInfo(">> Synchronizing up...")
+        self._buildServer.syncUp()
+        self._buildServer.startWorking()
+        print("")
+
+    @property
+    def buildServer(self):
+        return self._buildServer
+
+    def getExecContent(self, syncDownType=None):
+        return RemoteBuildExecContext(self, syncDownType)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, type, value, traceback):
+        assert self._execContext is None
+        del self._execContext
+
+        if self._buildServer is not None:
+            self._buildServer.dispose()
+        del self._buildServer
 
     @classmethod
-    def selectBuildServer(cls):
+    def _getBuildServer(cls):
         bForce, bAutoDiscover, serverList = cls._getVariables()
 
-        ret = cls._selectBuildServer(bForce, bAutoDiscover, serverList)
+        ret = cls._getBuildServerImpl(bForce, bAutoDiscover, serverList)
         if ret is None:
             ss = "No build server defined, fallback to normal process."
             if bAutoDiscover:
@@ -87,7 +122,7 @@ class BuildServerSelector:
         return (bForce, bAutoDiscover, serverList)
 
     @staticmethod
-    def _selectBuildServer(bForce, bAutoDiscover, serverList):
+    def _getBuildServerImpl(bForce, bAutoDiscover, serverList):
         # we prefer static configured build servers
         if serverList != []:
             return (serverList[0], serverList[0], bForce)
@@ -489,3 +524,52 @@ class BuildServer:
                 raise EOFError()
             buf += buf2
         return buf
+
+
+class RemoteBuildExecContext:
+
+    def __init__(self, parent, syncDownType=None):
+        assert parent._execContext is None
+        assert syncDownType in [None, "all", "system", ""]
+
+        self._obj = parent
+        self._syncDownType = syncDownType
+
+        self._obj._execContext = self
+
+    def dispose(self):
+        assert self._obj.execContext is self
+
+        while self._obj.buildServer is not None:
+            if self._syncDownType == "system":
+                self._obj._p.printInfo(">> Synchronizing down system files...")
+                self._obj.buildServer.syncDownSystem()
+                print("")
+            elif self._syncDownType == "kernel":
+                self._obj._p.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
+                self._obj.buildServer.syncDownKernel()
+                print("")
+            else:
+                assert False
+            break
+
+        self._obj._execContext = None
+
+    def exec(self, *args):
+        if self._obj.buildServer is None:
+            Util.cmdExec(*args)
+        else:
+            self._obj.buildServer.sshExec(*args)
+
+    def getFile(self, resultFile, encoding):
+        if self._obj.buildServer is None:
+            with open(resultFile, "r", encoding=encoding) as f:
+                return f.read()
+        else:
+            return self._obj.buildServer.getFile(resultFile).decode(encoding)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, type, value, traceback):
+        self.dispose()

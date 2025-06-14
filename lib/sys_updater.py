@@ -10,7 +10,7 @@ from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_bbki import BbkiSpecInEtc
 from helper_dyncfg import DynCfgModifier
-from helper_remote import BuildServerSelector
+from helper_remote import RemoteBuild
 
 
 class FmSysUpdater:
@@ -18,11 +18,6 @@ class FmSysUpdater:
     def __init__(self, param):
         self.param = param
         self.infoPrinter = self.param.infoPrinter
-
-        self.opSync = os.path.join(FmConst.libexecDir, "op-sync.py")
-        self.opFetch = os.path.join(FmConst.libexecDir, "op-fetch.py")
-        self.opEmergeWorld = os.path.join(FmConst.libexecDir, "op-emerge-world.py")
-        self.opEmerge9999 = os.path.join(FmConst.libexecDir, "op-emerge-9999.py")
 
     def update(self, bSync):
         self.infoPrinter.printInfo(">> Preparing...")
@@ -59,119 +54,80 @@ class FmSysUpdater:
 
             print("")
 
-        # get build server
-        if BuildServerSelector.hasBuildServerCfgFile():
-            self.infoPrinter.printInfo(">> Selecting build server...")
-            buildServer = BuildServerSelector.selectBuildServer()
-            print("")
-        else:
-            buildServer = None
+        with RemoteBuild(self.infoPrinter) as obj:
+            # sync
+            with obj.getExecContent(syncDownType="system") as ctx:
+                ctx.exec(buildServer,
+                         os.path.join(FmConst.libexecDir, "op-sync.py"),
+                         str(self.infoPrinter.getIndent()),
+                         Util.boolToStr01(bSync),
+                         json.dumps(bootEntrySpec.to_dict()))
 
-        # sync up and start working
-        if buildServer is not None:
-            self.infoPrinter.printInfo(">> Synchronizing up...")
-            buildServer.syncUp()
-            buildServer.startWorking()
-            print("")
+            # fetch and build
+            if True:
+                kernelVersion = None
+                with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
+                    kernelVersion = kernelInstaller.get_kernel_version()
 
-        # sync data and sync down
-        try:
-            self._exec(buildServer, self.opSync, str(self.infoPrinter.getIndent()), Util.boolToStr01(bSync), json.dumps(bootEntrySpec.to_dict()))
-        finally:
-            if buildServer is not None:
-                buildServer.syncDownSystem()
+                # install kernel, initramfs and bootloader
+                with strict_hdds.BootDirWriter(layout):
+                    self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
+                    with obj.getExecContent(syncDownType="kernel") as ctx:
+                        bKernelBuildNeeded = True
+                        if self.param.runMode in ["normal", "setup"]:
+                            oldBootEntry = bbkiObj.getPendingBootEntry()
+                            if oldBootEntry is not None and oldBootEntry.has_kernel_files() and oldBootEntry.spec != bootEntrySpec:
+                                bKernelBuildNeeded = False
 
-        # do fetch and build
-        if True:
-            resultFile = os.path.join(self.param.tmpDir, "result.txt")
-
-            kernelVersion = None
-            with bbkiObj.getKernelInstaller(bootEntrySpec) as kernelInstaller:
-                kernelVersion = kernelInstaller.get_kernel_version()
-
-            # install kernel, initramfs and bootloader
-            with strict_hdds.BootDirWriter(layout):
-                self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
-                if True:
-                    bKernelBuildNeeded = True
-                    if self.param.runMode in ["normal", "setup"]:
-                        oldBootEntry = bbkiObj.getPendingBootEntry()
-                        if oldBootEntry is not None and oldBootEntry.has_kernel_files() and oldBootEntry.spec != bootEntrySpec:
-                            bKernelBuildNeeded = False
-
-                    self._exec(buildServer,
-                               os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
-                               str(self.infoPrinter.getIndent()),
-                               json.dumps(bootEntrySpec.to_dict()),
-                               Util.boolToStr01(bKernelBuildNeeded),
-                               oldBootEntry.postfix if not bKernelBuildNeeded else "",
-                               oldBootEntry.kernel_config_filepath if not bKernelBuildNeeded else "",
-                               resultFile)
-                    # kernelBuilt, postfix = self._parseKernelBuildResult(self._readResultFile(buildServer, resultFile))
-                    print("")
-
-                    if buildServer is not None:
-                        buildServer.syncDownKernel()
+                        resultFile = os.path.join(self.param.tmpDir, "result.txt")
+                        ctx.exec(os.path.join(FmConst.libexecDir, "op-install-kernel.py"),
+                                 str(self.infoPrinter.getIndent()),
+                                 json.dumps(bootEntrySpec.to_dict()),
+                                 Util.boolToStr01(bKernelBuildNeeded),
+                                 oldBootEntry.postfix if not bKernelBuildNeeded else "",
+                                 oldBootEntry.kernel_config_filepath if not bKernelBuildNeeded else "",
+                                 resultFile)
                         print("")
 
-                self.infoPrinter.printInfo(">> Creating initramfs...")
-                if True:
+                    self.infoPrinter.printInfo(">> Creating initramfs...")
+                    if True:
+                        if self.param.runMode in ["normal", "setup"]:
+                            bbkiObj.updateInitramfs()
+                        else:
+                            print("WARNING: Running in \"%s\" mode, do NOT create initramfs!!!" % (self.param.runMode))
+                        print("")
+
+                    self.infoPrinter.printInfo(">> Updating boot-loader...")
                     if self.param.runMode in ["normal", "setup"]:
-                        bbkiObj.updateInitramfs()
+                        bbkiObj.updateBootloader()
                     else:
-                        print("WARNING: Running in \"%s\" mode, do NOT create initramfs!!!" % (self.param.runMode))
+                        print("WARNING: Running in \"%s\" mode, do NOT maniplate boot-loader!!!" % (self.param.runMode))
                     print("")
 
-                self.infoPrinter.printInfo(">> Updating boot-loader...")
-                if self.param.runMode in ["normal", "setup"]:
-                    bbkiObj.updateBootloader()
-                else:
-                    print("WARNING: Running in \"%s\" mode, do NOT maniplate boot-loader!!!" % (self.param.runMode))
-                print("")
+                # synchronize boot partitions
+                if layout is not None and layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
+                    dstList = layout.get_pending_esp_list()
+                    if len(dstList) > 0:
+                        with self.infoPrinter.printInfoAndIndent(">> Synchronizing boot partitions..."):
+                            for dst in dstList:
+                                self.infoPrinter.printInfo("        - %s to %s..." % (layout.get_esp(), dst))
+                                layout.sync_esp(dst)
+                        print("")
 
-            # synchronize boot partitions
-            if layout is not None and layout.name in ["efi-btrfs", "efi-bcache-btrfs", "efi-bcachefs"]:
-                dstList = layout.get_pending_esp_list()
-                if len(dstList) > 0:
-                    with self.infoPrinter.printInfoAndIndent(">> Synchronizing boot partitions..."):
-                        for dst in dstList:
-                            self.infoPrinter.printInfo("        - %s to %s..." % (layout.get_esp(), dst))
-                            layout.sync_esp(dst)
-                    print("")
+            with obj.getExecContent(syncDownType="system") as ctx:
+                # emerge @world
+                self.infoPrinter.printInfo(">> Updating @world...")
+                ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-world.py"))
 
-            # emerge @world
-            self.infoPrinter.printInfo(">> Updating @world...")
-            if buildServer is not None:
-                try:
-                    buildServer.sshExec(self.opEmergeWorld)
-                finally:
-                    self.infoPrinter.printInfo(">> Synchronizing down system files...")
-                    buildServer.syncDownSystem()
-                    print("")
-            else:
-                Util.cmdExec(self.opEmergeWorld)
+                # re-emerge all "-9999" packages
+                self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
+                ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-9999.py"))
 
-            # re-emerge all "-9999" packages
-            self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
-            if buildServer is not None:
-                try:
-                    buildServer.sshExec(self.opEmerge9999)
-                finally:
-                    self.infoPrinter.printInfo(">> Synchronizing down system files...")
-                    buildServer.syncDownSystem()
-                    print("")
-            else:
-                Util.cmdExec(self.opEmerge9999)
-
-            self.infoPrinter.printInfo(">> Updating all elements...")
-            # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-            #     for e in locStor.get_cached_elements("*/*/*"):
-            #         self.infoPrinter.printInfo("        - %s..." % (e.id))
-            #         locStor.cache_element(e)
-
-        # end remote build
-        if buildServer is not None:
-            buildServer.dispose()
+        self.infoPrinter.printInfo(">> Updating all elements...")
+        # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+        #     for e in locStor.get_cached_elements("*/*/*"):
+        #         self.infoPrinter.printInfo("        - %s..." % (e.id))
+        #         locStor.cache_element(e)
 
     def stablize(self):
         machine = strict_hwcfg.probe()
@@ -216,26 +172,6 @@ class FmSysUpdater:
                         self.infoPrinter.printInfo("        - %s to %s..." % (layout.get_esp(), dst))
                         layout.sync_esp(dst)
                 print("")
-
-    def _exec(self, buildServer, *args, base64=False):
-        if buildServer is None:
-            Util.cmdExec(*args)
-        else:
-            buildServer.sshExec(*args, base64=base64)
-
-    def _readResultFile(self, buildServer, resultFile):
-        if buildServer is None:
-            with open(resultFile, "r", encoding="iso8859-1") as f:
-                return f.read()
-        else:
-            return buildServer.getFile(resultFile).decode("iso8859-1")
-
-    def _execAndSyncDownQuietly(self, buildServer, *args, directory=None):
-        if buildServer is None:
-            Util.cmdExec(*args)
-        else:
-            buildServer.sshExec(*args)
-            buildServer.syncDownDirectory(directory, quiet=True)
 
     def _parseKernelBuildResult(self, result):
         lines = result.split("\n")
