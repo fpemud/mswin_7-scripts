@@ -70,6 +70,7 @@ class RemoteOrLocalBuild:
             return self
 
         def __exit__(self, type, value, traceback):
+            # bAborted is True when there's exception
             self.dispose(bAborted=(type is not None))
 
     def __init__(self, infoPrinter):
