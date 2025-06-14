@@ -10,7 +10,7 @@ from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_bbki import BbkiSpecInEtc
 from helper_dyncfg import DynCfgModifier
-from helper_remote import RemoteBuild
+from helper_remote import RemoteOrLocalBuild
 
 
 class FmSysUpdater:
@@ -54,11 +54,10 @@ class FmSysUpdater:
 
             print("")
 
-        with RemoteBuild(self.infoPrinter) as obj:
+        with RemoteOrLocalBuild(self.infoPrinter) as obj:
             # sync
             with obj.getExecContent(syncDownType="system") as ctx:
-                ctx.exec(buildServer,
-                         os.path.join(FmConst.libexecDir, "op-sync.py"),
+                ctx.exec(os.path.join(FmConst.libexecDir, "op-sync.py"),
                          str(self.infoPrinter.getIndent()),
                          Util.boolToStr01(bSync),
                          json.dumps(bootEntrySpec.to_dict()))

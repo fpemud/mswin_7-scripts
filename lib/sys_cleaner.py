@@ -8,7 +8,7 @@ from fm_util import Util
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
 from helper_dyncfg import DynCfgModifier
-from helper_remote import RemoteBuild
+from helper_remote import RemoteOrLocalBuild
 
 
 class FmSysCleaner:
@@ -38,7 +38,7 @@ class FmSysCleaner:
 
         # clean old kernel files
         with strict_hdds.BootDirWriter(layout):
-            with RemoteBuild(self.infoPrinter) as obj:
+            with RemoteOrLocalBuild(self.infoPrinter) as obj:
                 self.infoPrinter.printInfo(">> Removing old kernel files...")
 
                 bFileRemoved = False

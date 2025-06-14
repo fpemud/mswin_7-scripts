@@ -15,7 +15,55 @@ from fm_util import AvahiServiceBrowser
 from fm_param import FmConst
 
 
-class RemoteBuild:
+class RemoteOrLocalBuild:
+
+    class ExecContext:
+
+        def __init__(self, parent, syncDownType=None):
+            assert parent._execContext is None
+            assert syncDownType in [None, "all", "system", ""]
+
+            self._obj = parent
+            self._syncDownType = syncDownType
+
+            self._obj._execContext = self
+
+        def dispose(self):
+            assert self._obj.execContext is self
+
+            while self._obj.buildServer is not None:
+                if self._syncDownType == "system":
+                    self._obj._p.printInfo(">> Synchronizing down system files...")
+                    self._obj.buildServer.syncDownSystem()
+                    print("")
+                elif self._syncDownType == "kernel":
+                    self._obj._p.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
+                    self._obj.buildServer.syncDownKernel()
+                    print("")
+                else:
+                    assert False
+                break
+
+            self._obj._execContext = None
+
+        def exec(self, *args):
+            if self._obj.buildServer is None:
+                Util.cmdExec(*args)
+            else:
+                self._obj.buildServer.sshExec(*args)
+
+        def getFile(self, resultFile, encoding):
+            if self._obj.buildServer is None:
+                with open(resultFile, "r", encoding=encoding) as f:
+                    return f.read()
+            else:
+                return self._obj.buildServer.getFile(resultFile).decode(encoding)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, type, value, traceback):
+            self.dispose()
 
     def __init__(self, infoPrinter):
         self._p = infoPrinter
@@ -43,7 +91,7 @@ class RemoteBuild:
         return self._buildServer
 
     def getExecContent(self, syncDownType=None):
-        return RemoteBuildExecContext(self, syncDownType)
+        return self.ExecContext(self, syncDownType)
 
     def __enter__(self):
         return self
@@ -76,7 +124,7 @@ class RemoteBuild:
             ip = server
             ctrlPort = FmConst.buildServerDefaultPort
 
-        ret = BuildServer(ip, ctrlPort)
+        ret = RemoteBuildServer(ip, ctrlPort)
         ret.checkCertKey()
         try:
             ret.connectAndInit()
@@ -140,7 +188,7 @@ class RemoteBuild:
         return None
 
 
-class BuildServer:
+class RemoteBuildServer:
 
     def __init__(self, server, ctrlPort):
         self._hostname = server
@@ -524,52 +572,3 @@ class BuildServer:
                 raise EOFError()
             buf += buf2
         return buf
-
-
-class RemoteBuildExecContext:
-
-    def __init__(self, parent, syncDownType=None):
-        assert parent._execContext is None
-        assert syncDownType in [None, "all", "system", ""]
-
-        self._obj = parent
-        self._syncDownType = syncDownType
-
-        self._obj._execContext = self
-
-    def dispose(self):
-        assert self._obj.execContext is self
-
-        while self._obj.buildServer is not None:
-            if self._syncDownType == "system":
-                self._obj._p.printInfo(">> Synchronizing down system files...")
-                self._obj.buildServer.syncDownSystem()
-                print("")
-            elif self._syncDownType == "kernel":
-                self._obj._p.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
-                self._obj.buildServer.syncDownKernel()
-                print("")
-            else:
-                assert False
-            break
-
-        self._obj._execContext = None
-
-    def exec(self, *args):
-        if self._obj.buildServer is None:
-            Util.cmdExec(*args)
-        else:
-            self._obj.buildServer.sshExec(*args)
-
-    def getFile(self, resultFile, encoding):
-        if self._obj.buildServer is None:
-            with open(resultFile, "r", encoding=encoding) as f:
-                return f.read()
-        else:
-            return self._obj.buildServer.getFile(resultFile).decode(encoding)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, type, value, traceback):
-        self.dispose()
