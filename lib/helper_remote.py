@@ -21,23 +21,29 @@ class RemoteOrLocalBuild:
 
         def __init__(self, parent, syncDownType=None):
             assert parent._execContext is None
-            assert syncDownType in [None, "all", "system", ""]
+            assert syncDownType in ["kernel", "system"]
 
             self._obj = parent
             self._syncDownType = syncDownType
 
             self._obj._execContext = self
 
-        def dispose(self):
+        def dispose(self, bAborted=False):
             assert self._obj._execContext is self
 
             while self._obj.buildServer is not None:
                 if self._syncDownType == "system":
-                    self._obj._p.printInfo(">> Synchronizing down system files...")
+                    if not bAborted:
+                        self._obj._p.printInfo(">> Synchronizing down system files...")
+                    else:
+                        self._obj._p.printInfo(">> Aborted, synchronizing down system files...")
                     self._obj.buildServer.syncDownSystem()
                     print("")
                 elif self._syncDownType == "kernel":
-                    self._obj._p.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
+                    if not bAborted:
+                        self._obj._p.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
+                    else:
+                        self._obj._p.printInfo(">> Aborted, synchronizing down /boot, /lib/modules and /lib/firmware...")
                     self._obj.buildServer.syncDownKernel()
                     print("")
                 else:
@@ -63,7 +69,7 @@ class RemoteOrLocalBuild:
             return self
 
         def __exit__(self, type, value, traceback):
-            self.dispose()
+            self.dispose(bAborted=(type is not None))
 
     def __init__(self, infoPrinter):
         self._p = infoPrinter
