@@ -256,7 +256,11 @@ class RemoteBuildServer:
         self._wCatFilePort = None
 
         if self._sslSock is not None:
-            self._sslSock.close()
+            try:
+                self._sslSock.shutdown()
+            except SSL.Error:
+                # ignore all kinds of error
+                pass
             self._sslSock = None
         if self._sock is not None:
             self._sock.close()
