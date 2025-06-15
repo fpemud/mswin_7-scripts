@@ -1696,3 +1696,37 @@ class LvmUtil:
             ret.append(makeConfFn)
 
         return ret
+
+
+
+    async def asyncStartTelnetExec(self, cmd, *kargs, loop=None):
+        assert self._wTelnetPort is not None
+        assert loop is not None
+
+        cmd = "ssh -t -e none -p %d -F %s %s %s %s" % (self._wTelnetPort, self._cfgFile, self._hostname, cmd, " ".join(kargs))
+        proc = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, loop=loop)
+        self._asyncJobCount += 1
+        return (proc, proc.stdout)
+
+    async def asyncWaitTelnetExec(self, proc):
+        try:
+            retcode = await proc.wait()
+            if retcode != 0:
+                raise subprocess.CalledProcessError(retcode, proc.args)      # use subprocess.CalledProcessError since there's no equivalent in asyncio
+        finally:
+            self._asyncJobCount -= 1
+
+
+
+        # FIXME: ssh sucks that it must use a shell to execute remote command
+        if base64:
+            args2 = list(args)
+            for i in range(1, len(args2)):
+                args2[i] = base64.b64encode(args2[i].encode("ascii")).decode("ascii")
+        else:
+            args2 = args
+
+        # "-t" can get Ctrl+C controls remote process
+        # XXXXX so that we forward signal to remote process, FIXME
+        cmd = "ssh -t -e none -p %d -F %s %s %s" % (self._wTelnetPort, self._cfgFile, self._hostname, " ".join(args2))
+        Util.shellExec(cmd)

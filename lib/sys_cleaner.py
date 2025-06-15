@@ -79,26 +79,6 @@ class FmSysCleaner:
                     ctx.exec("eclean-dist")
                     print("")
 
-    def _exec(self, buildServer, *args):
-        if buildServer is None:
-            Util.cmdExec(*args)
-        else:
-            buildServer.sshExec(*args)
-
-    def _execAndSyncDownQuietly(self, buildServer, *args, directory=None):
-        if buildServer is None:
-            Util.cmdExec(*args)
-        else:
-            buildServer.sshExec(*args)
-            buildServer.syncDownDirectory(directory, quiet=True)
-
-    def _getFile(buildServer, resultFile, encoding):
-        if buildServer is None:
-            with open(resultFile, "r", encoding=encoding) as f:
-                return f.read()
-        else:
-            return buildServer.getFile(resultFile).decode(encoding)
-
     def _parseKernelCleanResult(self, result):
         lines = result.split("\n")
         lines = [x.rstrip() for x in lines if x.rstrip() != ""]
