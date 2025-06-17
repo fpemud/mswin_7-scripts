@@ -95,7 +95,7 @@ class PkgWarehouse:
                                      self.__rubyGetDefaultTargetsUseFlag,
                                      self.__rubyCompareDefaultTargetsUseFlag,
                                      self.__rubyCheckMainPackageOfTargetUseFlag,
-                                     self.__pythonGetSingleTargetUseFlag)
+                                     None)
 
     def refreshTargetUseFlags(self):
         bModified = False
@@ -104,7 +104,7 @@ class PkgWarehouse:
                                                   self.__pythonGetDefaultTargetsUseFlag,
                                                   self.__pythonCompareTargetsUseFlag,
                                                   self.__pythonCheckMainPackageOfTargetUseFlag,
-                                                  None)
+                                                  self.__pythonGetSingleTargetUseFlag)
         bModified |= self._operateTargetsUseFlags(False,
                                                   "91", "ruby",
                                                   self.__rubyGetDefaultTargetsUseFlag,
@@ -313,7 +313,7 @@ class PkgWarehouse:
 
             fnContent = ""
             fnContent += "# default version\n"
-            fnContent += "*/* %s\n" % (" ".join(defaultUse))
+            fnContent += "*/* %s\n" % (defaultUse)
 
             # use flag of higher versions
             if True:
