@@ -1572,8 +1572,8 @@ class PkgMerger:
         self._pretendOutput = ""
 
     def _pretendEmerge(self, cmd):
-        rc, out = Util.shellCallWithRetCode(cmd)
-        self._pretendOutput = out
+        ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=True, text=True)
+        self._pretendOutput = ret.stdout.rstrip()
 
     def _updateUseFlag(self):
         listBreakCycle = []

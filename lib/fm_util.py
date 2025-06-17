@@ -1075,18 +1075,6 @@ class Util:
         ret.check_returncode()
 
     @staticmethod
-    async def asyncStartCmdExec(cmd, *kargs, loop=None):
-        assert loop is not None
-        proc = await asyncio.create_subprocess_exec(cmd, *kargs, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, loop=loop)
-        return (proc, proc.stdout)
-
-    @staticmethod
-    async def asyncWaitCmdExec(proc):
-        retcode = await proc.wait()
-        if retcode != 0:
-            raise subprocess.CalledProcessError(retcode, [])      # use subprocess.CalledProcessError since there's no equivalent in asyncio
-
-    @staticmethod
     def getFreeTcpPort(start_port=10000, end_port=65536):
         for port in range(start_port, end_port):
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -2421,8 +2409,8 @@ class DirListMount:
                 os.makedirs(dir)
             for i in range(1, len(item)):
                 mcmd = "mount %s" % (item[i])
-                rc, out = Util.shellCallWithRetCode(mcmd)
-                if rc == 0:
+                ret = subprocess.run(mcmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True)
+                if ret.returncode == 0:
                     self.okList.insert(0, dir)
                 else:
                     for dir2 in self.okList:
