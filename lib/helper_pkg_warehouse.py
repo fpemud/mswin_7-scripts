@@ -88,12 +88,14 @@ class PkgWarehouse:
                                      "90", "python",
                                      self.__pythonGetDefaultTargetsUseFlag,
                                      self.__pythonCompareTargetsUseFlag,
-                                     self.__pythonCheckMainPackageOfTargetUseFlag)
+                                     self.__pythonCheckMainPackageOfTargetUseFlag,
+                                     self.__pythonGetSingleTargetUseFlag)
         self._operateTargetsUseFlags(True,
                                      "91", "ruby",
                                      self.__rubyGetDefaultTargetsUseFlag,
                                      self.__rubyCompareDefaultTargetsUseFlag,
-                                     self.__rubyCheckMainPackageOfTargetUseFlag)
+                                     self.__rubyCheckMainPackageOfTargetUseFlag,
+                                     self.__pythonGetSingleTargetUseFlag)
 
     def refreshTargetUseFlags(self):
         bModified = False
@@ -101,12 +103,14 @@ class PkgWarehouse:
                                                   "90", "python",
                                                   self.__pythonGetDefaultTargetsUseFlag,
                                                   self.__pythonCompareTargetsUseFlag,
-                                                  self.__pythonCheckMainPackageOfTargetUseFlag)
+                                                  self.__pythonCheckMainPackageOfTargetUseFlag,
+                                                  None)
         bModified |= self._operateTargetsUseFlags(False,
                                                   "91", "ruby",
                                                   self.__rubyGetDefaultTargetsUseFlag,
                                                   self.__rubyCompareDefaultTargetsUseFlag,
-                                                  self.__rubyCheckMainPackageOfTargetUseFlag)
+                                                  self.__rubyCheckMainPackageOfTargetUseFlag,
+                                                  None)
         return bModified
 
     def checkLinguasUseFlags(self):
@@ -288,7 +292,7 @@ class PkgWarehouse:
                 f.write(fnContent)
         return bModify
 
-    def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag):
+    def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag, getSingleTargetUseFlag):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s-targets" % (id, name))
 
         # default use flag
@@ -303,9 +307,9 @@ class PkgWarehouse:
             else:
                 return False
         else:
-            ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse[0])
+            ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse)
             if not ret:
-                raise Exception("main package \"%s\" for USE flag \"%s\" is masked" % (mainPackage, defaultUse[0]))
+                raise Exception("main package \"%s\" for USE flag \"%s\" is masked" % (mainPackage, defaultUse))
 
             fnContent = ""
             fnContent += "# default version\n"
@@ -329,11 +333,11 @@ class PkgWarehouse:
                 if True:
                     line = ""
                     for u in sorted(list(useSet)):
-                        if not checkMainPackageOfTargetUseFlag(u)[0]:
-                            continue
-                        if cmpTargetsUseFlag(useSet, u, defaultUse[0]) <= 0:
-                            continue
-                        line += " " + u
+                        if checkMainPackageOfTargetUseFlag(u)[0] and cmpTargetsUseFlag(useSet, u, defaultUse) > 0:
+                            if getSingleTargetUseFlag is None:
+                                line += " %s" % (u)
+                            else:
+                                line += " %s" % (u) + " -%s" % (getSingleTargetUseFlag(u))
                     if line != "":
                         fnContent += "*/*%s\n" % (line)
                     else:
@@ -444,7 +448,7 @@ class PkgWarehouse:
     def __pythonGetDefaultTargetsUseFlag(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc == 0:
-            return ["python_targets_" + out.replace(".", "_"), "python_single_target_" + out.replace(".", "_")]
+            return "python_targets_" + out.replace(".", "_")
         else:
             return None
 
@@ -495,11 +499,14 @@ class PkgWarehouse:
 
         assert False
 
+    def __pythonGetSingleTargetUseFlag(self, useFlag):
+        return useFlag.replace("python_targets_", "python_single_target_")
+
     def __rubyGetDefaultTargetsUseFlag(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "ruby", "show")
         if rc == 0:
             m = re.search("ruby[0-9]+", out, re.M)
-            return ["ruby_targets_" + m.group(0)]
+            return "ruby_targets_" + m.group(0)
         else:
             return None
 
