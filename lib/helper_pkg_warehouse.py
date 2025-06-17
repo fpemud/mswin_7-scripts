@@ -303,13 +303,13 @@ class PkgWarehouse:
             else:
                 return False
         else:
-            ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse)
+            ret, mainPackage = checkMainPackageOfTargetUseFlag(defaultUse[0])
             if not ret:
-                raise Exception("main package \"%s\" for USE flag \"%s\" is masked" % (mainPackage, defaultUse))
+                raise Exception("main package \"%s\" for USE flag \"%s\" is masked" % (mainPackage, defaultUse[0]))
 
             fnContent = ""
             fnContent += "# default version\n"
-            fnContent += "*/* %s\n" % (defaultUse)
+            fnContent += "*/* %s\n" % (" ".join(defaultUse))
 
             # use flag of higher versions
             if True:
@@ -331,7 +331,7 @@ class PkgWarehouse:
                     for u in sorted(list(useSet)):
                         if not checkMainPackageOfTargetUseFlag(u)[0]:
                             continue
-                        if cmpTargetsUseFlag(useSet, u, defaultUse) <= 0:
+                        if cmpTargetsUseFlag(useSet, u, defaultUse[0]) <= 0:
                             continue
                         line += " " + u
                     if line != "":
@@ -444,7 +444,7 @@ class PkgWarehouse:
     def __pythonGetDefaultTargetsUseFlag(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "python", "show")
         if rc == 0:
-            return "python_targets_" + out.replace(".", "_")
+            return ["python_targets_" + out.replace(".", "_"), "python_single_target_" + out.replace(".", "_")]
         else:
             return None
 
@@ -499,7 +499,7 @@ class PkgWarehouse:
         rc, out = Util.cmdCallWithRetCode("eselect", "ruby", "show")
         if rc == 0:
             m = re.search("ruby[0-9]+", out, re.M)
-            return "ruby_targets_" + m.group(0)
+            return ["ruby_targets_" + m.group(0)]
         else:
             return None
 
