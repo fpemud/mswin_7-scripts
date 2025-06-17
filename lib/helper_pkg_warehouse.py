@@ -313,7 +313,10 @@ class PkgWarehouse:
 
             fnContent = ""
             fnContent += "# default version\n"
-            fnContent += "*/* %s\n" % (defaultUse)
+            if getSingleTargetUseFlag is None:
+                fnContent += "*/* %s\n" % (defaultUse)
+            else:
+                fnContent += "*/* %s %s\n" % (defaultUse, getSingleTargetUseFlag(defaultUse))
 
             # use flag of higher versions
             if True:
