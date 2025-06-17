@@ -9,7 +9,6 @@ import struct
 import asyncio
 import pathlib
 import tempfile
-import telnetlib3
 import subprocess
 from OpenSSL import SSL
 from fm_util import Util
@@ -58,7 +57,7 @@ class RemoteOrLocalBuild:
             if self._obj.buildServer is None:
                 Util.cmdExec(*args)
             else:
-                self._obj.buildServer.telnetExec(*args)
+                self._obj.buildServer.sshExec(*args)
 
         def getFile(self, resultFile, encoding):
             if self._obj.buildServer is None:
@@ -206,7 +205,7 @@ class RemoteBuildServer:
         self._sock = None
         self._sslSock = None
 
-        self._wTelnetPort = None
+        self._wSshPort = None
         self._wRsyncPort = None
         self._wCatFilePort = None
         self._identityFile = None
@@ -252,7 +251,7 @@ class RemoteBuildServer:
         if self._cfgFile is not None:
             os.unlink(self._cfgFile)
             self._cfgFile = None
-        self._wTelnetPort = None
+        self._wSshPort = None
         self._wRsyncPort = None
         self._wCatFilePort = None
 
@@ -326,7 +325,7 @@ class RemoteBuildServer:
             raise Exception(resp["error"])
         assert resp["return"]["stage"] == "working"
 
-        self._wTelnetPort = resp["return"]["telnet-port"]
+        self._wSshPort = resp["return"]["ssh-port"]
         self._wRsyncPort = resp["return"]["rsync-port"]
         self._wCatFilePort = resp["return"]["catfile-port"]
 
@@ -356,57 +355,41 @@ class RemoteBuildServer:
             with open(self._cfgFile, "w") as f:
                 f.write(buf)
 
-    def telnetExec(self, *args, base64=False):
-        assert self._wTelnetPort is not None
-        assert base64 is False                      # FIXME
+    def sshExec(self, *args, base64=False):
+        assert self._wSshPort is not None
 
-        async def __telnetClientShell(telnet_reader, telnet_writer):
-            with telnetlib3.Terminal(telnet_writer=telnet_writer) as term:
-                stdin, stdout = await term.make_stdio()
-                stdin_task = telnetlib3.accessories.make_reader_task(stdin)
-                telnet_task = telnetlib3.accessories.make_reader_task(telnet_reader)
-                wait_for = set([stdin_task, telnet_task])
-                while wait_for:
-                    done, pending = await asyncio.wait(wait_for, return_when=asyncio.FIRST_COMPLETED)
+        # FIXME: ssh sucks that it must use a shell to execute remote command
+        if base64:
+            args2 = list(args)
+            for i in range(1, len(args2)):
+                args2[i] = base64.b64encode(args2[i].encode("ascii")).decode("ascii")
+        else:
+            args2 = args
 
-                    task = done.pop()
-                    wait_for.remove(task)
+        # "-t" can get Ctrl+C controls remote process
+        # XXXXX so that we forward signal to remote process, FIXME
+        cmd = "ssh -t -e none -p %d -F %s %s %s" % (self._wSshPort, self._cfgFile, self._hostname, " ".join(args2))
+        Util.shellExec(cmd)
 
-                    # client input
-                    if task == stdin_task:
-                        inp = task.result()
-                        if inp:
-                            telnet_writer.write(inp.decode())
-                            stdin_task = telnetlib3.accessories.make_reader_task(stdin)
-                            wait_for.add(stdin_task)
+    async def asyncStartSshExec(self, cmd, *kargs, loop=None):
+        assert self._wSshPort is not None
+        assert loop is not None
 
-                    # server output
-                    if task == telnet_task:
-                        out = task.result()
+        cmd = "ssh -t -e none -p %d -F %s %s %s %s" % (self._wSshPort, self._cfgFile, self._hostname, cmd, " ".join(kargs))
+        proc = await asyncio.create_subprocess_shell(cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, loop=loop)
+        self._asyncJobCount += 1
+        return (proc, proc.stdout)
 
-                        # TODO: We should not require to check for '_eof' value,
-                        # but for some systems, htc.zapto.org, it is required,
-                        # where b'' is received even though connection is on?.
-                        if not out and telnet_reader._eof:
-                            if stdin_task in wait_for:
-                                stdin_task.cancel()
-                                wait_for.remove(stdin_task)
-                        else:
-                            stdout.write(out.encode() or b":?!?:")
-                            telnet_task = telnetlib3.accessories.make_reader_task(telnet_reader)
-                            wait_for.add(telnet_task)
-
-        stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wTelnetPort)
+    async def asyncWaitSshExec(self, proc):
         try:
-            reader, writer = await telnetlib3.open_connection("127.0.0.1", newPort, shell=__telnetClientShell)
-            await writer.protocol.waiter_closed
+            retcode = await proc.wait()
+            if retcode != 0:
+                raise subprocess.CalledProcessError(retcode, proc.args)      # use subprocess.CalledProcessError since there's no equivalent in asyncio
         finally:
-            proc.terminate()
-            proc.wait()
-            os.unlink(stunnelCfgFile)
+            self._asyncJobCount -= 1
 
     def getFile(self, filename):
-        assert self._wTelnetPort is not None
+        assert self._wSshPort is not None
 
         stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wCatFilePort)
         try:
@@ -429,7 +412,7 @@ class RemoteBuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownKernel(self):
-        assert self._wTelnetPort is not None
+        assert self._wSshPort is not None
 
         stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
         try:
@@ -453,7 +436,7 @@ class RemoteBuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownSystem(self):
-        assert self._wTelnetPort is not None
+        assert self._wSshPort is not None
 
         stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
         try:
@@ -491,7 +474,7 @@ class RemoteBuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownDirectory(self, dirname, quiet=False):
-        assert self._wTelnetPort is not None
+        assert self._wSshPort is not None
         assert dirname.startswith("/")
 
         dirname = os.path.realpath(dirname)
@@ -517,7 +500,7 @@ class RemoteBuildServer:
             os.unlink(stunnelCfgFile)
 
     def syncDownWildcardList(self, wildcardList, quiet=False):
-        assert self._wTelnetPort is not None
+        assert self._wSshPort is not None
         assert [x.startswith("/") for x in wildcardList]
 
         stunnelCfgFile, newPort, proc = self._createStunnelProcess(self._wRsyncPort)
