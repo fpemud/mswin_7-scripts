@@ -1926,6 +1926,4 @@ class FmSysChecker:
 
 
 class FmCheckException(Exception):
-
-    def __init__(self, message):
-        super(FmCheckException, self).__init__(message)
+    pass
