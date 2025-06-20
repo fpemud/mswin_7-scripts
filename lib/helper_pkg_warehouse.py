@@ -1556,7 +1556,7 @@ class PkgMerger:
 
             # do merge again
             if os.path.exists(self._fnBreakCycle):
-                Util.forceDelete(self._fnBreakCycle)
+                os.unlink(self._fnBreakCycle)
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
