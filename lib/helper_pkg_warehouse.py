@@ -1525,6 +1525,7 @@ class PkgMerger:
     def __init__(self, machine):
         self._fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
         self._fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
+        self._fnTmpAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-tmp-autouse")
 
         self._machine = machine
         self._pretendOutput = ""
@@ -1532,7 +1533,11 @@ class PkgMerger:
     def doEmerge(self, cmd, autouse=True):
         assert cmd.startswith("-1 ")
 
+        self._pretendOutput = ""
+
         with _FakeUsrSrcLinuxDirectory():
+            Util.forceDelete(self._fnTmpAutoUse)
+
             # update USE flag
             while autouse:
                 self._pretendEmerge("emerge -p %s" % (cmd))
@@ -1560,17 +1565,31 @@ class PkgMerger:
                 self._pretendEmerge("perl-cleaner -p --all")
                 subprocess.check_call(["perl-cleaner", "--all"], env=self._prepareEnvVar())
 
-        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
-        self._pretendOutput = ""
+        # cleanup: sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")
+
+        # cleanup: merge "99-tmp-autouse" into "99-autouse"
+        if os.path.exists(self._fnTmpAutoUse):
+            listTmpAutoUse = Util.portageParseCfgUseFile(pathlib.Path(self._fnTmpAutoUse).read_text())
+            try:
+                buf = pathlib.Path(self._fnAutoUse).read_text()
+            except FileNotFoundError:
+                buf = ""
+            pathlib.Path(self._fnAutoUse).write_text(Util.portageMergeCfgUseFileByUseFlagList(buf, listTmpAutoUse))
+            os.unlink(self._fnTmpAutoUse)
 
     def reInstallPkg(self, pkgNameVer):
+        self._pretendOutput = ""
+
         with _FakeUsrSrcLinuxDirectory():
             subprocess.run(["emerge", "-1", "=%s" % (pkgNameVer)], env=self._prepareEnvVar())
 
-        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
-        self._pretendOutput = ""
+        # cleanup: sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")
 
     def reInstallWorld(self):
+        self._pretendOutput = ""
+
         maintPkgSets = []
         for fn in os.listdir(FmConst.portageCfgSetsDir):
             maintPkgSets.append("@" + fn)
@@ -1578,8 +1597,8 @@ class PkgMerger:
         with _FakeUsrSrcLinuxDirectory():
             subprocess.run(["emerge", "-e", "@world", *maintPkgSets], env=self._prepareEnvVar())
 
-        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
-        self._pretendOutput = ""
+        # cleanup: sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")
 
     def _pretendEmerge(self, cmd):
         ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=True, text=True)
@@ -1618,11 +1637,12 @@ class PkgMerger:
             tlist = line.split(" ")
             pkgAtom = tlist[0]
             useList = tlist[1:]
-            if any(x.startswith("-") for x in useList):
-                # unable to process USE flag "-*"
-                # return False so that error can be reported to user
-                return False
-            listAutoUse.append((tlist[0], tlist[1:]))
+            if True:
+                useList2 = [x.startswith("-") for x in useList]
+                if len(useList2) > 0:
+                    # unable to process USE flag "-*"
+                    raise Exception("it seems the following USE flag change is neccessary \"%s\", unable to proceed" % (" ".join(useList2)))
+            listAutoUse.append((pkgAtom, useList))
 
         if len(listBreakCycle) > 0:
             pkgAtom, useFlagList = listBreakCycle[0]
@@ -1639,14 +1659,20 @@ class PkgMerger:
             else:
                 buf = newLine
 
-            with open(self._fnBreakCycle, "w") as f:
-                f.write(buf)
+            pathlib.Path(self._fnBreakCycle).write_text(buf)
 
         if len(listAutoUse) > 0:
-            buf = pathlib.Path(self._fnAutoUse).read_text()
+            if not os.path.exists(self._fnTmpAutoUse):
+                try:
+                    buf = pathlib.Path(self._fnAutoUse).read_text()
+                except FileNotFoundError:
+                    buf = ""
+                pathlib.Path(self._fnTmpAutoUse).write_text(buf)
+            else:
+                buf = pathlib.Path(self._fnTmpAutoUse).read_text()
+
             buf = Util.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
-            with open(self._fnAutoUse, "w") as f:
-                f.write(buf)
+            pathlib.Path(self._fnTmpAutoUse).write_text(buf)
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
