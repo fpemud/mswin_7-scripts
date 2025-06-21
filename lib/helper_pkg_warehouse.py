@@ -412,25 +412,20 @@ class PkgWarehouse:
         if not fnAutoUse.exists():
             return []
 
-        useFlagList = []
+        useMap = fnAutoUse.get_use_flag_mapping()
         pkgAffected = []
 
         # do the real work
-        if fnAutoUse.has_use_flag("x11-libs/cairo", "X"):
-            if not fnAutoUse.has_use_flag("dev-cpp/cairomm", "X"):
-                useFlagList.append(("dev-cpp/cairomm", ["X"]))
+        if "X" in useMap.get("x11-libs/cairo", set()):
+            if "X" not in useMap.get("dev-cpp/cairomm", set()):
+                useMap.put("dev-cpp/cairomm", set()).add("X")
                 pkgAffected.append("dev-cpp/cairomm")
-            if not fnAutoUse.has_use_flag("x11-libs/gtk+", "X"):
-                useFlagList.append(("x11-libs/gtk+", ["X"]))
+            if "X" not in useMap.get("x11-libs/gtk+", set()):
+                useMap.put("x11-libs/gtk+", set()).add("X")
                 pkgAffected.append("x11-libs/gtk+")
-                if not fnAutoUse.has_use_flag("dev-cpp/gtkmm", "X"):
-                    useFlagList.append(("dev-cpp/gtkmm", ["X"]))
-                    pkgAffected.append("dev-cpp/gtkmm")
-
-        # do the real work
-        if fnAutoUse.has_use_flag("x11-libs/gtk+", "X"):
-            if not fnAutoUse.has_use_flag("dev-cpp/gtkmm", "X"):
-                useFlagList.append(("dev-cpp/gtkmm", ["X"]))
+        if "X" in fnAutoUse.get("x11-libs/gtk+", set()):
+            if "X" not in fnAutoUse.get("dev-cpp/gtkmm", set()):
+                useMap.put("dev-cpp/gtkmm", set().add("X"))
                 pkgAffected.append("dev-cpp/gtkmm")
 
         if len(pkgAffected) == 0:
@@ -439,7 +434,7 @@ class PkgWarehouse:
         if checkOrRefresh:
             raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse.path))
         else:
-            fnAutoUse.merge_entries(useFlagList)
+            fnAutoUse.set_use_flag_mapping(useMap)
             return pkgAffected
 
     def __getTargetsUseFlagList(self, descFile):
