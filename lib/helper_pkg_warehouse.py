@@ -418,14 +418,14 @@ class PkgWarehouse:
         # do the real work
         if "X" in useMap.get("x11-libs/cairo", set()):
             if "X" not in useMap.get("dev-cpp/cairomm", set()):
-                useMap.put("dev-cpp/cairomm", set()).add("X")
+                useMap.setdefault("dev-cpp/cairomm", set()).add("X")
                 pkgAffected.append("dev-cpp/cairomm")
             if "X" not in useMap.get("x11-libs/gtk+", set()):
-                useMap.put("x11-libs/gtk+", set()).add("X")
+                useMap.setdefault("x11-libs/gtk+", set()).add("X")
                 pkgAffected.append("x11-libs/gtk+")
         if "X" in fnAutoUse.get("x11-libs/gtk+", set()):
             if "X" not in fnAutoUse.get("dev-cpp/gtkmm", set()):
-                useMap.put("dev-cpp/gtkmm", set().add("X"))
+                useMap.setdefault("dev-cpp/gtkmm", set().add("X"))
                 pkgAffected.append("dev-cpp/gtkmm")
 
         if len(pkgAffected) == 0:
