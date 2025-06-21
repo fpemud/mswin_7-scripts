@@ -1117,14 +1117,14 @@ class FmSysChecker:
                     c.check_member_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
-                    fn = os.path.join(portageConfigDir.package_use_dir_path, "99-autouse")
-                    for pkgAtom, useList in Util.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
+                    fn = packageUse.get_member_obj("99-autouse")
+                    for pkgAtom, useList in fn.get_entries():
                         pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
                         if pkgName != pkgAtom:
-                            raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn))
+                            raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn.path))
                         for uf in useList:
                             if uf.startswith("-"):
-                                raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn))
+                                raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn.path))
 
                     # don't do finalize yet, we have some extra files that are not easy to calculate
 
