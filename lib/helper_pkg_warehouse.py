@@ -1653,7 +1653,7 @@ class PkgMerger:
             else:
                 buf = newLine
 
-            self._fnBreakCycle.write_content(buf)
+            self._fnBreakCycle.set_content(buf)
 
         if len(listAutoUse) > 0:
             if not self._fnTmpAutoUse.exists():
