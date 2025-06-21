@@ -67,11 +67,11 @@ while True:
     print("        - Cycle %d: removing unused USE flags..." % (i))
     if not bPretend:
         fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
-        useMap = {pkgName: set(useList) for pkgName, useList in fnAutoUse.get_entries()}
+        useMap = fnAutoUse.get_use_flag_mapping()
         bChanged = False
 
         # don't keep use flag for not-installed package
-        for pkgName in list(useMap.keys()):
+        for pkgName in useMap.keys():
             if not Util.portageIsPkgInstalled(pkgName):
                 del useMap[pkgName]
                 bChanged = True
@@ -83,7 +83,7 @@ while True:
         #     depObj.graph_reverse_depends()
 
         if bChanged:
-            fnAutoUse.set_entries([(k, list(v)) for k, v in useMap.items()])
+            fnAutoUse.set_use_flag_mapping(useMap)
             pkgChanged = True
     print("")
 
