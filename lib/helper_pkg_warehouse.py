@@ -408,11 +408,11 @@ class PkgWarehouse:
         return bModify
 
     def _operateUseFlagDeps(self, checkOrRefresh):
-        fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        if not os.path.exists(fnAutoUse):
+        fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        if not fnAutoUse.exists():
             return []
 
-        buf = pathlib.Path(fnAutoUse).read_text()
+        buf = pathlib.Path(fnAutoUse.path).read_text()
         useFlagList = Util.portageParseCfgUseFile(buf)
         pkgAffected = []
 
@@ -430,10 +430,10 @@ class PkgWarehouse:
             return []
 
         if checkOrRefresh:
-            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
+            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse.path))
 
         buf = Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
-        with open(fnAutoUse, "w") as f:
+        with open(fnAutoUse.path, "w") as f:
             f.write(buf)
 
         return pkgAffected
