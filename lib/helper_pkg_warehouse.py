@@ -412,18 +412,25 @@ class PkgWarehouse:
         if not fnAutoUse.exists():
             return []
 
-        buf = pathlib.Path(fnAutoUse.path).read_text()
-        useFlagList = Util.portageParseCfgUseFile(buf)
+        useFlagList = []
         pkgAffected = []
 
         # do the real work
-        if Util.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
-            if Util.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/cairomm", ["X"]):
+        if fnAutoUse.has_use_flag("x11-libs/cairo", "X"):
+            if not fnAutoUse.has_use_flag("dev-cpp/cairomm", "X"):
+                useFlagList.append(("dev-cpp/cairomm", ["X"]))
                 pkgAffected.append("dev-cpp/cairomm")
-            if Util.portageUseFlagListAddUseFlags(useFlagList, "x11-libs/gtk+", ["X"]):
+            if not fnAutoUse.has_use_flag("x11-libs/gtk+", "X"):
+                useFlagList.append(("x11-libs/gtk+", ["X"]))
                 pkgAffected.append("x11-libs/gtk+")
-        if Util.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/gtk+", "X"):
-            if Util.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/gtkmm", ["X"]):
+                if not fnAutoUse.has_use_flag("dev-cpp/gtkmm", "X"):
+                    useFlagList.append(("dev-cpp/gtkmm", ["X"]))
+                    pkgAffected.append("dev-cpp/gtkmm")
+
+        # do the real work
+        if fnAutoUse.has_use_flag("x11-libs/gtk+", "X"):
+            if not fnAutoUse.has_use_flag("dev-cpp/gtkmm", "X"):
+                useFlagList.append(("dev-cpp/gtkmm", ["X"]))
                 pkgAffected.append("dev-cpp/gtkmm")
 
         if len(pkgAffected) == 0:
@@ -431,12 +438,9 @@ class PkgWarehouse:
 
         if checkOrRefresh:
             raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse.path))
-
-        buf = Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
-        with open(fnAutoUse.path, "w") as f:
-            f.write(buf)
-
-        return pkgAffected
+        else:
+            fnAutoUse.merge_entries(useFlagList)
+            return pkgAffected
 
     def __getTargetsUseFlagList(self, descFile):
         prefix = os.path.splitext(os.path.basename(descFile))[0]
