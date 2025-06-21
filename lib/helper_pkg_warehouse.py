@@ -423,8 +423,8 @@ class PkgWarehouse:
             if "X" not in useMap.get("x11-libs/gtk+", set()):
                 useMap.setdefault("x11-libs/gtk+", set()).add("X")
                 pkgAffected.append("x11-libs/gtk+")
-        if "X" in fnAutoUse.get("x11-libs/gtk+", set()):
-            if "X" not in fnAutoUse.get("dev-cpp/gtkmm", set()):
+        if "X" in useMap.get("x11-libs/gtk+", set()):
+            if "X" not in useMap.get("dev-cpp/gtkmm", set()):
                 useMap.setdefault("dev-cpp/gtkmm", set().add("X"))
                 pkgAffected.append("dev-cpp/gtkmm")
 
