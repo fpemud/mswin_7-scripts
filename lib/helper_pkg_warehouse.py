@@ -1523,9 +1523,9 @@ class CloudOverlayDb:
 class PkgMerger:
 
     def __init__(self, machine):
-        self._fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        self._fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
-        self._fnTmpAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-tmp-autouse")
+        self._fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        self._fnBreakCycle = strict_portage_cfg.PackageUseMemberFile("99-break-cycle")
+        self._fnTmpAutoUse = strict_portage_cfg.PackageUseMemberFile("99-tmp-autouse")
 
         self._machine = machine
         self._pretendOutput = ""
@@ -1536,7 +1536,7 @@ class PkgMerger:
         self._pretendOutput = ""
 
         with _FakeUsrSrcLinuxDirectory():
-            Util.forceDelete(self._fnTmpAutoUse)
+            Util.forceDelete(self._fnTmpAutoUse.path)
 
             # update USE flag
             while autouse:
@@ -1555,8 +1555,8 @@ class PkgMerger:
             subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
             # do merge again
-            if os.path.exists(self._fnBreakCycle):
-                os.unlink(self._fnBreakCycle)
+            if os.path.exists(self._fnBreakCycle.path):
+                os.unlink(self._fnBreakCycle.path)
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
@@ -1569,14 +1569,14 @@ class PkgMerger:
         Util.forceDelete("/var/tmp/portage")
 
         # cleanup: merge "99-tmp-autouse" into "99-autouse"
-        if os.path.exists(self._fnTmpAutoUse):
-            listTmpAutoUse = Util.portageParseCfgUseFile(pathlib.Path(self._fnTmpAutoUse).read_text())
+        if os.path.exists(self._fnTmpAutoUse.path):
+            listTmpAutoUse = Util.portageParseCfgUseFile(pathlib.Path(self._fnTmpAutoUse.path).read_text())
             try:
-                buf = pathlib.Path(self._fnAutoUse).read_text()
+                buf = pathlib.Path(self._fnAutoUse.path).read_text()
             except FileNotFoundError:
                 buf = ""
-            pathlib.Path(self._fnAutoUse).write_text(Util.portageMergeCfgUseFileByUseFlagList(buf, listTmpAutoUse))
-            os.unlink(self._fnTmpAutoUse)
+            pathlib.Path(self._fnAutoUse.path).write_text(Util.portageMergeCfgUseFileByUseFlagList(buf, listTmpAutoUse))
+            os.unlink(self._fnTmpAutoUse.path)
 
     def reInstallPkg(self, pkgNameVer):
         self._pretendOutput = ""
@@ -1648,31 +1648,31 @@ class PkgMerger:
             pkgAtom, useFlagList = listBreakCycle[0]
             newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
 
-            if os.path.exists(self._fnBreakCycle):
-                buf = pathlib.Path(self._fnBreakCycle).read_text()
+            if os.path.exists(self._fnBreakCycle.path):
+                buf = pathlib.Path(self._fnBreakCycle.path).read_text()
                 if newLine in buf:
                     # duplicate hint found, it should not happen
                     # return False so that error can be reported to user
-                    Util.forceDelete(self._fnBreakCycle)
+                    Util.forceDelete(self._fnBreakCycle.path)
                     return False
                 buf += newLine
             else:
                 buf = newLine
 
-            pathlib.Path(self._fnBreakCycle).write_text(buf)
+            pathlib.Path(self._fnBreakCycle.path).write_text(buf)
 
         if len(listAutoUse) > 0:
-            if not os.path.exists(self._fnTmpAutoUse):
+            if not os.path.exists(self._fnTmpAutoUse.path):
                 try:
                     buf = pathlib.Path(self._fnAutoUse).read_text()
                 except FileNotFoundError:
                     buf = ""
-                pathlib.Path(self._fnTmpAutoUse).write_text(buf)
+                pathlib.Path(self._fnTmpAutoUse.path).write_text(buf)
             else:
-                buf = pathlib.Path(self._fnTmpAutoUse).read_text()
+                buf = pathlib.Path(self._fnTmpAutoUse.path).read_text()
 
             buf = Util.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
-            pathlib.Path(self._fnTmpAutoUse).write_text(buf)
+            pathlib.Path(self._fnTmpAutoUse.path).write_text(buf)
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
