@@ -1534,6 +1534,19 @@ class Util:
             useFlagList.append(item)
         return Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
 
+    @classmethod
+    def portageMergeCfgUseFile(cls, dstFullfn, *srcFullfnList):
+        try:
+            buf = pathlib.Path(dstFullfn).read_text()
+        except FileNotFoundError:
+            buf = ""
+
+        for srcFullfn in srcFullfnList:
+            tlist = cls.portageParseCfgUseFile(pathlib.Path(srcFullfn).read_text())
+            buf = Util.portageMergeCfgUseFileByUseFlagList(buf, tlist)
+
+        pathlib.Path(dstFullfn).write_text(buf)
+
     @staticmethod
     def portageMergeCfgUseFileByUseFlagList(buf, useFlagList):
         useMap = dict()
