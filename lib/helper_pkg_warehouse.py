@@ -1536,7 +1536,7 @@ class PkgMerger:
         self._pretendOutput = ""
 
         with _FakeUsrSrcLinuxDirectory():
-            Util.forceDelete(self._fnTmpAutoUse.path)
+            self._fnTmpAutoUse.remove()
 
             # update USE flag
             while autouse:
@@ -1555,8 +1555,8 @@ class PkgMerger:
             subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
             # do merge again
-            if os.path.exists(self._fnBreakCycle.path):
-                os.unlink(self._fnBreakCycle.path)
+            if self._fnBreakCycle.exists():
+                self._fnBreakCycle.remove()
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
@@ -1569,14 +1569,8 @@ class PkgMerger:
         Util.forceDelete("/var/tmp/portage")
 
         # cleanup: merge "99-tmp-autouse" into "99-autouse"
-        if os.path.exists(self._fnTmpAutoUse.path):
-            listTmpAutoUse = Util.portageParseCfgUseFile(pathlib.Path(self._fnTmpAutoUse.path).read_text())
-            try:
-                buf = pathlib.Path(self._fnAutoUse.path).read_text()
-            except FileNotFoundError:
-                buf = ""
-            pathlib.Path(self._fnAutoUse.path).write_text(Util.portageMergeCfgUseFileByUseFlagList(buf, listTmpAutoUse))
-            os.unlink(self._fnTmpAutoUse.path)
+        if self._fnTmpAutoUse.exists():
+            self._fnAutoUse.merge_member_file(self._fnTmpAutoUse.name, remove_original=True)
 
     def reInstallPkg(self, pkgNameVer):
         self._pretendOutput = ""
@@ -1648,31 +1642,23 @@ class PkgMerger:
             pkgAtom, useFlagList = listBreakCycle[0]
             newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
 
-            if os.path.exists(self._fnBreakCycle.path):
-                buf = pathlib.Path(self._fnBreakCycle.path).read_text()
+            if self._fnBreakCycle.exists():
+                buf = self._fnBreakCycle.get_content()
                 if newLine in buf:
                     # duplicate hint found, it should not happen
                     # return False so that error can be reported to user
-                    Util.forceDelete(self._fnBreakCycle.path)
+                    self._fnBreakCycle.remove()
                     return False
                 buf += newLine
             else:
                 buf = newLine
 
-            pathlib.Path(self._fnBreakCycle.path).write_text(buf)
+            self._fnBreakCycle.write_content(buf)
 
         if len(listAutoUse) > 0:
-            if not os.path.exists(self._fnTmpAutoUse.path):
-                try:
-                    buf = pathlib.Path(self._fnAutoUse).read_text()
-                except FileNotFoundError:
-                    buf = ""
-                pathlib.Path(self._fnTmpAutoUse.path).write_text(buf)
-            else:
-                buf = pathlib.Path(self._fnTmpAutoUse.path).read_text()
-
-            buf = Util.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
-            pathlib.Path(self._fnTmpAutoUse.path).write_text(buf)
+            if not self._fnTmpAutoUse.exists():
+                self._fnTmpAutoUse.merge_member_file(self._fnAutoUse.name)
+            self._fnTmpAutoUse.merge_entries(listAutoUse)
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 
