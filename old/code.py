@@ -593,7 +593,23 @@ class Resolution:
 
 
 
+    @staticmethod
+    def portageIsSimplePkgAtom(pkgAtom):
+        if ":" in pkgAtom:
+            return False
+        for op in [">", ">=", "<", "<=", "=", "~", "!"]:
+            if pkgAtom.startswith(op):
+                return False
+        return True
 
+
+
+    @staticmethod
+    def portageGetSameSlotPkgAtom(pkgAtom):
+        p = portage.db[portage.root]["porttree"].dbapi
+        slot = p.aux_get(pkgAtom, ["SLOT"])[0]
+        pkgName = portage.versions.pkgsplit(pkgAtom)[0]
+        return p.match("%s:%s" % (pkgName, slot))
 
 
 

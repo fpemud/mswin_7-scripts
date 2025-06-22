@@ -1119,13 +1119,10 @@ class FmSysChecker:
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
                     fn = packageUse.get_member_obj("99-autouse")
-                    for pkgAtom, useList in fn.get_entries():
-                        pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
-                        if pkgName != pkgAtom:
-                            raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn.path))
+                    for pkgName, useList in fn.get_entries():
                         for uf in useList:
                             if uf.startswith("-"):
-                                raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn.path))
+                                raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgName, fn.path))
 
                     # don't do finalize yet, we have some extra files that are not easy to calculate
 

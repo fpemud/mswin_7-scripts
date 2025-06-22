@@ -1392,38 +1392,6 @@ class Util:
         return False
 
     @staticmethod
-    def portageGetPkgNameFromPkgAtom(pkgAtom):
-        pkgName = pkgAtom
-
-        while pkgName[0] in ["<", ">", "=", "!", "~"]:
-            pkgName = pkgName[1:]
-
-        i = 0
-        while i < len(pkgName):
-            if pkgName[i] == "-" and i < len(pkgName) - 1 and pkgName[i + 1].isdigit():
-                pkgName = pkgName[:i]
-                break
-            i = i + 1
-
-        return pkgName
-
-    @staticmethod
-    def portageIsSimplePkgAtom(pkgAtom):
-        if ":" in pkgAtom:
-            return False
-        for op in [">", ">=", "<", "<=", "=", "~", "!"]:
-            if pkgAtom.startswith(op):
-                return False
-        return True
-
-    @staticmethod
-    def portageGetSameSlotPkgAtom(pkgAtom):
-        p = portage.db[portage.root]["porttree"].dbapi
-        slot = p.aux_get(pkgAtom, ["SLOT"])[0]
-        pkgName = portage.versions.pkgsplit(pkgAtom)[0]
-        return p.match("%s:%s" % (pkgName, slot))
-
-    @staticmethod
     def portageGetInstalledPkgAtomList(portageDbDir):
         pkgAtomList = []
         for fbasename in sorted(Util.getFileList(portageDbDir, 2, "d")):
