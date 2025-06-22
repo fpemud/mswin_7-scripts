@@ -613,6 +613,20 @@ class Resolution:
 
 
 
+    @staticmethod
+    def portageIsPkgMultiSlot(porttree, pkgName):
+        cpvList = porttree.dbapi.match(pkgName)
+        assert len(cpvList) > 0
+
+        slot = None
+        for cpv in cpvList:
+            nslot = porttree.dbapi.aux_get(cpv, ["SLOT"])[0]
+            if slot is not None and slot != nslot:
+                return True
+            slot = nslot
+
+        return False
+
 
             with ParallelRunSequencialPrint() as prspObj:
                 if buildServer is not None:

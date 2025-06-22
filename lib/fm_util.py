@@ -1378,20 +1378,6 @@ class Util:
         return len(cpvList) > 0
 
     @staticmethod
-    def portageIsPkgMultiSlot(porttree, pkgName):
-        cpvList = porttree.dbapi.match(pkgName)
-        assert len(cpvList) > 0
-
-        slot = None
-        for cpv in cpvList:
-            nslot = porttree.dbapi.aux_get(cpv, ["SLOT"])[0]
-            if slot is not None and slot != nslot:
-                return True
-            slot = nslot
-
-        return False
-
-    @staticmethod
     def portageGetInstalledPkgAtomList(portageDbDir):
         pkgAtomList = []
         for fbasename in sorted(Util.getFileList(portageDbDir, 2, "d")):
