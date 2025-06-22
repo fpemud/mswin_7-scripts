@@ -627,6 +627,17 @@ class Resolution:
 
         return False
 
+    @staticmethod
+    def portageGetVcsTypeAndUrlFromReposConfFile(reposConfFile):
+        with open(reposConfFile, "r") as f:
+            buf = f.read()
+            m = re.search("^sync-type *= *(.*)$", buf, re.M)
+            if m is None:
+                return None
+            vcsType = m.group(1)
+            url = re.search("^sync-uri *= *(.*)$", buf, re.M).group(1)
+            return (vcsType, url)
+
 
             with ParallelRunSequencialPrint() as prspObj:
                 if buildServer is not None:
