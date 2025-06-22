@@ -1631,7 +1631,7 @@ class PkgMerger:
             pkgAtom = tlist[0]
             useList = tlist[1:]
             if True:
-                useList2 = [x.startswith("-") for x in useList]
+                useList2 = [x for x in useList if x.startswith("-")]
                 if len(useList2) > 0:
                     # unable to process USE flag "-*"
                     raise Exception("it seems the following USE flag change is neccessary \"%s\", unable to proceed" % (" ".join(useList2)))
