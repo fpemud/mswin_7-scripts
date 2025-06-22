@@ -1006,14 +1006,6 @@ class Util:
         return ret.stdout.rstrip()
 
     @staticmethod
-    def cmdCallIgnoreResult(cmd, *kargs):
-        ret = subprocess.run([cmd] + list(kargs),
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True)
-        if ret.returncode > 128:
-            time.sleep(1.0)
-
-    @staticmethod
     def cmdCallTestSuccess(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -2350,7 +2342,7 @@ class DirListMount:
                     self.okList.insert(0, dir)
                 else:
                     for dir2 in self.okList:
-                        Util.cmdCallIgnoreResult("umount", "-l", dir2)
+                        subprocess.run(["umount", "-l", dir2], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     raise Exception("error when executing \"%s\"" % (mcmd))
 
     def __enter__(self):
@@ -2358,7 +2350,7 @@ class DirListMount:
 
     def __exit__(self, type, value, traceback):
         for d in self.okList:
-            Util.cmdCallIgnoreResult("umount", "-l", d)
+            subprocess.run(["umount", "-l", d], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 class SingletonProcess:

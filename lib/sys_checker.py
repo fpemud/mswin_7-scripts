@@ -12,6 +12,7 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
+import subprocess
 import strict_pgs
 import strict_fsh
 import strict_pam
@@ -444,7 +445,7 @@ class FmSysChecker:
                             raise Exception("")
                     except:
                         self.infoPrinter.printError("Failed to start test on %s(%s)!" % (hdd, Util.getBlkDevModel(hdd)))
-                        Util.cmdCallIgnoreResult("smartctl", "-X", hdd)
+                        subprocess.run(["smartctl", "-X", hdd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                         tlist2.remove(hdd)
 
             with self.infoPrinter.printInfoAndIndent("- Waiting..."):
@@ -472,7 +473,7 @@ class FmSysChecker:
                             last_progress = min_progress
                 finally:
                     for hdd in tlist2:
-                        Util.cmdCallIgnoreResult("smartctl", "-X", hdd)
+                        subprocess.run(["smartctl", "-X", hdd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def _checkCooling(self):
         # FIXME: check temperature event, too high, cpu throttle, gpu throttle... (_checkCooling)
@@ -1517,7 +1518,7 @@ class FmSysChecker:
         # check unread news
         if Util.cmdCall("eselect", "news", "count") != "0":
             if self.bAutoFix:
-                Util.cmdCallIgnoreResult("eselect", "news", "read", "all")
+                subprocess.run(["eselect", "news", "read", "all"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             else:
                 self.infoPrinter.printError("There are unread portage news items, please use \"eselect news read all\".")
 
