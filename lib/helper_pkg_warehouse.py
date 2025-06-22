@@ -214,7 +214,7 @@ class PkgWarehouse:
         __removeRedundantFiles("USE flag flie", useFnList, FmConst.portageCfgUseDir, "85-maint-")
 
     def touchPortageTree(self):
-        Util.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
+        subprocess.run(["emerge", "-s", "non-exist-package"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
