@@ -1655,8 +1655,6 @@ class PkgMerger:
             self._fnBreakCycle.set_content(buf)
 
         if len(listAutoUse) > 0:
-            if not self._fnTmpAutoUse.exists():
-                self._fnTmpAutoUse.merge_member_file(self._fnAutoUse.name)
             self._fnTmpAutoUse.merge_entries(listAutoUse)
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
