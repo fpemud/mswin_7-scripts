@@ -130,7 +130,7 @@ class FmSysUpdater:
                         sysLib.sync(etype)
                 with self.infoPrinter.printInfoAndIndent("- Update cached elements..."):
                     for etype in FmConst.supportElementTypes:
-                        for elem in sysLib.get_elements(etype, "*", "*")
+                        for elem in sysLib.get_elements(etype, "*", "*"):
                             self.infoPrinter.printInfo("- Type: %s, Source: %s, Index: %s..." % (elem.etype, elem.esource, elem.eindex))
                             cachedPartNameList = [x.pname for x in elem.get_parts() if elemPart.get_local_path() is not None]
                             elem.cache(cachedPartNameList)
