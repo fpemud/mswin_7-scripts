@@ -122,11 +122,18 @@ class FmSysUpdater:
                 self.infoPrinter.printInfo(">> Updating all \"-9999\" packages...")
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-9999.py"))
 
-        self.infoPrinter.printInfo(">> Updating all elements...")
-        # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-        #     for e in locStor.get_cached_elements("*/*/*"):
-        #         self.infoPrinter.printInfo("        - %s..." % (e.id))
-        #         locStor.cache_element(e)
+        with self.infoPrinter.printInfoAndIndent(">> Updating all elements..."):
+            with elemlib.Library(system_library_or_user_library=True) as sysLib:
+                with self.infoPrinter.printInfoAndIndent("- Synchronize metdata..."):
+                    for etype in FmConst.supportElementTypes:
+                        self.infoPrinter.printInfo("- Type %s..." % (etype))
+                        sysLib.sync(etype)
+                with self.infoPrinter.printInfoAndIndent("- Update cache for each element..."):
+                    for etype in FmConst.supportElementTypes:
+                        for elem in sysLib.get_elements(etype, "*", "*")
+                            self.infoPrinter.printInfo("- %s..." % (e.id))
+                            cachedPartNameList = [x.pname for x in elem.get_parts() if elemPart.get_local_path() is not None]
+                            elem.cache(cachedPartNameList)
 
     def stablize(self):
         machine = strict_hwcfg.probe()

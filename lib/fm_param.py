@@ -57,6 +57,7 @@ class FmConst:
     assistDiskLabel = "ASSIST"
 
     supportOsProber = True
+    supportElementTypes = ["cd-album", "game", "movie", "tv-show", "wallpaper"]
 
     buildServerDefaultPort = 2108
     buildServerConfFile = os.path.join(portageCfgDir, "build-server.conf")
