@@ -88,12 +88,14 @@ class PkgWarehouse:
                                      "90", "python",
                                      self.__pythonGetDefaultTargetsUseFlag,
                                      self.__pythonCompareTargetsUseFlag,
-                                     self.__pythonCheckMainPackageOfTargetUseFlag)
+                                     self.__pythonCheckMainPackageOfTargetUseFlag,
+                                     self.__pythonGetSingleTargetUseFlag)
         self._operateTargetsUseFlags(True,
                                      "91", "ruby",
                                      self.__rubyGetDefaultTargetsUseFlag,
                                      self.__rubyCompareDefaultTargetsUseFlag,
-                                     self.__rubyCheckMainPackageOfTargetUseFlag)
+                                     self.__rubyCheckMainPackageOfTargetUseFlag,
+                                     None)
 
     def refreshTargetUseFlags(self):
         bModified = False
@@ -101,12 +103,14 @@ class PkgWarehouse:
                                                   "90", "python",
                                                   self.__pythonGetDefaultTargetsUseFlag,
                                                   self.__pythonCompareTargetsUseFlag,
-                                                  self.__pythonCheckMainPackageOfTargetUseFlag)
+                                                  self.__pythonCheckMainPackageOfTargetUseFlag,
+                                                  self.__pythonGetSingleTargetUseFlag)
         bModified |= self._operateTargetsUseFlags(False,
                                                   "91", "ruby",
                                                   self.__rubyGetDefaultTargetsUseFlag,
                                                   self.__rubyCompareDefaultTargetsUseFlag,
-                                                  self.__rubyCheckMainPackageOfTargetUseFlag)
+                                                  self.__rubyCheckMainPackageOfTargetUseFlag,
+                                                  None)
         return bModified
 
     def checkLinguasUseFlags(self):
@@ -210,7 +214,7 @@ class PkgWarehouse:
         __removeRedundantFiles("USE flag flie", useFnList, FmConst.portageCfgUseDir, "85-maint-")
 
     def touchPortageTree(self):
-        Util.cmdCallIgnoreResult("emerge", "-s", "non-exist-package")
+        subprocess.run(["emerge", "-s", "non-exist-package"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
@@ -288,7 +292,7 @@ class PkgWarehouse:
                 f.write(fnContent)
         return bModify
 
-    def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag):
+    def _operateTargetsUseFlags(self, checkOrRefresh, id, name, getDefaultTargetsUseFlag, cmpTargetsUseFlag, checkMainPackageOfTargetUseFlag, getSingleTargetUseFlag):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s-targets" % (id, name))
 
         # default use flag
@@ -309,7 +313,10 @@ class PkgWarehouse:
 
             fnContent = ""
             fnContent += "# default version\n"
-            fnContent += "*/* %s\n" % (defaultUse)
+            if getSingleTargetUseFlag is None:
+                fnContent += "*/* %s\n" % (defaultUse)
+            else:
+                fnContent += "*/* %s %s\n" % (defaultUse, getSingleTargetUseFlag(defaultUse))
 
             # use flag of higher versions
             if True:
@@ -329,11 +336,11 @@ class PkgWarehouse:
                 if True:
                     line = ""
                     for u in sorted(list(useSet)):
-                        if not checkMainPackageOfTargetUseFlag(u)[0]:
-                            continue
-                        if cmpTargetsUseFlag(useSet, u, defaultUse) <= 0:
-                            continue
-                        line += " " + u
+                        if checkMainPackageOfTargetUseFlag(u)[0] and cmpTargetsUseFlag(useSet, u, defaultUse) > 0:
+                            if getSingleTargetUseFlag is None:
+                                line += " %s" % (u)
+                            else:
+                                line += " %s" % (u) + " -%s" % (getSingleTargetUseFlag(u))
                     if line != "":
                         fnContent += "*/*%s\n" % (line)
                     else:
@@ -401,35 +408,34 @@ class PkgWarehouse:
         return bModify
 
     def _operateUseFlagDeps(self, checkOrRefresh):
-        fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        if not os.path.exists(fnAutoUse):
+        fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        if not fnAutoUse.exists():
             return []
 
-        buf = pathlib.Path(fnAutoUse).read_text()
-        useFlagList = Util.portageParseCfgUseFile(buf)
+        useMap = fnAutoUse.get_use_flag_mapping()
         pkgAffected = []
 
         # do the real work
-        if Util.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/cairo", "X"):
-            if Util.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/cairomm", ["X"]):
+        if "X" in useMap.get("x11-libs/cairo", set()):
+            if "X" not in useMap.get("dev-cpp/cairomm", set()):
+                useMap.setdefault("dev-cpp/cairomm", set()).add("X")
                 pkgAffected.append("dev-cpp/cairomm")
-            if Util.portageUseFlagListAddUseFlags(useFlagList, "x11-libs/gtk+", ["X"]):
+            if "X" not in useMap.get("x11-libs/gtk+", set()):
+                useMap.setdefault("x11-libs/gtk+", set()).add("X")
                 pkgAffected.append("x11-libs/gtk+")
-        if Util.portageUseFlagListHasUseFlag(useFlagList, "x11-libs/gtk+", "X"):
-            if Util.portageUseFlagListAddUseFlags(useFlagList, "dev-cpp/gtkmm", ["X"]):
+        if "X" in useMap.get("x11-libs/gtk+", set()):
+            if "X" not in useMap.get("dev-cpp/gtkmm", set()):
+                useMap.setdefault("dev-cpp/gtkmm", set().add("X"))
                 pkgAffected.append("dev-cpp/gtkmm")
 
         if len(pkgAffected) == 0:
             return []
 
         if checkOrRefresh:
-            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse))
-
-        buf = Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
-        with open(fnAutoUse, "w") as f:
-            f.write(buf)
-
-        return pkgAffected
+            raise Exception("USE flag dependencies is not fulfilled in \"%s\"" % (fnAutoUse.path))
+        else:
+            fnAutoUse.set_use_flag_mapping(useMap)
+            return pkgAffected
 
     def __getTargetsUseFlagList(self, descFile):
         prefix = os.path.splitext(os.path.basename(descFile))[0]
@@ -494,6 +500,9 @@ class PkgWarehouse:
             return (False, None)
 
         assert False
+
+    def __pythonGetSingleTargetUseFlag(self, useFlag):
+        return useFlag.replace("python_targets_", "python_single_target_")
 
     def __rubyGetDefaultTargetsUseFlag(self):
         rc, out = Util.cmdCallWithRetCode("eselect", "ruby", "show")
@@ -1513,8 +1522,9 @@ class CloudOverlayDb:
 class PkgMerger:
 
     def __init__(self, machine):
-        self._fnAutoUse = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        self._fnBreakCycle = os.path.join(FmConst.portageCfgUseDir, "99-break-cycle")
+        self._fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        self._fnBreakCycle = strict_portage_cfg.PackageUseMemberFile("99-break-cycle")
+        self._fnTmpAutoUse = strict_portage_cfg.PackageUseMemberFile("99-tmp-autouse")
 
         self._machine = machine
         self._pretendOutput = ""
@@ -1522,7 +1532,11 @@ class PkgMerger:
     def doEmerge(self, cmd, autouse=True):
         assert cmd.startswith("-1 ")
 
+        self._pretendOutput = ""
+
         with _FakeUsrSrcLinuxDirectory():
+            self._fnTmpAutoUse.remove()
+
             # update USE flag
             while autouse:
                 self._pretendEmerge("emerge -p %s" % (cmd))
@@ -1540,8 +1554,8 @@ class PkgMerger:
             subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
             # do merge again
-            if os.path.exists(self._fnBreakCycle):
-                Util.forceDelete(self._fnBreakCycle)
+            if self._fnBreakCycle.exists():
+                self._fnBreakCycle.remove()
                 self._pretendEmerge("emerge -p %s" % (cmd))
                 subprocess.check_call("emerge %s" % (cmd), shell=True, env=self._prepareEnvVar())
 
@@ -1550,17 +1564,25 @@ class PkgMerger:
                 self._pretendEmerge("perl-cleaner -p --all")
                 subprocess.check_call(["perl-cleaner", "--all"], env=self._prepareEnvVar())
 
-        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
-        self._pretendOutput = ""
+        # cleanup: sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")
+
+        # cleanup: merge "99-tmp-autouse" into "99-autouse"
+        if self._fnTmpAutoUse.exists():
+            self._fnAutoUse.merge_member_file(self._fnTmpAutoUse.name, remove_original=True)
 
     def reInstallPkg(self, pkgNameVer):
+        self._pretendOutput = ""
+
         with _FakeUsrSrcLinuxDirectory():
             subprocess.run(["emerge", "-1", "=%s" % (pkgNameVer)], env=self._prepareEnvVar())
 
-        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
-        self._pretendOutput = ""
+        # cleanup: sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")
 
     def reInstallWorld(self):
+        self._pretendOutput = ""
+
         maintPkgSets = []
         for fn in os.listdir(FmConst.portageCfgSetsDir):
             maintPkgSets.append("@" + fn)
@@ -1568,12 +1590,12 @@ class PkgMerger:
         with _FakeUsrSrcLinuxDirectory():
             subprocess.run(["emerge", "-e", "@world", *maintPkgSets], env=self._prepareEnvVar())
 
-        Util.forceDelete("/var/tmp/portage")          # sometimes emerge leaves /var/tmp/portage behind
-        self._pretendOutput = ""
+        # cleanup: sometimes emerge leaves /var/tmp/portage behind
+        Util.forceDelete("/var/tmp/portage")
 
     def _pretendEmerge(self, cmd):
-        rc, out = Util.shellCallWithRetCode(cmd)
-        self._pretendOutput = out
+        ret = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, shell=True, text=True)
+        self._pretendOutput = ret.stdout.rstrip()
 
     def _updateUseFlag(self):
         listBreakCycle = []
@@ -1608,35 +1630,32 @@ class PkgMerger:
             tlist = line.split(" ")
             pkgAtom = tlist[0]
             useList = tlist[1:]
-            if any(x.startswith("-") for x in useList):
-                # unable to process USE flag "-*"
-                # return False so that error can be reported to user
-                return False
-            listAutoUse.append((tlist[0], tlist[1:]))
+            if True:
+                useList2 = [x for x in useList if x.startswith("-")]
+                if len(useList2) > 0:
+                    # unable to process USE flag "-*"
+                    raise Exception("it seems the following USE flag change is neccessary \"%s\", unable to proceed" % (" ".join(useList2)))
+            listAutoUse.append((pkgAtom, useList))
 
         if len(listBreakCycle) > 0:
             pkgAtom, useFlagList = listBreakCycle[0]
             newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
 
-            if os.path.exists(self._fnBreakCycle):
-                buf = pathlib.Path(self._fnBreakCycle).read_text()
+            if self._fnBreakCycle.exists():
+                buf = self._fnBreakCycle.get_content()
                 if newLine in buf:
                     # duplicate hint found, it should not happen
                     # return False so that error can be reported to user
-                    Util.forceDelete(self._fnBreakCycle)
+                    self._fnBreakCycle.remove()
                     return False
                 buf += newLine
             else:
                 buf = newLine
 
-            with open(self._fnBreakCycle, "w") as f:
-                f.write(buf)
+            self._fnBreakCycle.set_content(buf)
 
         if len(listAutoUse) > 0:
-            buf = pathlib.Path(self._fnAutoUse).read_text()
-            buf = Util.portageMergeCfgUseFileByUseFlagList(buf, listAutoUse)
-            with open(self._fnAutoUse, "w") as f:
-                f.write(buf)
+            self._fnTmpAutoUse.merge_entries(listAutoUse)
 
         return len(listAutoUse) > 0 or len(listBreakCycle) > 0
 

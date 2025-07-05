@@ -6,6 +6,7 @@ import re
 import sys
 import pathlib
 import strict_hwcfg
+import strict_portage_cfg
 from gentoolkit.dependencies import Dependencies
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import Util
@@ -65,21 +66,15 @@ while True:
     # remove unused USE flags
     print("        - Cycle %d: removing unused USE flags..." % (i))
     if not bPretend:
-        fn = os.path.join(FmConst.portageCfgUseDir, "99-autouse")
-        buf = pathlib.Path(fn).read_text()
-
-        useMap = dict()
-        for pkgAtom, useList in Util.portageParseCfgUseFile(buf):
-            pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
-            if pkgName in useMap:
-                useMap[pkgName] |= set(useList)
-            else:
-                useMap[pkgName] = set(useList)
+        fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        useMap = fnAutoUse.get_use_flag_mapping()
+        bChanged = False
 
         # don't keep use flag for not-installed package
-        for pkgName in list(useMap.keys()):
+        for pkgName in useMap.keys():
             if not Util.portageIsPkgInstalled(pkgName):
                 del useMap[pkgName]
+                bChanged = True
 
         # FIXME
         # only keep use flag that depends by other packages (unneccessary circular-dependency?)
@@ -87,11 +82,8 @@ while True:
         #     depObj = Dependencies(pkgName)
         #     depObj.graph_reverse_depends()
 
-        buf2 = Util.portageGenerateCfgUseFileByUseMap(useMap)
-
-        if buf != buf2:
-            with open(fn, "w") as f:
-                f.write(buf2)
+        if bChanged:
+            fnAutoUse.set_use_flag_mapping(useMap)
             pkgChanged = True
     print("")
 

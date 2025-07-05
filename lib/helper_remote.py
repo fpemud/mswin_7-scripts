@@ -7,6 +7,7 @@ import json
 import socket
 import struct
 import asyncio
+import pathlib
 import tempfile
 import subprocess
 from OpenSSL import SSL
@@ -15,17 +16,107 @@ from fm_util import AvahiServiceBrowser
 from fm_param import FmConst
 
 
-class BuildServerSelector:
+class RemoteOrLocalBuild:
 
-    @staticmethod
-    def hasBuildServerCfgFile():
-        return os.path.exists(FmConst.buildServerConfFile)
+    class ExecContext:
+
+        def __init__(self, parent, syncDownType=None):
+            assert parent._execContext is None
+            assert syncDownType in ["kernel", "system"]
+
+            self._obj = parent
+            self._syncDownType = syncDownType
+
+            self._obj._execContext = self
+
+        def dispose(self, bAborted=False):
+            assert self._obj._execContext is self
+
+            while self._obj.buildServer is not None:
+                if self._syncDownType == "system":
+                    if not bAborted:
+                        self._obj._p.printInfo(">> Synchronizing down system files...")
+                    else:
+                        self._obj._p.printInfo(">> Aborted, synchronizing down system files...")
+                    self._obj.buildServer.syncDownSystem()
+                    print("")
+                elif self._syncDownType == "kernel":
+                    if not bAborted:
+                        self._obj._p.printInfo(">> Synchronizing down /boot, /lib/modules and /lib/firmware...")
+                    else:
+                        self._obj._p.printInfo(">> Aborted, synchronizing down /boot, /lib/modules and /lib/firmware...")
+                    self._obj.buildServer.syncDownKernel()
+                    print("")
+                else:
+                    assert False
+                break
+
+            self._obj._execContext = None
+
+        def exec(self, *args):
+            if self._obj.buildServer is None:
+                Util.cmdExec(*args)
+            else:
+                self._obj.buildServer.sshExec(*args)
+
+        def getFile(self, resultFile, encoding):
+            if self._obj.buildServer is None:
+                with open(resultFile, "r", encoding=encoding) as f:
+                    return f.read()
+            else:
+                return self._obj.buildServer.getFile(resultFile).decode(encoding)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, type, value, traceback):
+            # bAborted is True when there's exception
+            self.dispose(bAborted=(type is not None))
+
+    def __init__(self, infoPrinter):
+        self._p = infoPrinter
+        self._buildServer = None
+        self._execContext = None
+
+        if not os.path.exists(FmConst.buildServerConfFile):
+            return
+
+        self._p.printInfo(">> Selecting build server...")
+        self._buildServer = self._getBuildServer()
+        print("")
+
+        if self._buildServer is None:
+            return
+
+        # sync up and start working
+        self._p.printInfo(">> Synchronizing up...")
+        self._buildServer.syncUp()
+        self._buildServer.startWorking()
+        print("")
+
+    @property
+    def buildServer(self):
+        return self._buildServer
+
+    def getExecContent(self, syncDownType=None):
+        return self.ExecContext(self, syncDownType)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, type, value, traceback):
+        assert self._execContext is None
+        del self._execContext
+
+        if self._buildServer is not None:
+            self._buildServer.dispose()
+        del self._buildServer
 
     @classmethod
-    def selectBuildServer(cls):
+    def _getBuildServer(cls):
         bForce, bAutoDiscover, serverList = cls._getVariables()
 
-        ret = cls._selectBuildServer(bForce, bAutoDiscover, serverList)
+        ret = cls._getBuildServerImpl(bForce, bAutoDiscover, serverList)
         if ret is None:
             ss = "No build server defined, fallback to normal process."
             if bAutoDiscover:
@@ -41,7 +132,7 @@ class BuildServerSelector:
             ip = server
             ctrlPort = FmConst.buildServerDefaultPort
 
-        ret = BuildServer(ip, ctrlPort)
+        ret = RemoteBuildServer(ip, ctrlPort)
         ret.checkCertKey()
         try:
             ret.connectAndInit()
@@ -87,7 +178,7 @@ class BuildServerSelector:
         return (bForce, bAutoDiscover, serverList)
 
     @staticmethod
-    def _selectBuildServer(bForce, bAutoDiscover, serverList):
+    def _getBuildServerImpl(bForce, bAutoDiscover, serverList):
         # we prefer static configured build servers
         if serverList != []:
             return (serverList[0], serverList[0], bForce)
@@ -105,7 +196,7 @@ class BuildServerSelector:
         return None
 
 
-class BuildServer:
+class RemoteBuildServer:
 
     def __init__(self, server, ctrlPort):
         self._hostname = server
@@ -154,10 +245,10 @@ class BuildServer:
     def dispose(self):
         assert self._asyncJobCount == 0
 
-        if self._identityFile is None:
+        if self._identityFile is not None:
             os.unlink(self._identityFile)
             self._identityFile = None
-        if self._cfgFile is None:
+        if self._cfgFile is not None:
             os.unlink(self._cfgFile)
             self._cfgFile = None
         self._wSshPort = None
@@ -165,7 +256,11 @@ class BuildServer:
         self._wCatFilePort = None
 
         if self._sslSock is not None:
-            self._sslSock.close()
+            try:
+                self._sslSock.shutdown()
+            except SSL.Error:
+                # ignore all kinds of error
+                pass
             self._sslSock = None
         if self._sock is not None:
             self._sock.close()
@@ -234,11 +329,13 @@ class BuildServer:
         self._wRsyncPort = resp["return"]["rsync-port"]
         self._wCatFilePort = resp["return"]["catfile-port"]
 
-        self._identityFile = tempfile.mktemp()
+        self._identityFile = None
         if True:
-            with open(self._identityFile, "w") as f:
-                f.write(resp["return"]["ssh-key"])
-            os.chmod(self._identityFile, 0o600)
+            fullfn = tempfile.mktemp()
+            pathlib.Path(fullfn).write_text("")
+            os.chmod(fullfn, 0o600)
+            pathlib.Path(fullfn).write_text(resp["return"]["ssh-key"])
+            self._identityFile = fullfn
 
         self._cfgFile = tempfile.mktemp()
         if True:

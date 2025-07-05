@@ -48,7 +48,6 @@ class FmConst:
     ccacheDir = "/var/cache/ccache"
 
     cfgDispatchConf = "/etc/dispatch-conf.conf"
-    machineInfoFile = "/etc/machine-info"
 
     userUsrmanCfgDir = ".config/usrman"     # FIXME: decouple with usrman?
     userUsrmanCacheDir = ".cache/usrman"    # FIXME: decouple with usrman?
@@ -58,11 +57,13 @@ class FmConst:
     assistDiskLabel = "ASSIST"
 
     supportOsProber = True
+    supportElementTypes = ["cd-album", "game", "movie", "tv-show", "wallpaper"]
 
     buildServerDefaultPort = 2108
     buildServerConfFile = os.path.join(portageCfgDir, "build-server.conf")
     myCertFile = os.path.join(portageCfgDir, "cert.pem")
     myPrivKeyFile = os.path.join(portageCfgDir, "privkey.pem")
+    myKeySize = 2048
 
 
 class FmParam:

@@ -485,13 +485,13 @@ try:
             ret = FmMain(param).doHddAdd(args.devpath)
         elif args.op == "remove-harddisk":
             ret = FmMain(param).doHddRemove(args.devpath)
-        elif args.op == "add_user":
+        elif args.op == "add-user":
             ret = FmMain(param).doAddUser(args.username, args.wheel)
-        elif args.op == "remove_user":
+        elif args.op == "remove-user":
             ret = FmMain(param).doRemoveUser(args.username)
-        elif args.op == "reset_user_password":
+        elif args.op == "reset-user-password":
             ret = FmMain(param).doResetUserPassword(args.username)
-        elif args.op == "flush_user":
+        elif args.op == "flush-user":
             ret = FmMain(param).doFlushUser(args.username)
         elif args.op == "install-package":
             ret = FmMain(param).installPackage(args.package_name, args.test, args.overlay, args.vcs_type, args.url)

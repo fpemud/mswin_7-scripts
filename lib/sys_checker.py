@@ -12,6 +12,7 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
+import subprocess
 import strict_pgs
 import strict_fsh
 import strict_pam
@@ -444,7 +445,7 @@ class FmSysChecker:
                             raise Exception("")
                     except:
                         self.infoPrinter.printError("Failed to start test on %s(%s)!" % (hdd, Util.getBlkDevModel(hdd)))
-                        Util.cmdCallIgnoreResult("smartctl", "-X", hdd)
+                        subprocess.run(["smartctl", "-X", hdd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                         tlist2.remove(hdd)
 
             with self.infoPrinter.printInfoAndIndent("- Waiting..."):
@@ -472,7 +473,7 @@ class FmSysChecker:
                             last_progress = min_progress
                 finally:
                     for hdd in tlist2:
-                        Util.cmdCallIgnoreResult("smartctl", "-X", hdd)
+                        subprocess.run(["smartctl", "-X", hdd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def _checkCooling(self):
         # FIXME: check temperature event, too high, cpu throttle, gpu throttle... (_checkCooling)
@@ -1117,14 +1118,11 @@ class FmSysChecker:
                     c.check_member_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
-                    fn = os.path.join(portageConfigDir.package_use_dir_path, "99-autouse")
-                    for pkgAtom, useList in Util.portageParseCfgUseFile(pathlib.Path(fn).read_text()):
-                        pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
-                        if pkgName != pkgAtom:
-                            raise FmCheckException("invalid package name \"%s\" in %s" % (pkgAtom, fn))
+                    fn = packageUse.get_member_obj("99-autouse")
+                    for pkgName, useList in fn.get_entries():
                         for uf in useList:
                             if uf.startswith("-"):
-                                raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgAtom, fn))
+                                raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgName, fn.path))
 
                     # don't do finalize yet, we have some extra files that are not easy to calculate
 
@@ -1226,7 +1224,7 @@ class FmSysChecker:
             # check /etc/portage/cert.pem & /etc/porage/privkey.pem
             if not os.path.exists(FmConst.myCertFile) or not os.path.exists(FmConst.myPrivKeyFile):
                 if self.bAutoFix:
-                    cert, key = Util.genSelfSignedCertAndKey("-", 1024)
+                    cert, key = Util.genSelfSignedCertAndKey("-", FmConst.myKeySize)
                     Util.dumpCertAndKey(cert, key, FmConst.myCertFile, FmConst.myPrivKeyFile)
                 else:
                     raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
@@ -1517,7 +1515,7 @@ class FmSysChecker:
         # check unread news
         if Util.cmdCall("eselect", "news", "count") != "0":
             if self.bAutoFix:
-                Util.cmdCallIgnoreResult("eselect", "news", "read", "all")
+                subprocess.run(["eselect", "news", "read", "all"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             else:
                 self.infoPrinter.printError("There are unread portage news items, please use \"eselect news read all\".")
 
@@ -1926,6 +1924,4 @@ class FmSysChecker:
 
 
 class FmCheckException(Exception):
-
-    def __init__(self, message):
-        super(FmCheckException, self).__init__(message)
+    pass

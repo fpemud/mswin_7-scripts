@@ -13,6 +13,7 @@ import strict_portage_cfg
 import strict_hwcfg
 from datetime import datetime
 from fm_util import Util
+from fm_param import FmConst
 from stage4_gentoo import TargetFeatureFpemudOs
 from helper_bbki import BbkiWrapper
 from helper_swap import SwapManager
@@ -20,7 +21,7 @@ from helper_dyncfg import DynCfgModifier
 from helper_pkg_warehouse import CloudOverlayDb
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
-from helper_remote import BuildServerSelector
+from helper_remote import RemoteOrLocalBuild
 
 
 class FmMain:
@@ -587,38 +588,13 @@ class FmMain:
             layman.enableOverlayPackage(overlayName, pkgName)
             print("")
 
-        # get build server
-        if BuildServerSelector.hasBuildServerCfgFile():
-            self.infoPrinter.printInfo(">> Selecting build server...")
-            buildServer = BuildServerSelector.selectBuildServer()
-            print("")
-        else:
-            buildServer = None
-
-        # sync up files to server
-        if buildServer is not None:
-            self.infoPrinter.printInfo(">> Synchronizing up...")
-            buildServer.syncUp()
-            buildServer.startWorking()
-            print("")
-
         # emerge package
-        self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
-        cmd = "/usr/libexec/fpemud-os-sysman/op-emerge-package.py"
-        tmpOp = Util.boolToStr01(bTest)
-        if buildServer is not None:
-            try:
-                buildServer.sshExec(cmd, pkgName, tmpOp)
-            finally:
-                self.infoPrinter.printInfo(">> Synchronizing down system files...")
-                buildServer.syncDownSystem()
-                print("")
-        else:
-            Util.cmdExec(cmd, pkgName, tmpOp)
-
-        # end remote build
-        if buildServer is not None:
-            buildServer.dispose()
+        with RemoteOrLocalBuild(self.infoPrinter) as obj:
+            with obj.getExecContent(syncDownType="system") as ctx:
+                self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
+                ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-package.py"),
+                         pkgName,
+                         Util.boolToStr01(bTest))
 
         return 0
 

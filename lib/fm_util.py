@@ -1006,14 +1006,6 @@ class Util:
         return ret.stdout.rstrip()
 
     @staticmethod
-    def cmdCallIgnoreResult(cmd, *kargs):
-        ret = subprocess.run([cmd] + list(kargs),
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True)
-        if ret.returncode > 128:
-            time.sleep(1.0)
-
-    @staticmethod
     def cmdCallTestSuccess(cmd, *kargs):
         ret = subprocess.run([cmd] + list(kargs),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -1073,18 +1065,6 @@ class Util:
         if ret.returncode > 128:
             time.sleep(1.0)
         ret.check_returncode()
-
-    @staticmethod
-    async def asyncStartCmdExec(cmd, *kargs, loop=None):
-        assert loop is not None
-        proc = await asyncio.create_subprocess_exec(cmd, *kargs, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, loop=loop)
-        return (proc, proc.stdout)
-
-    @staticmethod
-    async def asyncWaitCmdExec(proc):
-        retcode = await proc.wait()
-        if retcode != 0:
-            raise subprocess.CalledProcessError(retcode, [])      # use subprocess.CalledProcessError since there's no equivalent in asyncio
 
     @staticmethod
     def getFreeTcpPort(start_port=10000, end_port=65536):
@@ -1398,52 +1378,6 @@ class Util:
         return len(cpvList) > 0
 
     @staticmethod
-    def portageIsPkgMultiSlot(porttree, pkgName):
-        cpvList = porttree.dbapi.match(pkgName)
-        assert len(cpvList) > 0
-
-        slot = None
-        for cpv in cpvList:
-            nslot = porttree.dbapi.aux_get(cpv, ["SLOT"])[0]
-            if slot is not None and slot != nslot:
-                return True
-            slot = nslot
-
-        return False
-
-    @staticmethod
-    def portageGetPkgNameFromPkgAtom(pkgAtom):
-        pkgName = pkgAtom
-
-        while pkgName[0] in ["<", ">", "=", "!", "~"]:
-            pkgName = pkgName[1:]
-
-        i = 0
-        while i < len(pkgName):
-            if pkgName[i] == "-" and i < len(pkgName) - 1 and pkgName[i + 1].isdigit():
-                pkgName = pkgName[:i]
-                break
-            i = i + 1
-
-        return pkgName
-
-    @staticmethod
-    def portageIsSimplePkgAtom(pkgAtom):
-        if ":" in pkgAtom:
-            return False
-        for op in [">", ">=", "<", "<=", "=", "~", "!"]:
-            if pkgAtom.startswith(op):
-                return False
-        return True
-
-    @staticmethod
-    def portageGetSameSlotPkgAtom(pkgAtom):
-        p = portage.db[portage.root]["porttree"].dbapi
-        slot = p.aux_get(pkgAtom, ["SLOT"])[0]
-        pkgName = portage.versions.pkgsplit(pkgAtom)[0]
-        return p.match("%s:%s" % (pkgName, slot))
-
-    @staticmethod
     def portageGetInstalledPkgAtomList(portageDbDir):
         pkgAtomList = []
         for fbasename in sorted(Util.getFileList(portageDbDir, 2, "d")):
@@ -1500,70 +1434,6 @@ class Util:
         return fileSet
 
     @staticmethod
-    def portageParseCfgUseFile(buf):
-        """Returns list<tuple(package-atom, list<use-flag>)>"""
-
-        ret = []
-        for line in buf.split("\n"):
-            if line == "" or line.startswith("#"):
-                continue
-            itemlist = line.split()
-            ret.append((itemlist[0], itemlist[1:]))
-        return ret
-
-    @staticmethod
-    def portageUseFlagListHasUseFlag(useFlagList, pkgName, useFlag):
-        for pkgName2, useFlagList2 in useFlagList:
-            if pkgName == pkgName2:
-                return useFlag in useFlagList2
-        return False
-
-    @staticmethod
-    def portageUseFlagListAddUseFlags(useFlagList, pkgName, useFlags):
-        for pkgName2, useFlagList2 in useFlagList:
-            if pkgName == pkgName2:
-                bFound = False
-                for x in useFlags:
-                    if x not in useFlagList2:
-                        bFound = True
-                        useFlagList2.append(x)
-                return bFound
-        useFlagList.append((pkgName, useFlags))
-        return True
-
-    @staticmethod
-    def portageGenerateCfgUseFileByUseFlagList(useFlagList):
-        buf = ""
-        for pkgAtom, useList in useFlagList:
-            buf += "%s %s\n" % (pkgAtom, " ".join(useList))
-        return buf
-
-    @staticmethod
-    def portageGenerateCfgUseFileByUseMap(useMap):
-        useFlagList = []
-        for pkgName in sorted(useMap.keys()):
-            item = (pkgName, sorted(list(useMap[pkgName])))
-            useFlagList.append(item)
-        return Util.portageGenerateCfgUseFileByUseFlagList(useFlagList)
-
-    @staticmethod
-    def portageMergeCfgUseFileByUseFlagList(buf, useFlagList):
-        useMap = dict()
-        for pkgAtom, useList in Util.portageParseCfgUseFile(buf):
-            pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
-            if pkgName in useMap:
-                useMap[pkgName] |= set(useList)
-            else:
-                useMap[pkgName] = set(useList)
-        for pkgAtom, useList in useFlagList:
-            pkgName = Util.portageGetPkgNameFromPkgAtom(pkgAtom)
-            if pkgName in useMap:
-                useMap[pkgName] |= set(useList)
-            else:
-                useMap[pkgName] = set(useList)
-        return Util.portageGenerateCfgUseFileByUseMap(useMap)
-
-    @staticmethod
     def portageReadRepoThirdPartyMirrors(repoDir):
         mirrorDict = dict()
         for line in pathlib.Path(os.path.join(repoDir, "profiles", "thirdpartymirrors")).read_text().split("\n"):
@@ -1596,17 +1466,6 @@ class Util:
             return int(m.group(1))
         else:
             return 1
-
-    @staticmethod
-    def portageGetVcsTypeAndUrlFromReposConfFile(reposConfFile):
-        with open(reposConfFile, "r") as f:
-            buf = f.read()
-            m = re.search("^sync-type *= *(.*)$", buf, re.M)
-            if m is None:
-                return None
-            vcsType = m.group(1)
-            url = re.search("^sync-uri *= *(.*)$", buf, re.M).group(1)
-            return (vcsType, url)
 
     @staticmethod
     def portageParseVarDbPkgContentFile(filename):
@@ -2421,12 +2280,12 @@ class DirListMount:
                 os.makedirs(dir)
             for i in range(1, len(item)):
                 mcmd = "mount %s" % (item[i])
-                rc, out = Util.shellCallWithRetCode(mcmd)
-                if rc == 0:
+                ret = subprocess.run(mcmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=True)
+                if ret.returncode == 0:
                     self.okList.insert(0, dir)
                 else:
                     for dir2 in self.okList:
-                        Util.cmdCallIgnoreResult("umount", "-l", dir2)
+                        subprocess.run(["umount", "-l", dir2], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     raise Exception("error when executing \"%s\"" % (mcmd))
 
     def __enter__(self):
@@ -2434,7 +2293,7 @@ class DirListMount:
 
     def __exit__(self, type, value, traceback):
         for d in self.okList:
-            Util.cmdCallIgnoreResult("umount", "-l", d)
+            subprocess.run(["umount", "-l", d], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 class SingletonProcess:
