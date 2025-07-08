@@ -462,6 +462,8 @@ try:
         Util.forceDelete(param.tmpDir)
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
+        # as a system utility, we can use mrget system cache
+        # as an oneshot command, we can cache mirror data fully
         mrget.init(system_or_user=True, fixed=True)
 
         param.infoPrinter = InfoPrinter()
