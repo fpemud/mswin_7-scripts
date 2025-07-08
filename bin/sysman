@@ -462,7 +462,7 @@ try:
         Util.forceDelete(param.tmpDir)
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
 
-        mrget.init(system_or_user=True)
+        mrget.init(system_or_user=True, fixed=True)
 
         param.infoPrinter = InfoPrinter()
         param.logManager = FmLoggingManager(param)
