@@ -3,6 +3,7 @@
 
 import os
 import sys
+import mrget
 import setproctitle
 
 setproctitle.setproctitle("sysman")
@@ -460,6 +461,10 @@ try:
     with SingletonProcess(param.singletonFile):
         Util.forceDelete(param.tmpDir)
         os.makedirs(param.tmpDirOnHdd, exist_ok=True)
+
+        # as a system utility, we can use mrget system cache
+        # as an oneshot command, we can cache mirror data fully
+        mrget.init(system_or_user=True, fixed=True)
 
         param.infoPrinter = InfoPrinter()
         param.logManager = FmLoggingManager(param)
