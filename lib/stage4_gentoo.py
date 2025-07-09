@@ -243,7 +243,7 @@ class TargetFeatureFpemudOs:
         custom_script_list = []
 
         pkgList = [
-            "app-admin/fpemud-os-sysman",
+            "app-admin/fpemud-os-gentoo-scripts",
             "app-admin/fpemud-os-usrman",
             "app-admin/fpemud-os-in-focus-db",
         ]
