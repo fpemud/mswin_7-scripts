@@ -11,8 +11,8 @@ import subprocess
 selfDir = os.path.dirname(os.path.realpath(__file__))
 
 repo = "vimproved-overlay"
-url = mrget.target_urls("mirror://github.com/gentoo-mirror/vimproved", protocols=["http", "https", "ftp"], max_count=3)[0]
-subprocess.check_call(["git", "clone", url, repo)
+url = mrget.target_urls("mirror://github/gentoo-mirror/vimproved", protocols=["http", "https", "ftp"], max_count=3)[0]
+subprocess.check_call(["git", "clone", url, repo])
 
 preEnableDir = os.path.join(selfDir, "..", "data", "pre-enable")
 fullfnSet = set()
