@@ -166,3 +166,107 @@ Traceback (most recent call last):
   File "/usr/lib/python3.12/subprocess.py", line 502, in check_returncode
     raise CalledProcessError(self.returncode, self.args, self.stdout,
 subprocess.CalledProcessError: Command '['/usr/libexec/fpemud-os-sysman/op-sync.py', '0', '1', '{"arch": "x86_64", "kernel_type": "linux", "kernel_params": {"version": "<6.13.0"}, "kernel_addon_params": {"pnp": {}, "noatime_default": {}, "wireless_regdb": {}, "linux_firmware": {"strict": null}, "fedora_alsa_firmware": {"strict": null}, "riptide_firmware": {"strict": null}, "ipw2100_firmware": {"strict": null}, "ipw2200_firmware": {"strict": null}, "x86_32": {}, "x86_amd": {}, "iwd": {}, "ddcci_driver": {}, "vhba_module": {}, "vm_as_host": {}, "desktop_functions": {}, "xpadneo": {}, "vm_as_guest": {}, "virtualbox_modules": {}}, "initramfs_params": {}}']' returned non-zero exit status 1.
+
+
+
+
+
+ >> Synchronizing cloud overlay database...
+
+
+
+^CTraceback (most recent call last):
+  File "/usr/libexec/fpemud-os-sysman/op-sync.py", line 30, in <module>
+    overlayDb.update()
+  File "/usr/lib64/fpemud-os-sysman/helper_pkg_warehouse.py", line 1458, in update
+    if db.get_last_modified_time() <= tm:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/site-packages/gstage4/cloud_data/_overlay_db.py", line 41, in get_last_modified_time
+    self._ensureLastModifiedTime()
+  File "/usr/lib/python3.12/site-packages/gstage4/cloud_data/_overlay_db.py", line 68, in _ensureLastModifiedTime
+    for resp in Util.robustUrlOpen(urllib.request.Request(self.URL, method="HEAD")):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/site-packages/gstage4/_util.py", line 73, in robustUrlOpen
+    for attempt in retryer:
+                   ^^^^^^^
+  File "/usr/lib/python3.12/site-packages/tenacity/__init__.py", line 445, in __iter__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/site-packages/tenacity/__init__.py", line 378, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/site-packages/tenacity/__init__.py", line 400, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/site-packages/gstage4/_util.py", line 75, in robustUrlOpen
+    with urllib.request.urlopen(*kargs, **kwargs, timeout=timeoutSeconds) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1392, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 1428, in getresponse
+    response.begin()
+  File "/usr/lib/python3.12/http/client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/client.py", line 292, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ssl.py", line 1251, in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ssl.py", line 1103, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/usr/bin/sysman", line 477, in <module>
+    ret = FmMain(param).doUpdate(args.use_cache)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/fpemud-os-sysman/fm_main.py", line 385, in doUpdate
+    self.param.sysUpdater.update(not bUseCache)
+  File "/usr/lib64/fpemud-os-sysman/sys_updater.py", line 60, in update
+    ctx.exec(os.path.join(FmConst.libexecDir, "op-sync.py"),
+  File "/usr/lib64/fpemud-os-sysman/helper_remote.py", line 58, in exec
+    Util.cmdExec(*args)
+  File "/usr/lib64/fpemud-os-sysman/fm_util.py", line 1057, in cmdExec
+    ret = subprocess.run([cmd] + list(kargs), text=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1201, in communicate
+    self.wait()
+  File "/usr/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2053, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2011, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
