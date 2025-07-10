@@ -2,11 +2,14 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import sys
+import mrget
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
 from helper_pkg_warehouse import EbuildOverlays
 
+
+mrget.init(system_or_user=True)
 
 overlayName = sys.argv[3]
 overlayVcsType = sys.argv[4]

@@ -2,8 +2,11 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import sys
+import mrget
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 
+
+mrget.init(system_or_user=True)
 
 item = sys.argv[1]
 bAutoFix = (sys.argv[2] != "0")

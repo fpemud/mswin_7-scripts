@@ -4,6 +4,7 @@
 import sys
 import json
 import bbki
+import mrget
 # import elemlib
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import Util
@@ -16,6 +17,8 @@ from helper_pkg_warehouse import CloudOverlayDb
 p = InfoPrinter(indent=int(sys.argv[1]))
 bSync = Util.str01ToBool(sys.argv[2])
 bootEntrySpec = bbki.BootEntrySpec(json.loads(sys.argv[3]))
+
+mrget.init(system_or_user=True)
 
 # sync BBKI information
 if bSync:
@@ -88,12 +91,3 @@ pkgwh.refreshTargetUseFlags()
 
 # eliminate "Performing Global Updates"
 pkgwh.touchPortageTree()
-
-# sync element storage
-if bSync:
-    p.printInfo(">> Synchronizing elements information...")
-    # with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
-    #     for etype in locStor.all_etypes():
-    #         print("        - Type: %s..." % (etype))
-    #         locStor.sync(etype)
-    print("")
