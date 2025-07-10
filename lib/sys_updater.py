@@ -3,6 +3,7 @@
 
 import os
 import json
+import elemlib
 import strict_hdds
 import strict_hwcfg
 from fm_util import Util
@@ -132,7 +133,7 @@ class FmSysUpdater:
                     for etype in FmConst.supportElementTypes:
                         for elem in sysLib.get_elements(etype, "*", "*"):
                             self.infoPrinter.printInfo("- Type: %s, Source: %s, Index: %s..." % (elem.etype, elem.esource, elem.eindex))
-                            cachedPartNameList = [x.pname for x in elem.get_parts() if elemPart.get_local_path() is not None]
+                            cachedPartNameList = [x.pname for x in elem.get_parts() if x.get_local_path() is not None]
                             elem.cache(cachedPartNameList)
 
     def stablize(self):
