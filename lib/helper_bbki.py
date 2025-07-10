@@ -203,7 +203,10 @@ class BbkiConfig(bbki.ConfigBase):
         return self._tOptions["bootloader"]["wait-time"]
 
     def get_kernel_extra_init_cmdline(self):
-        return "hid_xpadneo.disable_shift_mode=1 hid_xpadneo.rumble_attenuation=100"
+        return " ".join([
+            "hid_xpadneo.disable_shift_mode=1",
+            "hid_xpadneo.rumble_attenuation=100",
+        ])
 
     def _filltOptions(self, key):
         if key in self._tOptions:
