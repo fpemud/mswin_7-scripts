@@ -334,8 +334,8 @@ class FmSysChecker:
                         self._checkEtcOnlyUserCreatedFiles()    # regulation in /etc
                     if True:
                         self._checkCoredumpCfg(bbkiObj)         # config in /proc
-                        self._checkModProbeCfg()                # config in /etc
                         self._checkCpuFreqDriver()              # config in /sys
+                        self._checkModProbeCfg()                # config in /etc
                         self._checkSeatCfg()                    # config in /etc
                         self._checkHostsFile()                  # config in /etc
                         self._checkNsswitchFile()               # config in /etc
