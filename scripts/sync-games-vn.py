@@ -40,9 +40,11 @@ for fn in os.listdir(os.path.join(selfDir, repo, "games-vn")):
     with open(fullfn, "w") as f:
         f.write("[main]\n")
         f.write("name = vimproved\n")
-        f.write("package = gamnes-vn/%s\n" % (fn))
+        f.write("package = games-vn/%s\n" % (fn))
     fullfnSet.add(fullfn)
 
 for fullfn in glob.glob(os.path.join(preEnableDir, "*")):
-    if "package = gamnes-vn/" in pathlib.Path(fullfn).read_text() and fullfn not in fullfnSet:
+    if "package = games-vn/" in pathlib.Path(fullfn).read_text() and fullfn not in fullfnSet:
         Util.forceDelete(fullfn)
+
+Util.forceDelete(repoDir)
