@@ -335,7 +335,6 @@ class FmSysChecker:
                     if True:
                         self._checkCoredumpCfg(bbkiObj)         # config in /proc
                         self._checkCpuFreqDriver()              # config in /sys
-                        self._checkModProbeCfg()                # config in /etc
                         self._checkSeatCfg()                    # config in /etc
                         self._checkHostsFile()                  # config in /etc
                         self._checkNsswitchFile()               # config in /etc
@@ -557,25 +556,6 @@ class FmSysChecker:
         if pathlib.Path(fullfn).read_text() != "0":
             # no auto-fix should be done, it may be changed for debugging purpose
             self.infoPrinter.printError("%s should be 0." % (fullfn))
-
-    def _checkModProbeCfg(self):
-        # don't give Xbox logo button extra function, disable rumble at all
-        fullfn = "/etc/modprobe.d/99-xpadneo.conf"
-        buf = "options hid_xpadneo disable_shift_mode=1 rumble_attenuation=100\n"
-        if not os.path.exists(fullfn):
-            if self.bAutoFix:
-                pathlib.Path(fullfn).write_text(buf)
-            else:
-                self.infoPrinter.printError("\"%s\" does not exist." % (fullfn))
-        else:
-            if pathlib.Path(fullfn).read_text() != buf:
-                if self.bAutoFix:
-                    pathlib.Path(fullfn).write_text(buf)
-                else:
-                    self.infoPrinter.printError("Invalid content in \"%s\"." % (fullfn))
-
-        # FIXME: remove extra files?
-        pass
 
     def _checkCpuFreqDriver(self):
         # hwInfo = self.param.machineInfoGetter.hwInfo()
