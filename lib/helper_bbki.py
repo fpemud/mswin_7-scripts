@@ -62,9 +62,6 @@ class BbkiWrapper:
     def setStable(self, value):
         self._bbkiObj.set_stable_flag(value)
 
-    def updateBootloaderAfterCleaning(self):
-        self._bbkiObj.update_bootloader()
-
     def check_config(self, auto_fix=False, error_callback=None):
         return self._bbkiObj.check_config(auto_fix, error_callback)
 

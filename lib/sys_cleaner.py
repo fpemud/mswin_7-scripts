@@ -53,7 +53,7 @@ class FmSysCleaner:
                 if bFileRemoved:
                     self.infoPrinter.printInfo(">> Updating boot-loader...")
                     if self.param.runMode in ["normal", "setup"]:
-                        BbkiWrapper(machine, layout=layout).updateBootloaderAfterCleaning()
+                        BbkiWrapper(machine, layout=layout).updateBootloader()
                     else:
                         print("WARNING: Running in \"%s\" mode, do NOT maniplate boot-loader!!!" % (self.param.runMode))
                     print("")
