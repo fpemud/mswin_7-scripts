@@ -3,12 +3,15 @@
 
 import re
 import sys
+import mrget
 import strict_hwcfg
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import Util
 from fm_param import FmConst
 from helper_pkg_warehouse import PkgMerger
 
+
+mrget.init(system_or_user=True)
 
 # get all installed packages with version "-9999"
 pkgList = []

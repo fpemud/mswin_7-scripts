@@ -4,6 +4,7 @@
 import os
 import re
 import sys
+import mrget
 import pathlib
 import strict_hwcfg
 import strict_portage_cfg
@@ -16,6 +17,8 @@ from helper_pkg_warehouse import PkgMerger
 
 bPretend = (sys.argv[1] != "0")
 assert not bPretend
+
+mrget.init(system_or_user=True)
 
 i = 1
 while True:

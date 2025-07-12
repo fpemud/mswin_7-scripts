@@ -6,6 +6,7 @@ import sys
 import json
 import bbki
 import bbki.util
+import mrget
 import strict_hwcfg
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
@@ -21,6 +22,8 @@ bKernelBuildNeeded = Util.str01ToBool(sys.argv[3])
 oldBootEntryPostfix = sys.argv[4]
 oldBootEntryKernelConfigFile = sys.argv[5]
 resultFile = sys.argv[6]
+
+mrget.init(system_or_user=True)
 
 machine = strict_hwcfg.probe()
 bbkiObj = BbkiWrapper(machine, bStrict=False)

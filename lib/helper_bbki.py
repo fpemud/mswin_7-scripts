@@ -200,8 +200,10 @@ class BbkiConfig(bbki.ConfigBase):
         return self._tOptions["bootloader"]["wait-time"]
 
     def get_kernel_extra_init_cmdline(self):
-        self._filltOptions("kernel")
-        return self._tOptions["kernel"]["init-cmdline"]
+        return " ".join([
+            "hid_xpadneo.disable_shift_mode=1",
+            "hid_xpadneo.rumble_attenuation=100",
+        ])
 
     def _filltOptions(self, key):
         if key in self._tOptions:
@@ -241,21 +243,6 @@ class BbkiConfig(bbki.ConfigBase):
                     raise Exception("invalid value of BBKI option bootloader/wait-time")
             except ValueError:
                 raise Exception("invalid value of BBKI option bootloader/wait-time")
-
-            return
-
-        if key == "kernel":
-            self._tOptions["kernel"] = {
-                "init-cmdline": "",
-            }
-
-            # read from config file
-            for filePath in fileList:
-                try:
-                    data = Util.file2json(filePath)
-                    self._tOptions["kernel"].update(data.get("bootloader", {}))
-                except FileNotFoundError:
-                    pass
 
             return
 

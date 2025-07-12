@@ -3,6 +3,7 @@
 
 import os
 import sys
+import mrget
 
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from helper_bbki import BbkiWrapper
@@ -12,6 +13,7 @@ bPretend = (sys.argv[1] != "0")
 resultFile = sys.argv[2]
 pretendPrefix = "to be " if bPretend else ""
 
+mrget.init(system_or_user=True)
 
 # do clean
 print("        - Processing...")

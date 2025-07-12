@@ -330,27 +330,30 @@ class FmSysChecker:
 
             with self.infoPrinter.printInfoAndIndent(">> Checking operating system..."):
                 with self.infoPrinter.printInfoAndIndent("- Check system configuration..."):
-                    self._checkCoredumpCfg(bbkiObj)         # config in /proc
-                    self._checkCpuFreqDriver()              # config in /sys
-                    self._checkSeatCfg()                    # config in /etc
-                    self._checkHostsFile()                  # config in /etc
-                    self._checkNsswitchFile()               # config in /etc
-                    self._checkSystemLocale()               # config in /etc
-                    # self._checkPamCfgFiles()              # config in /etc
-                    self._checkEtcOnlyUserCreatedFiles()    # config in /etc
-                    self._checkEtcLmSensorsCfgFiles()       # config in /etc
-                    self._checkEtcUdevRuleFiles()           # config in /etc
-                    self._checkCcacheFilesAndDirectories()  # config in /etc
-                    self._checkPortageCfg(machine)          # config in /etc
-                    self._checkSystemServiceEnablement()    # config in /etc
-                    self._checkSystemService()              # config in /etc
-                    self._checkSystemTime()                 # dynamic system status
-                    self._checkUserLinger()
-                    self._checkNoKmodStaticNodes()
-                    self._checkTmpFiles()
-                    # self._checkEnvironmentVariables()       # dynamic system status
-                    self._checkPkgConfig()
-                    self._checkBarkspider()
+                    if True:
+                        self._checkEtcOnlyUserCreatedFiles()    # regulation in /etc
+                    if True:
+                        self._checkCoredumpCfg(bbkiObj)         # config in /proc
+                        self._checkCpuFreqDriver()              # config in /sys
+                        self._checkSeatCfg()                    # config in /etc
+                        self._checkHostsFile()                  # config in /etc
+                        self._checkNsswitchFile()               # config in /etc
+                        self._checkSystemLocale()               # config in /etc
+                        # self._checkPamCfgFiles()              # config in /etc
+                        self._checkEtcLmSensorsCfgFiles()       # config in /etc
+                        self._checkEtcUdevRuleFiles()           # config in /etc
+                        self._checkCcacheFilesAndDirectories()  # config in /etc
+                        self._checkPortageCfg(machine)          # config in /etc
+                        self._checkSystemServiceEnablement()    # config in /etc
+                        self._checkSystemService()              # config in /etc
+                    if True:
+                        self._checkSystemTime()                 # dynamic system status
+                        self._checkUserLinger()
+                        self._checkNoKmodStaticNodes()
+                        self._checkTmpFiles()
+                        # self._checkEnvironmentVariables()       # dynamic system status
+                        self._checkPkgConfig()
+                        self._checkBarkspider()
                 with self.infoPrinter.printInfoAndIndent("- Check package repositories & overlays..."):
                     self._checkRepositories()
                     self._checkOverlays()
@@ -1320,7 +1323,7 @@ class FmSysChecker:
                     standardBuf += "vhba_module\n"
                     standardBuf += "vm_as_host\n"
                     standardBuf += "desktop_functions\n"
-                    standardBuf += "xone\n"
+                    standardBuf += "xpadneo\n"
                 checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-desktop"), content=standardBuf)
 
             # redundant files

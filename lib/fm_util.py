@@ -18,6 +18,8 @@ import fcntl
 import shutil
 import parted
 import psutil
+import urllib.error
+import urllib.request
 import gstage4
 import pathlib
 import asyncio
@@ -32,6 +34,7 @@ import hashlib
 import blessed
 import zipfile
 import portage
+import passlib.hosts
 import tenacity
 import tempfile
 import platform
@@ -40,9 +43,6 @@ import threading
 import subprocess
 import strict_hwcfg
 import multiprocessing
-import passlib.hosts
-import urllib.request
-import urllib.error
 from datetime import datetime
 from OpenSSL import crypto
 from gi.repository import Gio
