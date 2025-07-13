@@ -1,3 +1,6 @@
+# keep X minimal
+x11-base/xorg-server                          -elogind                        # why it enables by default?
+x11-base/xorg-server						  -suid -udev -xorg
 
 
     @staticmethod
