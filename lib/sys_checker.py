@@ -17,6 +17,7 @@ import strict_pgs
 import strict_fsh
 import strict_pam
 import strict_hdds
+import sttrict_cups_cfg
 import strict_portage_cfg
 import strict_hwcfg
 import configparser
