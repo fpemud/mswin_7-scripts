@@ -168,7 +168,7 @@ class FmSysChecker:
         if "net-print/cups-meta" in strict_portage_cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
-            self.ftPrinting = None
+            self.ftPrinting = gstage4.target_features.NotUsePrinting()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
@@ -765,7 +765,7 @@ class FmSysChecker:
             self.ftZeroConf.update_service_list(mustEnableServiceList)
         if self.ftBluetooth is not None:
             self.ftBluetooth.update_service_list(mustEnableServiceList)
-        if self.ftPrinting is not None:
+        if hasattr(self.ftPrinting, "update_service_list"):
             self.ftPrinting.update_service_list(mustEnableServiceList)
 
         for s in mustEnableServiceList:
@@ -809,7 +809,7 @@ class FmSysChecker:
             self.ftZeroConf.update_target_settings(ts)
         if self.ftBluetooth is not None:
             self.ftBluetooth.update_target_settings(ts)
-        if self.ftPrinting is not None:
+        if hasattr(self.ftPrinting, "update_target_settings"):
             self.ftPrinting.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
@@ -1336,13 +1336,15 @@ class FmSysChecker:
 
     def _checkCupsCfg(self):
         cfg = strict_cups_cfg.CupsCfg("2.4.0")
-        if self.ftPrinting is not None:
+        if isinstance(self.ftPrinting, gstage4.target_features.UsePrinting):
             if not cfg.exists():
                 self.infoPrinter.printError("CUPS config does not exist.")
             cfg.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
-        else:
+        elif isinstance(self.ftPrinting, gstage4.target_features.NotUsePrinting):
             if cfg.exists():
                 self.infoPrinter.printError("CUPS config should not exist.")
+        else:
+            assert False
 
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
@@ -1737,6 +1739,7 @@ class FmSysChecker:
                             if not any([line.startswith(x + "/") for x in prefixList]):
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
 
+    # FIXME: should change to using NotUseXXX
     def _checkShouldNotInstalledPackages(self):
         tSet = set()
 
@@ -1744,8 +1747,6 @@ class FmSysChecker:
             tSet |= set(gstage4.target_features.UseZeroConf.get_all_related_packages())
         if self.ftBluetooth is None:
             tSet |= set(gstage4.target_features.UseBluetooth.get_all_related_packages())
-        if self.ftPrinting is None:
-            tSet |= set(gstage4.target_features.UsePrinting.get_all_related_packages())
 
         for pkg in tSet:
             if Util.portageIsPkgInstalled(pkg):
