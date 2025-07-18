@@ -160,11 +160,11 @@ class FmSysChecker:
         if "net-dns/avahi" in strict_portage_cfg.World().get_package_names():
             self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
         else:
-            self.ftZeroConf = None
+            self.ftZeroConf = gstage4.target_features.NotUseZeroConf()
         if "net-wireless/bluez" in strict_portage_cfg.World().get_package_names():
             self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
         else:
-            self.ftBluetooth = None
+            self.ftBluetooth = gstage4.target_features.NotUseBluetooth()
         if "net-print/cups-meta" in strict_portage_cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
@@ -364,8 +364,6 @@ class FmSysChecker:
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
-                with self.infoPrinter.printInfoAndIndent("- Check installed packages..."):
-                    self._checkShouldNotInstalledPackages()
                 with self.infoPrinter.printInfoAndIndent("- Check users and groups..."):
                     self._checkSysUsers()
                     self._checkUsersAndGroups()
@@ -761,9 +759,9 @@ class FmSysChecker:
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
-        if self.ftZeroConf is not None:
+        if hasattr(self.ftZeroConf, "update_service_list"):
             self.ftZeroConf.update_service_list(mustEnableServiceList)
-        if self.ftBluetooth is not None:
+        if hasattr(self.ftBluetooth, "update_service_list"):
             self.ftBluetooth.update_service_list(mustEnableServiceList)
         if hasattr(self.ftPrinting, "update_service_list"):
             self.ftPrinting.update_service_list(mustEnableServiceList)
@@ -805,9 +803,9 @@ class FmSysChecker:
         self.ftMemTest.update_target_settings(ts)
         self.ftChrony.update_target_settings(ts)
         self.ftNetworkManager.update_target_settings(ts)
-        if self.ftZeroConf is not None:
+        if hasattr(self.ftZeroConf, "update_target_settings"):
             self.ftZeroConf.update_target_settings(ts)
-        if self.ftBluetooth is not None:
+        if hasattr(self.ftBluetooth, "update_target_settings"):
             self.ftBluetooth.update_target_settings(ts)
         if hasattr(self.ftPrinting, "update_target_settings"):
             self.ftPrinting.update_target_settings(ts)
@@ -1738,19 +1736,6 @@ class FmSysChecker:
                             line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
                             if not any([line.startswith(x + "/") for x in prefixList]):
                                 self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
-
-    # FIXME: should change to using NotUseXXX
-    def _checkShouldNotInstalledPackages(self):
-        tSet = set()
-
-        if self.ftZeroConf is None:
-            tSet |= set(gstage4.target_features.UseZeroConf.get_all_related_packages())
-        if self.ftBluetooth is None:
-            tSet |= set(gstage4.target_features.UseBluetooth.get_all_related_packages())
-
-        for pkg in tSet:
-            if Util.portageIsPkgInstalled(pkg):
-                self.infoPrinter.printError("Package \"%s\" should not be installed." % (pkg))
 
     def _checkSysUsers(self):
         # we don't use runtime sysusers configuration, it's too complex
