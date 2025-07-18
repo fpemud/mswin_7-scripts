@@ -345,6 +345,7 @@ class FmSysChecker:
                         self._checkEtcUdevRuleFiles()           # config in /etc
                         self._checkCcacheFilesAndDirectories()  # config in /etc
                         self._checkPortageCfg(machine)          # config in /etc
+                        self._checkCupsCfg()                    # config in /etc
                         self._checkSystemServiceEnablement()    # config in /etc
                         self._checkSystemService()              # config in /etc
                     if True:
@@ -1332,6 +1333,9 @@ class FmSysChecker:
             # if bFullCheck:
             #     if not self.bAutoFix:
             #         checker.finialize()
+
+    def _checkCupsCfg(self):
+        pass
 
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
