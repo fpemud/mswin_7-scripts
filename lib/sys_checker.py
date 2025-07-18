@@ -17,7 +17,7 @@ import strict_pgs
 import strict_fsh
 import strict_pam
 import strict_hdds
-import sttrict_cups_cfg
+import strict_cups_cfg
 import strict_portage_cfg
 import strict_hwcfg
 import configparser
@@ -1335,7 +1335,14 @@ class FmSysChecker:
             #         checker.finialize()
 
     def _checkCupsCfg(self):
-        pass
+        cfg = strict_cups_cfg.CupsCfg("2.4.0")
+        if self.ftPrinting is not None:
+            if not cfg.exists():
+                self.infoPrinter.printError("CUPS config does not exist.")
+            cfg.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+        else:
+            if cfg.exists():
+                self.infoPrinter.printError("CUPS config should not exist.")
 
     def _checkRepositories(self, bFullCheck=True):
         """Check repositories"""
