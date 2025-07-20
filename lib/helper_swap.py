@@ -157,7 +157,7 @@ class SwapManager:
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
         # zswap must not be enabled
-        if Util.readFlagFile("/sys/module/zswap/parameters/enabled", "0") == "0":
+        if Util.readFlagFile("/sys/module/zswap/parameters/enabled", "N") == "N":
             errorCallback("zswap should not be enabled.")
             return False
 
@@ -237,7 +237,7 @@ class SwapManager:
         if not self._layout.has_swap_file():
             self._layout.create_swap_file("%dG" % (Util.getOnDiskSwapSizeInGb()))
 
-        Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "1")
+        Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "Y")
 
         swapCfgObj = self._cfgDirObj.create_service(strict_systemd.ServiceType.SWAP, self._cfgDirObj.etc_system_dir, exist_ok=True, swap_path=self._layout.get_swap_file_path())
         swapObj = strict_systemd.runtime.SwapService(True, cfg=swapCfgObj)
@@ -261,7 +261,7 @@ class SwapManager:
             swapObj.disable()
             swapObj.remove_and_dispose()
 
-        Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "0")
+        Util.writeFlagFile("/sys/module/zswap/parameters/enabled", "N")
 
         self._layout.remove_swap_file()
 
