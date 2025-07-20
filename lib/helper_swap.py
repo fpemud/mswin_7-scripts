@@ -157,7 +157,7 @@ class SwapManager:
 
     def _checkSwapInMemory(self, bAutoFix, errorCallback):
         # zswap must not be enabled
-        if Util.readFlagFile("/sys/module/zswap/parameters/enabled", "N") == "N":
+        if Util.readFlagFile("/sys/module/zswap/parameters/enabled", "N") != "N":
             errorCallback("zswap should not be enabled.")
             return False
 
