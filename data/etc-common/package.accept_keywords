@@ -35,6 +35,7 @@ dev-util/boost-build                                    -~x86 -~amd64
 dev-java/openjdk-bin                                    -~x86 -~amd64
 dev-java/openjdk-jre-bin                                -~x86 -~amd64
 dev-java/openjdk                                        -~x86 -~amd64
+virtual/jdk                                             -~x86 -~amd64
 
 # mono
 dev-lang/mono                                           -~x86 -~amd64
