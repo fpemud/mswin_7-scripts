@@ -98,7 +98,7 @@ class SwapManager:
                 errorCallback("Swap file size is smaller than /sys/power/image_size.")
 
         # check zswap enablement
-        if not Util.str01ToBool(Util.readFlagFile("/sys/module/zswap/parameters/enabled")):
+        if not Util.strYnToBool(Util.readFlagFile("/sys/module/zswap/parameters/enabled")):
             if bAutoFix:
                 self.__enableSwapOnDisk()
             else:
