@@ -31,6 +31,11 @@ sys-apps/sandbox                                        -~x86 -~amd64
 dev-libs/boost                                          -~x86 -~amd64
 dev-util/boost-build                                    -~x86 -~amd64
 
+# java
+dev-java/openjdk-bin                                    -~x86 -~amd64
+dev-java/openjdk-jre-bin                                -~x86 -~amd64
+dev-java/openjdk                                        -~x86 -~amd64
+
 # mono
 dev-lang/mono                                           -~x86 -~amd64
 
