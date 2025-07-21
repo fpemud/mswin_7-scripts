@@ -1,4 +1,0 @@
-[main]
-name = clx
-url = mirror://github/longlene/clx
-package = app-accessibility/whisper-ggml-models

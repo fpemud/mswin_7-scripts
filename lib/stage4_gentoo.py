@@ -320,6 +320,9 @@ app-i18n/fcitx                                                                  
 # enable game expansion pack
 games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
 games-strategy/total-annihilation                                                                          core-contingency battle-tactics
+
+# enable all targets for llvm-core/clang
+llvm-core/clang                                                                                            LLVM_TARGETS: *
 """
 
     _maskFileContent = """
@@ -390,26 +393,15 @@ sys-fs/libfat
 
 # we use net-p2p/monero-gui::booboo, that package integrates better with the whole system
 net-p2p/monero-gui-bin
+
+# we don't use xdg portal
+sys-apps/xdg-desktop-portal
 """
 
     _maskDeprecatedFileContent = """
-# deprecated gnome libs
-# gnome-base/gconf			# dirt-rally needs it
-
 # app-misc/profiled & app-misc/mplugd replaces them all, in doubt
 sys-power/acpid
 sys-power/cpufreqd
 sys-power/cpufrequtils
 sys-power/ncpufreqd
-
-# xorg is replaced by wayland
-#x11-base/xorg-server
-#x11-base/xorg-proto
-#x11-libs/libX11
-
-# don't redirect alsa to sound servers, so that overall architecture can be simpler
-# media-plugins/alsa-plugins
-
-# it depends on libsdl2[X]
-games-fps/xonotic
 """

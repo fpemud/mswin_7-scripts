@@ -74,7 +74,7 @@ class FmSysUpdater:
                     self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
                     with obj.getExecContent(syncDownType="kernel") as ctx:
                         bKernelBuildNeeded = True
-                        if self.param.runMode in ["normal", "setup"]:
+                        if not bSync and self.param.runMode in ["normal", "setup"]:
                             oldBootEntry = bbkiObj.getPendingBootEntry()
                             if oldBootEntry is not None and oldBootEntry.has_kernel_files() and oldBootEntry.spec != bootEntrySpec:
                                 bKernelBuildNeeded = False

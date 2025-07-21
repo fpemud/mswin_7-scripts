@@ -65,6 +65,19 @@ class Util:
             assert False
 
     @staticmethod
+    def boolToStrYn(b):
+        return "Y" if b else "N"
+
+    @staticmethod
+    def strYnToBool(s):
+        if s == "Y":
+            return True
+        elif s == "N":
+            return False
+        else:
+            assert False
+
+    @staticmethod
     def zramDevGetSize(path):
         return int(subprocess.check_output(["zramctl", "-n", "-b", "-o", "DISKSIZE", path], text=True).strip())
 
