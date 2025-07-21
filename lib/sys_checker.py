@@ -1338,6 +1338,8 @@ class FmSysChecker:
             if not cfg.exists():
                 self.infoPrinter.printError("CUPS config does not exist.")
             cfg.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
+            if len(cfg.get_classes()) > 0:
+                self.infoPrinter.printError("There should be no class in CUPS config.")
         elif isinstance(self.ftPrinting, gstage4.target_features.NotUsePrinting):
             if cfg.exists():
                 self.infoPrinter.printError("CUPS config should not exist.")
