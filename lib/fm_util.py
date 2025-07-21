@@ -1447,6 +1447,13 @@ class Util:
         return fileSet
 
     @staticmethod
+    def portageGetPkgEnabledUseFlags(pkgAtom):
+        vartree = portage.db[portage.root]["vartree"]
+        cpv_list = vartree.dbapi.match(pkgAtom)
+        latest_cpv = cpv_list[0]
+        return vartree.dbapi.aux_get(latest_cpv, ["USE"])[0].split()
+
+    @staticmethod
     def portageReadRepoThirdPartyMirrors(repoDir):
         mirrorDict = dict()
         for line in pathlib.Path(os.path.join(repoDir, "profiles", "thirdpartymirrors")).read_text().split("\n"):

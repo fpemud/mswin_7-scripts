@@ -266,6 +266,7 @@ class FmMain:
 
             print("Session types:")
             print("    ACCESS    UI     BUSINESS       USABLE")
+            useFlagList = Util.portageGetPkgEnabledUseFlags("app-admin/fpemud-os-gentoo-scripts")
             for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
                 s = "    "
                 s += access
@@ -274,7 +275,7 @@ class FmMain:
                 s += " " * (7 - len(ui))
                 s += business
                 s += " " * (15 - len(business))
-                s += "yes" if Util.portageIsPkgInstalled("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)) else "no"
+                s += "yes" if "session-%s-%s-%s" % (access, ui, business) in useFlagList else "no"
                 print(s)
 
             print("")

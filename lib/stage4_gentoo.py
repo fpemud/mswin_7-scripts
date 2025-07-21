@@ -377,11 +377,6 @@ sys-auth/rtkit
 acct-user/rtkit
 acct-group/rtkit
 
-# we don't use X anymore
-#x11-base/xorg-server
-#x11-libs/libX11
-#x11-libs/libxcb
-
 # snort is old, and it manipulates /usr/src, use net-analyzer/suricata instead
 net-analyzer/snort
 
