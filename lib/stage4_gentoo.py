@@ -180,9 +180,9 @@ class Stage4GentooBuilder:
             if True:
                 ftNetworkManager.update_world_set(worldSet)
                 ftNetworkManager.update_service_list(serviceList)
-            for access, ui, business in ftFpemudOs.getSupportedSessionTypes():
-                ftFpemudOs.update_world_set_by_session_type(worldSet, access, ui, business)
-                ftFpemudOs.update_service_list_by_session_type(serviceList, access, ui, business)
+            if True:
+                ftFpemudOs.update_world_set(worldSet)
+                ftFpemudOs.update_service_list(serviceList)
             builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages(worldSet, serviceList))
 
         # step
@@ -207,6 +207,7 @@ class TargetFeatureFpemudOs:
     def update_target_settings(self, target_settings):
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
+        assert "80-fpemud-os-sessions" not in target_settings.pkg_use_files
 
         target_settings.pkg_use_files["80-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
 
@@ -216,28 +217,28 @@ class TargetFeatureFpemudOs:
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
-    def update_world_set_by_session_type(self, world_set, access, ui, business):
-        world_set.add("app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business))
+        buf = "app-admin/fpemud-os-gentoo-scripts"
+        for access, ui, business in self.getSupportedSessionTypes():
+            buf += " session-%s-%s-%s" % (access, ui, business)
+        buf += "\n"
+        target_settings.pkg_use_files["80-fpemud-os-sessions"] = buf
 
-        if access == "physical" and ui == "gui" and business == "workstation":
-            world_set.add("x11-terms/kitty")
-            world_set.add("media-fonts/noto")
-            world_set.add("www-client/chromium")
-            world_set.add("app-office/libreoffice")
-            world_set.add("dev-util/meld")
-            world_set.add("app-editors/vscode")
-            world_set.add("media-gfx/gimp")
-            return
+    def update_world_set(self, world_set):
+        for access, ui, business in self.getSupportedSessionTypes():
+            if access == "physical" and ui == "gui" and business == "workstation":
+                world_set.add("x11-terms/kitty")
+                world_set.add("media-fonts/noto")
+                world_set.add("www-client/chromium")
+                world_set.add("app-office/libreoffice")
+                world_set.add("dev-util/meld")
+                world_set.add("app-editors/vscode")
+                world_set.add("media-gfx/gimp")
 
-        assert False
-
-    def update_service_list_by_session_type(self, service_list, access, ui, business):
-        if access == "physical" and ui == "gui" and business == "workstation":
-            if "greetd" not in service_list:
-                service_list.append("greetd")
-            return
-
-        assert False
+    def update_service_list(self, service_list):
+        for access, ui, business in self.getSupportedSessionTypes():
+            if access == "physical" and ui == "gui" and business == "workstation":
+                if "greetd" not in service_list:
+                    service_list.append("greetd")
 
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
