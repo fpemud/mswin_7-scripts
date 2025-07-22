@@ -1312,7 +1312,7 @@ class FmSysChecker:
                 standardBuf = ""
                 if True:
                     standardBuf += "vm_as_guest\n"
-                    standardBuf += "virtualbox_guest_modules\n"
+                    #standardBuf += "virtualbox_guest_modules\n"
                 checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine"), content=standardBuf)
 
                 # /etc/portage/bbki.kernel_addon/30-desktop
