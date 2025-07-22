@@ -7,7 +7,7 @@ import sys
 import mrget
 import pathlib
 import strict_hwcfg
-import strict_portage_cfg
+import strict_portage
 from gentoolkit.dependencies import Dependencies
 sys.path.append('/usr/lib64/fpemud-os-sysman')
 from fm_util import Util
@@ -69,7 +69,7 @@ while True:
     # remove unused USE flags
     print("        - Cycle %d: removing unused USE flags..." % (i))
     if not bPretend:
-        fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        fnAutoUse = strict_portage.cfg.PackageUseMemberFile("99-autouse")
         useMap = fnAutoUse.get_use_flag_mapping()
         bChanged = False
 

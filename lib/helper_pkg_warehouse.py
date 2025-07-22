@@ -15,7 +15,7 @@ import portage
 import pathlib
 import fileinput
 import subprocess
-import strict_portage_cfg
+import strict_portage
 import configparser
 from datetime import datetime
 from fm_util import Util
@@ -408,7 +408,7 @@ class PkgWarehouse:
         return bModify
 
     def _operateUseFlagDeps(self, checkOrRefresh):
-        fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
+        fnAutoUse = strict_portage.cfg.PackageUseMemberFile("99-autouse")
         if not fnAutoUse.exists():
             return []
 
@@ -1522,9 +1522,9 @@ class CloudOverlayDb:
 class PkgMerger:
 
     def __init__(self, machine):
-        self._fnAutoUse = strict_portage_cfg.PackageUseMemberFile("99-autouse")
-        self._fnBreakCycle = strict_portage_cfg.PackageUseMemberFile("99-break-cycle")
-        self._fnTmpAutoUse = strict_portage_cfg.PackageUseMemberFile("99-tmp-autouse")
+        self._fnAutoUse = strict_portage.cfg.PackageUseMemberFile("99-autouse")
+        self._fnBreakCycle = strict_portage.cfg.PackageUseMemberFile("99-break-cycle")
+        self._fnTmpAutoUse = strict_portage.cfg.PackageUseMemberFile("99-tmp-autouse")
 
         self._machine = machine
         self._pretendOutput = ""
@@ -1694,7 +1694,7 @@ class PkgMerger:
             assert jobcountMake >= 1
 
         # MAKEOPTS
-        value = strict_portage_cfg.MakeConf().get_var("MAKEOPTS")
+        value = strict_portage.cfg.MakeConf().get_var("MAKEOPTS")
         if True:
             m = re.fullmatch("(.*)\\B--jobs(=[0-9]+)?\\b(.*)", value)
             if m is not None:

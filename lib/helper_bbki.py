@@ -9,7 +9,7 @@ import pathlib
 import platform
 import strict_hdds
 import strict_hwcfg
-import strict_portage_cfg
+import strict_portage
 from fm_param import FmConst
 from fm_util import Util
 
@@ -159,7 +159,7 @@ class BbkiConfig(bbki.ConfigBase):
                 assert False
 
         # directories
-        cfgDir = strict_portage_cfg.PortageConfigDir()
+        cfgDir = strict_portage.cfg.PortageConfigDir()
         self._profileOptionsFile = os.path.join(cfgDir.path, "profile", "bbki.options")
         self._cfgOptionsFile = os.path.join(cfgDir.path, "bbki.options")
 
@@ -249,7 +249,7 @@ class BbkiConfig(bbki.ConfigBase):
 class BbkiSpecInEtc:
 
     def __init__(self):
-        cfgDir = strict_portage_cfg.PortageConfigDir()
+        cfgDir = strict_portage.cfg.PortageConfigDir()
 
         self._profileKernelFile = os.path.join(cfgDir.path, "profile", "bbki.kernel")
         self._profileKernelAddonDir = os.path.join(cfgDir.path, "profile", "bbki.kernel_addon")

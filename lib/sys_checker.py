@@ -18,7 +18,7 @@ import strict_fsh
 import strict_pam
 import strict_hdds
 import strict_cups_cfg
-import strict_portage_cfg
+import strict_portage
 import strict_hwcfg
 import configparser
 import strict_nsswitch
@@ -153,19 +153,19 @@ class FmSysChecker:
         self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         self.ftMemTest = gstage4.target_features.MemTest()
         self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        if "net-wireless/iwd" in strict_portage_cfg.World().get_package_names():
+        if "net-wireless/iwd" in strict_portage.cfg.World().get_package_names():
             self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
         else:
             self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=False, exclusive=True)
-        if "net-dns/avahi" in strict_portage_cfg.World().get_package_names():
+        if "net-dns/avahi" in strict_portage.cfg.World().get_package_names():
             self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
         else:
             self.ftZeroConf = gstage4.target_features.NotUseZeroConf()
-        if "net-wireless/bluez" in strict_portage_cfg.World().get_package_names():
+        if "net-wireless/bluez" in strict_portage.cfg.World().get_package_names():
             self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
         else:
             self.ftBluetooth = gstage4.target_features.NotUseBluetooth()
-        if "net-print/cups-meta" in strict_portage_cfg.World().get_package_names():
+        if "net-print/cups-meta" in strict_portage.cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
             self.ftPrinting = gstage4.target_features.NotUsePrinting()
@@ -609,7 +609,7 @@ class FmSysChecker:
                     self.infoPrinter.printError("no database \"hosts\" in \"%s\"" % (obj.path))
                     break
 
-            if "sys-auth/nss-mdns" in strict_portage_cfg.World().get_package_names():
+            if "sys-auth/nss-mdns" in strict_portage.cfg.World().get_package_names():
                 line = "hosts: files myhostname mdns_minimal dns"
             else:
                 line = "hosts: files myhostname dns"
@@ -876,7 +876,7 @@ class FmSysChecker:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.distDir))
 
         # check /etc/portage
-        portageConfigDir = strict_portage_cfg.PortageConfigDir()
+        portageConfigDir = strict_portage.cfg.PortageConfigDir()
         if True:
             def __errCb(msg):
                 raise FmCheckException(msg)
@@ -1566,12 +1566,12 @@ class FmSysChecker:
         pkgwh.checkMaintPkgSets(self.bAutoFix, self.infoPrinter.printError)
 
     def _checkWorldFile(self):
-        worldFile = strict_portage_cfg.World()
+        worldFile = strict_portage.cfg.World()
         if len(worldFile.get_set_names()) > 0:
             self.infoPrinter.printError("There should be no package set in @world.")
 
         realWorldSet = set()
-        for pkg in strict_portage_cfg.World().get_package_names():
+        for pkg in strict_portage.cfg.World().get_package_names():
             if not Util.portageIsPkgInstallable(pkg):
                 self.infoPrinter.printError("Uninstallable package \"%s\" in \"%s\"." % (pkg, worldFile.world_filepath))
                 continue
