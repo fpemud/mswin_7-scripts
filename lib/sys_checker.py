@@ -1312,7 +1312,7 @@ class FmSysChecker:
                 standardBuf = ""
                 if True:
                     standardBuf += "vm_as_guest\n"
-                    standardBuf += "virtualbox_modules\n"
+                    standardBuf += "virtualbox_guest_modules\n"
                 checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine"), content=standardBuf)
 
                 # /etc/portage/bbki.kernel_addon/30-desktop
@@ -1322,6 +1322,7 @@ class FmSysChecker:
                     standardBuf += "ddcci_driver\n"
                     standardBuf += "vhba_module\n"
                     standardBuf += "vm_as_host\n"
+                    standardBuf += "virtualbox_host_modules\n"
                     standardBuf += "desktop_functions\n"
                     standardBuf += "xpadneo hid_xpadneo.rumble_attenuation=100 hid_xpadneo.disable_shift_mode=1\n"      # disable rumble, keep xbox button as is
                 checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-desktop"), content=standardBuf)
