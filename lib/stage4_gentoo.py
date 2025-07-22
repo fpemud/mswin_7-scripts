@@ -388,9 +388,6 @@ sys-fs/libfat
 
 # we use net-p2p/monero-gui::booboo, that package integrates better with the whole system
 net-p2p/monero-gui-bin
-
-# we don't use xdg portal
-sys-apps/xdg-desktop-portal
 """
 
     _maskDeprecatedFileContent = """
