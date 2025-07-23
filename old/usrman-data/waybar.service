@@ -1,0 +1,20 @@
+[Unit]
+Description=Highly customizable Wayland bar for Sway and Wlroots based compositors.
+Documentation=https://github.com/Alexays/Waybar/wiki/
+# order startup after WM
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/waybar
+ExecReload=kill -SIGUSR2 $MAINPID
+Restart=on-failure
+Slice=app-graphical.slice
+
+[Install]
+# Get started via specific WMs
+WantedBy=wayland-wm@sway.service
+WantedBy=wayland-wm@wayfire.service
+WantedBy=wayland-wm@labwc.service
+WantedBy=wayland-wm@sway.desktop.service
+WantedBy=wayland-wm@wayfire.desktop.service
+WantedBy=wayland-wm@labwc.desktop.service

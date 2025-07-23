@@ -1,0 +1,15 @@
+https://github.com/ssfdust/dotfiles
+https://github.com/akosnad/dotfiles
+
+https://github.com/Vladimir-csp/uwsm
+
+
+Running the compositor itself as a user service. sway-services already exists and does exactly that.
+https://github.com/xdbob/sway-services/
+
+
+
+
+
+
+~/.profile (if your display manager supports that)

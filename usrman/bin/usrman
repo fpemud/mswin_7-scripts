@@ -1,0 +1,148 @@
+#!/usr/bin/python3
+# -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
+
+import sys
+import setproctitle
+setproctitle.setproctitle("usrman")
+sys.path.append("/usr/lib64/fpemud-os-usrman")
+from fm_util import Util
+from fm_util import DynObject
+from fm_main import FmMain
+
+
+args = DynObject()
+args.op = None
+if True:
+    i = 1
+    while i < len(sys.argv):
+        if sys.argv[i] == "-h" or sys.argv[i] == "--help":
+            args.op = "help"
+            i += 1
+            break
+        if sys.argv[i] == "show":
+            args.op = "show"
+            i += 1
+            break
+        if sys.argv[i] == "enable-coredump":
+            args.op = "enable-coredump"
+            i += 1
+            break
+        if sys.argv[i] == "disable-coredump":
+            args.op = "disable-coredump"
+            i += 1
+            break
+        if sys.argv[i] == "check":
+            args.op = "check"
+            args.auto_fix = False
+            i += 1
+            while i < len(sys.argv):
+                if sys.argv[i] == "--auto-fix":
+                    args.auto_fix = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "clean":
+            args.op = "clean"
+            args.pretend = False
+            i += 1
+            while i < len(sys.argv):
+                if sys.argv[i] == "--pretend":
+                    args.pretend = True
+                    i += 1
+                    continue
+                break
+            break
+        if sys.argv[i] == "session":
+            args.op = "session"
+            args.access = None
+            args.ui = None
+            args.business = None
+            i += 1
+            while i < len(sys.argv):
+                if sys.argv[i] == "--access":
+                    if not (i + 1 < len(sys.argv)):
+                        Util.die('Error: "--access" must be followed by a type name.')
+                    args.access = sys.argv[i + 1]
+                    i += 2
+                    continue
+                if sys.argv[i] == "--ui":
+                    if not (i + 1 < len(sys.argv)):
+                        Util.die('Error: "--ui" must be followed by a type name.')
+                    args.ui = sys.argv[i + 1]
+                    i += 2
+                    continue
+                if sys.argv[i] == "--business":
+                    if not (i + 1 < len(sys.argv)):
+                        Util.die('Error: "--business" must be followed by a type name.')
+                    args.business = sys.argv[i + 1]
+                    i += 2
+                    continue
+                break
+            if args.access is None or args.ui is None or args.business is None:
+                Util.die('Error: "--access" and "--ui" and "--business" must be specified together.')
+            break
+
+
+if args.op == "help":
+    print("Basic Usage:")
+    print("")
+    print("  usrman show")
+    print("    * Show information of mine")
+    print("")
+    print("  usrman enable-coredump")
+    print("    * Enable coredump")
+    print("    * Coredump files are in ~/.cache/usrman")
+    print("    * SUID binary won't get dumped")
+    print("")
+    print("  usrman disable-coredump")
+    print("    * Disable coredump")
+    print("    * coredump files already exist won't be auto deleted")
+    print("")
+    print("  usrman clean")
+    print("    * Remove redundant mrget data")
+    print("    * Remove redundant elements")
+    print("")
+    print("  usrman check [--auto-fix]")
+    print("    * FIXME")
+    print("")
+    sys.exit(0)
+
+
+if args.op == "show":
+    ret = FmMain().doShow()
+elif args.op == "enable-coredump":
+    ret = FmMain().doCoreDump(True)
+elif args.op == "disable-coredump":
+    ret = FmMain().doCoreDump(False)
+elif args.op == "check":
+    ret = FmMain().doCheck()
+elif args.op == "clean":
+    ret = FmMain().doClean(args.pretend)
+elif args.op == "session":
+    ret = FmMain().doSession(args.access, args.ui, args.business)
+else:
+    assert False
+
+if ret != 0:
+    sys.exit(ret)
+
+
+#   usrman select-session
+#      * Select a session
+#      * Re-create virtual machine if needed
+
+#   usrman exit-session [--suspend|--reboot|--poweroff]
+#      * Exit current session
+#      * do specified operation after session exits
+
+
+# Session:
+
+#   usrman sessiond --access=physical --ui=advanced-cli                 --business=shell
+#   usrman sessiond --access=physical --ui=gui                          --business=desktop
+#   usrman sessiond --access=physical --ui=lightbox-microsoft-windows-7 --business=desktop
+#      * Runs a Fpemud OS session
+#      * Auto detect which seat I am on
+#      * ...
+
