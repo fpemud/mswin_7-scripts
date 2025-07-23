@@ -1,9 +1,9 @@
 #!/bin/bash
 
 ROOTDIR=$(realpath $(dirname $(realpath "$0"))/..)
-FILES="${ROOTDIR}/bin/sysman"
-FILES="${FILES} $(find ${ROOTDIR}/lib -name '*.py' | tr '\n' ' ')"
-FILES="${FILES} $(find ${ROOTDIR}/libexec -name '*.py' | tr '\n' ' ')"
+FILES=""
+FILES="${FILES} ${ROOTDIR}/sysman/bin/* $(find ${ROOTDIR}/sysman -name '*.py' | tr '\n' ' ')"
+FILES="${FILES} ${ROOTDIR}/usrman/bin/* $(find ${ROOTDIR}/usrman -name '*.py' | tr '\n' ' ')"
 ERRFLAG=0
 
 OUTPUT=`pyflakes ${FILES} 2>&1`

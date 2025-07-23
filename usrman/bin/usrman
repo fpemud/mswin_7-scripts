@@ -145,4 +145,3 @@ if ret != 0:
 #      * Runs a Fpemud OS session
 #      * Auto detect which seat I am on
 #      * ...
-
