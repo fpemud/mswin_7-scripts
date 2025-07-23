@@ -30,6 +30,11 @@ from gi.repository import Gio
 class Util:
 
     @staticmethod
+    def die(message):
+        print(message, file=sys.stderr)
+        sys.exit(1)
+
+    @staticmethod
     def forceDelete(path):
         if os.path.islink(path):
             os.remove(path)
