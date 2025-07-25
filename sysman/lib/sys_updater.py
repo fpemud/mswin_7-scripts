@@ -8,7 +8,6 @@ import elemlib
 import platform
 import strict_hdds
 import strict_hwcfg
-import strict_portage
 from fm_util import Util
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper

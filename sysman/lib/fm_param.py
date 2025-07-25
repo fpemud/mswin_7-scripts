@@ -2,6 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import strict_portage
 
 
 class FmConst:
@@ -12,21 +13,20 @@ class FmConst:
     libexecDir = os.path.join("/usr/libexec", programName)
     dataDir = os.path.join("/usr/share", programName)
 
-    portageCfgDir = "/etc/portage"
     portageDataDir = "/var/lib/portage"
     portageCacheDir = "/var/cache/portage"
     portageDbDir = "/var/db/pkg"
 
-    portageMirrorsFile = os.path.join(portageCfgDir, "mirrors")
-    portageCfgMakeProfile = os.path.join(portageCfgDir, "make.profile")
-    portageCfgMakeConf = os.path.join(portageCfgDir, "make.conf")
-    portageCfgReposDir = os.path.join(portageCfgDir, "repos.conf")
-    portageCfgUseDir = os.path.join(portageCfgDir, "package.use")
-    portageCfgRepoPostsyncDir = os.path.join(portageCfgDir, "repo.postsync.d")
-    portageCfgSetsDir = os.path.join(portageCfgDir, "sets")
+    portageMirrorsFile = os.path.join(strict_portage.cfg.PortageConfigDir(), "mirrors")
+    portageCfgMakeProfile = os.path.join(strict_portage.cfg.PortageConfigDir(), "make.profile")
+    portageCfgMakeConf = os.path.join(strict_portage.cfg.PortageConfigDir(), "make.conf")
+    portageCfgReposDir = os.path.join(strict_portage.cfg.PortageConfigDir(), "repos.conf")
+    portageCfgUseDir = os.path.join(strict_portage.cfg.PortageConfigDir(), "package.use")
+    portageCfgRepoPostsyncDir = os.path.join(strict_portage.cfg.PortageConfigDir(), "repo.postsync.d")
+    portageCfgSetsDir = os.path.join(strict_portage.cfg.PortageConfigDir(), "sets")
 
-    bbkiKernelFile = os.path.join(portageCfgDir, "bbki.kernel")
-    bbkiKernelAddonDir = os.path.join(portageCfgDir, "bbki.kernel_addon")
+    bbkiKernelFile = os.path.join(strict_portage.cfg.PortageConfigDir(), "bbki.kernel")
+    bbkiKernelAddonDir = os.path.join(strict_portage.cfg.PortageConfigDir(), "bbki.kernel_addon")
 
     configArchiveDir = os.path.join(portageDataDir, "config-archive")
 
@@ -60,9 +60,9 @@ class FmConst:
     supportElementTypes = ["cd-album", "game", "movie", "tv-show", "wallpaper"]
 
     buildServerDefaultPort = 2108
-    buildServerConfFile = os.path.join(portageCfgDir, "build-server.conf")
-    myCertFile = os.path.join(portageCfgDir, "cert.pem")
-    myPrivKeyFile = os.path.join(portageCfgDir, "privkey.pem")
+    buildServerConfFile = os.path.join(strict_portage.cfg.PortageConfigDir(), "build-server.conf")
+    myCertFile = os.path.join(strict_portage.cfg.PortageConfigDir(), "cert.pem")
+    myPrivKeyFile = os.path.join(strict_portage.cfg.PortageConfigDir(), "privkey.pem")
     myKeySize = 2048
 
 
