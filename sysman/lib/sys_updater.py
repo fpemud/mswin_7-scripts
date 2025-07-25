@@ -48,7 +48,7 @@ class FmSysUpdater:
                     if be is not None:
                         bootEntrySpec = be.spec
             if bootEntrySpec is None:
-                bootEntrySpec = BbkiSpecInEtc().get_spec()
+                bootEntrySpec = self._getBbkiSpec(machine)
 
             # set system to unstable status
             if self.param.runMode in ["normal", "setup"]:
