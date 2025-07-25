@@ -195,10 +195,11 @@ class FmSysUpdater:
         if os.path.exists(FmConst.bbkiKernelFile):
             tKernelType, tKernelParams = BbkiCfgFileUtil.parseKernelCfgFile(FmConst.bbkiKernelFile)
 
-        tKernelAddonDict = {}       # dict<addon-name,addon-params>
+        tKernelAddonDict = {}
         if os.path.exists(FmConst.bbkiKernelAddonDir):
             for fn in os.listdir(FmConst.bbkiKernelAddonDir):
-                for addonName, addonParams, bAdd in BbkiCfgFileUtil.parseKernelAddonCfgFile(os.path.join(FmConst.bbkiKernelAddonDir, fn)):
+                fullfn = os.path.join(FmConst.bbkiKernelAddonDir, fn)
+                for addonName, addonParams, bAdd in BbkiCfgFileUtil.parseKernelAddonCfgFile(fullfn):
                     if bAdd:
                         tKernelAddonDict[addonName] = addonParams
                     else:
