@@ -266,6 +266,11 @@ class FmSysUpdater:
                 },
             })
 
+            # FIXME: bugfix
+            tKernelAddonDict.update({
+                "vt": {},
+            })
+
         return bbki.BootEntrySpec({
             "arch": platform.machine(),
             "kernel_type": tKernelType,
