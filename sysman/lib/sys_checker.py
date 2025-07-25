@@ -28,6 +28,7 @@ from fm_util import PhysicalDiskMounts
 from fm_util import TmpMount
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
+from helper_bbki import BbkiCfgFileUtil
 from helper_swap import SwapManager
 from helper_pkg_warehouse import PkgWarehouse
 from helper_pkg_warehouse import EbuildRepositories
@@ -1233,99 +1234,15 @@ class FmSysChecker:
                     raise FmCheckException("\"%s\" or \"%s\" does not exist" % (FmConst.myCertFile, FmConst.myPrivKeyFile))
 
             # check /etc/portage/bbki.kernel
-            if True:
-                def __checker(buf):
-                    tlist = buf.rstrip("\n").split()
-                    if tlist[0] != "linux":
-                        return False
-                    if len(tlist) > 2:
-                        return False
-                    if len(tlist) == 2:
-                        m = re.fullmatch('version="(.*)"', tlist[1])
-                        if m is None:
-                            return False
-                        verstr = m.group(1)
-                        if verstr.startswith(">=") or verstr.startswith("<="):
-                            verstr = verstr[2:]
-                        elif verstr.startswith(">") or verstr.startswith("<"):
-                            verstr = verstr[1:]
-                        partList = verstr.split("-")
-                        try:
-                            verList = [int(x) for x in partList[0].split(".")]
-                        except ValueError:
-                            return False
-                        if not (len(verList) == 3 and all([0 <= x <= 99 for x in verList])):
-                            return False
-                    return True
-
-                def __defaultContentGenerator():
-                    return "linux\n"
-
-                checker.use_and_check_extra_file(FmConst.bbkiKernelFile, checker=__checker, default_content_generator=__defaultContentGenerator)
+            if os.path.exists(FmConst.bbkiKernelFile):
+                checker.use_and_check_extra_file(FmConst.bbkiKernelFile, checker=BbkiCfgFileUtil.checkKernelCfgFileContent)
 
             # check /etc/portage/bbki.kernel_addon directory
-            checker.use_and_check_extra_dir(FmConst.bbkiKernelAddonDir)
-            if True:
-                # /etc/portage/bbki.kernel_addon/10-base
-                standardBuf = ""
-                standardBuf += "pnp\n"
-                standardBuf += "noatime_default\n"
-                standardBuf += "wireless_regdb\n"
-                if True:
-                    standardBuf += "linux_firmware strict\n"
-                    standardBuf += "fedora_alsa_firmware strict\n"
-                    standardBuf += "riptide_firmware strict\n"
-                    standardBuf += "ipw2100_firmware strict\n"
-                    standardBuf += "ipw2200_firmware strict\n"
-                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "10-base"), content=standardBuf)
-
-                # /etc/portage/bbki.kernel_addon/20-cpu
-                standardBuf = ""
-                if self.param.runMode == "normal":
-                    cpu = Util.hwcfgGetCpuCoreDevice(machine)
-                    if cpu.get_vendor() == "intel":
-                        standardBuf += "x86_32\n"
-                        standardBuf += "x86_intel\n"
-                    elif cpu.get_vendor() == "amd":
-                        standardBuf += "x86_32\n"
-                        standardBuf += "x86_amd\n"
-                        # FIXME: it seems zenpower3 git website is not accessable anymore
-                        # if "ryzen" in cpu.get_model():
-                        #     standardBuf += "zenpower3\n"
-                    else:
-                        assert False
-                elif self.param.runMode in ["setup", "prepare"]:
-                    standardBuf += "x86_32\n"
-                    standardBuf += "x86_intel\n"
-                    standardBuf += "x86_amd\n"
-                else:
-                    assert False
-                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "20-cpu"), content=standardBuf)
-
-                # /etc/portage/bbki.kernel_addon/20-bluetooth
-                # standardBuf = ""
-                # if True:
-                #     standardBuf += "rtl8761\n"
-                # self.__checkAndFixDirContentFile(FmConst.bbkiKernelAddonDir, "20-bluetooth", standardBuf)
-
-                # /etc/portage/bbki.kernel_addon/30-can-be-virtual-machine
-                standardBuf = ""
-                if True:
-                    standardBuf += "vm_as_guest\n"
-                    # standardBuf += "virtualbox_as_guest\n"
-                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-can-be-virtual-machine"), content=standardBuf)
-
-                # /etc/portage/bbki.kernel_addon/30-desktop
-                standardBuf = ""
-                if True:
-                    standardBuf += "iwd\n"
-                    standardBuf += "ddcci_driver\n"
-                    standardBuf += "vhba_module\n"
-                    standardBuf += "vm_as_host\n"
-                    #standardBuf += "virtualbox_as_host\n"
-                    standardBuf += "desktop_functions\n"
-                    standardBuf += "xpadneo hid_xpadneo.rumble_attenuation=100 hid_xpadneo.disable_shift_mode=1\n"      # disable rumble, keep xbox button as is
-                checker.use_and_check_extra_file(os.path.join(FmConst.bbkiKernelAddonDir, "30-desktop"), content=standardBuf)
+            if os.path.exists(FmConst.bbkiKernelAddonDir):
+                checker.use_and_check_extra_dir(FmConst.bbkiKernelAddonDir)
+                for fn in os.listdir(FmConst.bbkiKernelAddonDir):
+                    fullfn = os.path.join(FmConst.bbkiKernelAddonDir, fn)
+                    checker.use_and_check_extra_file(fullfn, checker=BbkiCfgFileUtil.checkKernelAddonCfgFileContent)
 
             # redundant files
             # FIXME:

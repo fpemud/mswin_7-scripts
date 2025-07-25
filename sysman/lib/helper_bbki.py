@@ -6,7 +6,6 @@ import re
 import bbki
 import json
 import pathlib
-import platform
 import strict_hdds
 import strict_hwcfg
 import strict_portage
@@ -246,116 +245,87 @@ class BbkiConfig(bbki.ConfigBase):
         assert False
 
 
-class BbkiSpecInEtc:
+class BbkiCfgFileUtil:
 
-    def __init__(self):
-        cfgDir = strict_portage.cfg.PortageConfigDir()
+    @staticmethod
+    def checkKernelCfgFileContent(buf):
+        tlist = buf.rstrip("\n").split()
+        if tlist[0] != "linux":
+            return False
+        if len(tlist) > 2:
+            return False
+        if len(tlist) == 2:
+            m = re.fullmatch('version="(.*)"', tlist[1])
+            if m is None:
+                return False
+            verstr = m.group(1)
+            if verstr.startswith(">=") or verstr.startswith("<="):
+                verstr = verstr[2:]
+            elif verstr.startswith(">") or verstr.startswith("<"):
+                verstr = verstr[1:]
+            partList = verstr.split("-")
+            try:
+                verList = [int(x) for x in partList[0].split(".")]
+            except ValueError:
+                return False
+            if not (len(verList) == 3 and all([0 <= x <= 99 for x in verList])):
+                return False
+        return True
 
-        self._profileKernelFile = os.path.join(cfgDir.path, "profile", "bbki.kernel")
-        self._profileKernelAddonDir = os.path.join(cfgDir.path, "profile", "bbki.kernel_addon")
+    @staticmethod
+    def checkKernelAddonCfgFileContent(buf):
+        return True
 
-        self._cfgKernelFile = os.path.join(cfgDir.path, "bbki.kernel")
-        self._cfgKernelAddonDir = os.path.join(cfgDir.path, "bbki.kernel_addon")
+    @classmethod
+    def parseKernelCfgFile(cls, filepath):
+        buf = pathlib.Path(filepath).read_text()
 
-        self._tKernelType = None
-        self._tKernelParams = None
-        self._tKernelAddonDict = None       # dict<addon-name,addon-params>
+        if not cls.checkKernelCfgFileContent(buf):
+            raise Exception("invalid content in %s" % (filepath))
 
-    def get_spec(self):
-        self._filltKernel()
-        self._filltKernelAddon()
+        ret = cls._parse(filepath, buf, "kernel")
+        if len(ret) != 1:
+            raise Exception("invalid content in %s" % (filepath))
 
-        return bbki.BootEntrySpec({
-            "arch": platform.machine(),
-            "kernel_type": self._tKernelType,
-            "kernel_params": self._tKernelParams,
-            "kernel_addon_params": self._tKernelAddonDict,
-            "initramfs_params": {},
-        })
+        kernelType, kernelParams, bAdd = ret
+        assert bAdd
 
-    def _filltKernel(self):
-        if self._tKernelType is not None:
-            return
+        return (kernelType, kernelParams)
 
-        def __parseFromFile(filepath):
-            ret = None
+    @classmethod
+    def parseKernelAddonCfgFile(cls, filepath):
+        buf = pathlib.Path(filepath).read_text()
+        return cls._parse(filepath, buf, "kernel addon")
 
-            for i, line in enumerate(pathlib.Path(filepath).read_text().split("\n")):
-                line = line.strip()
-                if line == "" or line.startswith("#"):
-                    continue
+    @classmethod
+    def _parse(cls, filepath, buf, myName):
+        ret = []
 
-                if ret is not None:
-                    raise Exception("redundant line %d in %s" % (i + 1, filepath))
-
-                m = re.fullmatch("(\\S+)( +(.*))?", line)
-                if m is None:
-                    raise Exception("invalid line %d in %s" % (i + 1, filepath))
-
-                if m.group(2) is None:
-                    ret = (m.group(1), {})
-                else:
-                    ret = (m.group(1), self._parseParameters("kernel", m.group(3)))
-
-            if ret is None:
-                raise Exception("no valid content in %s" % (filepath))
-
-            return ret
-
-        fullfnList = [
-            self._profileKernelFile,   # step1: use /etc/portage/profile/bbki.*
-            self._cfgKernelFile,       # step2: use /etc/portage/bbki.*
-        ]
-        for fullfn in fullfnList:
-            if os.path.exists(fullfn):
-                self._tKernelType, self._tKernelParams = __parseFromFile(fullfn)
-
-    def _filltKernelAddon(self):
-        if self._tKernelAddonDict is not None:
-            return
-
-        def __parseFromFile(filepath):
-            ret = []
-
-            for i, line in enumerate(pathlib.Path(filepath).read_text().split("\n")):
-                line = line.strip()
-                if line == "" or line.startswith("#"):
-                    continue
-
-                if line.startswith("-"):
-                    line = line[1:]
-                    if " " in line:
-                        raise Exception("invalid line %d in %s" % (i + 1, filepath))
-                    ret.append((line, False))
-                    continue
-
-                m = re.fullmatch("(\\S+)( +(.*))?", line)
-                if m is None:
-                    raise Exception("invalid line %d in %s" % (i + 1, filepath))
-
-                if m.group(2) is None:
-                    ret.append((m.group(1), {}, True))
-                else:
-                    ret.append((m.group(1), self._parseParameters("kernel addon", m.group(3)), True))
-
-            return ret
-
-        dirList = [
-            self._profileKernelAddonDir,   # step1: use /etc/portage/profile/bbki.*
-            self._cfgKernelAddonDir,       # step2: use /etc/portage/bbki.*
-        ]
-        self._tKernelAddonDict = {}
-        for dirPath in dirList:
-            if not os.path.exists(dirPath):
+        for i, line in enumerate(buf.split("\n")):
+            line = line.strip()
+            if line == "" or line.startswith("#"):
                 continue
-            for fn in os.listdir(dirPath):
-                for addonName, addonParams, bAdd in __parseFromFile(os.path.join(dirPath, fn)):
-                    if bAdd:
-                        self._tKernelAddonDict[addonName] = addonParams
-                    else:
-                        self._tKernelAddonDict.pop(addonName)
 
-    def _parseParameters(self, myName, s):
+            if line.startswith("-"):
+                line = line[1:]
+                if " " in line:
+                    raise Exception("invalid line %d in %s" % (i + 1, filepath))
+                ret.append((line, False))
+                continue
+
+            m = re.fullmatch("(\\S+)( +(.*))?", line)
+            if m is None:
+                raise Exception("invalid line %d in %s" % (i + 1, filepath))
+
+            if m.group(2) is None:
+                ret.append((m.group(1), {}, True))
+            else:
+                ret.append((m.group(1), cls._parseParametersInFile(myName, m.group(3)), True))
+
+        return ret
+
+    @staticmethod
+    def _parseParametersInFile(myName, s):
         ret = {}
 
         for item in s.split(" "):

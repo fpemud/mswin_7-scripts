@@ -3,13 +3,16 @@
 
 import os
 import json
+import bbki
 import elemlib
+import platform
 import strict_hdds
 import strict_hwcfg
+import strict_portage
 from fm_util import Util
 from fm_param import FmConst
 from helper_bbki import BbkiWrapper
-from helper_bbki import BbkiSpecInEtc
+from helper_bbki import BbkiCfgFileUtil
 from helper_dyncfg import DynCfgModifier
 from helper_remote import RemoteOrLocalBuild
 
@@ -185,3 +188,88 @@ class FmSysUpdater:
         lines = [x.rstrip() for x in lines if x.rstrip() != ""]
         assert len(lines) == 2
         return (lines[0] != "0", lines[1])       # (kernelBuilt, postfix)
+
+    def _getBbkiSpec(self, machine):
+        tKernelType = "linux"
+        tKernelParams = {}
+        if os.path.exists(FmConst.bbkiKernelFile):
+            tKernelType, tKernelParams = BbkiCfgFileUtil.parseKernelCfgFile(FmConst.bbkiKernelFile)
+
+        tKernelAddonDict = {}       # dict<addon-name,addon-params>
+        if os.path.exists(FmConst.bbkiKernelAddonDir):
+            for fn in os.listdir(FmConst.bbkiKernelAddonDir):
+                for addonName, addonParams, bAdd in BbkiCfgFileUtil.parseKernelAddonCfgFile(os.path.join(FmConst.bbkiKernelAddonDir, fn)):
+                    if bAdd:
+                        tKernelAddonDict[addonName] = addonParams
+                    else:
+                        tKernelAddonDict.pop(addonName)
+        else:
+            # base
+            tKernelAddonDict.update({
+                "pnp": {},
+                "noatime_default": {},
+                "wireless_regdb": {},
+                "linux_firmware": {},
+                "fedora_alsa_firmware": {},
+                "riptide_firmware": {},
+                "ipw2100_firmware": {},
+                "ipw2200_firmware": {},
+            })
+
+            # cpu
+            if self.param.runMode == "normal":
+                cpu = Util.hwcfgGetCpuCoreDevice(machine)
+                if cpu.get_vendor() == "intel":
+                    tKernelAddonDict.update({
+                        "x86_32": {},
+                        "x86_intel": {},
+                    })
+                elif cpu.get_vendor() == "amd":
+                    tKernelAddonDict.update({
+                        "x86_32": {},
+                        "x86_amd": {},
+                    })
+                    # FIXME: it seems zenpower3 git website is not accessable anymore
+                    # if "ryzen" in cpu.get_model():
+                    #     standardBuf += "zenpower3\n"
+                else:
+                    assert False
+            elif self.param.runMode in ["setup", "prepare"]:
+                tKernelAddonDict.update({
+                    "x86_32": {},
+                    "x86_intel": {},
+                    "x86_amd": {},
+                })
+            else:
+                assert False
+
+            # bluetooth
+            #     standardBuf += "rtl8761\n"
+
+            # can-be-virtual-machine
+            tKernelAddonDict.update({
+                "vm_as_guest": {},
+                # "virtualbox_as_guest": {},
+            })
+
+            # desktop
+            tKernelAddonDict.update({
+                "iwd": {},
+                "ddcci_driver": {},
+                "vhba_module": {},
+                "vm_as_host": {},
+                # "virtualbox_as_host": {},
+                "desktop_functions": {},
+                "xpadneo": {
+                    "hid_xpadneo.rumble_attenuation": "100",      # disable rumble
+                    "hid_xpadneo.disable_shift_mode": "1",        # don't give xbox button extra functions
+                },
+            })
+
+        return bbki.BootEntrySpec({
+            "arch": platform.machine(),
+            "kernel_type": tKernelType,
+            "kernel_params": tKernelParams,
+            "kernel_addon_params": tKernelAddonDict,
+            "initramfs_params": {},
+        })
