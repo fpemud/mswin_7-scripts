@@ -287,7 +287,7 @@ class BbkiCfgFileUtil:
         if len(ret) != 1:
             raise Exception("invalid content in %s" % (filepath))
 
-        kernelType, kernelParams, bAdd = ret
+        kernelType, kernelParams, bAdd = ret[0]
         assert bAdd
 
         return (kernelType, kernelParams)
