@@ -354,7 +354,7 @@ class FmMain:
                 print("    %s" % (pkg))
 
         print("Installed elements:")
-        with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+        with elemlib.Library(system_library_or_user_library=True) as locStor:
             for e in locStor.get_cached_elements("*/*/*"):
                 print("    %s" % (e.id))
 
@@ -610,7 +610,7 @@ class FmMain:
         self.param.sysChecker.init(False, False)
         self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
-        with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+        with elemlib.Library(system_library_or_user_library=True) as locStor:
             locStor.cache_element(elementId)
         return 0
 
@@ -618,7 +618,7 @@ class FmMain:
         self.param.sysChecker.init(False, False)
         self.param.sysChecker.basicCheck(repositoryOverlayCheck=True)
 
-        with elemlib.Library(elemlib.Library.PriviledgeLevel.SYSTEM) as locStor:
+        with elemlib.Library(system_library_or_user_library=True) as locStor:
             locStor.remove_cached_element(elementId)
         return 0
 

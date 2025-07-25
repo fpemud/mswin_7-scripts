@@ -1,9 +1,8 @@
 #!/usr/bin/python3
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
-import os
-import glob
 import signal
+import pathlib
 import asyncio
 import asyncio_glib
 from usr_session_common import UsrSessionHelperBase
@@ -77,9 +76,10 @@ class UsrSession:
     def isAccessUiBusinessUsable(cls, access, ui, business):
         assert (access, ui, business) in cls._combination
 
-        pkgName = "app-admin/fpemud-os-session-%s-%s-%s-meta" % (access, ui, business)
-        ret = glob.glob(os.path.join("/var/db/pkg", pkgName + "-*"))
-        return len(ret) > 0
+        try:
+            return "session-%s-%s-%s" % (access, ui, business) in pathlib.Path("/var/db/pkg/app-admin/fpemud-os-gentoo-scripts-9999/USE").read_text().split()
+        except FileNotFoundError:
+            return False
 
     _combination = {
         (Access.PHYSICAL, Ui.ACLI,     Business.WORKSTATION): UsrSessionHelperAdvancedCli,

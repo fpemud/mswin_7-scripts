@@ -66,17 +66,29 @@ if True:
                     args.access = sys.argv[i + 1]
                     i += 2
                     continue
+                if sys.argv[i].startswith("--access="):
+                    args.access = sys.argv[i][len("--access="):]
+                    i += 1
+                    continue
                 if sys.argv[i] == "--ui":
                     if not (i + 1 < len(sys.argv)):
                         Util.die('Error: "--ui" must be followed by a type name.')
                     args.ui = sys.argv[i + 1]
                     i += 2
                     continue
+                if sys.argv[i].startswith("--ui="):
+                    args.ui = sys.argv[i][len("--ui="):]
+                    i += 1
+                    continue
                 if sys.argv[i] == "--business":
                     if not (i + 1 < len(sys.argv)):
                         Util.die('Error: "--business" must be followed by a type name.')
                     args.business = sys.argv[i + 1]
                     i += 2
+                    continue
+                if sys.argv[i].startswith("--business="):
+                    args.business = sys.argv[i][len("--business="):]
+                    i += 1
                     continue
                 break
             if args.access is None or args.ui is None or args.business is None:
@@ -145,4 +157,3 @@ if ret != 0:
 #      * Runs a Fpemud OS session
 #      * Auto detect which seat I am on
 #      * ...
-
