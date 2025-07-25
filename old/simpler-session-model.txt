@@ -5,18 +5,10 @@
   session -- N:1 -- seat
 
 
-
-
 system services                   using systemd
+per-seat-service                  will use seat-logind, create user for seat
 per-logined-user services         using systemd-user (dbus, dconf)
-per-session services              ?
-
-
+per-session services              will use usrman session
 
 Q: For non-logined user, is there any need to run service for them? Aka, Is systemd linger-user needed?
-A: No, I think there's no need for that by users.
-   
-Q: Is there any per-seat service?
-A: Currently in Linux world, no one supports per-seat service.
-   I seems per-seat functions (sound routing, multi-monitor layout, etc) are all implemented in per-session service.
-   I'm not sure if it is optimal, but we follow this scheme.
+A: No, I think there's no need for that. sysman check should report it as mis-configure.
