@@ -243,6 +243,18 @@ class FmSysUpdater:
             else:
                 assert False
 
+            # mother board
+            if self.param.runMode == "normal":
+                mobo = Util.hwcfgGetMoboComponent(machine)
+                if mobo is not None and mobo.get_numa():
+                    tKernelAddonDict.update({
+                        "x86_numa": {},
+                    })
+            elif self.param.runMode in ["setup", "prepare"]:
+                pass
+            else:
+                assert False
+
             # bluetooth
             #     standardBuf += "rtl8761\n"
 
