@@ -206,7 +206,6 @@ class FmSysUpdater:
         else:
             # base
             tKernelAddonDict.update({
-                "pnp": {},
                 "noatime_default": {},
                 "wireless_regdb": {},
                 "linux_firmware": {},
