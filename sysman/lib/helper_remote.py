@@ -98,7 +98,7 @@ class RemoteOrLocalBuild:
     def buildServer(self):
         return self._buildServer
 
-    def getExecContent(self, syncDownType=None):
+    def getExecContext(self, syncDownType=None):
         return self.ExecContext(self, syncDownType)
 
     def __enter__(self):

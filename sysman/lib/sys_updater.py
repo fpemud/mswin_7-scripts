@@ -59,7 +59,7 @@ class FmSysUpdater:
 
         with RemoteOrLocalBuild(self.infoPrinter) as obj:
             # sync
-            with obj.getExecContent(syncDownType="system") as ctx:
+            with obj.getExecContext(syncDownType="system") as ctx:
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-sync.py"),
                          str(self.infoPrinter.getIndent()),
                          Util.boolToStr01(bSync),
@@ -74,7 +74,7 @@ class FmSysUpdater:
                 # install kernel, initramfs and bootloader
                 with strict_hdds.BootDirWriter(layout):
                     self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
-                    with obj.getExecContent(syncDownType="kernel") as ctx:
+                    with obj.getExecContext(syncDownType="kernel") as ctx:
                         bKernelBuildNeeded = True
                         if not bSync and self.param.runMode in ["normal", "setup"]:
                             oldBootEntry = bbkiObj.getPendingBootEntry()
@@ -116,7 +116,7 @@ class FmSysUpdater:
                                 layout.sync_esp(dst)
                         print("")
 
-            with obj.getExecContent(syncDownType="system") as ctx:
+            with obj.getExecContext(syncDownType="system") as ctx:
                 # emerge @world
                 self.infoPrinter.printInfo(">> Updating @world...")
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-world.py"))
