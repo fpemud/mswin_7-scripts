@@ -206,13 +206,26 @@ class FmSysUpdater:
         else:
             # base
             tKernelAddonDict.update({
+                "pnp": {
+                    "peripheral": None,
+                },
                 "noatime_default": {},
                 "wireless_regdb": {},
-                "linux_firmware": {},
-                "fedora_alsa_firmware": {},
-                "riptide_firmware": {},
-                "ipw2100_firmware": {},
-                "ipw2200_firmware": {},
+                "linux_firmware": {
+                    "strict": None,
+                },
+                "fedora_alsa_firmware": {
+                    "strict": None,
+                },
+                "riptide_firmware": {
+                    "strict": None,
+                },
+                "ipw2100_firmware": {
+                    "strict": None,
+                },
+                "ipw2200_firmware": {
+                    "strict": None,
+                },
             })
 
             # cpu
