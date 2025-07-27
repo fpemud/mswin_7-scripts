@@ -4,6 +4,21 @@ x11-base/xorg-server						  -suid -udev -xorg
 
 
 
+    @staticmethod
+    def src_arch(bootEntry):
+        # FIXME: what's the difference with arch?
+
+        if bootEntry.spec.arch.value == "i386" or bootEntry.spec.arch.value == "x86_64":
+            return "x86"
+        elif bootEntry.spec.arch.value == "sparc32" or bootEntry.spec.arch.value == "sparc64":
+            return "sparc"
+        elif bootEntry.spec.arch.value == "sh":
+            return "sh64"
+        else:
+            return bootEntry.spec.arch.value
+
+
+
 # context.select_tree_by_symbol("AGP", "m,y", value_priority=context.ValuePriority.USER_POLICY)
 
 
