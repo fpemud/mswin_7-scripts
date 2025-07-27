@@ -375,7 +375,7 @@ class FmSysChecker:
                     with self.infoPrinter.printInfoAndIndent("- Package %s:" % (pkgNameVer), bRecallable=True):
                         # self._checkPackageContentFile(machine, pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
-                        self._checkPackageMd5(pkgNameVer)
+                        # self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
         finally:
             del self.infoPrinter
