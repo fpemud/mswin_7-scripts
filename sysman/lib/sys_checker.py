@@ -223,7 +223,7 @@ class FmSysChecker:
         ])
         self.ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
             "pam_access",           # it uses /etc/security
-            # "pam_faillock",         # it uses /etc/security
+            "pam_faillock_conf",    # it uses /etc/security, remove /etc/security/faillock.conf only
             "pam_group",            # it uses /etc/security
             "pam_limits",           # it uses /etc/security
             "pam_namespace",        # it uses /etc/security
