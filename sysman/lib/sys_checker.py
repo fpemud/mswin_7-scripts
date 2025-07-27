@@ -225,7 +225,7 @@ class FmSysChecker:
             "pam_access",           # it uses /etc/security
             # "pam_faillock",         # it uses /etc/security
             "pam_group",            # it uses /etc/security
-            # "pam_limits",           # it uses /etc/security
+            "pam_limits",           # it uses /etc/security
             "pam_namespace",        # it uses /etc/security
             "pam_pwhistory",        # it uses /etc/security
             "pam_time",             # it uses /etc/security
