@@ -644,10 +644,18 @@ class FmSysChecker:
 
         clsRootOk = strict_pam.features.auth_acc.RootOk
         clsWheelOk = strict_pam.features.auth_acc.WheelOk
+        clsLimits = strict_pam.features.session.Limits
         clsXAuth = strict_pam.features.session.XAuth
 
         # check all PAM services
         for serviceName, sobj in goodDict.items():
+            # check pam_limits.so
+            if sobj.get_feature(clsLimits) is not None:
+                if self.bAutoFix:
+                    sobj.remove_feature(clsLimits)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" should not have feature \"%s\"" % (serviceName, clsLimits.name()))
+
             # check pam_xauth.so
             if sobj.get_feature(clsXAuth) is not None:
                 if self.bAutoFix:
