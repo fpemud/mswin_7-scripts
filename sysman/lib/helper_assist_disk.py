@@ -234,7 +234,7 @@ class AssistOsBuilder:
                 "app-text/tree",
                 "dev-debug/strace",
                 "dev-lang/python",
-                "dev-python/bbki",              # used for building kernel
+                "dev-python/bbki",
                 "dev-vcs/git",
                 "dev-vcs/subversion",
                 "net-misc/rsync",
