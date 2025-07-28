@@ -245,7 +245,6 @@ class TargetFeatureFpemudOs:
 
         pkgList = [
             "app-admin/fpemud-os-gentoo-scripts",
-            "app-admin/fpemud-os-usrman",
             "app-admin/fpemud-os-in-focus-db",
         ]
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
