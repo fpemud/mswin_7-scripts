@@ -747,7 +747,8 @@ class EbuildRepositories:
         Util.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"], depth=1)
         assert Util.repoGetThinManifests(repoDir)
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
-        # subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
+        subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
+        subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "app-accessibility", "whisper-cpp")])        # llama-cpp package in clx overlay is better
 
     def __generateReposConfContent(self, repoName):
         repoDir = self.getRepoDir(repoName)

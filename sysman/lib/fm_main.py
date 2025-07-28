@@ -591,7 +591,7 @@ class FmMain:
 
         # emerge package
         with RemoteOrLocalBuild(self.infoPrinter) as obj:
-            with obj.getExecContent(syncDownType="system") as ctx:
+            with obj.getExecContext(syncDownType="system") as ctx:
                 self.infoPrinter.printInfo(">> Installing %s..." % (pkgName))
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-package.py"),
                          pkgName,

@@ -42,7 +42,7 @@ class FmSysCleaner:
                 self.infoPrinter.printInfo(">> Removing old kernel files...")
 
                 bFileRemoved = False
-                with obj.getExecContent(syncDownType="kernel") as ctx:
+                with obj.getExecContext(syncDownType="kernel") as ctx:
                     resultFile = os.path.join(self.param.tmpDir, "result.txt")
                     ctx.exec(os.path.join(FmConst.libexecDir, "op-clean-kernel.py"),
                              Util.boolToStr01(bPretend),
@@ -67,7 +67,7 @@ class FmSysCleaner:
                                 layout.sync_esp(dst)
                         print("")
 
-                with obj.getExecContent(syncDownType="system") as ctx:
+                with obj.getExecContext(syncDownType="system") as ctx:
                     # clean not-used packages and USE flags
                     self.infoPrinter.printInfo(">> Cleaning packages...")
                     ctx.exec(os.path.join(FmConst.libexecDir, "op-clean-packages-useflags.py"),

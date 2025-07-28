@@ -3,6 +3,143 @@ x11-base/xorg-server                          -elogind                        # 
 x11-base/xorg-server						  -suid -udev -xorg
 
 
+
+    @staticmethod
+    def src_arch(bootEntry):
+        # FIXME: what's the difference with arch?
+
+        if bootEntry.spec.arch.value == "i386" or bootEntry.spec.arch.value == "x86_64":
+            return "x86"
+        elif bootEntry.spec.arch.value == "sparc32" or bootEntry.spec.arch.value == "sparc64":
+            return "sparc"
+        elif bootEntry.spec.arch.value == "sh":
+            return "sh64"
+        else:
+            return bootEntry.spec.arch.value
+
+
+
+# context.select_tree_by_symbol("AGP", "m,y", value_priority=context.ValuePriority.USER_POLICY)
+
+
+# return [
+#     ## tty ##############################################
+#     "SERIAL_NONSTANDARD=n",
+#     "TTY_PRINTK=n",
+#     "IPMI_HANDLER=n",                                                      # unfamiliar
+#     "IPMB_DEVICE_INTERFACE=n",                                             # unfamiliar
+#     "TCG_TPM=n",                                                           # unfamiliar
+#     "TELCLOCK=n",                                                          # unfamiliar
+#     "XILLYBUS=n",                                                          # unfamiliar
+#     "XILLYUSB=n",                                                          # unfamiliar
+#     "NOZOMI=n",                                                            # not support PCMCIA hardware
+#     "MWAVE=n",                                                             # unfamiliar
+
+#     # serial device is under tty subsystem, not a good design
+#     "SERIAL_8250_16550A_VARIANTS=n",                                       # enable it takes additional time at boot
+#     "SERIAL_8250_RUNTIME_UARTS=0",                                         # only support PNP serial device
+#     "SERIAL_8250_EXTENDED=n",
+#     "[symbols:SERIAL_8250]=m,y",
+#     "[symbols:SERIAL_8250_PCI]=m,y",
+#     #[symbols:/Device drivers/Character devices/Serial drivers]=n"             # pylkc can not find this menu?!
+
+
+#     ## sound ############################################
+
+#     "SND_USB_6FIRE=n",                                                                                                                     # no firmware, we think it's rare
+#     "SND_HDSP=n",                                                                                                                          # no firmware, we think it's rare
+#     "SND_HDSPM=n",                                                                                                                         # no firmware, we think it's rare
+#     "SND_CS46XX=n",                                                                                                                        # no firmware, we think it's rare
+#     "SND_MIXART=n",                                                                                                                        # no firmware, we think it's rare
+#     "SND_ASIHPI=n",                                                                                                                        # no firmware, we think it's rare
+#     "SND_PCXHR=n",                                                                                                                         # no firmware, we think it's rare
+#     "[prompt-regex-symbols:\\(Echoaudio\\) .*:/Device Drivers/Sound card support/Advanced Linux Sound Architecture/PCI sound devices]=n",  # no firmware, we think it's rare
+
+#     #SND_LAYLA24=n                                               # no firmware, we think it's rare
+#     #SND_INDIGOIO
+#     #SND_INDIGO
+#     #SND_INDIGODJ
+#     #SND_ECHO3G
+#     #SND_GINA20
+#     #SND_MONA
+
+#     "SOUND=m",
+#     "SND_SOC=n",
+#     "SND_PCSP=n",
+#     "SND_SEQ_DUMMY=n",
+#     "[symbols:SND_DRIVERS]=n",    # disable all generic sound drivers, which are only used for testing purpose
+#     "[symbols:SOUND]=m,y",
+
+
+#     ## graphics #########################################
+
+#     "[symbols:AGP]=m,y",
+
+#     "DRM_NOUVEAU=n",              # it has compiling error
+
+#     "[symbols:DRM]=m,y",
+#     "DRM_LOAD_EDID_FIRMWARE=n",
+#     "[regex-symbols:DRM_.*:/Device Drivers/Graphics support]=m,y",
+#     "HSA_AMD=y",
+
+#     "[symbols:/Device Drivers/Graphics support/Backlight & LCD device support]=m,y",
+
+
+#     ## usb ##############################################
+
+#     "USBIP_CORE=n",                                             # USB/IP seems to be an advanced feature
+#     "MUSB_PIO_ONLY=n",
+
+#     "USB_XHCI_DBGCAP=n",                                        # seems debug?
+#     "USB_HCD_TEST_MODE=n",                                      # seems debug?
+#     "USB_DWC2_TRACK_MISSED_SOFS=n",                             # seems experiment?
+
+#     "USB_ISIGHTFW=n",                                           # no firmware, we think it's rare
+
+#     "USB_OTG_DISABLE_EXTERNAL_HUB=n",
+#     "[symbols:USB_SUPPORT]=m,y",
+
+
+#     ## other ############################################           # FIXME: belongs here?
+
+#     "[symbols:/Device Drivers/Character devices]=m,y",
+
+#     # menu: LED Support
+#     "[symbols:NEW_LEDS]=m,y",
+
+#     # menu: Real Time Clock
+#     "RTC_HCTOSYS=n",                                            # no service
+#     "RTC_SYSTOHC=n",                                            # no service
+#     "[symbols:RTC_CLASS]=m,y",
+
+#     # menu: DMA Engine support
+#     "[symbols:DMADEVICES]=m,y",
+
+#     # menu: Multimedia support
+#     "V4L_PLATFORM_DRIVERS=n",                                   # no rare
+#     "[symbols:MEDIA_SUPPORT]=m,y",
+
+#     # menu: X86 Platform Specific Device Drivers
+#     "X86_PLATFORM_DEVICES=y",
+#     "ACPI_WMI=m,y",
+
+
+#     ## other ############################################           # FIXME: belongs here?
+
+#     #	CONFIG_CRYPTO_USER_API_SKCIPHER			m
+#     #	CONFIG_CRYPTO_ECB				M
+#     #	CONFIG_CRYPTO_CBC				OK
+#     "CRYPTO_DES=m",                            # iwd need it
+#     "CRYPTO_DES3_EDE_X86_64=m",                # iwd need it
+
+#     "[prompt-regex-symbols:Userspace .*:/Cryptographic API]=m,y",
+#     "[prompt-regex-symbols:User-space interface for .*:/Cryptographic API]=m,y",
+#     "[symbols:/Cryptographic API]=n",                                                  # remove all uneccessary options
+
+#     "[symbols:/Library routines]=n",                                                   # remove all uneccessary options
+# ]
+
+
     @staticmethod
     def githubGetFileContent(user, repo, filepath):
         with TempCreateFile() as tmpFile:

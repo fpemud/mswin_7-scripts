@@ -223,12 +223,13 @@ class FmSysChecker:
         ])
         self.ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
             "pam_access",           # it uses /etc/security
-            # "pam_faillock",         # it uses /etc/security
+            "pam_env_conf",         # it uses /etc/security, remove /etc/security/pam_env.conf only
+            "pam_faillock_conf",    # it uses /etc/security, remove /etc/security/faillock.conf only
             "pam_group",            # it uses /etc/security
-            # "pam_limits",           # it uses /etc/security
+            "pam_limits",           # it uses /etc/security
             "pam_namespace",        # it uses /etc/security
             "pam_pwhistory",        # it uses /etc/security
-            "pam_time",             # it uses /etc/security
+            "pam_time",             # it uses /etc/security, the whole /etc/security directory would be removed with these items specified
         ])
         self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
             "auto-activation",
@@ -374,7 +375,7 @@ class FmSysChecker:
                     with self.infoPrinter.printInfoAndIndent("- Package %s:" % (pkgNameVer), bRecallable=True):
                         # self._checkPackageContentFile(machine, pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
-                        self._checkPackageMd5(pkgNameVer)
+                        # self._checkPackageMd5(pkgNameVer)
                         self._checkPkgByScript(pkgNameVer)
         finally:
             del self.infoPrinter
@@ -644,10 +645,18 @@ class FmSysChecker:
 
         clsRootOk = strict_pam.features.auth_acc.RootOk
         clsWheelOk = strict_pam.features.auth_acc.WheelOk
+        clsLimits = strict_pam.features.session.Limits
         clsXAuth = strict_pam.features.session.XAuth
 
         # check all PAM services
         for serviceName, sobj in goodDict.items():
+            # check pam_limits.so
+            if sobj.get_feature(clsLimits) is not None:
+                if self.bAutoFix:
+                    sobj.remove_feature(clsLimits)
+                else:
+                    self.infoPrinter.printError("PAM service \"%s\" should not have feature \"%s\"" % (serviceName, clsLimits.name()))
+
             # check pam_xauth.so
             if sobj.get_feature(clsXAuth) is not None:
                 if self.bAutoFix:

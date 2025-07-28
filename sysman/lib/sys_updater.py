@@ -59,7 +59,7 @@ class FmSysUpdater:
 
         with RemoteOrLocalBuild(self.infoPrinter) as obj:
             # sync
-            with obj.getExecContent(syncDownType="system") as ctx:
+            with obj.getExecContext(syncDownType="system") as ctx:
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-sync.py"),
                          str(self.infoPrinter.getIndent()),
                          Util.boolToStr01(bSync),
@@ -74,7 +74,7 @@ class FmSysUpdater:
                 # install kernel, initramfs and bootloader
                 with strict_hdds.BootDirWriter(layout):
                     self.infoPrinter.printInfo(">> Installing Linux-%s-%s..." % (bootEntrySpec.arch.value, kernelVersion))
-                    with obj.getExecContent(syncDownType="kernel") as ctx:
+                    with obj.getExecContext(syncDownType="kernel") as ctx:
                         bKernelBuildNeeded = True
                         if not bSync and self.param.runMode in ["normal", "setup"]:
                             oldBootEntry = bbkiObj.getPendingBootEntry()
@@ -116,7 +116,7 @@ class FmSysUpdater:
                                 layout.sync_esp(dst)
                         print("")
 
-            with obj.getExecContent(syncDownType="system") as ctx:
+            with obj.getExecContext(syncDownType="system") as ctx:
                 # emerge @world
                 self.infoPrinter.printInfo(">> Updating @world...")
                 ctx.exec(os.path.join(FmConst.libexecDir, "op-emerge-world.py"))
@@ -206,14 +206,26 @@ class FmSysUpdater:
         else:
             # base
             tKernelAddonDict.update({
-                "pnp": {},
+                "pnp": {
+                    "peripheral": None,
+                },
                 "noatime_default": {},
                 "wireless_regdb": {},
-                "linux_firmware": {},
-                "fedora_alsa_firmware": {},
-                "riptide_firmware": {},
-                "ipw2100_firmware": {},
-                "ipw2200_firmware": {},
+                "linux_firmware": {
+                    "strict": None,
+                },
+                "fedora_alsa_firmware": {
+                    "strict": None,
+                },
+                "riptide_firmware": {
+                    "strict": None,
+                },
+                "ipw2100_firmware": {
+                    "strict": None,
+                },
+                "ipw2200_firmware": {
+                    "strict": None,
+                },
             })
 
             # cpu
@@ -243,6 +255,18 @@ class FmSysUpdater:
             else:
                 assert False
 
+            # mother board
+            if self.param.runMode == "normal":
+                mobo = Util.hwcfgGetMoboComponent(machine)
+                if mobo is not None and mobo.get_numa():
+                    tKernelAddonDict.update({
+                        "x86_numa": {},
+                    })
+            elif self.param.runMode in ["setup", "prepare"]:
+                pass
+            else:
+                assert False
+
             # bluetooth
             #     standardBuf += "rtl8761\n"
 
@@ -259,16 +283,12 @@ class FmSysUpdater:
                 "vhba_module": {},
                 "vm_as_host": {},
                 # "virtualbox_as_host": {},
+                "wine": {},
                 "desktop_functions": {},
                 "xpadneo": {
                     "hid_xpadneo.rumble_attenuation": "100",      # disable rumble
                     "hid_xpadneo.disable_shift_mode": "1",        # don't give xbox button extra functions
                 },
-            })
-
-            # FIXME: bugfix
-            tKernelAddonDict.update({
-                "vt": {},
             })
 
         return bbki.BootEntrySpec({

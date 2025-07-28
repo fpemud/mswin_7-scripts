@@ -2016,6 +2016,13 @@ class Util:
         assert False
 
     @staticmethod
+    def hwcfgGetMoboComponent(machine):
+        for c in machine.get_components():
+            if c.get_type() == strict_hwcfg.ComponentType.MOTHER_BOARD:
+                return c
+        return None
+
+    @staticmethod
     def hwcfgGetFanComponent(machine):
         for c in machine.get_components():
             if c.get_type() == strict_hwcfg.ComponentType.FAN:
