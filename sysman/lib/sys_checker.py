@@ -170,6 +170,7 @@ class FmSysChecker:
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
             self.ftPrinting = gstage4.target_features.NotUsePrinting()
+        self.ftUseAllLlvmTargets = gstage4.target_features.UseAllLlvmTargets()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
         self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
         self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
@@ -819,6 +820,7 @@ class FmSysChecker:
             self.ftBluetooth.update_target_settings(ts)
         if hasattr(self.ftPrinting, "update_target_settings"):
             self.ftPrinting.update_target_settings(ts)
+        self.ftUseAllLlvmTargets.update_target_settings(ts)
         self.ftUseAllQemuTargets.update_target_settings(ts)
         self.ftNoPolkit.update_target_settings(ts)
         self.ftNoLogrotate.update_target_settings(ts)
