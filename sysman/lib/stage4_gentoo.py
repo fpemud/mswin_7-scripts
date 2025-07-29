@@ -319,9 +319,6 @@ app-i18n/fcitx                                                                  
 # enable game expansion pack
 games-strategy/command-and-conquer-redalert                                                                counterstrike aftermath
 games-strategy/total-annihilation                                                                          core-contingency battle-tactics
-
-# enable all targets for llvm-core/clang
-llvm-core/clang                                                                                            LLVM_TARGETS: *
 """
 
     _maskFileContent = """
