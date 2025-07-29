@@ -119,7 +119,7 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Installing gentoo repository...")
-        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
+        gentooRepo = gstage4.repositories.CloudGentooGit()
         builder.action_create_gentoo_repository(gentooRepo)
 
         # step
