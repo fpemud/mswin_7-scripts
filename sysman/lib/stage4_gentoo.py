@@ -2,6 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import mrget
 import gstage4
 import multiprocessing
 from fm_util import Util
@@ -119,8 +120,7 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Installing gentoo repository...")
-        gentooRepo = gstage4.repositories.CloudGentooGit()
-        builder.action_create_gentoo_repository(gentooRepo)
+        builder.action_create_gentoo_repository(gstage4.repositories.CloudGentooGit(mrget.target_urls("mirror://gentoo-portage-git")[0]))
 
         # step
         self._p.printInfo("- Generating configurations...")
