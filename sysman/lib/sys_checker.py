@@ -701,22 +701,17 @@ class FmSysChecker:
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
-        dirList = []
-        for fn in os.listdir("/etc"):
-            fullfn = os.path.join("/etc", fn)
-            if os.path.isdir(fullfn) and os.path.exists(os.path.join("/usr", "lib", fn)):
-                dirList.append(fullfn)
-        # dirList = [
-        #     "/etc/binfmt.d",
-        #     "/etc/environment.d",
-        #     "/etc/modprobe.d",
-        #     "/etc/modules-load.d",
-        #     "/etc/systemd/system",
-        #     "/etc/systemd/user",
-        #     "/etc/tmpfiles.d",
-        #     "/etc/udev/hwdb.d",
-        #     "/etc/udev/rules.d",
-        # ]
+        dirList = [
+            "/etc/binfmt.d",
+            "/etc/environment.d",
+            "/etc/modprobe.d",
+            "/etc/modules-load.d",
+            "/etc/systemd/system",
+            "/etc/systemd/user",
+            "/etc/tmpfiles.d",
+            "/etc/udev/hwdb.d",
+            "/etc/udev/rules.d",
+        ]
 
         fileSet = None
         for dn in dirList:
