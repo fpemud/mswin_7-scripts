@@ -127,7 +127,7 @@ class FmSysChecker:
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd()
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
-        self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        self.ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         self.ftDeNeutral = gstage4.target_features.DesktopEnvironmentNeutral()
         self.ftUseCapability = gstage4.target_features.UseCapability()
         self.ftUseGnomeKeyring = gstage4.target_features.UseGnomeKeyring()
@@ -139,10 +139,10 @@ class FmSysChecker:
         self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
         self.ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
-        self.ftNoVt = gstage4.target_features.NotUseVT()
+        self.ftNoVt = gstage4.target_features.DontUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
-        self.ftNotUsePypy = gstage4.target_features.NotUsePypy()
+        self.ftNotUsePypy = gstage4.target_features.DontUsePypy()
         self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
             gstage4.target_features.SupportAllAudioFormat(),
@@ -161,20 +161,20 @@ class FmSysChecker:
         if "net-dns/avahi" in strict_portage.cfg.World().get_package_names():
             self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
         else:
-            self.ftZeroConf = gstage4.target_features.NotUseZeroConf()
+            self.ftZeroConf = gstage4.target_features.DontUseZeroConf()
         if "net-wireless/bluez" in strict_portage.cfg.World().get_package_names():
             self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
         else:
-            self.ftBluetooth = gstage4.target_features.NotUseBluetooth()
+            self.ftBluetooth = gstage4.target_features.DontUseBluetooth()
         if "net-print/cups-meta" in strict_portage.cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
-            self.ftPrinting = gstage4.target_features.NotUsePrinting()
+            self.ftPrinting = gstage4.target_features.DontUsePrinting()
         self.ftUseAllLlvmTargets = gstage4.target_features.UseAllLlvmTargets()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
-        self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
-        self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
-        self.ftNoSudo = gstage4.target_features.NotUseSudo()
+        self.ftNoPolkit = gstage4.target_features.DontUsePolicyKit()
+        self.ftNoLogrotate = gstage4.target_features.DontUseLogrotate()
+        self.ftNoSudo = gstage4.target_features.DontUseSudo()
         self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
         ])
@@ -1272,7 +1272,7 @@ class FmSysChecker:
             cfg.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
             if len(cfg.get_classes()) > 0:
                 self.infoPrinter.printError("There should be no class in CUPS config.")
-        elif isinstance(self.ftPrinting, gstage4.target_features.NotUsePrinting):
+        elif isinstance(self.ftPrinting, gstage4.target_features.DontUsePrinting):
             if cfg.exists():
                 self.infoPrinter.printError("CUPS config should not exist.")
         else:

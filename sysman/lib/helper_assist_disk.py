@@ -66,7 +66,7 @@ class AssistOsBuilder:
         ftFixbug = gstage4.target_features.FixBugs()
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
-        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftUseCapability = gstage4.target_features.UseCapability()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
@@ -74,9 +74,9 @@ class AssistOsBuilder:
         ftPreferWayland = gstage4.target_features.PreferWayland()
         ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
-        ftNoVt = gstage4.target_features.NotUseVT()
+        ftNoVt = gstage4.target_features.DontUseVT()
         ftDisableFstab = gstage4.target_features.DisableFstab()
-        ftNotUsePypy = gstage4.target_features.NotUsePypy()
+        ftNotUsePypy = gstage4.target_features.DontUsePypy()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         ftKmscon = gstage4.target_features.Kmscon()
         ftSshServer = gstage4.target_features.SshServer()
@@ -85,9 +85,9 @@ class AssistOsBuilder:
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
         ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
-        ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
-        ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
-        ftNoSudo = gstage4.target_features.NotUseSudo()
+        ftNoPolkit = gstage4.target_features.DontUsePolicyKit()
+        ftNoLogrotate = gstage4.target_features.DontUseLogrotate()
+        ftNoSudo = gstage4.target_features.DontUseSudo()
         ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
                 "systemd-udevd-socket-activation",

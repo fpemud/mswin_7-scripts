@@ -55,7 +55,7 @@ class Stage4GentooBuilder:
         ftKernel = gstage4.target_features.UseBbki()
         ftPortage = gstage4.target_features.UsePortage()
         ftSystemd = gstage4.target_features.UseSystemd()
-        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         ftSshServer = gstage4.target_features.SshServer()
