@@ -591,8 +591,7 @@ class FmSysChecker:
         content += "::1 localhost\n"                    # selenium fails when "::1 localhost" exist in /etc/hosts ?
         if pathlib.Path("/etc/hosts").read_text() != content:
             if self.bAutoFix:
-                with open("/etc/hosts", "w") as f:
-                    f.write(content)
+                pathlib.Path("/etc/hosts").write_text(content)
             else:
                 self.infoPrinter.printError("File /etc/hosts has invalid content.")
 
