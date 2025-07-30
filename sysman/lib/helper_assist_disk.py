@@ -199,7 +199,8 @@ class AssistOsBuilder:
 
         # step
         self._p.printInfo("- Installing gentoo repository...")
-        builder.action_create_gentoo_repository(gstage4.repositories.CloudGentooGit(mrget.target_urls("mirror://gentoo-portage-git")[0]))
+        gentooRepo = gstage4.repositories.GentooSnapshot(self._snapshotFile)
+        builder.action_create_gentoo_repository(gentooRepo)
 
         # step
         self._p.printInfo("- Generating configurations...")
