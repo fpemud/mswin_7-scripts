@@ -727,13 +727,15 @@ class FmSysChecker:
         # check /etc/udev/hwdb.d
         hwdbDir = "/etc/udev/hwdb.d"
         if os.path.exists(hwdbDir):
-            for fn, fullfn in Util.listDirWithoutKeepFiles(hwdbDir):
+            for _, fullfn in Util.listDirWithoutKeepFiles(hwdbDir):
                 self.infoPrinter.printError("\"%s\" should be empty, so \"%s\" should not exist." % (hwdbDir, fullfn))
 
         # check /etc/udev/rules.d
         rulesDir = "/etc/udev/rules.d"
         if os.path.exists(rulesDir):
             for fn, fullfn in Util.listDirWithoutKeepFiles(rulesDir):
+                if fn == "72-seat-main.rules":
+                    continue
                 if not Util.udevIsPureUaccessRuleFile(fullfn):
                     self.infoPrinter.printError("\"%s\" is not a pure uaccess udev rule file." % (fullfn))
 
