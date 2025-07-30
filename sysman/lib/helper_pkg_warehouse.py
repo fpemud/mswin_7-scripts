@@ -725,6 +725,8 @@ class EbuildRepositories:
             else:
                 assert False
 
+        self._patch(repoName, self.getRepoDir(repoName))
+
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
         self._repoGentooSync(repoDir)
@@ -1211,6 +1213,8 @@ class EbuildOverlays:
         else:
             assert False
 
+        self._patch(overlayName, overlayFilesDir)
+
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # FIXME: we think private URL is optional, how to do this? refer svn code beblow
@@ -1221,6 +1225,8 @@ class EbuildOverlays:
             Util.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         else:
             assert False
+
+        self._patch(overlayName, overlayFilesDir)
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
@@ -1510,6 +1516,11 @@ class CloudOverlayDb:
                     data[overlayName] = (data[overlayName][0], url)
 
         return data
+
+    def _patch(self, repoNameOrOverlayName, repoDirOrOverlayDir):
+        for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
+            if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
+                Util.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
 
 
 class PkgMerger:
