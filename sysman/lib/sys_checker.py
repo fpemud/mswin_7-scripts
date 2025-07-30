@@ -209,6 +209,8 @@ class FmSysChecker:
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
+                "systemd-efi-boot-generator",               # we always mount /boot so this is uneccessary
+                "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
