@@ -1658,15 +1658,22 @@ class FmSysChecker:
 
         # tmpfiles can only be used for limited scopes
         prefixList = ["/var/cache", "/var/db", "/var/lib", "/var/log", "/var/spool"]
-        for dirpath in ["/usr/lib/tmpfiles.d", "/etc/tmpfiles.d"]:
+        for dirpath in ["/etc/tmpfiles.d"]:
             if os.path.isdir(dirpath):
                 for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
-                    for line in pathlib.Path(fullfn).read_text().split("\n"):
-                        line = line.strip()
-                        if line != "" and not line.startswith("#"):
-                            line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
-                            if not any([line.startswith(x + "/") for x in prefixList]):
-                                self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
+                    for line in Util.readListFile(fullfn):
+                        line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
+                        if not any([line.startswith(x + "/") for x in prefixList]):
+                            self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
+        # it sucks that many packages have tmp files in the following directories
+        prefixList += ["/run", "/var/tmp", "/tmp"]
+        for dirpath in ["/usr/lib/tmpfiles.d"]:
+            if os.path.isdir(dirpath):
+                for fullfn in glob.glob(os.path.join(dirpath, "*.conf")):
+                    for line in Util.readListFile(fullfn):
+                        line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
+                        if not any([line.startswith(x + "/") for x in prefixList]):
+                            self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
 
     def _checkSysUsers(self):
         # we don't use runtime sysusers configuration, it's too complex
