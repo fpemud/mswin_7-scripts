@@ -210,7 +210,7 @@ class FmSysChecker:
                 "systemd-update",
                 "systemd-userdbd",
                 "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
-                "systemd-efi-boot-generator",               # we always mount /boot so this is uneccessary
+                "systemd-efi-boot-generator",               # we mount /boot in initramfs so this is uneccessary
                 "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
                 "fstab",
                 "fs-operations",
