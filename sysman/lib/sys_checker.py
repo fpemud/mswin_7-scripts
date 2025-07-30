@@ -216,6 +216,8 @@ class FmSysChecker:
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
+                "initrd-facility",                          # we don't use systemd in initramfs
+                "debug-facility",
             ]
         )
         self.ftTailorShadow = gstage4.target_features.TailorShadow(remove_items=[
