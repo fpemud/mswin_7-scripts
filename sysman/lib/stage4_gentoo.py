@@ -2,7 +2,6 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
-import mrget
 import gstage4
 import multiprocessing
 from fm_util import Util

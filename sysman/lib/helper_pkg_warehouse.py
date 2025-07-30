@@ -708,8 +708,6 @@ class EbuildRepositories:
             else:
                 assert False
 
-        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), Util.portageGetJobCount(FmConst.portageCfgMakeConf))
-
         with open(self.getRepoCfgReposFile(repoName), "w") as f:
             f.write(self.__generateReposConfContent(repoName))
 
@@ -726,8 +724,6 @@ class EbuildRepositories:
                 assert Util.repoGetThinManifests(self.getRepoDir(repoName))
             else:
                 assert False
-
-        _PatchesForGentoo().updateAndPatch(repoName, self.getRepoDir(repoName), Util.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
@@ -1215,8 +1211,6 @@ class EbuildOverlays:
         else:
             assert False
 
-        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, Util.portageGetJobCount(FmConst.portageCfgMakeConf))
-
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
             # FIXME: we think private URL is optional, how to do this? refer svn code beblow
@@ -1227,8 +1221,6 @@ class EbuildOverlays:
             Util.repoSetThinManifests(overlayFilesDir, True)                          # with svn, we can know file difference without full manifest
         else:
             assert False
-
-        _PatchesForGentoo().updateAndPatch(overlayName, overlayFilesDir, Util.portageGetJobCount(FmConst.portageCfgMakeConf))
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
@@ -1779,17 +1771,3 @@ class _FakeUsrSrcLinuxDirectory:
     def _close(self):
         if os.path.exists("%s/usr/src" % (self.prefix)):
             shutil.rmtree("%s/usr/src" % (self.prefix))
-
-
-class _PatchesForGentoo:
-
-    def updateAndPatch(self, repoNameOrOverlayName, repoDirOrOverlayDir, jobCount=1):
-        url = "https://gitee.com/your-own-os/patches-for-gentoo-repositories-and-overlays"
-        Util.gitPull(FmConst.patchesForGentooDir, reclone_on_failure=True, quiet=True, clone_url=url)
-
-        for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
-            if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
-                Util.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
-
-        cmd = os.path.join(FmConst.patchesForGentooDir, "patch")
-        Util.cmdExec(cmd, "-j", str(jobCount), "-all", repoDirOrOverlayDir)
