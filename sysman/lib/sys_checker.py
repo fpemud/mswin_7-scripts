@@ -1672,7 +1672,7 @@ class FmSysChecker:
                         line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
                         if not any([line.startswith(x + "/") for x in prefixList]):
                             self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
-        # it sucks that many packages have tmp files in the following directories
+        # it sucks that many packages have temp files in the following directories
         prefixList += ["/run", "/var/tmp", "/tmp"]
         for dirpath in ["/usr/lib/tmpfiles.d"]:
             if os.path.isdir(dirpath):
