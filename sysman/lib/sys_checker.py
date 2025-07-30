@@ -702,6 +702,7 @@ class FmSysChecker:
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
         dirList = [
+            "/etc/NetworkManager/dispatcher.d"
             "/etc/binfmt.d",
             "/etc/environment.d",
             "/etc/modprobe.d",
