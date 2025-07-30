@@ -249,9 +249,9 @@ class FmSysChecker:
         self.ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        self.ftTailorQemu = gstage4.target_features.TailorQemu(add_items=[
-            "3dfx-patch",
-        ])
+        # self.ftTailorQemu = gstage4.target_features.TailorQemu(add_items=[
+        #     "3dfx-patch",
+        # ])
         self.ftTailorWine = gstage4.target_features.TailorRsync(disable_items=[
             "auto-adding-menu-entries",
         ])
