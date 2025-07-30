@@ -386,7 +386,6 @@ class FmSysChecker:
                         # self._checkPackageContentFile(machine, pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
                         # self._checkPackageMd5(pkgNameVer)
-                        self._checkPkgByScript(pkgNameVer)
         finally:
             del self.infoPrinter
             del self.bAutoFix
@@ -1858,16 +1857,6 @@ class FmSysChecker:
                             self.infoPrinter.printError("Symlink %s failes for gid verification." % (item[1]))
             else:
                 assert False
-
-    def _checkPkgByScript(self, pkgNameVer):
-        pass
-        # e2dir = Ebuild2Dir()
-        # fbasename = Util.portageGetPkgNameFromPkgAtom(pkgNameVer)
-        # if e2dir.hasPkgCheckScript(fbasename):
-        #     try:
-        #         e2dir.execPkgCheckScript(fbasename)
-        #     except Ebuild2CheckError as e:
-        #         self.infoPrinter.printError(e.message)
 
 
 class FmCheckException(Exception):
