@@ -725,8 +725,6 @@ class FmSysChecker:
             self.infoPrinter.printError("You should use \"sensors-detect\" command from package \"sys-apps/lm-sensors\" to generate \"%s\"." % (fn))
 
     def _checkEtcUdevRuleFiles(self):
-        fileSet = None
-
         # check /etc/udev/hwdb.d
         hwdbDir = "/etc/udev/hwdb.d"
         if os.path.exists(hwdbDir):
@@ -737,10 +735,6 @@ class FmSysChecker:
         rulesDir = "/etc/udev/rules.d"
         if os.path.exists(rulesDir):
             for fn, fullfn in Util.listDirWithoutKeepFiles(rulesDir):
-                if fileSet is None:
-                    fileSet = Util.portageGetInstalledFileSet()
-                if fullfn in fileSet:
-                    self.infoPrinter.printError("\"%s\" should contain only user created files, but \"%s\" is not." % (rulesDir, fullfn))
                 if not Util.udevIsPureUaccessRuleFile(fullfn):
                     self.infoPrinter.printError("\"%s\" is not a pure uaccess udev rule file." % (fullfn))
 
