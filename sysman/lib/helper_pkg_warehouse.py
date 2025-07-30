@@ -725,7 +725,9 @@ class EbuildRepositories:
             else:
                 assert False
 
-        self._patch(repoName, self.getRepoDir(repoName))
+        for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
+            if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
+                Util.cmdExec(fullfn, repoName, "", self.getRepoDir(repoName))
 
     def _repoGentooCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
@@ -1213,7 +1215,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        self._patch(overlayName, overlayFilesDir)
+        self.__patch(overlayName, overlayFilesDir)
 
     def _syncOverlaySourceDir(self, overlayName, overlayFilesDir, vcsType, url):
         if vcsType == "git":
@@ -1226,7 +1228,7 @@ class EbuildOverlays:
         else:
             assert False
 
-        self._patch(overlayName, overlayFilesDir)
+        self.__patch(overlayName, overlayFilesDir)
 
     def _removeDuplicatePackage(self, overlayFilesDir):
         # get all packages in all repositories
@@ -1422,6 +1424,11 @@ class EbuildOverlays:
                 for line in f:
                     print(line.replace("if [ -z \"${UNITY_BUILD_OK}\" ]; then", "if false; then"), end='')
 
+    def __patch(self, repoNameOrOverlayName, repoDirOrOverlayDir):
+        for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
+            if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
+                Util.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
+
 
 class OverlayCheckError(Exception):
 
@@ -1516,11 +1523,6 @@ class CloudOverlayDb:
                     data[overlayName] = (data[overlayName][0], url)
 
         return data
-
-    def _patch(self, repoNameOrOverlayName, repoDirOrOverlayDir):
-        for fullfn in glob.glob(os.path.join(FmConst.portageCfgRepoPostsyncDir, "*")):
-            if os.path.isfile(fullfn) and os.stat(fullfn).st_mode & stat.S_IXUSR:
-                Util.cmdExec(fullfn, repoNameOrOverlayName, "", repoDirOrOverlayDir)
 
 
 class PkgMerger:
