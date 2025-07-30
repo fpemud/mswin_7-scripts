@@ -258,7 +258,7 @@ class FmSysChecker:
         # self.ftTailorQemu = gstage4.target_features.TailorQemu(add_items=[
         #     "3dfx-patch",
         # ])
-        self.ftTailorWine = gstage4.target_features.TailorRsync(disable_items=[
+        self.ftTailorWine = gstage4.target_features.TailorWine(disable_items=[
             "auto-adding-menu-entries",
         ])
         self.ftUseGithubMirror = gstage4.target_features.UseGithubMirror()
