@@ -209,7 +209,7 @@ class FmSysChecker:
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
-                "systemd-run-generator",
+                "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
                 "systemd-efi-boot-generator",               # we always mount /boot so this is uneccessary
                 "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
                 "fstab",
