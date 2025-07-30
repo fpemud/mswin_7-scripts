@@ -194,7 +194,7 @@ class FmSysChecker:
                 "systemd-hostnamed",                        # we don't change hostname dynamically
                 "systemd-firstboot",
                 "systemd-kexec",
-                "systemd-localed",                          # eselect is enough
+                "systemd-localed",                          # "eselect locale" is enough
                 "systemd-machined",
                 "systemd-networkd",
                 "systemd-oomd",
@@ -205,13 +205,14 @@ class FmSysChecker:
                 "systemd-sysext",
                 "systemd-sysupdate",
                 "systemd-sysusers",
-                "systemd-timedated",                        # eselect is enough
+                "systemd-timedated",                        # "eselect timezone" is enough
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
                 "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
                 "systemd-efi-boot-generator",               # we mount /boot in initramfs so this is uneccessary
                 "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
+                "kernel-management",
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
