@@ -322,10 +322,6 @@ games-strategy/total-annihilation                                               
 """
 
     _maskFileContent = """
-# do not use wrapper program, which is complex
-net-wireless/ndiswrapper
-www-plugins/nspluginwrapper
-
 # use gvfs to handle user-mount & auto-mount
 sys-apps/pmount
 sys-apps/uam
@@ -360,10 +356,6 @@ sys-fs/lvm2
 
 # it is a standalone program, somehow conflicts with net-p2p/bitcoind
 #net-p2p/bitcoin-qt
-
-# we should install non-software groups as few as possible
-# acct-group/netdev
-# acct-group/android
 
 # I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
 sys-auth/rtkit
