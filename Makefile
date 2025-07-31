@@ -25,11 +25,6 @@ install:
 	install -d -m 0755 "$(DESTDIR)/lib/udev/rules.d"
 	cp sysman/udev/*.rules "$(DESTDIR)/lib/udev/rules.d"
 
-	# install -d -m 0755 "$(DESTDIR)/lib/systemd/system"
-	# install -d -m 0755 "$(DESTDIR)/lib/systemd/system/basic.target.wants"
-	# cp sysman/systemd/bless-boot.service "$(DESTDIR)/lib/systemd/system"
-	# ln -sf "../bless-boot.service" "$(DESTDIR)/lib/systemd/system/basic.target.wants"
-
 	# usrman
 	install -m 0755 usrman/bin/* "$(DESTDIR)/$(prefix)/bin"
 

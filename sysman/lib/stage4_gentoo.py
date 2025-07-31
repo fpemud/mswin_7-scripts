@@ -346,9 +346,6 @@ www-apache/pwauth
 # I can't change setting for app-i18n/ibus-pinyin (bug?), ibus-sunpinyin, ibus-googlepinyin are good alternatives
 app-i18n/ibus-pinyin
 
-# there's no USE flag to make it not depend on sys-libs/libselinux
-sys-fs/f2fs-tools
-
 # these packages installs key files in /usr/src, which is bad
 dev-cpp/gmock
 
