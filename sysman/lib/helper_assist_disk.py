@@ -256,7 +256,7 @@ class AssistOsBuilder:
                 "sys-fs/dosfstools",            # manipulate fat filesystem
                 "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
                 "sys-fs/exfat-utils",           # manipulate exfat filesystem
-                # "sys-fs/f2fs-tools",      # FIXME: /sbin/sg_write_buffer from sys-fs/f2fs-tools collides with /usr/sbin/sg_write_buffer from sys-apps/sg3_utils under usr-merge
+                "sys-fs/f2fs-tools",
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",                # manipulate ntfs filesystem
