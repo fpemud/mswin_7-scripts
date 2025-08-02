@@ -52,44 +52,44 @@ for overlayName in pkgwh.layman.getOverlayList():
         print("")
 
 # add pre-enabled overlays
-for repo, ourl in pkgwh.getPreEnableOverlays().items():
-    if not pkgwh.layman.isOverlayExist(repo):
-        p.printInfo(">> Installing overlay \"%s\"..." % repo)
+for oname, ourl in pkgwh.getPreEnableOverlays().items():
+    if not pkgwh.layman.isOverlayExist(oname):
+        p.printInfo(">> Installing overlay \"%s\"..." % (oname))
         vcsType = "git"
-        if overlayDb.hasOverlay(repo):
-            vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
+        if overlayDb.hasOverlay(oname):
+            vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(oname)
         else:
             if ourl is None:
-                raise Exception("no URL for overlay %s" % repo)
+                raise Exception("no URL for overlay %s" % (oname))
             if ourl.startswith("mirror://"):
                 ourl = mrget.target_urls(ourl)[0]
-        pkgwh.layman.addTrustedOverlay(repo, vcsType, ourl)
+        pkgwh.layman.addTrustedOverlay(oname, vcsType, ourl)
         print("")
 
 # add pre-enabled overlays by pre-enabled package
-for repo, data in pkgwh.getPreEnablePackages().items():
+for oname, data in pkgwh.getPreEnablePackages().items():
     ourl = data[0]
-    if not pkgwh.layman.isOverlayExist(repo):
-        p.printInfo(">> Installing overlay \"%s\"..." % repo)
+    if not pkgwh.layman.isOverlayExist(oname):
+        p.printInfo(">> Installing overlay \"%s\"..." % (oname))
         vcsType = "git"
-        if overlayDb.hasOverlay(repo):
-            vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
+        if overlayDb.hasOverlay(oname):
+            vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(oname)
         else:
             if ourl is None:
-                raise Exception("no URL for overlay %s" % repo)
+                raise Exception("no URL for overlay %s" % (oname))
             if ourl.startswith("mirror://"):
                 ourl = mrget.target_urls(ourl)[0]
-        pkgwh.layman.addTransientOverlay(repo, vcsType, ourl)
+        pkgwh.layman.addTransientOverlay(oname, vcsType, ourl)
         print("")
 
 # add pre-enabled packages
-for repo, data in pkgwh.getPreEnablePackages().items():
-    tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(repo, x)]
+for oname, data in pkgwh.getPreEnablePackages().items():
+    tlist = [x for x in data[1] if not pkgwh.layman.isOverlayPackageEnabled(oname, x)]
     if len(tlist) > 0:
-        p.printInfo(">> Enabling packages in overlay \"%s\"..." % repo)
+        p.printInfo(">> Enabling packages in overlay \"%s\"..." % (oname))
         for pkg in tlist:
             print("        - \"%s\"..." % (pkg))
-            pkgwh.layman.enableOverlayPackage(repo, pkg, quiet=True)
+            pkgwh.layman.enableOverlayPackage(oname, pkg, quiet=True)
         print("")
 
 # refresh package related stuff

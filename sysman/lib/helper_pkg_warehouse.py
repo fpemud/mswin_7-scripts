@@ -1492,15 +1492,12 @@ class CloudOverlayDb:
         return self._getOverlayVcsTypeAndUrl(overlayName) is not None
 
     def getOverlayVcsTypeAndUrl(self, overlayName):
+        # this function assumes that overlayName exists
         assert self.isUpdateComplete()
-
-        ret = self._getOverlayVcsTypeAndUrl(overlayName)
-        assert len(ret) == 2
-
-        if ret[1].startswith("mirror://"):
-            ret[1] = mrget.target_urls(ret[1])[0]
-
-        return tuple(ret)
+        vcsType, url = self._getOverlayVcsTypeAndUrl(overlayName)
+        if url.startswith("mirror://"):
+            url = mrget.target_urls(url)[0]
+        return (vcsType, url)
 
     def _getOverlayVcsTypeAndUrl(self, overlayName):
         # expand overlay name
