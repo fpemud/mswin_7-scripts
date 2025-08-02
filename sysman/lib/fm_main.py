@@ -586,7 +586,7 @@ class FmMain:
             print("")
 
         # enable overlay package
-        # FIXME: should guess package full name, should enable deps
+        # FIXME: should enable deps
         if overlayName is not None and layman.getOverlayType(overlayName) == "transient":
             self.infoPrinter.printInfo(">> Enable package \"%s\" in overlay \"%s\"..." % (pkgName, overlayName))
             layman.enableOverlayPackage(overlayName, pkgName)
