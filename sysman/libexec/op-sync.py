@@ -58,8 +58,11 @@ for repo, ourl in pkgwh.getPreEnableOverlays().items():
         vcsType = "git"
         if overlayDb.hasOverlay(repo):
             vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
-        if ourl is None:
-            raise Exception("no URL for overlay %s" % repo)
+        else:
+            if ourl is None:
+                raise Exception("no URL for overlay %s" % repo)
+            if ourl.startswith("mirror://"):
+                ourl = mrget.target_urls(ourl)[0]
         pkgwh.layman.addTrustedOverlay(repo, vcsType, ourl)
         print("")
 
@@ -71,8 +74,11 @@ for repo, data in pkgwh.getPreEnablePackages().items():
         vcsType = "git"
         if overlayDb.hasOverlay(repo):
             vcsType, ourl = overlayDb.getOverlayVcsTypeAndUrl(repo)
-        if ourl is None:
-            raise Exception("no URL for overlay %s" % repo)
+        else:
+            if ourl is None:
+                raise Exception("no URL for overlay %s" % repo)
+            if ourl.startswith("mirror://"):
+                ourl = mrget.target_urls(ourl)[0]
         pkgwh.layman.addTransientOverlay(repo, vcsType, ourl)
         print("")
 
