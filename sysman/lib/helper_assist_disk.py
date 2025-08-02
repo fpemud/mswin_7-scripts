@@ -116,9 +116,17 @@ class AssistOsBuilder:
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
+                "systemd-ssh-proxy",
+                "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
+                "systemd-efi-boot-generator",               # we mount /boot in initramfs so this is uneccessary
+                "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
+                "systemd-ssh-generator",
+                "kernel-management",
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
+                "initrd-facility",                          # we don't use systemd in initramfs
+                "debug-facility",
             ]
         )
         ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
