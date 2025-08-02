@@ -12,7 +12,6 @@ import stat
 import time
 import json
 import http.client
-import mrget
 import errno
 import fcntl
 import shutil
@@ -1723,11 +1722,7 @@ class Util:
         }
 
         if reclone_on_failure:
-            if clone_url.startswith("mirror://"):
-                mrList = mrget.target_urls(clone_url)
-                clone_url = mrList[0]
-            else:
-                mrList = [clone_url]
+            assert clone_url is not None
         else:
             assert clone_url is None
 
@@ -1746,7 +1741,7 @@ class Util:
             if not os.path.isdir(os.path.join(dest_directory, ".git")):
                 mode = "clone"
                 break
-            if not cls.gitConfigCompare(dest_directory, "remote.origin.url", mrList):
+            if not cls.gitConfigCompare(dest_directory, "remote.origin.url", clone_url):
                 mode = "clone"
                 break
             if clone_config is not None:

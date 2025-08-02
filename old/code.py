@@ -1429,6 +1429,8 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
             Util._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
 
 
+        # mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
+        # subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
 
 class FmRescueManager:

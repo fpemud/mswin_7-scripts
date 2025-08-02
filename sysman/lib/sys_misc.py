@@ -98,7 +98,7 @@ class FmOtherHostManager:
         cloudDb = None
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
             self.infoPrinter.printInfo(">> Updating overlay database...")
-            cloudDb = CloudOverlayDb(allowMirror=False)
+            cloudDb = CloudOverlayDb()
             cloudDb.update()
             print("")
 
@@ -108,7 +108,7 @@ class FmOtherHostManager:
         stage4WinXpBuilder = None
         stage4Win7Builder = None
         if wdirAssistOsAmd64 is None or wdirAssistOsArm64 is None:
-            assistOsBuilder = AssistOsBuilder(self.infoPrinter, machine, True, FmConst.assistDiskName)
+            assistOsBuilder = AssistOsBuilder(self.infoPrinter, cloudDb, machine, True, FmConst.assistDiskName)
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
             stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
         if bWithStage4 and wdirStage4WinXp is None:
@@ -268,7 +268,7 @@ class FmOtherHostManager:
         else:
             # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
-            cloudDb = CloudOverlayDb(allowMirror=False)
+            cloudDb = CloudOverlayDb()
             cloudDb.update()
             print("")
 

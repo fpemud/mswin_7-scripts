@@ -5,7 +5,6 @@ import os
 import io
 import json
 import shlex
-import mrget
 import socket
 import shutil
 import pycdlib
@@ -25,7 +24,7 @@ from fm_param import FmConst
 
 class AssistOsBuilder:
 
-    def __init__(self, infoPrinter, machine, bHasMemTest, showName):
+    def __init__(self, infoPrinter, cloudOverlayDb, machine, bHasMemTest, showName):
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
@@ -41,6 +40,7 @@ class AssistOsBuilder:
             },
         }
         self._p = infoPrinter
+        self._cloudOverlayDb = cloudOverlayDb
         self._machine = machine
         self._bHasMemTest = bHasMemTest
         self._showName = showName
@@ -218,7 +218,7 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Installing overlays...")
         builder.action_create_overlays([
-            gstage4.repositories.UserDefinedOverlay("guru", "git", mrget.target_urls("mirror://github/gentoo/guru")[0]),
+            gstage4.repositories.UserDefinedOverlay("guru", *self._cloudOverlayDb.getOverlayVcsTypeAndUrl("guru")),
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/gentoo-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts

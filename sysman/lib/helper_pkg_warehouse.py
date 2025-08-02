@@ -734,18 +734,26 @@ class EbuildRepositories:
         self._repoGentooSync(repoDir)
 
     def _repoGentooSync(self, repoDir):
-        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["gentoo"], depth=1)
+        cloneUrl = self._repoGitUrlDict["gentoo"]
+        if cloneUrl.startswith("mirror://"):
+            cloneUrl = mrget.target_urls(cloneUrl)[0]
+
+        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=cloneUrl, depth=1)
         assert Util.repoGetThinManifests(repoDir)
-        # mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
-        # subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
     def _repoGuruCreate(self, repoDir):
         os.makedirs(repoDir, exist_ok=True)
         self._repoGuruSync(repoDir)
 
     def _repoGuruSync(self, repoDir):
-        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=self._repoGitUrlDict["guru"], depth=1)
+        cloneUrl = self._repoGitUrlDict["guru"]
+        if cloneUrl.startswith("mirror://"):
+            cloneUrl = mrget.target_urls(cloneUrl)[0]
+
+        Util.gitPull(repoDir, reclone_on_failure=True, clone_url=cloneUrl, depth=1)
         assert Util.repoGetThinManifests(repoDir)
+
+        # FIXME: ugly modification
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "media-libs", "alvr")])                      # this package is outdated in guru, it is also contained in other overlay
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "sci-misc", "llama-cpp")])                   # llama-cpp package in clx overlay is better
         subprocess.check_call(["rm", "-rf", os.path.join(repoDir, "app-accessibility", "whisper-cpp")])        # llama-cpp package in clx overlay is better
@@ -972,14 +980,13 @@ class EbuildOverlays:
                     raise OverlayCheckError("overlay files directory \"%s\" is invalid" % (overlayFilesDir))
             # source url is invalid
             while True:
-                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
                 if vcsType == "git":
                     try:
                         repoObj = pygit2.Repository(overlayFilesDir)
                     except pygit2.GitError:
                         if bAutoFix:
                             Util.forceDelete(overlayFilesDir)
-                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
+                            self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                             self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                             break
                         else:
@@ -989,10 +996,10 @@ class EbuildOverlays:
                     realUrl = Util.svnGetUrl(overlayFilesDir)
                 else:
                     assert False
-                if realUrl not in realUrlList:
+                if realUrl != overlayUrl:
                     if bAutoFix:
                         Util.forceDelete(overlayFilesDir)
-                        self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, realUrlList[0])
+                        self._createOverlaySourceDir(overlayName, overlayFilesDir, vcsType, overlayUrl)
                         self._refreshTransientOverlayDir(overlayName, overlayDir, overlayFilesDir)
                         break
                     else:
@@ -1033,14 +1040,13 @@ class EbuildOverlays:
                     raise OverlayCheckError("overlay directory \"%s\" is invalid" % (overlayDir))
             # source url is invalid
             while True:
-                realUrlList = mrget.target_urls(overlayUrl) if overlayUrl.startswith("mirror://") else [overlayUrl]
                 if vcsType == "git":
                     try:
                         repoObj = pygit2.Repository(overlayDir)
                     except pygit2.GitError:
                         if bAutoFix:
                             Util.forceDelete(overlayDir)
-                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
+                            self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                             self._removeDuplicatePackage(overlayDir)
                             break
                         else:
@@ -1050,10 +1056,10 @@ class EbuildOverlays:
                     realUrl = Util.svnGetUrl(overlayDir)
                 else:
                     assert False
-                if realUrl not in realUrlList:
+                if realUrl != overlayUrl:
                     if bAutoFix:
                         Util.forceDelete(overlayDir)
-                        self._createOverlaySourceDir(overlayName, overlayDir, vcsType, realUrlList[0])
+                        self._createOverlaySourceDir(overlayName, overlayDir, vcsType, overlayUrl)
                         self._removeDuplicatePackage(overlayDir)
                         break
                     else:
@@ -1444,10 +1450,9 @@ class CloudOverlayDb:
 
     """We expand overlay name "bgo" to ["bgo", "bgo-overlay", "bgo_overlay"]"""
 
-    def __init__(self, allowMirror=True):
+    def __init__(self):
         self._name = "gentoo-overlays"
         self._fullfn = os.path.join(FmConst.cloudOverlayDbDir, self._name + ".json")
-        self._allowMirror = allowMirror
 
         # parse local cache
         try:
@@ -1488,8 +1493,13 @@ class CloudOverlayDb:
 
     def getOverlayVcsTypeAndUrl(self, overlayName):
         assert self.isUpdateComplete()
+
         ret = self._getOverlayVcsTypeAndUrl(overlayName)
-        assert ret is not None
+        assert len(ret) == 2
+
+        if ret[1].startswith("mirror://"):
+            ret[1] = mrget.target_urls(ret[1])[0]
+
         return tuple(ret)
 
     def _getOverlayVcsTypeAndUrl(self, overlayName):
@@ -1511,16 +1521,15 @@ class CloudOverlayDb:
             if "repo.or.cz" in data[overlayName][1]:
                 data[overlayName] = (data[overlayName][0], "https://github.com/gentoo-mirror/%s" % (overlayName))
 
-            if self._allowMirror:
-                if data[overlayName][1].startswith("https://github.com/"):
-                    url = data[overlayName][1]
-                    url = url.replace("https://github.com/", "mirror://github/")
-                    # some github mirrors don't accept .git postfix?
-                    if url.endswith(".git"):
-                        url = url[:-4]
-                    elif url.endswith(".git/"):
-                        url = url[:-5]
-                    data[overlayName] = (data[overlayName][0], url)
+            if data[overlayName][1].startswith("https://github.com/"):
+                url = data[overlayName][1]
+                url = url.replace("https://github.com/", "mirror://github/")
+                # some github mirrors don't accept .git postfix?
+                if url.endswith(".git"):
+                    url = url[:-4]
+                elif url.endswith(".git/"):
+                    url = url[:-5]
+                data[overlayName] = (data[overlayName][0], url)
 
         return data
 
