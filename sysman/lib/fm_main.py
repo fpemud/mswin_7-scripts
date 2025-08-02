@@ -553,6 +553,9 @@ class FmMain:
     def installPackage(self, pkgName, bTest, overlayName, overlayVcsType, overlayUrl):
         assert (overlayVcsType is None and overlayUrl is None) or (overlayName is not None and overlayVcsType is not None and overlayUrl is not None)
 
+        if overlayName is not None and "/" not in pkgName:
+            return self._die("Category not specified when installing package from overlay.")
+
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
         layman = None
