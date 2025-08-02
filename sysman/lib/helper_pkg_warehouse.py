@@ -163,7 +163,7 @@ class PkgWarehouse:
 
         def __ensureDstFileContent(fnType, fullfn, buf):
             if os.path.exists(fullfn):
-                if not pathlib.Path(fullfn).read_text() != buf:
+                if pathlib.Path(fullfn).read_text() != buf:
                     if bAutoFix:
                         pathlib.Path(fullfn).write_text(buf)
                     else:
