@@ -228,6 +228,13 @@ class FmSysUpdater:
                 "ipw2200_firmware": {
                     "strict": None,
                 },
+                "storage_layouts": {
+                    # "efi-bcachefs",
+                    "efi-bcache-btrfs",
+                    "efi-btrfs",
+                    "efi-ext4",
+                    "bios-ext4",
+                },
             })
 
             # cpu
