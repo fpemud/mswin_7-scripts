@@ -280,6 +280,7 @@ class FmSysUpdater:
 
             # desktop
             tKernelAddonDict.update({
+                "systemd": {},
                 "iwd": {},
                 "ddcci_driver": {},
                 "vhba_module": {},
