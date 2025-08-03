@@ -6,7 +6,6 @@ import re
 import sys
 import pwd
 import grp
-import spwd
 import glob
 import stat
 import time
@@ -1980,10 +1979,20 @@ class Util:
     @staticmethod
     def unixVerifyUserPassword(username, password):
         try:
-            item = spwd.getspnam(username)
-            return passlib.hosts.linux_context.verify(password, item.sp_pwd)
-        except KeyError:
-            return False
+            for line in Util.readListFile("/etc/shadow"):
+                parts = line.split(':')
+                if parts[0] == username:
+                    if len(parts) < 2:
+                        return False
+                    if parts[1].startswith(('!', '*')):
+                        # parts[1] is hashed password, skip locked or disabled accounts
+                        return False
+                    return passlib.hosts.linux_context.verify(password, parts[1])
+        except FileNotFoundError:
+            pass
+
+        # user not found
+        return False
 
     @staticmethod
     def geoGetCountry():
