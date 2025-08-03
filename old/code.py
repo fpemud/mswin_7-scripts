@@ -3,6 +3,14 @@ x11-base/xorg-server                          -elogind                        # 
 x11-base/xorg-server						  -suid -udev -xorg
 
 
+            # miscellaneous file systems
+            # FIXME
+            mc.select_by_symbol("MSDOS_FS", "m")
+            mc.select_tree_by_symbol("MSDOS_FS", "m,y", value_priority=mc.ValuePriority.USER_POLICY)
+            mc.select_by_symbol("CIFS", "m")
+            mc.select_tree_by_symbol("CIFS", "m,y", value_priority=mc.ValuePriority.USER_POLICY)
+
+
 
     @staticmethod
     def src_arch(bootEntry):
