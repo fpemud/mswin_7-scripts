@@ -288,8 +288,8 @@ class FmSysUpdater:
                 "wine": {},
                 "desktop_functions": {},
                 "xpadneo": {
-                    "hid_xpadneo.rumble_attenuation": "100",      # disable rumble
-                    "hid_xpadneo.disable_shift_mode": "1",        # don't give xbox button extra functions
+                    "rumble_attenuation": "100",      # disable rumble
+                    "disable_shift_mode": "1",        # don't give xbox button extra functions
                 },
             })
 
