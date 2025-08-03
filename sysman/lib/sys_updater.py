@@ -229,11 +229,11 @@ class FmSysUpdater:
                     "strict": None,
                 },
                 "storage_layouts": {
-                    # "efi-bcachefs",
-                    "efi-bcache-btrfs",
-                    "efi-btrfs",
-                    "efi-ext4",
-                    "bios-ext4",
+                    # "efi-bcachefs": None,
+                    "efi-bcache-btrfs": None,
+                    "efi-btrfs": None,
+                    "efi-ext4": None,
+                    "bios-ext4": None,
                 },
             })
 
