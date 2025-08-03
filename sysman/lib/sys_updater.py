@@ -206,6 +206,8 @@ class FmSysUpdater:
         else:
             # base
             tKernelAddonDict.update({
+                "vt": {
+                },
                 "pnp": {
                     "peripheral": None,
                 },
