@@ -847,6 +847,7 @@ class FmSysChecker:
         self.ftUseHuggingFaceMirror.update_target_settings(ts)
         self.ftSystemService.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
+        self.ftFpemudOs.update_target_settings_for_sessions(ts)
 
         # FIXME
         ts.install_mask = [

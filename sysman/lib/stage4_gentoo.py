@@ -207,7 +207,6 @@ class TargetFeatureFpemudOs:
     def update_target_settings(self, target_settings):
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
-        assert "80-fpemud-os-sessions" not in target_settings.pkg_use_files
 
         target_settings.pkg_use_files["80-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
 
@@ -216,6 +215,9 @@ class TargetFeatureFpemudOs:
         buf += "\n"
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
+
+    def update_target_settings_for_sessions(self, target_settings):
+        assert "80-fpemud-os-sessions" not in target_settings.pkg_use_files
 
         buf = "app-admin/fpemud-os-gentoo-scripts"
         for access, ui, business in self.getSupportedSessionTypes():
