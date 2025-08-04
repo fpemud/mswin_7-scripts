@@ -52,8 +52,8 @@ class Stage4GentooBuilder:
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseBbki()
-        ftPortage = gstage4.target_features.UsePortage()
-        ftSystemd = gstage4.target_features.UseSystemd()
+        ftPackageManager = gstage4.target_features.UsePortage()
+        ftServiceManager = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
@@ -96,8 +96,8 @@ class Stage4GentooBuilder:
             ts.profile = self._stage4Info[arch]["profile"]
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
-            ftPortage.update_target_settings(ts)
-            ftSystemd.update_target_settings(ts)
+            ftPackageManager.update_target_settings(ts)
+            ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
             ftChrony.update_target_settings(ts)
@@ -144,8 +144,8 @@ class Stage4GentooBuilder:
             worldSet.add("dev-vcs/subversion")
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftPortage.update_world_set(worldSet)
-            ftSystemd.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
+            ftServiceManager.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
