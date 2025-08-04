@@ -153,23 +153,22 @@ class Stage4GentooBuilder:
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
         if True:
-            builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-
+            # FIXME, should be integrated into "sysman check"
             ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
             builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
 
-            builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
+            builder.add_and_run_custom_action("init_fpemud_os", FpemudOsCustomActions.init_fpemud_os())
 
-            builder.add_and_run_custom_action("robustify_by_barkspider", ftFpemudOs.get_custom_action_robustify_by_barkspider())
+            builder.add_and_run_custom_action("robustify_by_barkspider", FpemudOsCustomActions.robustify_by_barkspider())
 
         # step
         self._p.printInfo("- Installing extra packages...")
         if True:
-            builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages())
+            builder.add_and_run_custom_action("install_extra_packages", FpemudOsCustomActions.install_extra_packages())
 
         # step
         self._p.printInfo("- Cleaning up...")
-        builder.add_and_run_custom_action("revert_etc_dir", ftFpemudOs.get_custom_action_revert_etc_dir())
+        builder.add_and_run_custom_action("revert_etc_dir", FpemudOsCustomActions.revert_etc_dir())
         builder.action_cleanup()
 
         # finish
@@ -207,7 +206,11 @@ class TargetFeatureFpemudOs:
         buf += "\n"
         target_settings.pkg_use_files["80-fpemud-os-sessions"] = buf
 
-    def get_custom_action_init_fpemud_os(self):
+
+class FpemudOsCustomActions:
+
+    @staticmethod
+    def init_fpemud_os():
         custom_script_list = []
 
         pkgList = [
@@ -232,7 +235,8 @@ class TargetFeatureFpemudOs:
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
-    def get_custom_action_robustify_by_barkspider(self):
+    @staticmethod
+    def robustify_by_barkspider():
         custom_script_list = []
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
@@ -245,7 +249,8 @@ class TargetFeatureFpemudOs:
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
-    def get_custom_action_install_extra_packages(self):
+    @staticmethod
+    def install_extra_packages():
         packageSet = set()
         serviceList = []
         if True:
@@ -268,7 +273,8 @@ class TargetFeatureFpemudOs:
             custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
-    def get_custom_action_revert_etc_dir(self):
+    @staticmethod
+    def revert_etc_dir():
         custom_script_list = [
             gstage4.scripts.OneLinerScript("rm -f /etc/machine-info"),
             gstage4.scripts.OneLinerScript("rm -f /etc/machine-hwcfg"),
