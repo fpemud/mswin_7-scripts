@@ -147,11 +147,8 @@ class Stage4GentooBuilder:
         # step: this step does nothing
         builder.action_install_kernel()
 
-        # step
-        self._p.printInfo("- Enabling services...")
-        if True:
-            serviceList = []
-            builder.action_enable_services(service_list=serviceList)
+        # step: this step does nothing
+        builder.action_enable_services(service_list=[])
 
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
