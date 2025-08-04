@@ -57,9 +57,6 @@ class Stage4GentooBuilder:
         ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
-        ftSshServer = gstage4.target_features.SshServer()
-        ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -70,7 +67,6 @@ class Stage4GentooBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -100,8 +96,6 @@ class Stage4GentooBuilder:
             ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
-            ftChrony.update_target_settings(ts)
-            ftNetworkManager.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
@@ -161,29 +155,20 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
-        builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-        builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
-        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
-        builder.add_and_run_custom_action("robustify_by_barkspider", ftFpemudOs.get_custom_action_robustify_by_barkspider())
+        if True:
+            builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
+
+            ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
+            builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
+
+            builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
+
+            builder.add_and_run_custom_action("robustify_by_barkspider", ftFpemudOs.get_custom_action_robustify_by_barkspider())
 
         # step
         self._p.printInfo("- Installing extra packages...")
         if True:
-            worldSet = set()
-            serviceList = []
-            if True:
-                ftSshServer.update_world_set(worldSet)
-                ftSshServer.update_service_list(serviceList)
-            if True:
-                ftChrony.update_world_set(worldSet)
-                ftChrony.update_service_list(serviceList)
-            if True:
-                ftNetworkManager.update_world_set(worldSet)
-                ftNetworkManager.update_service_list(serviceList)
-            if True:
-                ftFpemudOs.update_world_set(worldSet)
-                ftFpemudOs.update_service_list(serviceList)
-            builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages(worldSet, serviceList))
+            builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages())
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -225,23 +210,6 @@ class TargetFeatureFpemudOs:
         buf += "\n"
         target_settings.pkg_use_files["80-fpemud-os-sessions"] = buf
 
-    def update_world_set(self, world_set):
-        for access, ui, business in self.getSupportedSessionTypes():
-            if access == "physical" and ui == "gui" and business == "workstation":
-                world_set.add("x11-terms/kitty")
-                world_set.add("media-fonts/noto")
-                world_set.add("www-client/chromium")
-                world_set.add("app-office/libreoffice")
-                world_set.add("dev-util/meld")
-                world_set.add("app-editors/vscode")
-                world_set.add("media-gfx/gimp")
-
-    def update_service_list(self, service_list):
-        for access, ui, business in self.getSupportedSessionTypes():
-            if access == "physical" and ui == "gui" and business == "workstation":
-                if "greetd" not in service_list:
-                    service_list.append("greetd")
-
     def get_custom_action_init_fpemud_os(self):
         custom_script_list = []
 
@@ -261,8 +229,8 @@ class TargetFeatureFpemudOs:
         s.append_host_dir("/etc/mrget")
         custom_script_list.append(s)
 
-        # basic setup
-        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))        # from here on, sysman controls /etc/portage
+
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
@@ -280,7 +248,22 @@ class TargetFeatureFpemudOs:
 
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
-    def get_custom_action_install_extra_packages(self, packageSet, serviceList):
+    def get_custom_action_install_extra_packages(self):
+        packageSet = set()
+        serviceList = []
+        if True:
+            ftSshServer = gstage4.target_features.SshServer()
+            ftSshServer.update_world_set(packageSet)
+            ftSshServer.update_service_list(serviceList)
+        if True:
+            ftChrony = gstage4.target_features.Chrony(exclusive=True)
+            ftChrony.update_world_set(packageSet)
+            ftChrony.update_service_list(serviceList)
+        if True:
+            ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+            ftNetworkManager.update_world_set(packageSet)
+            ftNetworkManager.update_service_list(serviceList)
+
         custom_script_list = []
         for p in packageSet:
             custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))

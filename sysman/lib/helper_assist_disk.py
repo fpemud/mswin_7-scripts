@@ -64,8 +64,9 @@ class AssistOsBuilder:
 
     def build(self, arch, diskFsUuid, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftPortage = gstage4.target_features.UsePortage()
-        ftSystemd = gstage4.target_features.UseSystemd()
+        # ftKernel = gstage4.target_features.UseBbki()
+        ftPackageManager = gstage4.target_features.UsePortage()
+        ftServiceManager = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftUseCapability = gstage4.target_features.UseCapability()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
@@ -167,8 +168,8 @@ class AssistOsBuilder:
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["profile"]
             ftFixbug.update_target_settings(ts)
-            ftPortage.update_target_settings(ts)
-            ftSystemd.update_target_settings(ts)
+            ftPackageManager.update_target_settings(ts)
+            ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftUseCapability.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
@@ -275,8 +276,8 @@ class AssistOsBuilder:
             }
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftPortage.update_world_set(worldSet)
-            ftSystemd.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
+            ftServiceManager.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
             ftKmscon.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)

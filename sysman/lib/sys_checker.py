@@ -1456,13 +1456,6 @@ class FmSysChecker:
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
 
-    def _checkSessionTypeMetaPackages(self):
-        # FIXME:
-        # check all session types have meta packages
-        # check no redundant meta packages
-        for access, ui, business in self.ftFpemudOs.getSupportedSessionTypes():
-            pass
-
     def _checkNews(self):
         # check unread news
         if Util.cmdCall("eselect", "news", "count") != "0":
