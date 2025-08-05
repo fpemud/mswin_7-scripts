@@ -153,7 +153,7 @@ class Stage4GentooBuilder:
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
         if True:
-            # FIXME, should be integrated into "sysman check"
+            # FIXME, should be integrated into "sysman check" or "sysman init"
             ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
             builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
 

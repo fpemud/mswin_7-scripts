@@ -2,8 +2,8 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import re
 import io
-import shlex
 import socket
 import shutil
 import pycdlib
@@ -338,7 +338,7 @@ class TargetFeatureAssistOs:
     def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
 
-        buf = f"""
+        buf = """
             import bbki
             import platform
 
@@ -352,19 +352,19 @@ class TargetFeatureAssistOs:
                     return bbki.FsLayout()
 
                 def get_build_variable(self, var_name):
-                    return "--jobs={jobcountMake} --load-average={loadavg}"
+                    return "--jobs=%d --load-average=%d"
 
                 def get_mount_points(self):
                     return [
                         {
                             "mount_point": "/",
-                            "dev_uuid": "UUID:FILE={diskFsUuid}:os/{arch}/rootfs.sqfs",
+                            "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
                             "fs_type": "squashfs",
                             "mnt_opts": "",
                             "underlay_disk": {
                                 "type": "image-file-on-removable",
                                 "uuid": diskFsUuid,
-                                "image_file_path": "os/{arch}/rootfs.sqfs",
+                                "image_file_path": "os/%s/rootfs.sqfs",
                             },
                         },
                     ]
@@ -392,16 +392,30 @@ class TargetFeatureAssistOs:
             bootEntrySpec = bbki.BootEntrySpec({
                 "arch": platform.machine(),
                 "kernel_type": "linux",
-                "kernel_params": {},
+                "kernel_params": {
+                },
                 "kernel_addon_params": {
-                    "pnp": {},
-                    "noatime_default": {},
-                    "wireless_regdb": {},
-                    "linux_firmware": {"strict": None},
-                    "fedora_alsa_firmware": {"strict": None},
-                    "riptide_firmware": {"strict": None},
-                    "ipw2100_firmware": {"strict": None},
-                    "ipw2200_firmware": {"strict": None},
+                    "pnp": {
+                    },
+                    "noatime_default": {
+                    },
+                    "wireless_regdb": {
+                    },
+                    "linux_firmware": {
+                        "strict": None
+                    },
+                    "fedora_alsa_firmware": {
+                        "strict": None
+                    },
+                    "riptide_firmware": {
+                        "strict": None
+                    },
+                    "ipw2100_firmware": {
+                        "strict": None
+                    },
+                    "ipw2200_firmware": {
+                        "strict": None
+                    },
                     "storage_layouts": {
                         "efi-bcache-btrfs": None,
                         "efi-btrfs": None,
@@ -410,14 +424,21 @@ class TargetFeatureAssistOs:
                         "squashfs-on-fat": None,
                         "squashfs-on-isofs": None,
                     },
-                    "x86_32": {},
-                    "x86_intel": {},
-                    "x86_amd": {},
-                    "iwd": {},
-                    "vm_as_host": {},
-                    "desktop_functions": {},
+                    "x86_32": {
+                    },
+                    "x86_intel": {
+                    },
+                    "x86_amd": {
+                    },
+                    "iwd": {
+                    },
+                    "vm_as_host": {
+                    },
+                    "desktop_functions": {
+                    },
                 },
-                "initramfs_params": {},
+                "initramfs_params": {
+                },
             })
 
             print("        - Synchronizing...")
@@ -445,6 +466,7 @@ class TargetFeatureAssistOs:
             bbkiKernelBuilder.install_initramfs()
         """
         buf = re.sub("^            ", "", buf)
+        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, arch)
 
         custom_script_list = []
 
