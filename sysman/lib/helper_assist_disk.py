@@ -3,7 +3,6 @@
 
 import os
 import io
-import json
 import shlex
 import socket
 import shutil
@@ -339,48 +338,123 @@ class TargetFeatureAssistOs:
     def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
 
-        bbkiParam = {
-            "flags": "ki",                                       # only build kernel and initramfs
-            "build_options": {
-                "jobs": jobcountMake,
-                "loadavg": loadavg,
-            },
-            "kernel": {
-                "linux": {},
-            },
-            "kernel_addons": {
-                "pnp": {},
-                "noatime_default": {},
-                "wireless_regdb": {},
-                "linux_firmware": {"strict": None},
-                "fedora_alsa_firmware": {"strict": None},
-                "riptide_firmware": {"strict": None},
-                "ipw2100_firmware": {"strict": None},
-                "ipw2200_firmware": {"strict": None},
-                "x86_32": {},
-                "x86_intel": {},
-                "x86_amd": {},
-                "iwd": {},
-                "vm_as_host": {},
-                "desktop_functions": {},
-            },
-            "mount_points": [
-                {
-                    "mount_point": "/",
-                    "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs" % (diskFsUuid, arch),
-                    "fs_type": "squashfs",
-                    "mnt_opts": "",
-                    "underlay_disk": {
-                        "type": "image-file-on-removable",
-                        "uuid": diskFsUuid,
-                        "image_file_path": "os/%s/rootfs.sqfs" % (arch),
+        buf = f"""
+            import bbki
+            import platform
+
+            class MyConfig(bbki.ConfigBase):
+
+                @property
+                def flags(self):
+                    return bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
+
+                def get_fs_layout(self):
+                    return bbki.FsLayout()
+
+                def get_build_variable(self, var_name):
+                    return "--jobs={jobcountMake} --load-average={loadavg}"
+
+                def get_mount_points(self):
+                    return [
+                        {
+                            "mount_point": "/",
+                            "dev_uuid": "UUID:FILE={diskFsUuid}:os/{arch}/rootfs.sqfs",
+                            "fs_type": "squashfs",
+                            "mnt_opts": "",
+                            "underlay_disk": {
+                                "type": "image-file-on-removable",
+                                "uuid": diskFsUuid,
+                                "image_file_path": "os/{arch}/rootfs.sqfs",
+                            },
+                        },
+                    ]
+
+                def get_system_init(self):
+                    return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
+
+                def get_core_dump_handler(self):
+                    return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.NONE)
+
+                def get_online_mount_points(self):
+                    assert False
+
+                def get_boot_mode(self):
+                    assert False
+
+                def get_bootloader_extra_time(self):
+                    assert False
+
+                def get_kernel_extra_init_cmdline(self):
+                    assert False
+
+            bbkiObj = bbki.Bbki(cfg)
+
+            bootEntrySpec = bbki.BootEntrySpec({
+                "arch": platform.machine(),
+                "kernel_type": "linux",
+                "kernel_params": {},
+                "kernel_addon_params": {
+                    "pnp": {},
+                    "noatime_default": {},
+                    "wireless_regdb": {},
+                    "linux_firmware": {"strict": None},
+                    "fedora_alsa_firmware": {"strict": None},
+                    "riptide_firmware": {"strict": None},
+                    "ipw2100_firmware": {"strict": None},
+                    "ipw2200_firmware": {"strict": None},
+                    "storage_layouts": {
+                        "efi-bcache-btrfs": None,
+                        "efi-btrfs": None,
+                        "efi-ext4": None,
+                        "bios-ext4": None,
+                        "squashfs-on-fat": None,
+                        "squashfs-on-isofs": None,
                     },
+                    "x86_32": {},
+                    "x86_intel": {},
+                    "x86_amd": {},
+                    "iwd": {},
+                    "vm_as_host": {},
+                    "desktop_functions": {},
                 },
-            ],
-            "system_init": "systemd",
-            "boot_mode": "bios",                                # not important when only build kernel and initramfs
-        }
-        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
+                "initramfs_params": {},
+            })
+
+            print("        - Synchronizing...")
+            bbkiObj.sync(bootEntrySpec)
+
+            print("        - Fetching...")
+            bbkiKernelBuilder = bbkiObj.get_kernel_installer(bootEntrySpec)
+            bbkiKernelBuilder.fetch_kernel()
+            for name in bbkiKernelBuilder.spec.kernel_addons:
+                bbkiKernelBuilder.fetch_kernel_addon(name)
+
+            print("        - Extracting...")
+            bbkiKernelBuilder.unpack()
+
+            print("        - Patching...")
+            bbkiKernelBuilder.patch_kernel()
+
+            print("        - Generating .config file...")
+            bbkiKernelBuilder.generate_kernel_config_file()
+
+            print("        - Building and installing...")
+            bbkiKernelBuilder.install_kernel()
+
+            print("        - Creating initramfs...")
+            bbkiKernelBuilder.install_initramfs()
+        """
+        buf = re.sub("^            ", "", buf)
+
+        custom_script_list = []
+
+        s = gstage4.scripts.PlacingFilesScript()
+        s.append_file("/root/build-kernel", buf)
+        custom_script_list.append(s)
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("python /root/build-kernel"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_generate_machine_id(self):
         s = gstage4.scripts.PlacingFilesScript()
