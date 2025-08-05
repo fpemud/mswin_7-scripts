@@ -64,7 +64,7 @@ class AssistOsBuilder:
 
     def build(self, arch, diskFsUuid, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        # ftKernel = gstage4.target_features.UseBbki()
+        ftKernel = gstage4.target_features.UseBbki()
         ftPackageManager = gstage4.target_features.UsePortage()
         ftServiceManager = gstage4.target_features.UseSystemd()
         ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
@@ -168,6 +168,7 @@ class AssistOsBuilder:
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["profile"]
             ftFixbug.update_target_settings(ts)
+            ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
             ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
@@ -291,7 +292,7 @@ class AssistOsBuilder:
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
-            builder.action_install_kernel()
+            builder.action_install_kernel()     # do nothing
             builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch, diskFsUuid))
 
         # step
