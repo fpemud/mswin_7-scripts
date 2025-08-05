@@ -570,15 +570,15 @@ class FmMain:
         if overlayName is not None and not layman.isOverlayExist(overlayName):
             # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
-            cloudDb = CloudOverlayDb()
-            cloudDb.update()
+            overlayDb = CloudOverlayDb()
+            overlayDb.update()
             print("")
 
             # add overlay
             if overlayVcsType is None:
-                if not cloudDb.hasOverlay(overlayName):
+                if not overlayDb.hasOverlay(overlayName):
                     return self._die("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName))
-                overlayVcsType, overlayUrl = cloudDb.getOverlayVcsTypeAndUrl(overlayName)
+                overlayVcsType, overlayUrl = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
                 self.infoPrinter.printInfo(">> Adding %s overlay \"%s\" from \"%s\"..." % (overlayVcsType, overlayName, overlayUrl))
             else:
                 self.infoPrinter.printInfo(">> Adding overlay...")

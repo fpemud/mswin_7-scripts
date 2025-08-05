@@ -95,12 +95,10 @@ class FmOtherHostManager:
             print("")
 
         # update overlay database if needed
-        cloudDb = None
-        if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
-            self.infoPrinter.printInfo(">> Updating overlay database...")
-            cloudDb = CloudOverlayDb()
-            cloudDb.update()
-            print("")
+        self.infoPrinter.printInfo(">> Updating overlay database...")
+        overlayDb = CloudOverlayDb()
+        overlayDb.update()
+        print("")
 
         # create neccessary builders
         assistOsBuilder = None
@@ -108,9 +106,9 @@ class FmOtherHostManager:
         stage4WinXpBuilder = None
         stage4Win7Builder = None
         if wdirAssistOsAmd64 is None or wdirAssistOsArm64 is None:
-            assistOsBuilder = AssistOsBuilder(self.infoPrinter, cloudDb, machine, True, FmConst.assistDiskName)
+            assistOsBuilder = AssistOsBuilder(self.infoPrinter, overlayDb, machine, True, FmConst.assistDiskName)
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
-            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
+            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, overlayDb, machine)
         if bWithStage4 and wdirStage4WinXp is None:
             stage4WinXpBuilder = Stage4WinXpBuilder(self.infoPrinter, self.param.tmpDirOnHdd)
         if bWithStage4 and wdirStage4Win7 is None:
@@ -268,11 +266,11 @@ class FmOtherHostManager:
         else:
             # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
-            cloudDb = CloudOverlayDb()
-            cloudDb.update()
+            overlayDb = CloudOverlayDb()
+            overlayDb.update()
             print("")
 
-            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, cloudDb, machine)
+            stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, overlayDb, machine)
 
             # download files
             with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
