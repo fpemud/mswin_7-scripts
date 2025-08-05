@@ -374,7 +374,6 @@ class FmSysChecker:
                     self._checkRepositories()
                     self._checkOverlays()
                     self._checkPortagePkgwhCfg(machine)
-                    self._checkSessionTypeMetaPackages()
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
