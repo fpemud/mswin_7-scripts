@@ -67,7 +67,6 @@ class Stage4GentooBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
         self._p.printInfo("- Initializing...")
@@ -99,7 +98,6 @@ class Stage4GentooBuilder:
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
-            ftFpemudOs.update_target_settings(ts)
             if c.is_enabled():
                 # we use ccache if host uses ccache
                 ts.build_opts.ccache = True
@@ -212,9 +210,6 @@ class TargetFeatureFpemudOs:
 
 # no lvm
 sys-boot/grub                                                                                              -device-mapper
-
-# lzo and lz4 is mutile exclusive for openvpn
-net-vpn/openvpn                                                                                            -lz4
 
 # don't use gentoo branding
 */*                                                                                                        -branding
