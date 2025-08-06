@@ -445,28 +445,35 @@ class TargetFeatureAssistOs:
                 },
             })
 
-            print(f"{indentStr}        - Synchronizing...")
+            print(indentStr, end="")
+            print("        - Synchronizing...")
             bbkiObj.sync(bootEntrySpec)
 
-            print(f"{indentStr}        - Fetching...")
+            print(indentStr, end="")
+            print("        - Fetching...")
             bbkiKernelBuilder = bbkiObj.get_kernel_installer(bootEntrySpec)
             bbkiKernelBuilder.fetch_kernel()
             for name in bbkiKernelBuilder.spec.kernel_addons:
                 bbkiKernelBuilder.fetch_kernel_addon(name)
 
-            print(f"{indentStr}        - Extracting...")
+            print(indentStr, end="")
+            print("        - Extracting...")
             bbkiKernelBuilder.unpack()
 
-            print(f"{indentStr}        - Patching...")
+            print(indentStr, end="")
+            print("        - Patching...")
             bbkiKernelBuilder.patch_kernel()
 
-            print(f"{indentStr}        - Generating .config file...")
+            print(indentStr, end="")
+            print("        - Generating .config file...")
             bbkiKernelBuilder.generate_kernel_config_file()
 
-            print(f"{indentStr}        - Building and installing...")
+            print(indentStr, end="")
+            print("        - Building and installing...")
             bbkiKernelBuilder.install_kernel()
 
-            print(f"{indentStr}        - Creating initramfs...")
+            print(indentStr, end="")
+            print("        - Creating initramfs...")
             bbkiKernelBuilder.install_initramfs()
         """
         buf = re.sub("^            ", "", buf, flags=re.M)
