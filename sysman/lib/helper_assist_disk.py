@@ -469,7 +469,7 @@ class TargetFeatureAssistOs:
             print(f"{indentStr}        - Creating initramfs...")
             bbkiKernelBuilder.install_initramfs()
         """
-        buf = re.sub("^            ", "", buf)
+        buf = re.sub("^            ", "", buf, flags=re.M)
         buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, diskFsUuid, arch, indentStr)
 
         custom_script_list = []
