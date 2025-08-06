@@ -12,6 +12,7 @@ import wstage4
 import tempfile
 import subprocess
 import grub_install
+import strict_portage
 import multiprocessing
 from fm_util import Util
 from fm_util import CloudCacheGentoo
@@ -166,6 +167,7 @@ class AssistOsBuilder:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["profile"]
+            ts.mirrors = strict_portage.cfg.PortageConfigDir().get_mirrors_obj().get_mirrors()
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
