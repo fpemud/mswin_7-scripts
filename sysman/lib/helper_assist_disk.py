@@ -365,7 +365,7 @@ class TargetFeatureAssistOs:
                             "mnt_opts": "",
                             "underlay_disk": {
                                 "type": "image-file-on-removable",
-                                "uuid": diskFsUuid,
+                                "uuid": %s,
                                 "image_file_path": "os/%s/rootfs.sqfs",
                             },
                         },
@@ -389,7 +389,8 @@ class TargetFeatureAssistOs:
                 def get_kernel_extra_init_cmdline(self):
                     assert False
 
-            bbkiObj = bbki.Bbki(cfg)
+            indentStr = "%s"
+            bbkiObj = bbki.Bbki(MyConfig())
 
             bootEntrySpec = bbki.BootEntrySpec({
                 "arch": platform.machine(),
@@ -443,8 +444,6 @@ class TargetFeatureAssistOs:
                 },
             })
 
-            indentStr = %s
-
             print(f"{indentStr}        - Synchronizing...")
             bbkiObj.sync(bootEntrySpec)
 
@@ -470,7 +469,7 @@ class TargetFeatureAssistOs:
             bbkiKernelBuilder.install_initramfs()
         """
         buf = re.sub("^            ", "", buf)
-        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, arch, indentStr)
+        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, diskFsUuid, arch, indentStr)
 
         custom_script_list = []
 
