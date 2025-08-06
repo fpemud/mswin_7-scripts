@@ -91,7 +91,7 @@ class Stage4GentooBuilder:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._stage4Info[arch]["profile"]
-            ts.mirrors = strict_portage.cfg.PortageConfigDir().get_mirrors_obj().get_mirrors()
+            ts.mirrors = strict_portage.cfg.PortageConfigDir().get_mirrors_obj().get_mirror_mapping()
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
