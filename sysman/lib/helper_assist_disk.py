@@ -390,6 +390,7 @@ class TargetFeatureAssistOs:
                     assert False
 
             indentStr = "%s"
+
             bbkiObj = bbki.Bbki(MyConfig())
 
             bootEntrySpec = bbki.BootEntrySpec({
