@@ -2,10 +2,8 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import re
 import io
-import json
-import shlex
-import mrget
 import socket
 import shutil
 import pycdlib
@@ -25,7 +23,7 @@ from fm_param import FmConst
 
 class AssistOsBuilder:
 
-    def __init__(self, infoPrinter, machine, bHasMemTest, showName):
+    def __init__(self, infoPrinter, cloudOverlayDb, machine, bHasMemTest, showName):
         self._targetSystemInfo = {
             "amd64": {
                 "subarch": "amd64",
@@ -41,6 +39,7 @@ class AssistOsBuilder:
             },
         }
         self._p = infoPrinter
+        self._cloudOverlayDb = cloudOverlayDb
         self._machine = machine
         self._bHasMemTest = bHasMemTest
         self._showName = showName
@@ -64,9 +63,10 @@ class AssistOsBuilder:
 
     def build(self, arch, diskFsUuid, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
-        ftPortage = gstage4.target_features.UsePortage()
-        ftSystemd = gstage4.target_features.UseSystemd()
-        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftKernel = gstage4.target_features.UseBbki()
+        ftPackageManager = gstage4.target_features.UsePortage()
+        ftServiceManager = gstage4.target_features.UseSystemd()
+        ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftUseCapability = gstage4.target_features.UseCapability()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftPreferBinPkg = gstage4.target_features.PreferBinaryPackage()
@@ -74,9 +74,9 @@ class AssistOsBuilder:
         ftPreferWayland = gstage4.target_features.PreferWayland()
         ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
-        ftNoVt = gstage4.target_features.NotUseVT()
+        ftNoVt = gstage4.target_features.DontUseVT()
         ftDisableFstab = gstage4.target_features.DisableFstab()
-        ftNotUsePypy = gstage4.target_features.NotUsePypy()
+        ftNotUsePypy = gstage4.target_features.DontUsePypy()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
         ftKmscon = gstage4.target_features.Kmscon()
         ftSshServer = gstage4.target_features.SshServer()
@@ -85,9 +85,9 @@ class AssistOsBuilder:
         ftChrony = gstage4.target_features.Chrony(exclusive=True)
         ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
         ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
-        ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
-        ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
-        ftNoSudo = gstage4.target_features.NotUseSudo()
+        ftNoPolkit = gstage4.target_features.DontUsePolicyKit()
+        ftNoLogrotate = gstage4.target_features.DontUseLogrotate()
+        ftNoSudo = gstage4.target_features.DontUseSudo()
         ftTailorSystemd = gstage4.target_features.TailorSystemd(
             disable_items=[
                 "systemd-udevd-socket-activation",
@@ -116,9 +116,17 @@ class AssistOsBuilder:
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
+                "systemd-ssh-proxy",
+                "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
+                "systemd-efi-boot-generator",               # we mount /boot in initramfs so this is uneccessary
+                "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
+                "systemd-ssh-generator",
+                "kernel-management",
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
+                "initrd-facility",                          # we don't use systemd in initramfs
+                "debug-facility",
             ]
         )
         ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
@@ -159,8 +167,9 @@ class AssistOsBuilder:
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["profile"]
             ftFixbug.update_target_settings(ts)
-            ftPortage.update_target_settings(ts)
-            ftSystemd.update_target_settings(ts)
+            ftKernel.update_target_settings(ts)
+            ftPackageManager.update_target_settings(ts)
+            ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftUseCapability.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
@@ -210,7 +219,7 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Installing overlays...")
         builder.action_create_overlays([
-            gstage4.repositories.UserDefinedOverlay("guru", "git", mrget.target_urls("mirror://github/gentoo/guru")[0]),
+            gstage4.repositories.UserDefinedOverlay("guru", *self._cloudOverlayDb.getOverlayVcsTypeAndUrl("guru")),
             gstage4.repositories.UserDefinedOverlay("mirrorshq-overlay", "git", "https://gitee.com/mirrorshq/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("your-own-os-overlay", "git", "https://gitee.com/your-own-os/gentoo-overlay"),
             gstage4.repositories.UserDefinedOverlay("fpemud-overlay", "git", "https://gitee.com/fpemud/gentoo-overlay"),                         # app-admin/fpemud-os-assist-disk-scripts
@@ -256,7 +265,7 @@ class AssistOsBuilder:
                 "sys-fs/dosfstools",            # manipulate fat filesystem
                 "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
                 "sys-fs/exfat-utils",           # manipulate exfat filesystem
-                # "sys-fs/f2fs-tools",      # FIXME: /sbin/sg_write_buffer from sys-fs/f2fs-tools collides with /usr/sbin/sg_write_buffer from sys-apps/sg3_utils under usr-merge
+                "sys-fs/f2fs-tools",
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",                # manipulate ntfs filesystem
@@ -267,8 +276,8 @@ class AssistOsBuilder:
             }
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftPortage.update_world_set(worldSet)
-            ftSystemd.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
+            ftServiceManager.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
             ftKmscon.update_world_set(worldSet)
             ftSshServer.update_world_set(worldSet)
@@ -282,7 +291,7 @@ class AssistOsBuilder:
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
-            builder.action_install_kernel()
+            builder.action_install_kernel()     # do nothing
             builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch, diskFsUuid))
 
         # step
@@ -329,48 +338,145 @@ class TargetFeatureAssistOs:
     def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
 
-        bbkiParam = {
-            "flags": "ki",                                       # only build kernel and initramfs
-            "build_options": {
-                "jobs": jobcountMake,
-                "loadavg": loadavg,
-            },
-            "kernel": {
-                "linux": {},
-            },
-            "kernel_addons": {
-                "pnp": {},
-                "noatime_default": {},
-                "wireless_regdb": {},
-                "linux_firmware": {"strict": None},
-                "fedora_alsa_firmware": {"strict": None},
-                "riptide_firmware": {"strict": None},
-                "ipw2100_firmware": {"strict": None},
-                "ipw2200_firmware": {"strict": None},
-                "x86_32": {},
-                "x86_intel": {},
-                "x86_amd": {},
-                "iwd": {},
-                "vm_as_host": {},
-                "desktop_functions": {},
-            },
-            "mount_points": [
-                {
-                    "mount_point": "/",
-                    "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs" % (diskFsUuid, arch),
-                    "fs_type": "squashfs",
-                    "mnt_opts": "",
-                    "underlay_disk": {
-                        "type": "image-file-on-removable",
-                        "uuid": diskFsUuid,
-                        "image_file_path": "os/%s/rootfs.sqfs" % (arch),
+        buf = """
+            import bbki
+            import platform
+
+            class MyConfig(bbki.ConfigBase):
+
+                @property
+                def flags(self):
+                    return bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
+
+                def get_fs_layout(self):
+                    return bbki.FsLayout()
+
+                def get_build_variable(self, var_name):
+                    return "--jobs=%d --load-average=%d"
+
+                def get_mount_points(self):
+                    return [
+                        {
+                            "mount_point": "/",
+                            "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
+                            "fs_type": "squashfs",
+                            "mnt_opts": "",
+                            "underlay_disk": {
+                                "type": "image-file-on-removable",
+                                "uuid": diskFsUuid,
+                                "image_file_path": "os/%s/rootfs.sqfs",
+                            },
+                        },
+                    ]
+
+                def get_system_init(self):
+                    return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
+
+                def get_core_dump_handler(self):
+                    return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.NONE)
+
+                def get_online_mount_points(self):
+                    assert False
+
+                def get_boot_mode(self):
+                    assert False
+
+                def get_bootloader_extra_time(self):
+                    assert False
+
+                def get_kernel_extra_init_cmdline(self):
+                    assert False
+
+            bbkiObj = bbki.Bbki(cfg)
+
+            bootEntrySpec = bbki.BootEntrySpec({
+                "arch": platform.machine(),
+                "kernel_type": "linux",
+                "kernel_params": {
+                },
+                "kernel_addon_params": {
+                    "pnp": {
+                    },
+                    "noatime_default": {
+                    },
+                    "wireless_regdb": {
+                    },
+                    "linux_firmware": {
+                        "strict": None
+                    },
+                    "fedora_alsa_firmware": {
+                        "strict": None
+                    },
+                    "riptide_firmware": {
+                        "strict": None
+                    },
+                    "ipw2100_firmware": {
+                        "strict": None
+                    },
+                    "ipw2200_firmware": {
+                        "strict": None
+                    },
+                    "storage_layouts": {
+                        "efi-bcache-btrfs": None,
+                        "efi-btrfs": None,
+                        "efi-ext4": None,
+                        "bios-ext4": None,
+                        "squashfs-on-fat": None,
+                        "squashfs-on-isofs": None,
+                    },
+                    "x86_32": {
+                    },
+                    "x86_intel": {
+                    },
+                    "x86_amd": {
+                    },
+                    "iwd": {
+                    },
+                    "vm_as_host": {
+                    },
+                    "desktop_functions": {
                     },
                 },
-            ],
-            "system_init": "systemd",
-            "boot_mode": "bios",                                # not important when only build kernel and initramfs
-        }
-        return gstage4.custom_actions.SimpleCustomAction(gstage4.scripts.OneLinerScript("bbki build %s" % (shlex.quote(json.dumps(bbkiParam)))))
+                "initramfs_params": {
+                },
+            })
+
+            print("        - Synchronizing...")
+            bbkiObj.sync(bootEntrySpec)
+
+            print("        - Fetching...")
+            bbkiKernelBuilder = bbkiObj.get_kernel_installer(bootEntrySpec)
+            bbkiKernelBuilder.fetch_kernel()
+            for name in bbkiKernelBuilder.spec.kernel_addons:
+                bbkiKernelBuilder.fetch_kernel_addon(name)
+
+            print("        - Extracting...")
+            bbkiKernelBuilder.unpack()
+
+            print("        - Patching...")
+            bbkiKernelBuilder.patch_kernel()
+
+            print("        - Generating .config file...")
+            bbkiKernelBuilder.generate_kernel_config_file()
+
+            print("        - Building and installing...")
+            bbkiKernelBuilder.install_kernel()
+
+            print("        - Creating initramfs...")
+            bbkiKernelBuilder.install_initramfs()
+        """
+        buf = re.sub("^            ", "", buf)
+        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, arch)
+
+        custom_script_list = []
+
+        s = gstage4.scripts.PlacingFilesScript()
+        s.append_file("/root/build-kernel", buf)
+        custom_script_list.append(s)
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("python /root/build-kernel"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_generate_machine_id(self):
         s = gstage4.scripts.PlacingFilesScript()

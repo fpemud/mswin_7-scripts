@@ -127,7 +127,7 @@ class FmSysChecker:
         self.ftPackageManager = gstage4.target_features.UsePortage()
         self.ftServiceManager = gstage4.target_features.UseSystemd()
         self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
-        self.ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        self.ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         self.ftDeNeutral = gstage4.target_features.DesktopEnvironmentNeutral()
         self.ftUseCapability = gstage4.target_features.UseCapability()
         self.ftUseGnomeKeyring = gstage4.target_features.UseGnomeKeyring()
@@ -139,10 +139,10 @@ class FmSysChecker:
         self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
         self.ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
-        self.ftNoVt = gstage4.target_features.NotUseVT()
+        self.ftNoVt = gstage4.target_features.DontUseVT()
         self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
         self.ftDisableFstab = gstage4.target_features.DisableFstab()
-        self.ftNotUsePypy = gstage4.target_features.NotUsePypy()
+        self.ftNotUsePypy = gstage4.target_features.DontUsePypy()
         self.ftSupportAll = [
             gstage4.target_features.SupportAllVideoFormat(),
             gstage4.target_features.SupportAllAudioFormat(),
@@ -161,20 +161,20 @@ class FmSysChecker:
         if "net-dns/avahi" in strict_portage.cfg.World().get_package_names():
             self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
         else:
-            self.ftZeroConf = gstage4.target_features.NotUseZeroConf()
+            self.ftZeroConf = gstage4.target_features.DontUseZeroConf()
         if "net-wireless/bluez" in strict_portage.cfg.World().get_package_names():
             self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
         else:
-            self.ftBluetooth = gstage4.target_features.NotUseBluetooth()
+            self.ftBluetooth = gstage4.target_features.DontUseBluetooth()
         if "net-print/cups-meta" in strict_portage.cfg.World().get_package_names():
             self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
         else:
-            self.ftPrinting = gstage4.target_features.NotUsePrinting()
+            self.ftPrinting = gstage4.target_features.DontUsePrinting()
         self.ftUseAllLlvmTargets = gstage4.target_features.UseAllLlvmTargets()
         self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
-        self.ftNoPolkit = gstage4.target_features.NotUsePolicyKit()
-        self.ftNoLogrotate = gstage4.target_features.NotUseLogrotate()
-        self.ftNoSudo = gstage4.target_features.NotUseSudo()
+        self.ftNoPolkit = gstage4.target_features.DontUsePolicyKit()
+        self.ftNoLogrotate = gstage4.target_features.DontUseLogrotate()
+        self.ftNoSudo = gstage4.target_features.DontUseSudo()
         self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
             "/etc/shells",
         ])
@@ -194,7 +194,7 @@ class FmSysChecker:
                 "systemd-hostnamed",                        # we don't change hostname dynamically
                 "systemd-firstboot",
                 "systemd-kexec",
-                "systemd-localed",                          # eselect is enough
+                "systemd-localed",                          # "eselect locale" is enough
                 "systemd-machined",
                 "systemd-networkd",
                 "systemd-oomd",
@@ -205,13 +205,21 @@ class FmSysChecker:
                 "systemd-sysext",
                 "systemd-sysupdate",
                 "systemd-sysusers",
-                "systemd-timedated",                        # eselect is enough
+                "systemd-timedated",                        # "eselect timezone" is enough
                 "systemd-timesyncd",                        # chrony is better
                 "systemd-update",
                 "systemd-userdbd",
+                "systemd-ssh-proxy",
+                "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
+                "systemd-efi-boot-generator",               # we mount /boot in initramfs so this is uneccessary
+                "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
+                "systemd-ssh-generator",
+                "kernel-management",
                 "fstab",
                 "fs-operations",
                 "ldconfig.service",                         # we update ld cache during package install, not system boot
+                "initrd-facility",                          # we don't use systemd in initramfs
+                "debug-facility",
             ]
         )
         self.ftTailorShadow = gstage4.target_features.TailorShadow(remove_items=[
@@ -252,7 +260,7 @@ class FmSysChecker:
         # self.ftTailorQemu = gstage4.target_features.TailorQemu(add_items=[
         #     "3dfx-patch",
         # ])
-        self.ftTailorWine = gstage4.target_features.TailorRsync(disable_items=[
+        self.ftTailorWine = gstage4.target_features.TailorWine(disable_items=[
             "auto-adding-menu-entries",
         ])
         self.ftUseGithubMirror = gstage4.target_features.UseGithubMirror()
@@ -366,7 +374,6 @@ class FmSysChecker:
                     self._checkRepositories()
                     self._checkOverlays()
                     self._checkPortagePkgwhCfg(machine)
-                    self._checkSessionTypeMetaPackages()
                     self._checkNews()
                     self._checkWorldFile()
                     self._checkRedundantRepositoryAndOverlay()
@@ -380,7 +387,6 @@ class FmSysChecker:
                         # self._checkPackageContentFile(machine, pkgNameVer)
                         self._checkPackageFileScope(pkgNameVer)
                         # self._checkPackageMd5(pkgNameVer)
-                        self._checkPkgByScript(pkgNameVer)
         finally:
             del self.infoPrinter
             del self.bAutoFix
@@ -696,22 +702,18 @@ class FmSysChecker:
 
     def _checkEtcOnlyUserCreatedFiles(self):
         # the following directories have /usr/lib/* counterpart, so only user created files are allowed in them
-        dirList = []
-        for fn in os.listdir("/etc"):
-            fullfn = os.path.join("/etc", fn)
-            if os.path.isdir(fullfn) and os.path.exists(os.path.join("/usr", "lib", fn)):
-                dirList.append(fullfn)
-        # dirList = [
-        #     "/etc/binfmt.d",
-        #     "/etc/environment.d",
-        #     "/etc/modprobe.d",
-        #     "/etc/modules-load.d",
-        #     "/etc/systemd/system",
-        #     "/etc/systemd/user",
-        #     "/etc/tmpfiles.d",
-        #     "/etc/udev/hwdb.d",
-        #     "/etc/udev/rules.d",
-        # ]
+        dirList = [
+            "/etc/NetworkManager/dispatcher.d"
+            "/etc/binfmt.d",
+            "/etc/environment.d",
+            "/etc/modprobe.d",
+            "/etc/modules-load.d",
+            "/etc/systemd/system",
+            "/etc/systemd/user",
+            "/etc/tmpfiles.d",
+            "/etc/udev/hwdb.d",
+            "/etc/udev/rules.d",
+        ]
 
         fileSet = None
         for dn in dirList:
@@ -844,6 +846,7 @@ class FmSysChecker:
         self.ftUseHuggingFaceMirror.update_target_settings(ts)
         self.ftSystemService.update_target_settings(ts)
         self.ftFpemudOs.update_target_settings(ts)
+        self.ftFpemudOs.update_target_settings_for_sessions(ts)
 
         # FIXME
         ts.install_mask = [
@@ -1271,7 +1274,7 @@ class FmSysChecker:
             cfg.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
             if len(cfg.get_classes()) > 0:
                 self.infoPrinter.printError("There should be no class in CUPS config.")
-        elif isinstance(self.ftPrinting, gstage4.target_features.NotUsePrinting):
+        elif isinstance(self.ftPrinting, gstage4.target_features.DontUsePrinting):
             if cfg.exists():
                 self.infoPrinter.printError("CUPS config should not exist.")
         else:
@@ -1451,13 +1454,6 @@ class FmSysChecker:
                     Util.forceDelete(fullfn)
                 else:
                     self.infoPrinter.printError("Redundant directory \"%s\" found." % (fullfn))
-
-    def _checkSessionTypeMetaPackages(self):
-        # FIXME:
-        # check all session types have meta packages
-        # check no redundant meta packages
-        for access, ui, business in self.ftFpemudOs.getSupportedSessionTypes():
-            pass
 
     def _checkNews(self):
         # check unread news
@@ -1667,7 +1663,7 @@ class FmSysChecker:
                         line = re.search(r"\S+\s+(\S+)(\s+|$)", line).group(1)
                         if not any([line.startswith(x + "/") for x in prefixList]):
                             self.infoPrinter.printError("Path \"%s\" is disallowed in \"%s\"." % (line, fullfn))
-        # it sucks that many packages have tmp files in the following directories
+        # it sucks that many packages have temp files in the following directories
         prefixList += ["/run", "/var/tmp", "/tmp"]
         for dirpath in ["/usr/lib/tmpfiles.d"]:
             if os.path.isdir(dirpath):
@@ -1852,16 +1848,6 @@ class FmSysChecker:
                             self.infoPrinter.printError("Symlink %s failes for gid verification." % (item[1]))
             else:
                 assert False
-
-    def _checkPkgByScript(self, pkgNameVer):
-        pass
-        # e2dir = Ebuild2Dir()
-        # fbasename = Util.portageGetPkgNameFromPkgAtom(pkgNameVer)
-        # if e2dir.hasPkgCheckScript(fbasename):
-        #     try:
-        #         e2dir.execPkgCheckScript(fbasename)
-        #     except Ebuild2CheckError as e:
-        #         self.infoPrinter.printError(e.message)
 
 
 class FmCheckException(Exception):

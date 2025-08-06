@@ -6,13 +6,11 @@ import re
 import sys
 import pwd
 import grp
-import spwd
 import glob
 import stat
 import time
 import json
 import http.client
-import mrget
 import errno
 import fcntl
 import shutil
@@ -1723,11 +1721,7 @@ class Util:
         }
 
         if reclone_on_failure:
-            if clone_url.startswith("mirror://"):
-                mrList = mrget.target_urls(clone_url)
-                clone_url = mrList[0]
-            else:
-                mrList = [clone_url]
+            assert clone_url is not None
         else:
             assert clone_url is None
 
@@ -1746,7 +1740,7 @@ class Util:
             if not os.path.isdir(os.path.join(dest_directory, ".git")):
                 mode = "clone"
                 break
-            if not cls.gitConfigCompare(dest_directory, "remote.origin.url", mrList):
+            if not cls.gitConfigCompare(dest_directory, "remote.origin.url", clone_url):
                 mode = "clone"
                 break
             if clone_config is not None:
@@ -1985,10 +1979,20 @@ class Util:
     @staticmethod
     def unixVerifyUserPassword(username, password):
         try:
-            item = spwd.getspnam(username)
-            return passlib.hosts.linux_context.verify(password, item.sp_pwd)
-        except KeyError:
-            return False
+            for line in Util.readListFile("/etc/shadow"):
+                parts = line.split(':')
+                if parts[0] == username:
+                    if len(parts) < 2:
+                        return False
+                    if parts[1].startswith(('!', '*')):
+                        # parts[1] is hashed password, skip locked or disabled accounts
+                        return False
+                    return passlib.hosts.linux_context.verify(password, parts[1])
+        except FileNotFoundError:
+            pass
+
+        # user not found
+        return False
 
     @staticmethod
     def geoGetCountry():

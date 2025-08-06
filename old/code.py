@@ -3,6 +3,14 @@ x11-base/xorg-server                          -elogind                        # 
 x11-base/xorg-server						  -suid -udev -xorg
 
 
+            # miscellaneous file systems
+            # FIXME
+            mc.select_by_symbol("MSDOS_FS", "m")
+            mc.select_tree_by_symbol("MSDOS_FS", "m,y", value_priority=mc.ValuePriority.USER_POLICY)
+            mc.select_by_symbol("CIFS", "m")
+            mc.select_tree_by_symbol("CIFS", "m,y", value_priority=mc.ValuePriority.USER_POLICY)
+
+
 
     @staticmethod
     def src_arch(bootEntry):
@@ -1429,6 +1437,8 @@ scandelay=X     This allows you to specify a given delay, in seconds, to be
             Util._updateDirImpl(of2, nf2, keepAbsList, dirCmpObj2)
 
 
+        # mr = mrget.target_urls("mirror://gentoo-portage", protocols=["rsync"])[0]
+        # subprocess.check_call(["rsync", "-rlptD", "-z", "-hhh", "--no-motd", "--delete", "--info=progress2", mr, repoDir])   # we use "-rlptD" insead of "-a" so that the remote user/group is ignored
 
 
 class FmRescueManager:

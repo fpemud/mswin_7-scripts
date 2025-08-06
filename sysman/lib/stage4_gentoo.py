@@ -2,7 +2,6 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
-import mrget
 import gstage4
 import multiprocessing
 from fm_util import Util
@@ -53,14 +52,11 @@ class Stage4GentooBuilder:
     def build(self, arch, workDir):
         ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseBbki()
-        ftPortage = gstage4.target_features.UsePortage()
-        ftSystemd = gstage4.target_features.UseSystemd()
-        ftNoDeprecate = gstage4.target_features.NotUseDeprecatedPackagesAndFunctions()
+        ftPackageManager = gstage4.target_features.UsePortage()
+        ftServiceManager = gstage4.target_features.UseSystemd()
+        ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
         ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
-        ftSshServer = gstage4.target_features.SshServer()
-        ftChrony = gstage4.target_features.Chrony(exclusive=True)
-        ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
         ftTailorGit = gstage4.target_features.TailorGit(add_items=[
             "http-connection-timeout-extension",
             "robust-extension",
@@ -71,7 +67,6 @@ class Stage4GentooBuilder:
         ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
             "robust-extension",
         ])
-        ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
         ftFpemudOs = TargetFeatureFpemudOs()
 
         # step
@@ -97,12 +92,10 @@ class Stage4GentooBuilder:
             ts.profile = self._stage4Info[arch]["profile"]
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
-            ftPortage.update_target_settings(ts)
-            ftSystemd.update_target_settings(ts)
+            ftPackageManager.update_target_settings(ts)
+            ftServiceManager.update_target_settings(ts)
             ftNoDeprecate.update_target_settings(ts)
             ftPreferGnu.update_target_settings(ts)
-            ftChrony.update_target_settings(ts)
-            ftNetworkManager.update_target_settings(ts)
             ftTailorGit.update_target_settings(ts)
             ftTailorWget.update_target_settings(ts)
             ftTailorRsync.update_target_settings(ts)
@@ -145,8 +138,8 @@ class Stage4GentooBuilder:
             worldSet.add("dev-vcs/subversion")
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
-            ftPortage.update_world_set(worldSet)
-            ftSystemd.update_world_set(worldSet)
+            ftPackageManager.update_world_set(worldSet)
+            ftServiceManager.update_world_set(worldSet)
             ftSupportAllTermType.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
@@ -154,41 +147,28 @@ class Stage4GentooBuilder:
         # step: this step does nothing
         builder.action_install_kernel()
 
-        # step
-        self._p.printInfo("- Enabling services...")
-        if True:
-            serviceList = []
-            builder.action_enable_services(service_list=serviceList)
+        # step: this step does nothing
+        builder.action_enable_services(service_list=[])
 
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
-        builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
-        builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
-        builder.add_and_run_custom_action("init_fpemud_os", ftFpemudOs.get_custom_action_init_fpemud_os())
-        builder.add_and_run_custom_action("robustify_by_barkspider", ftFpemudOs.get_custom_action_robustify_by_barkspider())
+        if True:
+            # FIXME, should be integrated into "sysman check" or "sysman init"
+            ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
+            builder.add_and_run_custom_action("pam_su_wheel_ok", ftPamSuWheelOk.get_custom_action())
+
+            builder.add_and_run_custom_action("init_fpemud_os", FpemudOsCustomActions.init_fpemud_os())
+
+            builder.add_and_run_custom_action("robustify_by_barkspider", FpemudOsCustomActions.robustify_by_barkspider())
 
         # step
         self._p.printInfo("- Installing extra packages...")
         if True:
-            worldSet = set()
-            serviceList = []
-            if True:
-                ftSshServer.update_world_set(worldSet)
-                ftSshServer.update_service_list(serviceList)
-            if True:
-                ftChrony.update_world_set(worldSet)
-                ftChrony.update_service_list(serviceList)
-            if True:
-                ftNetworkManager.update_world_set(worldSet)
-                ftNetworkManager.update_service_list(serviceList)
-            if True:
-                ftFpemudOs.update_world_set(worldSet)
-                ftFpemudOs.update_service_list(serviceList)
-            builder.add_and_run_custom_action("install_extra_packages", ftFpemudOs.get_custom_action_install_extra_packages(worldSet, serviceList))
+            builder.add_and_run_custom_action("install_extra_packages", FpemudOsCustomActions.install_extra_packages())
 
         # step
         self._p.printInfo("- Cleaning up...")
-        builder.add_and_run_custom_action("revert_etc_dir", ftFpemudOs.get_custom_action_revert_etc_dir())
+        builder.add_and_run_custom_action("revert_etc_dir", FpemudOsCustomActions.revert_etc_dir())
         builder.action_cleanup()
 
         # finish
@@ -208,7 +188,6 @@ class TargetFeatureFpemudOs:
     def update_target_settings(self, target_settings):
         assert "80-fpemud-os" not in target_settings.pkg_use_files
         assert "80-fpemud-os" not in target_settings.pkg_mask_files
-        assert "80-fpemud-os-sessions" not in target_settings.pkg_use_files
 
         target_settings.pkg_use_files["80-fpemud-os"] = self._useFileContent.strip("\n") + "\n"
 
@@ -218,82 +197,14 @@ class TargetFeatureFpemudOs:
         buf += self._maskDeprecatedFileContent.strip("\n") + "\n"
         target_settings.pkg_mask_files["80-fpemud-os"] = buf
 
+    def update_target_settings_for_sessions(self, target_settings):
+        assert "80-fpemud-os-sessions" not in target_settings.pkg_use_files
+
         buf = "app-admin/fpemud-os-gentoo-scripts"
         for access, ui, business in self.getSupportedSessionTypes():
             buf += " session-%s-%s-%s" % (access, ui, business)
         buf += "\n"
         target_settings.pkg_use_files["80-fpemud-os-sessions"] = buf
-
-    def update_world_set(self, world_set):
-        for access, ui, business in self.getSupportedSessionTypes():
-            if access == "physical" and ui == "gui" and business == "workstation":
-                world_set.add("x11-terms/kitty")
-                world_set.add("media-fonts/noto")
-                world_set.add("www-client/chromium")
-                world_set.add("app-office/libreoffice")
-                world_set.add("dev-util/meld")
-                world_set.add("app-editors/vscode")
-                world_set.add("media-gfx/gimp")
-
-    def update_service_list(self, service_list):
-        for access, ui, business in self.getSupportedSessionTypes():
-            if access == "physical" and ui == "gui" and business == "workstation":
-                if "greetd" not in service_list:
-                    service_list.append("greetd")
-
-    def get_custom_action_init_fpemud_os(self):
-        custom_script_list = []
-
-        pkgList = [
-            "app-admin/fpemud-os-gentoo-scripts",
-            "app-admin/fpemud-os-in-focus-db",
-        ]
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
-
-        custom_script_list.append(gstage4.scripts.OneLinerScript("mv /etc/mrget /etc/mrget.bak"))
-
-        s = gstage4.scripts.PlacingFilesScript()
-        if os.path.exists("/etc/machine-info"):
-            s.append_host_file("/etc/machine-info")
-        if os.path.exists("/etc/machine-hwcfg"):
-            s.append_host_file("/etc/machine-hwcfg")
-        s.append_host_dir("/etc/mrget")
-        custom_script_list.append(s)
-
-        # basic setup
-        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))
-        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
-
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
-
-    def get_custom_action_robustify_by_barkspider(self):
-        custom_script_list = []
-
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
-
-        # re-install packages so that they can be robustified
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 net-misc/wget"))
-
-        # change configure so that the applications can be robustified
-        custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
-
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
-
-    def get_custom_action_install_extra_packages(self, packageSet, serviceList):
-        custom_script_list = []
-        for p in packageSet:
-            custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))
-        for s in serviceList:
-            custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
-
-    def get_custom_action_revert_etc_dir(self):
-        custom_script_list = [
-            gstage4.scripts.OneLinerScript("rm -f /etc/machine-info"),
-            gstage4.scripts.OneLinerScript("rm -f /etc/machine-hwcfg"),
-            gstage4.scripts.OneLinerScript("rm -rf /etc/mrget ; mv /etc/mrget.bak /etc/mrget"),
-        ]
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     _useFileContent = """
 # don't build service files by default (needs gstage4.AddSystemServiceUseFlag)
@@ -301,9 +212,6 @@ class TargetFeatureFpemudOs:
 
 # no lvm
 sys-boot/grub                                                                                              -device-mapper
-
-# lzo and lz4 is mutile exclusive for openvpn
-net-vpn/openvpn                                                                                            -lz4
 
 # don't use gentoo branding
 */*                                                                                                        -branding
@@ -323,10 +231,6 @@ games-strategy/total-annihilation                                               
 """
 
     _maskFileContent = """
-# do not use wrapper program, which is complex
-net-wireless/ndiswrapper
-www-plugins/nspluginwrapper
-
 # use gvfs to handle user-mount & auto-mount
 sys-apps/pmount
 sys-apps/uam
@@ -347,9 +251,6 @@ www-apache/pwauth
 # I can't change setting for app-i18n/ibus-pinyin (bug?), ibus-sunpinyin, ibus-googlepinyin are good alternatives
 app-i18n/ibus-pinyin
 
-# there's no USE flag to make it not depend on sys-libs/libselinux
-sys-fs/f2fs-tools
-
 # these packages installs key files in /usr/src, which is bad
 dev-cpp/gmock
 
@@ -364,10 +265,6 @@ sys-fs/lvm2
 
 # it is a standalone program, somehow conflicts with net-p2p/bitcoind
 #net-p2p/bitcoin-qt
-
-# we should install non-software groups as few as possible
-# acct-group/netdev
-# acct-group/android
 
 # I think using realtime feature in Linux is not good, and, as a background component, it seems rtkit should not depend on polkit
 sys-auth/rtkit
@@ -394,3 +291,79 @@ sys-power/cpufreqd
 sys-power/cpufrequtils
 sys-power/ncpufreqd
 """
+
+
+class FpemudOsCustomActions:
+
+    @staticmethod
+    def init_fpemud_os():
+        custom_script_list = []
+
+        pkgList = [
+            "app-admin/fpemud-os-gentoo-scripts",
+            "app-admin/fpemud-os-in-focus-db",
+        ]
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("mv /etc/mrget /etc/mrget.bak"))
+
+        s = gstage4.scripts.PlacingFilesScript()
+        if os.path.exists("/etc/machine-info"):
+            s.append_host_file("/etc/machine-info")
+        if os.path.exists("/etc/machine-hwcfg"):
+            s.append_host_file("/etc/machine-hwcfg")
+        s.append_host_dir("/etc/mrget")
+        custom_script_list.append(s)
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman init"))        # from here on, sysman controls /etc/portage
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    @staticmethod
+    def robustify_by_barkspider():
+        custom_script_list = []
+
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
+
+        # re-install packages so that they can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 net-misc/wget"))
+
+        # change configure so that the applications can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    @staticmethod
+    def install_extra_packages():
+        packageSet = set()
+        serviceList = []
+        if True:
+            ftSshServer = gstage4.target_features.SshServer()
+            ftSshServer.update_world_set(packageSet)
+            ftSshServer.update_service_list(serviceList)
+        if True:
+            ftChrony = gstage4.target_features.Chrony(exclusive=True)
+            ftChrony.update_world_set(packageSet)
+            ftChrony.update_service_list(serviceList)
+        if True:
+            ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+            ftNetworkManager.update_world_set(packageSet)
+            ftNetworkManager.update_service_list(serviceList)
+
+        custom_script_list = []
+        for p in packageSet:
+            custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))
+        for s in serviceList:
+            custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    @staticmethod
+    def revert_etc_dir():
+        custom_script_list = [
+            gstage4.scripts.OneLinerScript("rm -f /etc/machine-info"),
+            gstage4.scripts.OneLinerScript("rm -f /etc/machine-hwcfg"),
+            gstage4.scripts.OneLinerScript("rm -rf /etc/mrget ; mv /etc/mrget.bak /etc/mrget"),
+        ]
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)

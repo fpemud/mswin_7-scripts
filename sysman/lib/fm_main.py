@@ -553,6 +553,9 @@ class FmMain:
     def installPackage(self, pkgName, bTest, overlayName, overlayVcsType, overlayUrl):
         assert (overlayVcsType is None and overlayUrl is None) or (overlayName is not None and overlayVcsType is not None and overlayUrl is not None)
 
+        if overlayName is not None and "/" not in pkgName:
+            return self._die("Category not specified when installing package from overlay.")
+
         # modify dynamic config
         self.infoPrinter.printInfo(">> Preparing...")
         layman = None
@@ -567,15 +570,15 @@ class FmMain:
         if overlayName is not None and not layman.isOverlayExist(overlayName):
             # update overlay database
             self.infoPrinter.printInfo(">> Updating overlay database...")
-            cloudDb = CloudOverlayDb()
-            cloudDb.update()
+            overlayDb = CloudOverlayDb()
+            overlayDb.update()
             print("")
 
             # add overlay
             if overlayVcsType is None:
-                if not cloudDb.hasOverlay(overlayName):
+                if not overlayDb.hasOverlay(overlayName):
                     return self._die("Overlay \"%s\" is not in overlay database, --vcs-type and --url must be specified." % (overlayName))
-                overlayVcsType, overlayUrl = cloudDb.getOverlayVcsTypeAndUrl(overlayName)
+                overlayVcsType, overlayUrl = overlayDb.getOverlayVcsTypeAndUrl(overlayName)
                 self.infoPrinter.printInfo(">> Adding %s overlay \"%s\" from \"%s\"..." % (overlayVcsType, overlayName, overlayUrl))
             else:
                 self.infoPrinter.printInfo(">> Adding overlay...")
@@ -583,7 +586,7 @@ class FmMain:
             print("")
 
         # enable overlay package
-        # FIXME: should guess package full name, should enable deps
+        # FIXME: should enable deps
         if overlayName is not None and layman.getOverlayType(overlayName) == "transient":
             self.infoPrinter.printInfo(">> Enable package \"%s\" in overlay \"%s\"..." % (pkgName, overlayName))
             layman.enableOverlayPackage(overlayName, pkgName)

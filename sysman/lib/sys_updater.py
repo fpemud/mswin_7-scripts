@@ -206,6 +206,8 @@ class FmSysUpdater:
         else:
             # base
             tKernelAddonDict.update({
+                "vt": {
+                },
                 "pnp": {
                     "peripheral": None,
                 },
@@ -225,6 +227,13 @@ class FmSysUpdater:
                 },
                 "ipw2200_firmware": {
                     "strict": None,
+                },
+                "storage_layouts": {
+                    # "efi-bcachefs": None,
+                    "efi-bcache-btrfs": None,
+                    "efi-btrfs": None,
+                    "efi-ext4": None,
+                    "bios-ext4": None,
                 },
             })
 
@@ -286,8 +295,8 @@ class FmSysUpdater:
                 "wine": {},
                 "desktop_functions": {},
                 "xpadneo": {
-                    "hid_xpadneo.rumble_attenuation": "100",      # disable rumble
-                    "hid_xpadneo.disable_shift_mode": "1",        # don't give xbox button extra functions
+                    "rumble_attenuation": "100",      # disable rumble
+                    "disable_shift_mode": "1",        # don't give xbox button extra functions
                 },
             })
 
