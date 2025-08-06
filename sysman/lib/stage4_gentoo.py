@@ -138,6 +138,7 @@ class Stage4GentooBuilder:
             worldSet = set()
             worldSet.add("dev-vcs/git")
             worldSet.add("dev-vcs/subversion")
+            worldSet.add("net-misc/wget")
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftPackageManager.update_world_set(worldSet)
