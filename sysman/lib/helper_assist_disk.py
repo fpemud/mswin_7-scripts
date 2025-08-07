@@ -365,7 +365,7 @@ class TargetFeatureAssistOs:
                             "mnt_opts": "",
                             "underlay_disk": {
                                 "type": "image-file-on-removable",
-                                "uuid": %s,
+                                "uuid": "%s",
                                 "image_file_path": "os/%s/rootfs.sqfs",
                             },
                         },
