@@ -357,7 +357,7 @@ class TargetFeatureAssistOs:
 
                 def get_mount_points(self):
                     return [
-                        {
+                        bbki.HostMountPoint({
                             "mount_point": "/",
                             "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
                             "fs_type": "squashfs",
@@ -367,7 +367,7 @@ class TargetFeatureAssistOs:
                                 "uuid": "%s",
                                 "image_file_path": "os/%s/rootfs.sqfs",
                             },
-                        },
+                        }),
                     ]
 
                 def get_system_init(self):
