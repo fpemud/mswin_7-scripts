@@ -364,8 +364,10 @@ class TargetFeatureAssistOs:
                             "mnt_opts": "",
                             "underlay_disk": {
                                 "type": "image-file-on-removable",
-                                "uuid": "%s",
+                                "uuid": "UUID=%s",
+                                "used_partition_table_types": ["mbr", "gpt"],
                                 "image_file_path": "os/%s/rootfs.sqfs",
+                                "children": [],
                             },
                         }),
                     ]
@@ -450,7 +452,7 @@ class TargetFeatureAssistOs:
 
             print(indentStr, end="")
             print("        - Fetching...")
-            bbkiKernelBuilder = bbkiObj.get_kernel_installer(bootEntrySpec)
+            bbkiKernelBuilder = bbkiObj.obtain_kernel_installer(bootEntrySpec)
             bbkiKernelBuilder.fetch_kernel()
             for name in bbkiKernelBuilder.spec.kernel_addons:
                 bbkiKernelBuilder.fetch_kernel_addon(name)
