@@ -3,6 +3,7 @@
 
 import os
 import gstage4
+import strict_portage
 import multiprocessing
 from fm_util import Util
 from fm_util import CloudCacheGentoo
@@ -89,6 +90,7 @@ class Stage4GentooBuilder:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._stage4Info[arch]["profile"]
+            ts.mirrors = strict_portage.cfg.PortageConfigDir().get_mirrors_obj().get_mirror_mapping()
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
@@ -135,6 +137,7 @@ class Stage4GentooBuilder:
             worldSet = set()
             worldSet.add("dev-vcs/git")
             worldSet.add("dev-vcs/subversion")
+            worldSet.add("net-misc/wget")
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftPackageManager.update_world_set(worldSet)
@@ -304,8 +307,6 @@ class FpemudOsCustomActions:
         ]
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge %s" % (" ".join(pkgList))))
 
-        custom_script_list.append(gstage4.scripts.OneLinerScript("mv /etc/mrget /etc/mrget.bak"))
-
         s = gstage4.scripts.PlacingFilesScript()
         if os.path.exists("/etc/machine-info"):
             s.append_host_file("/etc/machine-info")
@@ -363,6 +364,6 @@ class FpemudOsCustomActions:
         custom_script_list = [
             gstage4.scripts.OneLinerScript("rm -f /etc/machine-info"),
             gstage4.scripts.OneLinerScript("rm -f /etc/machine-hwcfg"),
-            gstage4.scripts.OneLinerScript("rm -rf /etc/mrget ; mv /etc/mrget.bak /etc/mrget"),
+            gstage4.scripts.OneLinerScript("rm -rf /etc/mrget"),
         ]
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)

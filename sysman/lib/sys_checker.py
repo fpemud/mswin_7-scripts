@@ -1139,7 +1139,7 @@ class FmSysChecker:
                     c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
 
                     fn = packageUse.get_member_obj("99-autouse")
-                    for pkgName, useList in fn.get_entries():
+                    for pkgName, useList in fn.get_use_flag_mapping().items():
                         for uf in useList:
                             if uf.startswith("-"):
                                 raise FmCheckException("invalid USE flag \"%s\" for package \"%s\" in %s" % (uf, pkgName, fn.path))

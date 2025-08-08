@@ -12,6 +12,7 @@ import wstage4
 import tempfile
 import subprocess
 import grub_install
+import strict_portage
 import multiprocessing
 from fm_util import Util
 from fm_util import CloudCacheGentoo
@@ -165,6 +166,7 @@ class AssistOsBuilder:
             ts = gstage4.TargetSettings()
             ts.arch = arch
             ts.profile = self._targetSystemInfo[arch]["profile"]
+            ts.mirrors = strict_portage.cfg.PortageConfigDir().get_mirrors_obj().get_mirror_mapping()
             ftFixbug.update_target_settings(ts)
             ftKernel.update_target_settings(ts)
             ftPackageManager.update_target_settings(ts)
@@ -291,7 +293,7 @@ class AssistOsBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
             builder.action_install_kernel()     # do nothing
-            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch, diskFsUuid))
+            builder.add_and_run_custom_action("real_build_kernel_and_initramfs", ftAssistOs.get_custom_action_build_kernel_and_initramfs(arch, diskFsUuid, self._p.getIndentStr()))
 
         # step
         self._p.printInfo("- Enabling services...")
@@ -334,7 +336,7 @@ class TargetFeatureAssistOs:
 
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
 
-    def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid):
+    def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid, indentStr):
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
 
         buf = """
@@ -362,7 +364,7 @@ class TargetFeatureAssistOs:
                             "mnt_opts": "",
                             "underlay_disk": {
                                 "type": "image-file-on-removable",
-                                "uuid": diskFsUuid,
+                                "uuid": "%s",
                                 "image_file_path": "os/%s/rootfs.sqfs",
                             },
                         },
@@ -386,7 +388,9 @@ class TargetFeatureAssistOs:
                 def get_kernel_extra_init_cmdline(self):
                     assert False
 
-            bbkiObj = bbki.Bbki(cfg)
+            indentStr = "%s"
+
+            bbkiObj = bbki.Bbki(MyConfig())
 
             bootEntrySpec = bbki.BootEntrySpec({
                 "arch": platform.machine(),
@@ -440,32 +444,39 @@ class TargetFeatureAssistOs:
                 },
             })
 
+            print(indentStr, end="")
             print("        - Synchronizing...")
             bbkiObj.sync(bootEntrySpec)
 
+            print(indentStr, end="")
             print("        - Fetching...")
             bbkiKernelBuilder = bbkiObj.get_kernel_installer(bootEntrySpec)
             bbkiKernelBuilder.fetch_kernel()
             for name in bbkiKernelBuilder.spec.kernel_addons:
                 bbkiKernelBuilder.fetch_kernel_addon(name)
 
+            print(indentStr, end="")
             print("        - Extracting...")
             bbkiKernelBuilder.unpack()
 
+            print(indentStr, end="")
             print("        - Patching...")
             bbkiKernelBuilder.patch_kernel()
 
+            print(indentStr, end="")
             print("        - Generating .config file...")
             bbkiKernelBuilder.generate_kernel_config_file()
 
+            print(indentStr, end="")
             print("        - Building and installing...")
             bbkiKernelBuilder.install_kernel()
 
+            print(indentStr, end="")
             print("        - Creating initramfs...")
             bbkiKernelBuilder.install_initramfs()
         """
-        buf = re.sub("^            ", "", buf)
-        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, arch)
+        buf = re.sub("^            ", "", buf, flags=re.M)
+        buf = buf % (jobcountMake, loadavg, diskFsUuid, arch, diskFsUuid, arch, indentStr)
 
         custom_script_list = []
 

@@ -2,6 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import mrget
+import pathlib
 import strict_portage
 from fm_util import Util
 from fm_util import CcacheLocalService
@@ -46,8 +47,7 @@ class DynCfgModifier:
             except ValueError:
                 pass
         if buf != "":
-            with open(portageCfgDir.mirrors_file_path, "w") as f:
-                f.write(buf)
+            pathlib.Path(portageCfgDir.mirrors_file_path).write_text(buf)
         else:
             Util.forceDelete(portageCfgDir.mirrors_file_path)
 
