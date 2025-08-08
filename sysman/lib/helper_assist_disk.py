@@ -357,9 +357,9 @@ class TargetFeatureAssistOs:
 
                 def get_mount_points(self):
                     return [
-                        bbki.HostMountPoint({
-                            "mount_point": "/",
-                            "dev_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
+                        bbki.HostMountPoint(**{
+                            "mountpoint": "/",
+                            "dev_path_or_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
                             "fs_type": "squashfs",
                             "mnt_opts": "",
                             "underlay_disk": {
