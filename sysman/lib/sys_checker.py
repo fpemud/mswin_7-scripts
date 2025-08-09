@@ -1268,8 +1268,9 @@ class FmSysChecker:
             checker.use_and_check_extra_dir(os.path.join(portageConfigDir.path, "bashrc.d"))
 
             # redundant files
-            if bFullCheck:
-                checker.finalize()
+            # FIXME
+            # if bFullCheck:
+            #     checker.finalize()
 
     def _checkCupsCfg(self):
         cfg = strict_cups_cfg.CupsCfg("2.4.0")
