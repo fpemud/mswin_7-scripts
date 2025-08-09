@@ -360,8 +360,8 @@ class TargetFeatureAssistOs:
                         bbki.HostMountPoint(**{
                             "mountpoint": "/",
                             "dev_path_or_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
-                            "fs_type": "squashfs",
-                            "mnt_opts": "",
+                            "fstype": "squashfs",
+                            "opts": "",
                             "underlay_disk": {
                                 "type": "image-file-on-removable",
                                 "uuid": "UUID=%s",
