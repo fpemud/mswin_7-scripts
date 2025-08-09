@@ -906,8 +906,6 @@ class FmSysChecker:
 
             # check /etc/portage/make.conf
             if True:
-                checker.allow_make_conf_file()
-
                 makeConf = portageConfigDir.get_make_conf_obj()
                 with makeConf.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_file()
@@ -1044,8 +1042,6 @@ class FmSysChecker:
 
             # check /etc/portage/repos.conf directory
             if True:
-                checker.allow_repos_conf_file_or_dir()
-
                 reposConf = portageConfigDir.get_repos_conf_obj(file_or_dir=False)
                 c = reposConf.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
                 c.check_self()
@@ -1053,8 +1049,6 @@ class FmSysChecker:
 
             # check /etc/portage/repo.postsync.d directory
             if len(ts.repo_postsync_patch_directories) > 0:
-                checker.allow_repo_postsync_dir()
-
                 scriptFn = "10-" + os.path.basename(gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
                 scriptDirFn = scriptFn + ".d"
 
@@ -1075,8 +1069,6 @@ class FmSysChecker:
 
             # check /etc/portage/package.accept_keywords directory
             if True:
-                checker.allow_package_accept_keywords_file_or_dir()
-
                 packageAcceptKeywords = portageConfigDir.get_package_accept_keywords_obj(file_or_dir=False)
                 with packageAcceptKeywords.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
@@ -1086,8 +1078,6 @@ class FmSysChecker:
 
             # check /etc/portage/package.license file
             if len(ts.pkg_license) > 0:
-                checker.allow_package_license_file_or_dir()
-
                 packageLicense = portageConfigDir.get_package_license_obj(file_or_dir=True)
                 with packageLicense.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_file(content="".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
@@ -1097,8 +1087,6 @@ class FmSysChecker:
 
             # check /etc/portage/package.mask directory
             if True:
-                checker.allow_package_mask_file_or_dir()
-
                 packageMask = portageConfigDir.get_package_mask_obj(file_or_dir=False)
                 with packageMask.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
@@ -1119,8 +1107,6 @@ class FmSysChecker:
 
             # check /etc/portage/package.unmask directory
             if True:
-                checker.allow_package_unmask_file_or_dir()
-
                 packageUnmask = portageConfigDir.get_package_unmask_obj(file_or_dir=False)
                 with packageUnmask.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
@@ -1128,8 +1114,6 @@ class FmSysChecker:
 
             # check /etc/portage/package.use directory
             if True:
-                checker.allow_package_use_file_or_dir()
-
                 packageUse = portageConfigDir.get_package_use_obj(file_or_dir=False)
                 c = packageUse.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
                 if True:
@@ -1203,8 +1187,6 @@ class FmSysChecker:
                     data["00-common"] = {
                         "*/*": ts.install_mask
                     }
-
-                checker.allow_package_env_file_or_dir()
 
                 packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
                 with packageEnv.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
