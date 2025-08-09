@@ -440,6 +440,8 @@ class TargetFeatureAssistOs:
                     },
                     "vm_as_host": {
                     },
+                    "display_simple": {
+                    },
                     "desktop_functions": {
                     },
                 },

@@ -293,6 +293,7 @@ class FmSysUpdater:
                 "vm_as_host": {},
                 # "virtualbox_as_host": {},
                 "wine": {},
+                "display_full": {},
                 "desktop_functions": {},
                 "xpadneo": {
                     "rumble_attenuation": "100",      # disable rumble
