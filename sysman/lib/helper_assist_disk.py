@@ -401,6 +401,7 @@ class TargetFeatureAssistOs:
                 },
                 "kernel_addon_params": {
                     "pnp": {
+                        "peripheral": None,
                     },
                     "noatime_default": {
                     },
