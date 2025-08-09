@@ -1269,8 +1269,7 @@ class FmSysChecker:
 
             # redundant files
             if bFullCheck:
-                if not self.bAutoFix:            # FIXME: auto fix in future
-                    checker.finalize()
+                checker.finalize()
 
     def _checkCupsCfg(self):
         cfg = strict_cups_cfg.CupsCfg("2.4.0")
