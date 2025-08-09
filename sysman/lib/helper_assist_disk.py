@@ -441,6 +441,7 @@ class TargetFeatureAssistOs:
                     "vm_as_host": {
                     },
                     "display_simple": {
+                        "boot-logger": None,
                     },
                     "desktop_functions": {
                     },
