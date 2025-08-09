@@ -1263,10 +1263,14 @@ class FmSysChecker:
                     fullfn = os.path.join(FmConst.bbkiKernelAddonDir, fn)
                     checker.use_and_check_extra_file(fullfn, checker=BbkiCfgFileUtil.checkKernelAddonCfgFileContent)
 
+            # check /etc/portage/bashrc & /etc/portage/bashrc.d
+            checker.use_and_check_extra_file(os.path.join(portageConfigDir.path, "bashrc"))
+            checker.use_and_check_extra_dir(os.path.join(portageConfigDir.path, "bashrc.d"))
+
             # redundant files
             if bFullCheck:
                 if not self.bAutoFix:            # FIXME: auto fix in future
-                    checker.finialize()
+                    checker.finalize()
 
     def _checkCupsCfg(self):
         cfg = strict_cups_cfg.CupsCfg("2.4.0")
