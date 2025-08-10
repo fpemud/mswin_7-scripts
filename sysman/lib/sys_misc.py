@@ -181,7 +181,7 @@ class FmOtherHostManager:
             self.infoPrinter.printInfo(">> Burning CD in %s..." % (devPath))
         else:
             assert False
-        assistDiskBuilder = AssistDiskBuilder(FmConst.assistDiskLabel, FmConst.assistDiskName)
+        assistDiskBuilder = AssistDiskBuilder(diskFsUuid, FmConst.assistDiskLabel, FmConst.assistDiskName)
         assistDiskBuilder.addAssistOs(wdirAssistOsAmd64)
         # assistDiskBuilder.addAssistOs(assistOsArm64)                  # FIXME
         if bWithStage4:
