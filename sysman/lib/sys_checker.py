@@ -389,8 +389,6 @@ class FmSysChecker:
                         # self._checkPackageMd5(pkgNameVer)
         finally:
             del self.infoPrinter
-            del self.bAutoFix
-            del self.bInit
 
     def _checkNotSystemdFirstBoot(self):
         # systemd does extra work which is more of a hindrance than a help when it thinks this is the first boot
