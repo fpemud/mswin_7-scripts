@@ -13,6 +13,8 @@ class FmConst:
     libexecDir = os.path.join("/usr/libexec", programName)
     dataDir = os.path.join("/usr/share", programName)
 
+    portageProfile = "profiles/default/linux/amd64/23.0"
+
     portageDataDir = "/var/lib/portage"
     portageCacheDir = "/var/cache/portage"
     portageDbDir = "/var/db/pkg"

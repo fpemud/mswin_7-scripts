@@ -902,7 +902,7 @@ class FmSysChecker:
             checker.check_self()
 
             # check /etc/portage/make.profile
-            checker.check_make_profile_link(EbuildRepositories().getRepoDir("gentoo"))
+            checker.check_make_profile_link(gentoo_repository_dir_path=EbuildRepositories().getRepoDir("gentoo"), fallback_profile=FmConst.portageProfile)
 
             # check /etc/portage/make.conf
             if True:
