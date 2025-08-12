@@ -1936,6 +1936,78 @@ class LvmUtil:
 
 
 
+
+        # install kernel modules, firmwares and executables for debugging, use bash as init
+        if self.trickDebug:
+            dstdir = os.path.join(self._initramfsTmpDir, self._be.kernel_modules_dirpath[1:])
+            if os.path.exists(dstdir):
+                shutil.rmtree(dstdir)
+            shutil.copytree(self._be.kernel_modules_dirpath, dstdir, symlinks=True)
+
+            dstdir = os.path.join(self._initramfsTmpDir, self._be.firmware_dirpath[1:])
+            if os.path.exists(dstdir):
+                shutil.rmtree(dstdir)
+            shutil.copytree(self._be.firmware_dirpath, dstdir, symlinks=True)
+
+            self._installBin("/bin/bash", self._initramfsTmpDir)
+            self._installBin("/bin/cat", self._initramfsTmpDir)
+            self._installBin("/bin/cp", self._initramfsTmpDir)
+            self._installBin("/bin/dd", self._initramfsTmpDir)
+            self._installBin("/bin/echo", self._initramfsTmpDir)
+            self._installBin("/bin/ls", self._initramfsTmpDir)
+            self._installBin("/bin/ln", self._initramfsTmpDir)
+            self._installBin("/bin/mount", self._initramfsTmpDir)
+            self._installBin("/bin/ps", self._initramfsTmpDir)
+            self._installBin("/bin/rm", self._initramfsTmpDir)
+            self._installBin("/bin/touch", self._initramfsTmpDir)
+            self._installBin("/usr/bin/basename", self._initramfsTmpDir)
+            self._installBin("/usr/bin/dirname", self._initramfsTmpDir)
+            self._installBin("/usr/bin/find", self._initramfsTmpDir)
+            self._installBin("/usr/bin/sleep", self._initramfsTmpDir)
+            self._installBin("/usr/bin/tree", self._initramfsTmpDir)
+            self._installBin("/usr/bin/xargs", self._initramfsTmpDir)
+            self._installBin("/usr/bin/hexdump", self._initramfsTmpDir)
+
+            self._installBin("/sbin/blkid", self._initramfsTmpDir)
+            self._installBin("/sbin/switch_root", self._initramfsTmpDir)
+
+            self._installBin("/bin/lsmod", self._initramfsTmpDir)
+            self._installBin("/bin/modinfo", self._initramfsTmpDir)
+            self._installBin("/sbin/modprobe", self._initramfsTmpDir)
+            shutil.copytree("/etc/modprobe.d", os.path.join(self._initramfsTmpDir, "etc", "modprobe.d"), symlinks=True)
+
+            self._installBin("/sbin/dmsetup", self._initramfsTmpDir)
+            self._installBin("/sbin/lvm", self._initramfsTmpDir)
+
+            if os.path.exists("/usr/bin/nano"):
+                self._installBin("/usr/bin/nano", self._initramfsTmpDir)
+
+            os.rename(os.path.join(self._initramfsTmpDir, "init"), os.path.join(self._initramfsTmpDir, "init.bak"))
+            os.symlink("/bin/bash", os.path.join(self._initramfsTmpDir, "init"))
+
+            with open(os.path.join(self._initramfsTmpDir, ".bashrc"), "w") as f:
+                f.write("echo \"<initramfs-debug> Mounting basic file systems\"\n")
+                f.write("mount -t sysfs none /sys\n")
+                f.write("mount -t proc none /proc\n")
+                f.write("mount -t devtmpfs none /dev\n")
+                f.write("\n")
+
+                f.write("echo \"<initramfs-debug> Loading all the usb drivers\"\n")
+                dstdir = os.path.join(self._be.kernel_modules_dirpath, "kernel", "drivers", "usb")
+                f.write("find \"%s\" -name \"*.ko\" | xargs basename -a -s \".ko\" | xargs /sbin/modprobe -a" % (dstdir))
+                f.write("\n")
+
+                f.write("echo \"<initramfs-debug> Loading all the hid drivers\"\n")
+                dstdir = os.path.join(self._be.kernel_modules_dirpath, "kernel", "drivers", "hid")
+                f.write("find \"%s\" -name \"*.ko\" | xargs basename -a -s \".ko\" | xargs /sbin/modprobe -a" % (dstdir))
+                f.write("\n")
+
+                f.write("echo \"<initramfs-debug> Loading all the input drivers\"\n")
+                dstdir = os.path.join(self._be.kernel_modules_dirpath, "kernel", "drivers", "input")
+                f.write("find \"%s\" -name \"*.ko\" | xargs basename -a -s \".ko\" | xargs /sbin/modprobe -a" % (dstdir))
+                f.write("\n")
+
+
 class CoreDumpHandler:
 
     class Type(enum.Enum):
