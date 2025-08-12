@@ -1610,7 +1610,7 @@ class PkgMerger:
         self._pretendOutput = ret.stdout.rstrip()
 
     def _updateUseFlag(self):
-        listBreakCycle = []
+        dictBreakCycle = {}
         dictAutoUse = {}
 
         bStart = False
@@ -1626,7 +1626,7 @@ class PkgMerger:
             if m is not None:
                 useFlagList = m.group(2).split(" ")
                 useFlagList = [x[1:] if x.startswith("+") else x for x in useFlagList]      # +minimal -> minimal
-                listBreakCycle.append((m.group(1), useFlagList))
+                dictBreakCycle[m.group(1)] = useFlagList
 
         bStart = False
         for line in self._pretendOutput.split("\n"):
@@ -1649,8 +1649,8 @@ class PkgMerger:
                     raise Exception("it seems the following USE flag change is neccessary \"%s\", unable to proceed" % (" ".join(useList2)))
             dictAutoUse[pkgAtom] = useList
 
-        if len(listBreakCycle) > 0:
-            pkgAtom, useFlagList = listBreakCycle[0]
+        if len(dictBreakCycle) > 0:
+            pkgAtom, useFlagList = next(iter(dictBreakCycle.items()))
             newLine = "=%s %s\n" % (pkgAtom, " ".join(useFlagList))
 
             if self._fnBreakCycle.exists():
@@ -1669,7 +1669,7 @@ class PkgMerger:
         if len(dictAutoUse) > 0:
             self._fnTmpAutoUse.merge_use_flag_mapping(dictAutoUse)
 
-        return len(dictAutoUse) > 0 or len(listBreakCycle) > 0
+        return len(dictAutoUse) > 0 or len(dictBreakCycle) > 0
 
     def _trickRemovePerl(self):
         # [ebuild   U    ] dev-lang/perl-5.40.0
