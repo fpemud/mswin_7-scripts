@@ -182,12 +182,6 @@ class BbkiConfig(bbki.ConfigBase):
     def get_system_init(self):
         return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
 
-    def get_core_dump_handler(self):
-        coreDumpHandlerFullfn = os.path.join(FmConst.libexecDir, "coredump-handler.py")
-        return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.CUSTOM,
-                                    core_pattern="|%s %%P %%u %%g %%s %%t %%h %%e" % (coreDumpHandlerFullfn),
-                                    core_pipe_limit="0x7fffffff")
-
     def get_online_mount_points(self):
         return self._onlineMountPoints
 

@@ -348,7 +348,7 @@ class FmSysChecker:
                     if True:
                         self._checkEtcOnlyUserCreatedFiles()    # regulation in /etc
                     if True:
-                        self._checkCoredumpCfg(bbkiObj)         # config in /proc
+                        self._checkCoredumpCfg()                # config in /proc
                         self._checkCpuFreqDriver()              # config in /sys
                         self._checkSeatCfg()                    # config in /etc
                         self._checkHostsFile()                  # config in /etc
@@ -551,14 +551,14 @@ class FmSysChecker:
                                             mounted_var=(len(PhysicalDiskMounts.find_entries_by_filter(lambda x: x.mountpoint.startswith("/var/"))) > 0))
             obj.check(auto_fix=self.bAutoFix, error_callback=self.infoPrinter.printError)
 
-    def _checkCoredumpCfg(self, bbkiObj):
+    def _checkCoredumpCfg(self):
         fullfn = "/proc/sys/kernel/core_pattern"
-        if pathlib.Path(fullfn).read_text() != bbkiObj.cfg.get_core_dump_handler().core_pattern:
+        if pathlib.Path(fullfn).read_text() != FmConst.corePattern:
             # no auto-fix should be done, need reboot
             self.infoPrinter.printError("Invalid content in %s." % (fullfn))
 
         fullfn = "/proc/sys/kernel/core_pipe_limit"
-        if pathlib.Path(fullfn).read_text() != bbkiObj.cfg.get_core_dump_handler().core_pipe_limit:
+        if pathlib.Path(fullfn).read_text() != FmConst.corePipeLimit:
             # no auto-fix should be done, need reboot
             self.infoPrinter.printError("Invalid content in %s." % (fullfn))
 

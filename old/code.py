@@ -1933,3 +1933,67 @@ class LvmUtil:
         # XXXXX so that we forward signal to remote process, FIXME
         cmd = "ssh -t -e none -p %d -F %s %s %s" % (self._wTelnetPort, self._cfgFile, self._hostname, " ".join(args2))
         Util.shellExec(cmd)
+
+
+
+class CoreDumpHandler:
+
+    class Type(enum.Enum):
+        NONE = "none"
+        TO_FILE = "to_file"
+        CUSTOM = "custom"
+
+    def __init__(self, core_dump_handler_type, **kwargs):
+        self.core_dump_handler_type = core_dump_handler_type
+        if self.core_dump_handler_type == self.Type.NONE:
+            assert len(kwargs) == 0
+        elif self.core_dump_handler_type == self.Type.TO_FILE:
+            # FIXME: convert kwargs to core_pattern and core_pipe_limit?
+            assert False
+        elif self.core_dump_handler_type == self.Type.CUSTOM:
+            assert "core_pattern" in kwargs and "core_pipe_limit" in kwargs
+            self.core_pattern = kwargs["core_pattern"]
+            self.core_pipe_limit = kwargs["core_pipe_limit"]
+        else:
+            assert False
+
+    def __eq__(self, other):
+        if type(self) is not type(other):
+            return False
+
+        if self.core_dump_handler_type != other.core_dump_handler_type:
+            return False
+
+        if self.core_dump_handler_type == self.Type.NONE:
+            pass
+        elif self.core_dump_handler_type in [self.Type.TO_FILE, self.Type.CUSTOM]:
+            if self.core_pattern != other.core_pattern:
+                return False
+            if self.core_pipe_limit != other.core_pipe_limit:
+                return False
+        else:
+            assert False
+
+        return True
+
+    def __hash__(self):
+        if self.core_dump_handler_type == self.Type.NONE:
+            return hash(self.core_dump_handler_type)
+        elif self.core_dump_handler_type in [self.Type.TO_FILE, self.Type.CUSTOM]:
+            return hash((self.core_dump_handler_type, self.core_pattern, self.core_pipe_limit))
+        else:
+            assert False
+
+
+        # register coredump handler
+        if coreDumpHandler.core_dump_handler_type == coreDumpHandler.Type.NONE:
+            pass
+        elif coreDumpHandler.core_dump_handler_type == coreDumpHandler.Type.TO_FILE:
+            # FIXME
+            assert False
+        elif coreDumpHandler.core_dump_handler_type == coreDumpHandler.Type.CUSTOM:
+            buf += "echo '%s' > /proc/sys/kernel/core_pattern\n" % (coreDumpHandler.core_pattern)
+            buf += "echo '%s' > /proc/sys/kernel/core_pipe_limit\n" % (coreDumpHandler.core_pipe_limit)
+            buf += "\n"
+        else:
+            assert False

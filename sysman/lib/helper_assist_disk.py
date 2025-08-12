@@ -375,9 +375,6 @@ class TargetFeatureAssistOs:
                 def get_system_init(self):
                     return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
 
-                def get_core_dump_handler(self):
-                    return bbki.CoreDumpHandler(bbki.CoreDumpHandler.Type.NONE)
-
                 def get_online_mount_points(self):
                     assert False
 
