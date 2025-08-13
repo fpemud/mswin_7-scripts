@@ -1791,12 +1791,6 @@ class FmSysChecker:
                 return
             itemList = Util.portageParseVarDbPkgContentFile(contf)
 
-        # filter extra files
-        if True:
-            wildcards = Util.repoGetPkgExtraFilesWildcards(FmConst.portageDbDir, pkgNameVer)
-            wildcards = strict_fsh.merge_wildcards(wildcards, ["+ /etc/***"])
-            itemList = [x for x in itemList if not strict_fsh.wildcards_match(x[1], wildcards)]
-
         # check md5
         for item in itemList:
             if item[0] == "dir":

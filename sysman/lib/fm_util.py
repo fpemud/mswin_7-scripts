@@ -1264,42 +1264,6 @@ class Util:
         pathlib.Path(os.path.join(repoDir, "metadata", "layout.conf")).write_text(buf)
 
     @staticmethod
-    def repoGetPkgExtraFilesWildcards(pkgDbDir, pkgAtom):
-        # get the content of pkg_extra_files()
-        ebuildFullFn = glob.glob(os.path.join(pkgDbDir, pkgAtom, "*.ebuild"))[0]
-        lineList = pathlib.Path(ebuildFullFn).read_text().split("\n")
-        startIdx = None
-        endIdx = None
-        for i in range(0, len(lineList)):
-            if lineList[i] == "pkg_extra_files() {":
-                startIdx = i
-                continue
-            if startIdx is not None and lineList[i] == "}":
-                endIdx = i
-                break
-        if startIdx is None:
-            return []
-
-        # run pkg_extra_files(), get the result
-        # FIXME: not the context only have CHOST, it lacks a lot
-        funcContent = "\n".join(lineList[startIdx:endIdx+1])
-        ret = Util.cmdCall("bash", "-c", "%s\nexport CHOST=%s\npkg_extra_files" % (funcContent, Util.portageGetChost()))
-
-        # convert the result to wildcards
-        wildcards = []
-        for w in ret.split("\n"):
-            w = w.strip()
-            if w == "" or w.startswith("#"):
-                continue
-            if w.startswith("~"):
-                continue
-            wildcards.append("+ %s" % (w))
-            if os.path.realpath(w) != w:
-                wildcards.append("+ %s" % (os.path.realpath(w)))
-
-        return wildcards
-
-    @staticmethod
     def wgetSpider(url):
         return Util.cmdCallTestSuccess("wget", "--spider", url)
 
