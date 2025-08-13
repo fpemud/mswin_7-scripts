@@ -304,6 +304,7 @@ if args.op == "help":
     print("Basic Usage:")
     print("")
     print("  sysman show")
+    print("    * Show boot information")
     print("    * Show storage layout information")
     print("    * Show users and groups")
     print("    * Show package repositories and overlays")

@@ -1428,17 +1428,8 @@ class Util:
         return mirrorDict
 
     @staticmethod
-    def portageGetArch():
-        return "amd64"
-
-    @staticmethod
-    def portageGetArchAndSubArch():
-        # FIXME
-        return ("amd64", "amd64")
-
-    @staticmethod
     def portageGetChost():
-        return Util.shellCall("portageq envvar CHOST 2>/dev/null").rstrip("\n")
+        return Util.shellCall("portageq envvar CHOST").rstrip("\n")
 
     @staticmethod
     def portageGetJobCount(makeConf):
