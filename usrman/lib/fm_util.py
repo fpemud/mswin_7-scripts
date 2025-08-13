@@ -14,8 +14,6 @@ import shutil
 import random
 import pathlib
 import asyncio
-import filecmp
-import fnmatch
 import termios
 import hashlib
 import blessed

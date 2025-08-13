@@ -1243,12 +1243,12 @@ class EbuildOverlays:
             repoDir = self._repoman.getRepoDir(repoName)
             infoDict[repoName] = set(Util.repoGetEbuildDirList(repoDir))
 
-        # get to-be-removed packages that duplicates with repository from overlay
-        pkgRemoved = []
+        # get to-be-removed packages that duplicates with repositories
+        pkgRemoved = set()
         oDirInfo = set(Util.repoGetEbuildDirList(overlayFilesDir))
         for k, v in infoDict.items():
             for item in list(v & oDirInfo):
-                pkgRemoved.append(item)
+                pkgRemoved.add(item)
 
         # record to-be-removed packages
         if len(pkgRemoved) > 0:
