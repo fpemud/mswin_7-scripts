@@ -1432,15 +1432,6 @@ class Util:
         return Util.shellCall("portageq envvar CHOST").rstrip("\n")
 
     @staticmethod
-    def portageGetJobCount(makeConf):
-        s = Util.getMakeConfVar(makeConf, "MAKEOPTS")
-        m = re.search("--jobs=([0-9]+)", s)
-        if m is not None:
-            return int(m.group(1))
-        else:
-            return 1
-
-    @staticmethod
     def portageParseVarDbPkgContentFile(filename):
         # portage must be patched
         #
