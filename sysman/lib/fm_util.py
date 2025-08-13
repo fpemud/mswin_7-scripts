@@ -1428,10 +1428,6 @@ class Util:
         return mirrorDict
 
     @staticmethod
-    def portageGetChost():
-        return Util.shellCall("portageq envvar CHOST").rstrip("\n")
-
-    @staticmethod
     def portageParseVarDbPkgContentFile(filename):
         # portage must be patched
         #

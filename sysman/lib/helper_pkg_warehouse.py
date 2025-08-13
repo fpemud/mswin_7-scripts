@@ -13,6 +13,7 @@ import pygit2
 import gstage4
 import portage
 import pathlib
+import platform
 import fileinput
 import subprocess
 import strict_portage
@@ -64,8 +65,7 @@ class PkgWarehouse:
         return ret
 
     def getKeywordList(self):
-        chost = Util.portageGetChost()
-        arch = chost[:chost.index("-")]
+        arch = platform.machine()
         if arch == "x86":
             return ["x86"]
         elif arch == "x86_64":

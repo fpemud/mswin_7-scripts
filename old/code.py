@@ -2020,6 +2020,10 @@ class LvmUtil:
 
 
 
+    @staticmethod
+    def portageGetChost():
+        return Util.shellCall("portageq envvar CHOST 2>/dev/null").rstrip("\n")
+
 
 
 
