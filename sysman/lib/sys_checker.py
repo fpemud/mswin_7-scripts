@@ -12,6 +12,7 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
+import itertools
 import subprocess
 import strict_pgs
 import strict_fsh
@@ -283,20 +284,20 @@ class FmSysChecker:
         self._checkSeatCfg()
 
         machine = strict_hwcfg.probe()
-        try:
-            self._checkPortageCfg(machine, bFullCheck=False)
-        except FmCheckException:
-            if self.bInit:
-                # auto fix aggressively, then check again
-                Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
-                Util.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
+        for c in itertools.count():
+            try:
                 self._checkPortageCfg(machine, bFullCheck=False)
-            else:
-                raise
-
-        if repositoryOverlayCheck:
-            self._checkRepositories(bFullCheck=False)
-            self._checkOverlays(bFullCheck=False)
+                if repositoryOverlayCheck:
+                    self._checkRepositories(bFullCheck=False)
+                    self._checkOverlays(bFullCheck=False)
+            except FmCheckException:
+                if self.bInit and c == 0:
+                    # auto fix aggressively, then check again
+                    Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
+                    Util.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
+                    continue
+                else:
+                    raise
 
     def fullCheck(self, deepHardwareCheck, deepFileSystemCheck):
         self.infoPrinter = self.param.infoPrinter
