@@ -1487,14 +1487,6 @@ class Util:
         return True
 
     @staticmethod
-    def getAbsPathList(dirname, pathList):
-        pathList2 = []
-        for i in range(0, len(pathList)):
-            assert not os.path.isabs(pathList[i])
-            pathList2.append(os.path.join(dirname, pathList[i]))
-        return pathList2
-
-    @staticmethod
     def getFileList(dirName, level, typeList):
         """typeList is a string, value range is "d,f,l,a"
            returns basename"""
