@@ -79,7 +79,7 @@ class Stage4GentooBuilder:
             s = gstage4.Settings()
             s.program_name = FmConst.programName
             s.log_dir = None
-            s.verbose_level = 2
+            s.verbose_level = 0
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = Util.getPhysicalMemorySize() * 1024 * 1024 * 1024
             s.host_cooling_level = 10 if Util.hwcfgGetFanComponent(self._machine) is not None else 1
@@ -154,6 +154,7 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Initializing Fpemud OS...")
+        s.verbose_level = 2                                                     # FIXME
         if True:
             # FIXME, should be integrated into "sysman check" or "sysman init"
             ftPamSuWheelOk = gstage4.target_features.PamSuWheelOk()
