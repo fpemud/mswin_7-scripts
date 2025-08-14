@@ -15,12 +15,10 @@ from usr_session_helper_vnc import UsrSessionHelperVnc
 class UsrSession:
 
     class Access:
-        LOCAL = "local"
-        REMOTE = "remote"
-        PHYSICAL = "physical"           # deprecated: access method or access protocol is transparent to usrman
-        SSH = "ssh"                     # deprecated: access method or access protocol is transparent to usrman
-        RDP = "rdp"                     # deprecated: access method or access protocol is transparent to usrman
-        VNC = "vnc"                     # deprecated: access method or access protocol is transparent to usrman
+        PHYSICAL = "physical"
+        SSH = "ssh"
+        RDP = "rdp"
+        VNC = "vnc"
 
     class Ui:
         # primary UIs
@@ -41,8 +39,6 @@ class UsrSession:
     @classmethod
     def getAccessDescription(cls, access):
         t = {
-            cls.Access.LOCAL: "User is in front of a physical seat of this system.",
-            cls.Access.REMOTE: "User interacts with this system remotely using network protocol.",
             cls.Access.PHYSICAL: "User is in front of a physical seat of this system.",
             cls.Access.SSH: "User interacts with this system using SSH protocol.",
             cls.Access.RDP: "User interacts with this system using RDP protocol.",

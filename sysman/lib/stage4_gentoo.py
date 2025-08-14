@@ -183,8 +183,63 @@ class TargetFeatureFpemudOs:
 
     @staticmethod
     def getSupportedSessionTypes():
+        # backend (old name: access):
+        #   seat:       (old name: physical) the session owns the whole seat.
+        #   compositor: the seat is controlled by a compositor (it is a virtual concept, it may be composed by multiple
+        #               separate components) which fully manages input, graphics, sound, etc.
+        #               the session runs on this compositor.
+        #   ssh:        the session runs as a ssh server session, using basic SSH protocol underhood, without any extension.
+        #   rdp:        the session runs as a rdp server session.
+        #   vnc:        the session runs as a vnc server session, using standard VNC protocol underhood, with no extension.
+        #   tigervnc:   the session runs as a tigervnc server session.
+        #   realvnc:    the session runs as a realvnc server session.
+        #   frcli:      the session runs as a frcli server session.
+        #               frcli server uses "Fpemud Remote Command Line Interface" protocol, which is a dirty but feature-rich protocol composed of ssh, mosh, pipewire-on-net etc.
+        #   fvnc:       the session runs as a fvnc server session.
+        #               frcli server uses "Fpemud VNC" protocol, which is a dirty but feature-rich protocol composed of vnc, pipewire-on-net etc.
+        # 
+        # ui:
+        #   cli:        provides a command line shell.
+        #   acli:       provides "cli ui", and offer features similar to Kitty for displaying images and videos, supports audio I/O, and various peripherals are also functional.
+        #   wayfire:    provides a wayfire based desktop environment.
+        #   fwayfire:   (old name: gui) provides "wayfire ui", but customized by fpemud.
+        #   kodi:       provides a KODI user interface.
+        #   fkodi:      provides "kodi ui", but customized by fpemud.
+        #   vrwayfire:  provides a wayfire desktop environment, with VR functionality
+        #   fvrwayfire: provides "wayfire ui", but customized by fpemud.
+        #   vrkodi:     provides a KODI user interface, with VR functionality
+        #   fvrkodi:    provides "kodi ui", but customized by fpemud.
+        #   osjs:       provides OS.js web user interface, with all advanced function such as peripheral redirection and 3D acceleration.
+        #   mswin_7:    users operates a Microsoft Windows 7 virtual machine as if it were this system, with all peripherals being managed by the virtual machine.
+        # 
+        # business:
+        #   workstation: As a workstation
+        #   ecenter: As an entertainment center
+        #   pterm: As a personal terminal (such as mobile-phone)
+        # 
+
         return [
-            ("physical", "gui", "workstation"),
+            ("physical", "gui", "workstation"),     # should be replaced by ("seat", "fwayfire", "workstation")
+            # ("seat", "cli", "workstation"),
+            # ("seat", "acli", "workstation"),
+            # ("seat", "wayfire", "workstation"),
+            # ("seat", "fwayfire", "workstation"),
+            # ("seat", "vrwayfire", "workstation"),
+            # ("seat", "fvrwayfire", "workstation"),
+            # ("seat", "mswin_7", "workstation"),
+            # ("seat", "kodi", "ecenter"),
+            # ("seat", "fkodi", "ecenter"),
+            # ("seat", "vrkodi", "ecenter"),
+            # ("seat", "fvrkodi", "ecenter"),
+            # ("ssh", "cli", "workstation"),
+            # ("frcli", "cli", "workstation"),
+            # ("frcli", "acli", "workstation"),
+            # ("frcli", "acli", "ecenter"),
+            # ("fvnc", "wayfire", "workstation"),
+            # ("fvnc", "fwayfire", "workstation"),
+            # ("fvnc", "mswin_7", "workstation"),
+            # ("fvnc", "kodi", "ecenter"),
+            # ("fvnc", "fkodi", "ecenter"),
         ]
 
     def update_target_settings(self, target_settings):
