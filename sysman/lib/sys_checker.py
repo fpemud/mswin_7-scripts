@@ -284,20 +284,44 @@ class FmSysChecker:
         self._checkSeatCfg()
 
         machine = strict_hwcfg.probe()
+
         for c in itertools.count():
             try:
                 self._checkPortageCfg(machine, bFullCheck=False)
-                if repositoryOverlayCheck:
-                    self._checkRepositories(bFullCheck=False)
-                    self._checkOverlays(bFullCheck=False)
             except FmCheckException:
                 if self.bInit and c == 0:
                     # auto fix aggressively, then check again
-                    Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
                     Util.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
+                    Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
                     continue
                 else:
                     raise
+
+        if repositoryOverlayCheck:
+            for c in itertools.count():
+                try:
+                    self._checkRepositories(bFullCheck=False)
+                except FmCheckException:
+                    if self.bInit and c == 0:
+                        # auto fix aggressively, then check again
+                        Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
+                        continue
+                    else:
+                        raise
+
+        if repositoryOverlayCheck:
+            for c in itertools.count():
+                try:
+                    self._checkOverlays(bFullCheck=False)
+                except FmCheckException:
+                    if self.bInit and c == 0:
+                        # auto fix aggressively, then check again
+                        repoman = EbuildRepositories()
+                        repoCfgFnList = [os.path.basename(repoman.getRepoCfgReposFile(x)) for x in repoman.getRepositoryList()]
+                        Util.removeDirContentExclude(FmConst.portageCfgReposDir, repoCfgFnList)
+                        continue
+                    else:
+                        raise
 
     def fullCheck(self, deepHardwareCheck, deepFileSystemCheck):
         self.infoPrinter = self.param.infoPrinter
