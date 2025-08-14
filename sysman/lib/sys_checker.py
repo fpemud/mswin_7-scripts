@@ -798,6 +798,8 @@ class FmSysChecker:
             cfgObj = cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, unit_name=s)
             if cfgObj is not None and not cfgObj.is_enabled():
                 self.infoPrinter.printError("\"%s\" is not enabled." % (s))
+            else:
+                print("*****debug: %s not exists" % (s))
 
     def _checkPortageCfg(self, machine, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
