@@ -12,7 +12,6 @@ import ntplib
 import pathlib
 import filecmp
 import gstage4
-import itertools
 import subprocess
 import strict_pgs
 import strict_fsh
@@ -284,43 +283,34 @@ class FmSysChecker:
         self._checkSeatCfg()
 
         machine = strict_hwcfg.probe()
-        for c in itertools.count():
-            try:
-                self._checkPortageCfg(machine, bFullCheck=False)
-            except FmCheckException:
-                if self.bInit and c == 0:
-                    # auto fix aggressively, then check again
+        try:
+            self._checkPortageCfg(machine, bFullCheck=False)
+        except FmCheckException:
+            if self.bInit:
+                # auto fix aggressively, then check again
+                if True:
                     Util.forceDelete(os.path.join(FmConst.portageCfgUseDir, "99-autouse"))
                     Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
-                    continue
-                else:
-                    raise
+                self._checkPortageCfg(machine, bFullCheck=False)
 
         if repositoryOverlayCheck:
-            for c in itertools.count():
-                try:
+            try:
+                self._checkRepositories(bFullCheck=False)
+            except FmCheckException:
+                if self.bInit:
+                    # auto fix aggressively, then check again
+                    Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
                     self._checkRepositories(bFullCheck=False)
-                except FmCheckException:
-                    if self.bInit and c == 0:
-                        # auto fix aggressively, then check again
-                        Util.removeDirContentExclude(FmConst.portageCfgReposDir, [])
-                        continue
-                    else:
-                        raise
-
-        if repositoryOverlayCheck:
-            for c in itertools.count():
-                try:
-                    self._checkOverlays(bFullCheck=False)
-                except FmCheckException:
-                    if self.bInit and c == 0:
-                        # auto fix aggressively, then check again
+            try:
+                self._checkOverlays(bFullCheck=False)
+            except FmCheckException:
+                if self.bInit:
+                    # auto fix aggressively, then check again
+                    if True:
                         repoman = EbuildRepositories()
                         repoCfgFnList = [os.path.basename(repoman.getRepoCfgReposFile(x)) for x in repoman.getRepositoryList()]
                         Util.removeDirContentExclude(FmConst.portageCfgReposDir, repoCfgFnList)
-                        continue
-                    else:
-                        raise
+                    self._checkOverlays(bFullCheck=False)
 
     def fullCheck(self, deepHardwareCheck, deepFileSystemCheck):
         self.infoPrinter = self.param.infoPrinter
