@@ -778,11 +778,11 @@ class FmSysChecker:
 
     def _checkSystemServiceEnablement(self):
         mustEnableServiceList = [
-            "kmod-static-nodes.service",
-            "kmod-no-static-nodes.service",
+            "kmod-static-nodes",
+            "kmod-no-static-nodes",
         ]
         mustEnableServiceList += [          # FIXME
-            "iio-sensor-proxy.service",     # multiplex daemon for iio-sensor
+            "iio-sensor-proxy",             # multiplex daemon for iio-sensor
         ]
         self.ftChrony.update_service_list(mustEnableServiceList)
         self.ftNetworkManager.update_service_list(mustEnableServiceList)
@@ -796,7 +796,7 @@ class FmSysChecker:
         cfgDirObj = strict_systemd.cfg.SysCfgDir()
         for s in mustEnableServiceList:
             print("*****debug: %s" % (s))
-            cfgObj = cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, unit_name=s)
+            cfgObj = cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, unit_name="%s.service" % (s))
             if cfgObj is not None and not cfgObj.is_enabled():
                 self.infoPrinter.printError("\"%s\" is not enabled." % (s))
             else:
