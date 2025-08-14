@@ -284,7 +284,6 @@ class FmSysChecker:
         self._checkSeatCfg()
 
         machine = strict_hwcfg.probe()
-
         for c in itertools.count():
             try:
                 self._checkPortageCfg(machine, bFullCheck=False)
