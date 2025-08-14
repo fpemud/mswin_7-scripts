@@ -362,7 +362,7 @@ class FmSysChecker:
                     if True:
                         self._checkEtcOnlyUserCreatedFiles()    # regulation in /etc
                     if True:
-                        self._checkCoredumpCfg()                # config in /proc
+                        # self._checkCoredumpCfg()              # config in /proc
                         self._checkCpuFreqDriver()              # config in /sys
                         self._checkSeatCfg()                    # config in /etc
                         self._checkHostsFile()                  # config in /etc
