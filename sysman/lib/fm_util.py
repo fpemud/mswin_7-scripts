@@ -546,50 +546,6 @@ class Util:
             return int(m.group(1)) // 1024 // 1024 + 1
 
     @staticmethod
-    def systemdIsServiceEnabled(serviceName):
-        # FIXME: should not rpc to systemd
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                             Gio.DBusProxyFlags.NONE,
-                                             None,
-                                             "org.freedesktop.systemd1",            # bus_name
-                                             "/org/freedesktop/systemd1",           # object_path
-                                             "org.freedesktop.systemd1.Manager")    # interface_name
-        return (obj.GetUnitFileState("(s)", serviceName) == "enabled")
-
-    @staticmethod
-    def systemdGetAllServicesEnabled():
-        # FIXME: should not rpc to systemd
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                             Gio.DBusProxyFlags.NONE,
-                                             None,
-                                             "org.freedesktop.systemd1",            # bus_name
-                                             "/org/freedesktop/systemd1",           # object_path
-                                             "org.freedesktop.systemd1.Manager")    # interface_name
-        ret = []
-        for unitFile, unitState in obj.ListUnitFiles():
-            if unitState == "enabled":
-                ret.append(os.path.basename(unitFile))
-        return ret
-
-    @staticmethod
-    def systemdIsUnitRunningByDbus(unitName):
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                             Gio.DBusProxyFlags.NONE,
-                                             None,
-                                             "org.freedesktop.systemd1",            # bus_name
-                                             "/org/freedesktop/systemd1",           # object_path
-                                             "org.freedesktop.systemd1.Manager")    # interface_name
-        unit = obj.GetUnit("(s)", unitName)
-
-        obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
-                                             Gio.DBusProxyFlags.NONE,
-                                             None,
-                                             "org.freedesktop.systemd1",            # bus_name
-                                             unit,                                  # object_path
-                                             "org.freedesktop.systemd1.Unit")       # interface_name
-        return (obj.ActiveState == "active")
-
-    @staticmethod
     def findBackendGraphicsDevices():
         ret = []
         context = pyudev.Context()

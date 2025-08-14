@@ -17,6 +17,7 @@ import strict_pgs
 import strict_fsh
 import strict_pam
 import strict_hdds
+import strict_systemd
 import strict_cups_cfg
 import strict_portage
 import strict_hwcfg
@@ -792,13 +793,11 @@ class FmSysChecker:
         if hasattr(self.ftPrinting, "update_service_list"):
             self.ftPrinting.update_service_list(mustEnableServiceList)
 
+        cfgDirObj = strict_systemd.cfg.SysCfgDir()
         for s in mustEnableServiceList:
-            libFn = os.path.join("/lib/systemd/system", s)
-            if not os.path.exists(libFn):
-                continue
-            if self.param.runMode == "normal":              # FIXME: Util.systemdIsServiceEnabled should not rpc to systemd
-                if not Util.systemdIsServiceEnabled(s):
-                    self.infoPrinter.printError("\"%s\" is not enabled." % (s))
+            cfgObj = cfgDirObj.try_get_service(strict_systemd.ServiceType.DAEMON, unit_name=s)
+            if cfgObj is not None and not cfgObj.is_enabled():
+                self.infoPrinter.printError("\"%s\" is not enabled." % (s))
 
     def _checkPortageCfg(self, machine, bFullCheck=True):
         commonDir = os.path.join(FmConst.dataDir, "etc-common")
