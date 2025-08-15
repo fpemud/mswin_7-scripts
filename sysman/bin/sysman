@@ -310,7 +310,7 @@ if args.op == "help":
     print("    * Show package repositories and overlays")
     print("    * Show installed packages and elements")
     print("")
-    print("  sysman init [--setup]")
+    print("  sysman init [--prepare] [--setup]")
     print('    * Initialize critical system config (run mode "prepare" & "setup")')
     print('    * Initialize package warehouse (run mode "prepare" & "setup")')
     print('    * Create initramfs and boot-loader (run mode "setup")')
