@@ -397,8 +397,6 @@ class TargetFeatureAssistOs:
                 "kernel_params": {
                 },
                 "kernel_addon_params": {
-                    "vt": {
-                    },
                     "pnp": {
                         "peripheral": None,
                     },
@@ -439,9 +437,13 @@ class TargetFeatureAssistOs:
                     },
                     "vm_as_host": {
                     },
-                    "display_simple": {
-                        "boot-logger": None,
+                    "vt": {
                     },
+                    "display_full": {
+                    },
+                    # "display_simple": {
+                    #     "boot-logger": None,
+                    # },
                     "desktop_functions": {
                     },
                 },
