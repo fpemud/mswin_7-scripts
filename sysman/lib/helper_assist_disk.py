@@ -519,16 +519,19 @@ class AssistDiskBuilder:
         self._wdirStage4Win7 = None
         self._targetSysDict = {}            # dict<arch, wdir>
 
-    def addStage4(self, wdir):
-        if isinstance(wdir, gstage4.WorkDir):
+    def addStage4(self, osType, wdir):
+        if osType == "gentoo":
+            assert isinstance(wdir, gstage4.WorkDir)
             assert wdir.is_build_finished()
             assert wdir.get_arch() not in [x.get_arch() for x in self._wdirStage4GentooList]
             self._wdirStage4GentooList.append(wdir)
-        elif isinstance(wdir, wstage4.WorkDir):
+        elif osType == "mswin_xp":
+            assert isinstance(wdir, wstage4.WorkDir)
             assert wdir.is_build_finished()
             assert self._wdirStage4WinXp is None
             self._wdirStage4WinXp = wdir
-        elif isinstance(wdir, wstage4.WorkDir):
+        elif osType == "mswin_7":
+            assert isinstance(wdir, wstage4.WorkDir)
             assert wdir.is_build_finished()
             assert self._wdirStage4Win7 is None
             self._wdirStage4Win7 = wdir

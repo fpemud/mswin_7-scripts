@@ -183,12 +183,12 @@ class FmOtherHostManager:
             assert False
         assistDiskBuilder = AssistDiskBuilder(diskFsUuid, FmConst.assistDiskLabel, FmConst.assistDiskName)
         assistDiskBuilder.addAssistOs(wdirAssistOsAmd64)
-        # assistDiskBuilder.addAssistOs(assistOsArm64)                  # FIXME
+        # assistDiskBuilder.addAssistOs(assistOsArm64)                      # FIXME
         if bWithStage4:
-            assistDiskBuilder.addStage4(wdirStage4GentooAmd64)
-            # assistDiskBuilder.addStage4(stage4GentooArm64)            # FIXME
-            assistDiskBuilder.addStage4(wdirStage4WinXp)
-            assistDiskBuilder.addStage4(wdirStage4Win7)
+            assistDiskBuilder.addStage4("gentoo", wdirStage4GentooAmd64)
+            # assistDiskBuilder.addStage4(stage4GentooArm64)                # FIXME
+            assistDiskBuilder.addStage4("mswin_xp", wdirStage4WinXp)
+            assistDiskBuilder.addStage4("mswin_7", wdirStage4Win7)
         if devPath.endswith(".iso"):
             assistDiskBuilder.exportToIsoFile(devPath)
         elif devPath.endswith(".img"):
