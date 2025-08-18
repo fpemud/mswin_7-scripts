@@ -188,6 +188,7 @@ class Util:
     def compressMultiVolume7z(srcDir, dstFile, volumeSize):
         with TempChdir(srcDir):
             subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+            os.rename(dstFile + ".001", dstFile)
 
     @staticmethod
     def generateAllZeroMachineId():
@@ -264,13 +265,13 @@ class Util:
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
         if len(exclude) > 0:
-            Util.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
+            subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)), shell=True)
         else:
-            Util.shellCall("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile))
-        Util.shellCall("sha512sum %s > %s" % (sqfsFile, sqfsSumFile))
+            subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile), shell=True)
+        subprocess.check_call("sha512sum %s > %s" % (sqfsFile, sqfsSumFile), shell=True)
 
         # remove directory prefix in rootfs.sqfs.sha512, sha512sum sucks
-        Util.cmdCall("sed", "-i", "s#%s/\\?##" % (dstDir), sqfsSumFile)
+        subprocess.check_call(["sed", "-i", "s#%s/\\?##" % (dstDir), sqfsSumFile])
 
         return (sqfsFile, sqfsSumFile)
 

@@ -626,11 +626,14 @@ class AssistDiskBuilder:
             dstOsDir = os.path.join(osDir, "amd64")
 
             os.mkdir(dstOsDir)
-            shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
-            shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
+            for fn in os.listdir(os.path.join(sp, "boot")):
+                if fn.startswith("kernel-"):
+                    shutil.copy(os.path.join(sp, "boot", fn), os.path.join(dstOsDir, "vmlinuz"))
+                elif fn.startswith("initramfs-") and not fn.startwith("initramfs-files-"):
+                    shutil.copy(os.path.join(sp, "boot", fn), os.path.join(dstOsDir, "initramfs.img"))
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-            Util.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+            Util.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/*"])
 
         # install target system files (arm64) into usb stick
         if "arm64" in self._targetSysDict:
@@ -669,7 +672,7 @@ class AssistDiskBuilder:
                 assert False
             elif "amd64" in self._targetSysDict:
                 f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                f.write("    linux /os/amd64/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    linux /os/amd64/vmlinuz\n")
                 f.write("    initrd /os/amd64/initramfs.img\n")
                 f.write("}\n")
             elif "arm64" in self._targetSysDict:
