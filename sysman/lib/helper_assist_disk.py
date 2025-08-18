@@ -629,7 +629,7 @@ class AssistDiskBuilder:
             for fn in os.listdir(os.path.join(sp, "boot")):
                 if fn.startswith("kernel-"):
                     shutil.copy(os.path.join(sp, "boot", fn), os.path.join(dstOsDir, "vmlinuz"))
-                elif fn.startswith("initramfs-") and not fn.startwith("initramfs-files-"):
+                elif fn.startswith("initramfs-") and not fn.startswith("initramfs-files-"):
                     shutil.copy(os.path.join(sp, "boot", fn), os.path.join(dstOsDir, "initramfs.img"))
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
