@@ -613,12 +613,12 @@ class AssistDiskBuilder:
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
-                Util.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
+                Util.compressMultiVolume7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"), "4G")
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
             with self._wdirStage4Win7.mount_image_file() as m:
-                Util.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
+                Util.compressMultiVolume7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"), "4G")
 
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:

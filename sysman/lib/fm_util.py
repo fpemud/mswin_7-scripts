@@ -185,9 +185,9 @@ class Util:
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
-    def compress7z(srcDir, dstFile):
+    def compressMultiVolume7z(srcDir, dstFile, volumeSize):
         with TempChdir(srcDir):
-            subprocess.check_call("7z a %s *" % (dstFile), shell=True, stdout=subprocess.DEVNULL)
+            subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
 
     @staticmethod
     def generateAllZeroMachineId():
