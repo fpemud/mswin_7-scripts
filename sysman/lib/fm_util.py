@@ -2127,14 +2127,14 @@ class PhysicalDiskMounts:
 
 class TmpMount:
 
-    def __init__(self, path, options=None):
+    def __init__(self, path, options=""):
         self._path = path
         self._opts = options
         self._tmppath = tempfile.mkdtemp()
 
         try:
             cmd = ["mount"]
-            if self._opts is not None:
+            if self._opts != "":
                 cmd.append("-o")
                 cmd.append(self._opts)
             cmd.append(self._path)
