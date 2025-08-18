@@ -253,7 +253,7 @@ class Util:
     def fatSetFsUuid(devPath, fsUuid):
         assert fsUuid[4] == "-"
         fsUuid = fsUuid[:4] + fsUuid[5:]
-        fsUuid = int(fsUuid, 16).to_bytes(1, byteorder='little')
+        fsUuid = int(fsUuid, 16).to_bytes(4, byteorder='little')
         with open(devPath, "rb+") as f:
             f.seek(0x43)
             f.write(fsUuid)
