@@ -397,6 +397,8 @@ class TargetFeatureAssistOs:
                 "kernel_params": {
                 },
                 "kernel_addon_params": {
+                    "vt": {
+                    },
                     "pnp": {
                         "peripheral": None,
                     },
