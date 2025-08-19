@@ -229,6 +229,7 @@ class AssistOsBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
             worldSet = {
+                "app-admin/barkspider",
                 "app-admin/eselect",
                 "app-admin/fpemud-os-assist-disk-scripts",
                 "app-arch/cpio",
@@ -266,11 +267,10 @@ class AssistOsBuilder:
                 "sys-fs/dosfstools",            # manipulate fat filesystem
                 "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
                 "sys-fs/exfat-utils",           # manipulate exfat filesystem
-                "sys-fs/f2fs-tools",
+                "sys-fs/f2fs-tools",            # manipulate f2fs filesystem
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",                # manipulate ntfs filesystem
-                "sys-kernel/genkernel",         # used for building initramfs
                 "sys-process/bpytop",
                 "sys-process/lsof",
                 "sys-process/iotop",
@@ -289,6 +289,8 @@ class AssistOsBuilder:
             ftZeroConf.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
+
+            builder.add_and_run_custom_action("robustify_by_barkspider", ftAssistOs.get_custom_action_robustify_by_barkspider())
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
@@ -335,6 +337,17 @@ class TargetFeatureAssistOs:
         assert "80-assist-os" not in target_settings.pkg_use_files
 
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
+
+    def get_custom_action_robustify_by_barkspider(self):
+        custom_script_list = []
+
+        # re-install packages so that they can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 dev-vcs/git net-misc/wget"))
+
+        # change configure so that the applications can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid, indentStr):
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
