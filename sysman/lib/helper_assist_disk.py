@@ -342,7 +342,7 @@ class TargetFeatureAssistOs:
         custom_script_list = []
 
         # re-install packages so that they can be robustified
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 dev-vcs/git net-misc/wget"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 dev-vcs/git net-misc/rsync net-misc/wget"))
 
         # change configure so that the applications can be robustified
         custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
