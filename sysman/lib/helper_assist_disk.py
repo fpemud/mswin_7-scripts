@@ -4,21 +4,18 @@
 import os
 import re
 import io
-import glob
 import socket
 import shutil
 import pycdlib
 import gstage4
 import wstage4
 import pathlib
-import tarfile
 import tempfile
 import subprocess
 import grub_install
 import strict_portage
 import multiprocessing
 from fm_util import Util
-from fm_util import TempChdir
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
@@ -329,50 +326,65 @@ class AssistOsBuilder:
         builder.finish()
 
     def updateInitramfs(self, diskFsUuid, wdir):
-        sp = wdir.get_latest_action_dirpath()
+        buf = """
+            import bbki
 
-        initramfsFullfn = None
-        initramfsFilesFullfn = None
-        for kernelFile in sorted(os.listdir(os.path.join(sp, "boot")), reverse=True):
-            if kernelFile.startswith("kernel-"):
-                postfix = kernelFile[len("kernel-"):]
-                initramfsFullfn = os.path.join(sp, "boot", "initramfs-%s" % (postfix))
-                initramfsFilesFullfn = os.path.join(sp, "boot", "initramfs-files-%s.tar.bz2" % (postfix))
-                if not os.path.exists(initramfsFullfn) or not os.path.exists(initramfsFilesFullfn):
-                    raise Exception('invalid boot entry found')
-                break
-        if initramfsFullfn is None or initramfsFilesFullfn is None:
-            raise Exception('no boot entry found')
+            class MyConfig(bbki.ConfigBase):
 
-        # FIXME: should detect format from initramfs cpio file, decompress cpio, re-compress cpi, re-compress tar.bz2
-        tmpDir = os.path.join(sp, "boot", "_temp")
-        os.mkdir(tmpDir)
-        try:
-            # decompress
-            with tarfile.open(initramfsFilesFullfn, "r:bz2") as f:
-                f.extractall(tmpDir)
+                @property
+                def flags(self):
+                    return bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
 
-            # do work
-            buf = pathlib.Path(os.path.join(tmpDir, "startup.rc")).read_text()
-            m = re.search(r"^# /: UUID:FILE=(.*):", buf, re.M)
-            if m is None:
-                raise Exception('invalid startup.rc in initramfs')
-            buf = buf.replace(m.group(1), diskFsUuid)
-            pathlib.Path(os.path.join(tmpDir, "startup.rc")).write_text(buf)
+                def get_fs_layout(self):
+                    return bbki.FsLayout()
 
-            # re-compress
-            with TempChdir(tmpDir):
-                cmdStr = "find . -print0 | cpio --null -H newc -o "
-                cmdStr += "| xz --format=lzma "
-                cmdStr += "> \"%s\" " % (initramfsFullfn)
-                subprocess.check_call(cmdStr, shell=True, text=True)
+                def get_build_variable(self, var_name):
+                    return ""
 
-                with tarfile.open(initramfsFilesFullfn, "w:bz2") as f:
-                    for fn in glob.glob("*"):
-                        f.add(fn)
-        finally:
-            shutil.rmtree(tmpDir)
+                def get_mount_points(self):
+                    return [
+                        bbki.HostMountPoint(**{
+                            "mountpoint": "/",
+                            "dev_path_or_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
+                            "fstype": "squashfs+overlay",
+                            "opts": "",
+                            "underlay_disk": {
+                                "type": "image-file-on-removable",
+                                "uuid": "UUID=%s",
+                                "used_partition_table_types": ["mbr", "gpt"],
+                                "image_file_path": "os/%s/rootfs.sqfs",
+                                "children": [],
+                            },
+                        }),
+                    ]
 
+                def get_system_init(self):
+                    return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
+
+                def get_online_mount_points(self):
+                    assert False
+
+                def get_boot_mode(self):
+                    assert False
+
+                def get_bootloader_extra_time(self):
+                    assert False
+
+                def get_kernel_extra_init_cmdline(self):
+                    assert False
+
+            bbkiObj = bbki.Bbki(MyConfig())
+            updater = KernelUpdater(bbkiObj, bbkiObj.get_newest_boot_entry())
+            updater.update_initramfs()
+        """
+        buf = re.sub("^            ", "", buf, flags=re.M)
+        buf = buf % (diskFsUuid, wdir.get_arch(), diskFsUuid, wdir.get_arch())
+
+        fullfn = os.path.join(wdir.get_latest_action_dirpath(), "root", "update-initramfs")
+        pathlib.Path(fullfn).write_text(buf)
+        with gstage4.Runner(wdir.get_arch(), wdir.get_latest_action_dirpath()) as c:
+            c.shell_call("python /root/update-initramfs")
+        os.unlink(fullfn)
 
 class TargetFeatureAssistOs:
 
