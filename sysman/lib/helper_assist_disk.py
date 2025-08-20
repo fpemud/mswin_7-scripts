@@ -374,7 +374,7 @@ class AssistOsBuilder:
                     assert False
 
             bbkiObj = bbki.Bbki(MyConfig())
-            updater = KernelUpdater(bbkiObj, bbkiObj.get_newest_boot_entry())
+            updater = bbkiObj.obtain_kernel_updater(bbkiObj.get_newest_boot_entry())
             updater.update_initramfs()
         """
         buf = re.sub("^            ", "", buf, flags=re.M)
