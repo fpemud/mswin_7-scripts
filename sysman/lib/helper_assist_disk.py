@@ -358,7 +358,7 @@ class AssistOsBuilder:
             if m is None:
                 raise Exception('invalid startup.rc in initramfs')
             buf = buf.replace(m.group(1), diskFsUuid)
-            pathlib.Path(os.path.join(tmpDir, "startup.rc")).write_text()
+            pathlib.Path(os.path.join(tmpDir, "startup.rc")).write_text(buf)
 
             # re-compress
             with TempChdir(tmpDir):
