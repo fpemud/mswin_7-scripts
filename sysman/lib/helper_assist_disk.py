@@ -383,7 +383,7 @@ class AssistOsBuilder:
         fullfn = os.path.join(wdir.get_latest_action_dirpath(), "root", "update-initramfs")
         pathlib.Path(fullfn).write_text(buf)
         with gstage4.Runner(wdir.get_arch(), wdir.get_latest_action_dirpath()) as c:
-            c.shell_call("python /root/update-initramfs")
+            c.shell_call("", "python /root/update-initramfs")
         os.unlink(fullfn)
 
 
