@@ -156,7 +156,7 @@ class FmOtherHostManager:
 
         if wdirAssistOsAmd64 is not None:
             self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64")))
-            assistOsBuilder.updateInitramfs(diskFsUuid)
+            assistOsBuilder.updateInitramfs(diskFsUuid, wdirAssistOsAmd64)
         else:
             with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64"))):
                 wdirAssistOsAmd64 = gstage4.WorkDir(FmConst.stage4AssistOsAmd64CacheDir, reset=True)
