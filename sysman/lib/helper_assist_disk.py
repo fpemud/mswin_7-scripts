@@ -386,6 +386,7 @@ class AssistOsBuilder:
             c.shell_call("python /root/update-initramfs")
         os.unlink(fullfn)
 
+
 class TargetFeatureAssistOs:
 
     def __init__(self, machine):
