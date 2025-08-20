@@ -101,12 +101,10 @@ class FmOtherHostManager:
         print("")
 
         # create neccessary builders
-        assistOsBuilder = None
+        assistOsBuilder = AssistOsBuilder(self.infoPrinter, overlayDb, machine, True, FmConst.assistDiskName)
         stage4GentooBuilder = None
         stage4WinXpBuilder = None
         stage4Win7Builder = None
-        if wdirAssistOsAmd64 is None or wdirAssistOsArm64 is None:
-            assistOsBuilder = AssistOsBuilder(self.infoPrinter, overlayDb, machine, True, FmConst.assistDiskName)
         if bWithStage4 and (wdirStage4GentooAmd64 is None or wdirStage4GentooArm64 is None):
             stage4GentooBuilder = Stage4GentooBuilder(self.infoPrinter, overlayDb, machine)
         if bWithStage4 and wdirStage4WinXp is None:
@@ -115,7 +113,7 @@ class FmOtherHostManager:
             stage4Win7Builder = Stage4Win7Builder(self.infoPrinter, self.param.tmpDirOnHdd)
 
         # download files if neccessary
-        if assistOsBuilder is not None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
+        if wdirAssistOsAmd64 is None or wdirAssistOsArm64 is None or stage4GentooBuilder is not None or stage4WinXpBuilder is not None or stage4Win7Builder is not None:
             with self.infoPrinter.printInfoAndIndent(">> Downloading files..."):
                 if stage4GentooBuilder is not None:
                     stage4GentooBuilder.downloadFiles(True)
@@ -158,16 +156,19 @@ class FmOtherHostManager:
 
         if wdirAssistOsAmd64 is not None:
             self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64")))
+            assistOsBuilder.updateInitramfs(diskFsUuid)
         else:
             with self.infoPrinter.printInfoAndIndent(">> Building %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64"))):
-                wdirAssistOsAmd64 = assistOsBuilder.build("amd64", diskFsUuid, FmConst.stage4AssistOsAmd64CacheDir)
+                wdirAssistOsAmd64 = gstage4.WorkDir(FmConst.stage4AssistOsAmd64CacheDir, reset=True)
+                assistOsBuilder.build("amd64", diskFsUuid, wdirAssistOsAmd64)
         print("")
 
         # if assistOsArm64 is not None:
         #     self.infoPrinter.printInfo(">> Using cache for %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("amd64")))
         # else:
         #     with self.infoPrinter.printInfo(">> Building %s (%s)..." % (FmConst.assistDiskName, Util.getArchName("arm64"))):
-        #         assistOsArm64 = assistOsBuilder.build("arm64", FmConst.stage4AssistOsArm64CacheDir)
+        #         assistOsArm64 = gstage4.WorkDir(FmConst.stage4AssistOsArm64CacheDir, reset=True)
+        #         assistOsBuilder.build("arm64", assistOsArm64)
         # print("")
 
         # export to target

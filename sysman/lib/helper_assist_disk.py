@@ -4,17 +4,21 @@
 import os
 import re
 import io
+import glob
 import socket
 import shutil
 import pycdlib
 import gstage4
 import wstage4
+import pathlib
+import tarfile
 import tempfile
 import subprocess
 import grub_install
 import strict_portage
 import multiprocessing
 from fm_util import Util
+from fm_util import TempChdir
 from fm_util import CloudCacheGentoo
 from fm_util import CcacheLocalService
 from fm_util import PrintLoadAvgThread
@@ -62,7 +66,7 @@ class AssistOsBuilder:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-    def build(self, arch, diskFsUuid, workDir):
+    def build(self, arch, diskFsUuid, wdir):
         ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseBbki()
         ftPackageManager = gstage4.target_features.UsePortage()
@@ -149,7 +153,6 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Initializing...")
         c = CcacheLocalService()
-        wdir = gstage4.WorkDir(workDir, reset=True)
         builder = None
         if True:
             s = gstage4.Settings()
@@ -325,7 +328,50 @@ class AssistOsBuilder:
         # finish
         builder.finish()
 
-        return wdir
+    def updateInitramfs(self, diskFsUuid, wdir):
+        sp = wdir.get_latest_action_dirpath()
+
+        initramfsFullfn = None
+        initramfsFilesFullfn = None
+        for kernelFile in sorted(os.listdir(os.path.join(sp, "boot")), reverse=True):
+            if kernelFile.startswith("kernel-"):
+                postfix = kernelFile[len("kernel-"):]
+                initramfsFullfn = os.path.join(sp, "boot", "initramfs-%s" % (postfix))
+                initramfsFilesFullfn = os.path.join(sp, "boot", "initramfs-files-%s.tar.bz2" % (postfix))
+                if not os.path.exists(initramfsFullfn) or not os.path.exists(initramfsFilesFullfn):
+                    raise Exception('invalid boot entry found')
+                break
+        if initramfsFullfn is None or initramfsFilesFullfn is None:
+            raise Exception('no boot entry found')
+
+        # FIXME: should detect format from initramfs cpio file, decompress cpio, re-compress cpi, re-compress tar.bz2
+        tmpDir = os.path.join(sp, "boot", "_temp")
+        os.mkdir(tmpDir)
+        try:
+            # decompress
+            with tarfile.open(initramfsFilesFullfn, "r:bz2") as f:
+                f.extractall(tmpDir)
+
+            # do work
+            buf = pathlib.Path(os.path.join(tmpDir, "startup.rc")).read_text()
+            m = re.search(r"^# /: UUID:FILE=(.*):", buf, re.M)
+            if m is None:
+                raise Exception('invalid startup.rc in initramfs')
+            buf = buf.replace(m.group(1), diskFsUuid)
+            pathlib.Path(os.path.join(tmpDir, "startup.rc")).write_text()
+
+            # re-compress
+            with TempChdir(tmpDir):
+                cmdStr = "find . -print0 | cpio --null -H newc -o "
+                cmdStr += "| xz --format=lzma "
+                cmdStr += "> \"%s\" " % (initramfsFullfn)
+                subprocess.check_call(cmdStr, shell=True, text=True)
+
+                with tarfile.open(initramfsFilesFullfn, "w:bz2") as f:
+                    for fn in glob.glob("*"):
+                        f.add(fn)
+        finally:
+            shutil.rmtree(tmpDir)
 
 
 class TargetFeatureAssistOs:
