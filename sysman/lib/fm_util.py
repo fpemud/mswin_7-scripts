@@ -185,9 +185,10 @@ class Util:
             os.rename(fullfnList[0], dstFile)
 
     @staticmethod
-    def compress7z(srcDir, dstFile):
+    def compressMultiVolume7z(srcDir, dstFile, volumeSize):
         with TempChdir(srcDir):
-            subprocess.check_call("7z a %s *" % (dstFile), shell=True, stdout=subprocess.DEVNULL)
+            subprocess.check_call("7z a %s * -v%s" % (dstFile, volumeSize), shell=True, stdout=subprocess.DEVNULL)
+            os.rename(dstFile + ".001", dstFile)
 
     @staticmethod
     def generateAllZeroMachineId():
@@ -253,7 +254,7 @@ class Util:
     def fatSetFsUuid(devPath, fsUuid):
         assert fsUuid[4] == "-"
         fsUuid = fsUuid[:4] + fsUuid[5:]
-        fsUuid = int(fsUuid, 16).to_bytes(1, byteorder='little')
+        fsUuid = int(fsUuid, 16).to_bytes(4, byteorder='little')
         with open(devPath, "rb+") as f:
             f.seek(0x43)
             f.write(fsUuid)
@@ -264,13 +265,13 @@ class Util:
         sqfsSumFile = os.path.join(dstDir, "rootfs.sqfs.sha512")
 
         if len(exclude) > 0:
-            Util.shellCall("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)))
+            subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet -e %s" % (rootfsDir, sqfsFile, " ".join(exclude)), shell=True)
         else:
-            Util.shellCall("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile))
-        Util.shellCall("sha512sum %s > %s" % (sqfsFile, sqfsSumFile))
+            subprocess.check_call("mksquashfs %s %s -no-progress -noappend -quiet" % (rootfsDir, sqfsFile), shell=True)
+        subprocess.check_call("sha512sum %s > %s" % (sqfsFile, sqfsSumFile), shell=True)
 
         # remove directory prefix in rootfs.sqfs.sha512, sha512sum sucks
-        Util.cmdCall("sed", "-i", "s#%s/\\?##" % (dstDir), sqfsSumFile)
+        subprocess.check_call(["sed", "-i", "s#%s/\\?##" % (dstDir), sqfsSumFile])
 
         return (sqfsFile, sqfsSumFile)
 
@@ -2127,14 +2128,14 @@ class PhysicalDiskMounts:
 
 class TmpMount:
 
-    def __init__(self, path, options=None):
+    def __init__(self, path, options=""):
         self._path = path
         self._opts = options
         self._tmppath = tempfile.mkdtemp()
 
         try:
             cmd = ["mount"]
-            if self._opts is not None:
+            if self._opts != "":
                 cmd.append("-o")
                 cmd.append(self._opts)
             cmd.append(self._path)

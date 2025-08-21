@@ -9,6 +9,7 @@ import shutil
 import pycdlib
 import gstage4
 import wstage4
+import pathlib
 import tempfile
 import subprocess
 import grub_install
@@ -62,7 +63,7 @@ class AssistOsBuilder:
                 v["stage3-file"] = cache.get_latest_stage3(arch, v["subarch"], v["variant"])
         self._snapshotFile = cache.get_latest_snapshot()                                                         # always use newest snapshot
 
-    def build(self, arch, diskFsUuid, workDir):
+    def build(self, arch, diskFsUuid, wdir):
         ftFixbug = gstage4.target_features.FixBugs()
         ftKernel = gstage4.target_features.UseBbki()
         ftPackageManager = gstage4.target_features.UsePortage()
@@ -149,7 +150,6 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Initializing...")
         c = CcacheLocalService()
-        wdir = gstage4.WorkDir(workDir, reset=True)
         builder = None
         if True:
             s = gstage4.Settings()
@@ -229,6 +229,7 @@ class AssistOsBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
             worldSet = {
+                "app-admin/barkspider",
                 "app-admin/eselect",
                 "app-admin/fpemud-os-assist-disk-scripts",
                 "app-arch/cpio",
@@ -266,11 +267,10 @@ class AssistOsBuilder:
                 "sys-fs/dosfstools",            # manipulate fat filesystem
                 "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
                 "sys-fs/exfat-utils",           # manipulate exfat filesystem
-                "sys-fs/f2fs-tools",
+                "sys-fs/f2fs-tools",            # manipulate f2fs filesystem
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
                 "sys-fs/ntfs3g",                # manipulate ntfs filesystem
-                "sys-kernel/genkernel",         # used for building initramfs
                 "sys-process/bpytop",
                 "sys-process/lsof",
                 "sys-process/iotop",
@@ -289,6 +289,8 @@ class AssistOsBuilder:
             ftZeroConf.update_world_set(worldSet)
 
             builder.action_update_world(worldSet)
+
+            builder.add_and_run_custom_action("robustify_by_barkspider", ftAssistOs.get_custom_action_robustify_by_barkspider())
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Building kernel..."):
@@ -323,7 +325,66 @@ class AssistOsBuilder:
         # finish
         builder.finish()
 
-        return wdir
+    def updateInitramfs(self, diskFsUuid, wdir):
+        buf = """
+            import bbki
+
+            class MyConfig(bbki.ConfigBase):
+
+                @property
+                def flags(self):
+                    return bbki.Flags.KERNEL | bbki.Flags.INITRAMFS
+
+                def get_fs_layout(self):
+                    return bbki.FsLayout()
+
+                def get_build_variable(self, var_name):
+                    return ""
+
+                def get_mount_points(self):
+                    return [
+                        bbki.HostMountPoint(**{
+                            "mountpoint": "/",
+                            "dev_path_or_uuid": "UUID:FILE=%s:os/%s/rootfs.sqfs",
+                            "fstype": "squashfs+overlay",
+                            "opts": "",
+                            "underlay_disk": {
+                                "type": "image-file-on-removable",
+                                "uuid": "UUID=%s",
+                                "used_partition_table_types": ["mbr", "gpt"],
+                                "image_file_path": "os/%s/rootfs.sqfs",
+                                "children": [],
+                            },
+                        }),
+                    ]
+
+                def get_system_init(self):
+                    return bbki.SystemInit(bbki.SystemInit.Type.SYSTEMD)
+
+                def get_online_mount_points(self):
+                    assert False
+
+                def get_boot_mode(self):
+                    assert False
+
+                def get_bootloader_extra_time(self):
+                    assert False
+
+                def get_kernel_extra_init_cmdline(self):
+                    assert False
+
+            bbkiObj = bbki.Bbki(MyConfig())
+            updater = bbkiObj.obtain_kernel_updater(bbkiObj.get_newest_boot_entry())
+            updater.update_initramfs()
+        """
+        buf = re.sub("^            ", "", buf, flags=re.M)
+        buf = buf % (diskFsUuid, wdir.get_arch(), diskFsUuid, wdir.get_arch())
+
+        fullfn = os.path.join(wdir.get_latest_action_dirpath(), "root", "update-initramfs")
+        pathlib.Path(fullfn).write_text(buf)
+        with gstage4.Runner(wdir.get_arch(), wdir.get_latest_action_dirpath()) as c:
+            c.shell_call("", "python /root/update-initramfs")
+        os.unlink(fullfn)
 
 
 class TargetFeatureAssistOs:
@@ -335,6 +396,17 @@ class TargetFeatureAssistOs:
         assert "80-assist-os" not in target_settings.pkg_use_files
 
         target_settings.pkg_use_files["80-assist-os"] = self._useFileContent.strip("\n") + "\n"
+
+    def get_custom_action_robustify_by_barkspider(self):
+        custom_script_list = []
+
+        # re-install packages so that they can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 dev-vcs/git net-misc/rsync net-misc/wget"))
+
+        # change configure so that the applications can be robustified
+        custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
+
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     def get_custom_action_build_kernel_and_initramfs(self, arch, diskFsUuid, indentStr):
         jobcountMake, loadavg = Util.portageDetectJobCountAndLoadAverage(self._machine)
@@ -437,9 +509,13 @@ class TargetFeatureAssistOs:
                     },
                     "vm_as_host": {
                     },
-                    "display_simple": {
-                        "boot-logger": None,
+                    "vt": {
                     },
+                    "display_full": {
+                    },
+                    # "display_simple": {
+                    #     "boot-logger": None,
+                    # },
                     "desktop_functions": {
                     },
                 },
@@ -519,16 +595,19 @@ class AssistDiskBuilder:
         self._wdirStage4Win7 = None
         self._targetSysDict = {}            # dict<arch, wdir>
 
-    def addStage4(self, wdir):
-        if isinstance(wdir, gstage4.WorkDir):
+    def addStage4(self, osType, wdir):
+        if osType == "gentoo":
+            assert isinstance(wdir, gstage4.WorkDir)
             assert wdir.is_build_finished()
             assert wdir.get_arch() not in [x.get_arch() for x in self._wdirStage4GentooList]
             self._wdirStage4GentooList.append(wdir)
-        elif isinstance(wdir, wstage4.WorkDir):
+        elif osType == "mswin_xp":
+            assert isinstance(wdir, wstage4.WorkDir)
             assert wdir.is_build_finished()
             assert self._wdirStage4WinXp is None
             self._wdirStage4WinXp = wdir
-        elif isinstance(wdir, wstage4.WorkDir):
+        elif osType == "mswin_7":
+            assert isinstance(wdir, wstage4.WorkDir)
             assert wdir.is_build_finished()
             assert self._wdirStage4Win7 is None
             self._wdirStage4Win7 = wdir
@@ -610,12 +689,12 @@ class AssistDiskBuilder:
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
-                Util.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"))
+                Util.compressMultiVolume7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_xp.7z"), "4G")
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
             with self._wdirStage4Win7.mount_image_file() as m:
-                Util.compress7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"))
+                Util.compressMultiVolume7z(m.mnt_dir_0, os.path.join(dataDir, "mswin_7.7z"), "4G")
 
         # install target system files (amd64) into usb stick
         if "amd64" in self._targetSysDict:
@@ -623,11 +702,14 @@ class AssistDiskBuilder:
             dstOsDir = os.path.join(osDir, "amd64")
 
             os.mkdir(dstOsDir)
-            shutil.copy(os.path.join(sp, "boot", "vmlinuz"), dstOsDir)
-            shutil.copy(os.path.join(sp, "boot", "initramfs.img"), dstOsDir)
+            for fn in os.listdir(os.path.join(sp, "boot")):
+                if fn.startswith("kernel-"):
+                    shutil.copy(os.path.join(sp, "boot", fn), os.path.join(dstOsDir, "vmlinuz"))
+                elif fn.startswith("initramfs-") and not fn.startswith("initramfs-files-"):
+                    shutil.copy(os.path.join(sp, "boot", fn), os.path.join(dstOsDir, "initramfs.img"))
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest.efi64"), dstOsDir)
             shutil.copy(os.path.join(sp, "usr", "share", "memtest86+", "memtest64.bios"), dstOsDir)
-            Util.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/vmlinuz", "boot/initramfs.img"])
+            Util.makeSquashedRootfsFiles(sp, dstOsDir, exclude=["boot/*"])
 
         # install target system files (arm64) into usb stick
         if "arm64" in self._targetSysDict:
@@ -666,7 +748,7 @@ class AssistDiskBuilder:
                 assert False
             elif "amd64" in self._targetSysDict:
                 f.write("menuentry \"Boot %s\" --class gnu-linux --class os {\n" % (self._diskName))
-                f.write("    linux /os/amd64/vmlinuz root=/dev/ram0 init=/linuxrc dev_uuid=%s looptype=squashfs loop=%s/rootfs.sqfs cdroot dokeymap gk.hw.use-modules_load=1\n" % (uuid, osArchDir))            # without gk.hw.use-modules_load=1, squashfs module won't load, sucks
+                f.write("    linux /os/amd64/vmlinuz\n")
                 f.write("    initrd /os/amd64/initramfs.img\n")
                 f.write("}\n")
             elif "arm64" in self._targetSysDict:

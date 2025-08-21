@@ -135,9 +135,6 @@ class Stage4GentooBuilder:
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
             worldSet = set()
-            worldSet.add("dev-vcs/git")
-            worldSet.add("dev-vcs/subversion")
-            worldSet.add("net-misc/wget")
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftPackageManager.update_world_set(worldSet)
@@ -198,7 +195,7 @@ class TargetFeatureFpemudOs:
         #               frcli server uses "Fpemud Remote Command Line Interface" protocol, which is a dirty but feature-rich protocol composed of ssh, mosh, pipewire-on-net etc.
         #   fvnc:       the session runs as a fvnc server session.
         #               frcli server uses "Fpemud VNC" protocol, which is a dirty but feature-rich protocol composed of vnc, pipewire-on-net etc.
-        # 
+        #
         # ui:
         #   cli:        provides a command line shell.
         #   acli:       provides "cli ui", and offer features similar to Kitty for displaying images and videos, supports audio I/O, and various peripherals are also functional.
@@ -212,12 +209,12 @@ class TargetFeatureFpemudOs:
         #   fvrkodi:    provides "kodi ui", but customized by fpemud.
         #   osjs:       provides OS.js web user interface, with all advanced function such as peripheral redirection and 3D acceleration.
         #   mswin_7:    users operates a Microsoft Windows 7 virtual machine as if it were this system, with all peripherals being managed by the virtual machine.
-        # 
+        #
         # business:
         #   workstation: As a workstation
         #   ecenter: As an entertainment center
         #   pterm: As a personal terminal (such as mobile-phone)
-        # 
+        #
 
         return [
             ("physical", "gui", "workstation"),     # should be replaced by ("seat", "fwayfire", "workstation")
@@ -384,7 +381,7 @@ class FpemudOsCustomActions:
         custom_script_list.append(gstage4.scripts.OneLinerScript("emerge barkspider"))
 
         # re-install packages so that they can be robustified
-        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 net-misc/wget"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("emerge -1 dev-vcs/git net-misc/rsync net-misc/wget"))
 
         # change configure so that the applications can be robustified
         custom_script_list.append(gstage4.scripts.OneLinerScript("barkspider robustify all"))
