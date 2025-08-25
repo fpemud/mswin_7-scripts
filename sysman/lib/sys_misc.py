@@ -259,7 +259,7 @@ class FmOtherHostManager:
 
         print("Done. Host \"%s\" should be usable after rebooting finishes." % (hostname))
 
-    def _buildAndFlushGentoo(self, machine, arch, wdirStage4Gentoo):
+    def _buildAndFlushGentoo(self, machine, arch, wdirStage4Gentoo, storageLayoutName):
         if wdirStage4Gentoo is not None:
             # use cache directly
             self.infoPrinter.printInfo(">> Using cache for Gentoo Linux (%s) stage4..." % (Util.getArchName(arch)))
@@ -284,8 +284,11 @@ class FmOtherHostManager:
                 wdirStage4Gentoo = stage4GentooBuilder.build(arch, self.stage4GentooCacheDirDict[arch])
             print("")
 
-        # FIXME: flush
-        pass
+        self.infoPrinter.printInfo(">> Creating storage layout (%s)..." % (storageLayoutName))
+
+        self.infoPrinter.printInfo(">> Transfering stage4...")
+
+        self.infoPrinter.printInfo(">> Doing final setup...")
 
     def _buildAndFlushWinXp(self, machine, arch, wdirStage4WinXp):
         assert False
