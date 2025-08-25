@@ -511,8 +511,8 @@ class TargetFeatureAssistOs:
                     },
                     "vt": {
                     },
-                    "display_full": {
-                    },
+                    # "display_full": {
+                    # },
                     # "display_simple": {
                     #     "boot-logger": None,
                     # },
