@@ -251,9 +251,9 @@ class FmOtherHostManager:
         if osType == "gentoo":
             self._buildAndFlushGentoo(machine, arch, wdirStage4Gentoo)
         elif osType == "mswin_xp":
-            assert False
+            self._buildAndFlushWinXp(machine, arch, wdirStage4WinXp)
         elif osType == "mswin_7":
-            assert False
+            self._buildAndFlushWin7(machine, arch, wdirStage4Win7)
         else:
             assert False
 
@@ -286,6 +286,12 @@ class FmOtherHostManager:
 
         # FIXME: flush
         pass
+
+    def _buildAndFlushWinXp(self, machine, arch, wdirStage4WinXp):
+        assert False
+
+    def _buildAndFlushWin7(self, machine, arch, wdirStage4Win7):
+        assert False
 
     @staticmethod
     def __getStage4(path, arch, workDirClass):
