@@ -254,7 +254,7 @@ class PkgWarehouse:
                 buf += "\n"
                 buf += '# for cpu "%s %s"\n' % (cpu.get_vendor(), cpu.get_model())
                 buf += "media-libs/opencv CPU_FLAGS_X86: -avx512f\n"
-                buf += "dev-python/numpy CPU_FLAGS_X86: -avx512f -xop\n"
+                buf += "dev-python/numpy CPU_FLAGS_X86: -avx512f -fma4 -xop\n"
         ret["cpu flags"] = buf
 
         buf = ""
