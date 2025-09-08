@@ -210,6 +210,8 @@ class FmSysUpdater:
                 "pnp": {
                     "peripheral": None,
                 },
+                "vt": {
+                },
                 "noatime_default": {},
                 "wireless_regdb": {},
                 "linux_firmware": {
