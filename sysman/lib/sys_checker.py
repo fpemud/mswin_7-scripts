@@ -18,7 +18,7 @@ import strict_fsh
 import strict_pam
 import strict_hdds
 import strict_systemd
-import strict_cups_cfg
+import strict_cups
 import strict_portage
 import strict_hwcfg
 import configparser
@@ -1269,7 +1269,7 @@ class FmSysChecker:
             #     checker.finalize()
 
     def _checkCupsCfg(self):
-        cfg = strict_cups_cfg.CupsCfg("2.4.0")
+        cfg = strict_cups.CupsCfg("2.4.0")
         if isinstance(self.ftPrinting, gstage4.target_features.UsePrinting):
             if not cfg.exists():
                 self.infoPrinter.printError("CUPS config does not exist.")
