@@ -134,7 +134,11 @@ class Stage4GentooBuilder:
 
         # step
         with PrintLoadAvgThread(self._p.getIndentStr() + "- Updating world..."):
-            worldSet = set()
+            worldSet = {
+                "dev-vcs/git",
+                "dev-vcs/subversion",
+                "net-misc/wget",
+            }
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
             ftPackageManager.update_world_set(worldSet)
