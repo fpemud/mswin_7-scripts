@@ -405,9 +405,13 @@ class FpemudOsCustomActions:
             ftChrony.update_world_set(packageSet)
             ftChrony.update_service_list(serviceList)
         if True:
-            ftNetworkManager = gstage4.target_features.NetworkManager(exclusive=True)
+            ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
             ftNetworkManager.update_world_set(packageSet)
             ftNetworkManager.update_service_list(serviceList)
+        if True:
+            ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
+            ftBluetooth.update_world_set(packageSet)
+            ftBluetooth.update_service_list(serviceList)
 
         custom_script_list = []
         for p in packageSet:
