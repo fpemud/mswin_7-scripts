@@ -407,22 +407,33 @@ class FpemudOsCustomActions:
     def install_extra_packages():
         packageSet = set()
         serviceList = []
-        if True:
-            ftSshServer = gstage4.target_features.SshServer()
-            ftSshServer.update_world_set(packageSet)
-            ftSshServer.update_service_list(serviceList)
-        if True:
-            ftChrony = gstage4.target_features.Chrony(exclusive=True)
-            ftChrony.update_world_set(packageSet)
-            ftChrony.update_service_list(serviceList)
-        if True:
-            ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
-            ftNetworkManager.update_world_set(packageSet)
-            ftNetworkManager.update_service_list(serviceList)
-        if True:
-            ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
-            ftBluetooth.update_world_set(packageSet)
-            ftBluetooth.update_service_list(serviceList)
+
+        ftSshServer = gstage4.target_features.SshServer()
+        ftSshServer.update_world_set(packageSet)
+        ftSshServer.update_service_list(serviceList)
+
+        ftChrony = gstage4.target_features.Chrony(exclusive=True)
+        ftChrony.update_world_set(packageSet)
+        ftChrony.update_service_list(serviceList)
+
+        ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
+        ftNetworkManager.update_world_set(packageSet)
+        ftNetworkManager.update_service_list(serviceList)
+
+        ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
+        ftBluetooth.update_world_set(packageSet)
+        ftBluetooth.update_service_list(serviceList)
+
+        for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
+            if access == "physical" and ui == "gui" and business == "workstation":
+                packageSet.add("x11-terms/kitty")
+                packageSet.add("media-fonts/noto")
+                packageSet.add("www-client/chromium")
+                packageSet.add("www-client/firefox")
+                # packageSet.add("app-office/libreoffice")      # FIXME: it has X dependency
+                packageSet.add("dev-util/meld")
+                packageSet.add("app-editors/vscode")
+                packageSet.add("media-gfx/gimp")
 
         custom_script_list = []
         for p in packageSet:
