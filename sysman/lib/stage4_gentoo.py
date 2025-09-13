@@ -170,6 +170,10 @@ class Stage4GentooBuilder:
         if True:
             builder.add_and_run_custom_action("install_extra_packages", FpemudOsCustomActions.install_extra_packages())
 
+            # installed package can affect system config reversely
+            # for example, net-wireless/bluez in @world can affect USE flags
+            builder.add_and_run_custom_action("update_fpemud_os", FpemudOsCustomActions.update_fpemud_os())
+
         # step
         self._p.printInfo("- Cleaning up...")
         builder.add_and_run_custom_action("revert_etc_dir", FpemudOsCustomActions.revert_etc_dir())
@@ -376,6 +380,13 @@ class FpemudOsCustomActions:
 
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update"))
 
+        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
+
+    @staticmethod
+    def update_fpemud_os():
+        custom_script_list = []
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman check --auto-fix"))
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update --use-cache"))      # FIXME: sysman update should not rebuild kernel here
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     @staticmethod
