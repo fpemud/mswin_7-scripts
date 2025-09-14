@@ -1033,9 +1033,6 @@ class FmSysChecker:
             # if bFullCheck:
             #     checker.finalize()
 
-        # check /etc/portage by target settings
-        self.fpemudOs.checkPortageConfigDirByTargetSettings(ts, self.bAutoFix, __errCb)
-
     def _checkCupsCfg(self):
         cfg = strict_cups.CupsCfg("2.4.0")
         if isinstance(self.fpemudOs.ftPrinting, gstage4.target_features.UsePrinting):
