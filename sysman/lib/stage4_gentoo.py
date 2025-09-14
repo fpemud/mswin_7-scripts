@@ -418,7 +418,7 @@ class FpemudOs:
 
     def checkPortageConfigDirByTargetSettings(self, dirObj, c, ts, bAutoFix, errCb):
         # check /etc/portage/repo.postsync.d directory
-        if isinstance(dirObj, gstage4.RepoPostSyncDir):
+        if isinstance(dirObj, strict_portage.cfg.RepoPostSyncDir):
             assert len(ts.repo_postsync_patch_directories) > 0
             scriptFn = "10-" + os.path.basename(gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
             scriptDirFn = scriptFn + ".d"
@@ -431,22 +431,22 @@ class FpemudOs:
                         errCb("invalid symlink \"%s\"" % (fullfn))
 
         # check /etc/portage/package.license file
-        if isinstance(dirObj, gstage4.PackageLicense):
+        if isinstance(dirObj, strict_portage.cfg.PackageLicense):
             c.check_file(content="".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
             assert len(ts.pkg_license_files) == 0
 
         # check /etc/portage/package.mask directory
-        if isinstance(dirObj, gstage4.PackageMask):
+        if isinstance(dirObj, strict_portage.cfg.PackageMask):
             for fn, buf in ts.pkg_mask_files.items():   # gstage4 files
                 c.check_member_file(fn, buf)            # FIXME: need to process self.ts.pkg_mask
 
         # check /etc/portage/package.use directory
-        if isinstance(dirObj, gstage4.PackageUse):
+        if isinstance(dirObj, strict_portage.cfg.PackageUse):
             for fn, buf in ts.pkg_use_files.items():    # gstage4 files
                 c.check_member_file(fn, buf)            # FIXME: need to process self.ts.pkg_use
 
         # check /etc/portage/package.env and /etc/portage/env directory
-        if isinstance(dirObj, gstage4.PackageEnv):
+        if isinstance(dirObj, strict_portage.cfg.PackageEnv):
             data = ts.install_mask_files.copy()
             assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
             if len(ts.install_mask) > 0:
