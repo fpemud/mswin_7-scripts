@@ -185,6 +185,238 @@ class Stage4GentooBuilder:
         return wdir
 
 
+class FpemudOs:
+
+    def __init__(self):
+        self.ftFixbug = gstage4.target_features.FixBugs()
+        self.ftKernel = gstage4.target_features.UseBbki()
+        self.ftPackageManager = gstage4.target_features.UsePortage()
+        self.ftServiceManager = gstage4.target_features.UseSystemd()
+        self.ftAcceptAllLicenses = gstage4.target_features.AcceptAllLicenses()
+        self.ftNoDeprecate = gstage4.target_features.DontUseDeprecatedPackagesAndFunctions()
+        self.ftDeNeutral = gstage4.target_features.DesktopEnvironmentNeutral()
+        self.ftUseCapability = gstage4.target_features.UseCapability()
+        self.ftUseGnomeKeyring = gstage4.target_features.UseGnomeKeyring()
+        self.ftUseFcitx = gstage4.target_features.UseFcitx()
+        self.ftPreferGnu = gstage4.target_features.PreferGnuAndGpl()
+        self.ftPreferSystemComponent = gstage4.target_features.PreferSystemComponent()
+        self.ftPreferWayland = gstage4.target_features.PreferWayland()
+        self.ftPreferPipewire = gstage4.target_features.PreferPipewire()
+        self.ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
+        self.ftPreferLibtorrentRasterbar = gstage4.target_features.PreferLibtorrentRasterbar()
+        self.ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
+        self.ftNoVt = gstage4.target_features.DontUseVT()
+        self.ftDisablePcSpeaker = gstage4.target_features.DisablePcSpeaker()            # FIXME
+        self.ftDisableFstab = gstage4.target_features.DisableFstab()
+        self.ftNotUsePypy = gstage4.target_features.DontUsePypy()
+        self.ftSupportAll = [
+            gstage4.target_features.SupportAllVideoFormat(),
+            gstage4.target_features.SupportAllAudioFormat(),
+            gstage4.target_features.SupportAllImageFormat(),
+            gstage4.target_features.SupportAllDocumentFormat(),
+            gstage4.target_features.SupportAllCompressFormat(),
+            gstage4.target_features.SupportAllGraphicsApi(prefer_wayland=True),
+        ]
+        self.ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
+        self.ftMemTest = gstage4.target_features.MemTest()
+        self.ftChrony = gstage4.target_features.Chrony(exclusive=True)
+        if "net-wireless/iwd" in strict_portage.cfg.World().get_package_names():
+            self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=True, exclusive=True)
+        else:
+            self.ftNetworkManager = gstage4.target_features.NetworkManager(wifi=False, exclusive=True)
+        if "net-dns/avahi" in strict_portage.cfg.World().get_package_names():
+            self.ftZeroConf = gstage4.target_features.UseZeroConf(service="avahi")
+        else:
+            self.ftZeroConf = gstage4.target_features.DontUseZeroConf()
+        if "net-wireless/bluez" in strict_portage.cfg.World().get_package_names():
+            self.ftBluetooth = gstage4.target_features.UseBluetooth(service="bluez")
+        else:
+            self.ftBluetooth = gstage4.target_features.DontUseBluetooth()
+        if "net-print/cups-meta" in strict_portage.cfg.World().get_package_names():
+            self.ftPrinting = gstage4.target_features.UsePrinting(service="cups")
+        else:
+            self.ftPrinting = gstage4.target_features.DontUsePrinting()
+        self.ftUseAllLlvmTargets = gstage4.target_features.UseAllLlvmTargets()
+        self.ftUseAllQemuTargets = gstage4.target_features.UseAllQemuTargets()
+        self.ftNoPolkit = gstage4.target_features.DontUsePolicyKit()
+        self.ftNoLogrotate = gstage4.target_features.DontUseLogrotate()
+        self.ftNoSudo = gstage4.target_features.DontUseSudo()
+        self.ftTailorBaselayout = gstage4.target_features.TailorBaselayout(remove_items=[
+            "/etc/shells",
+        ])
+        self.ftTailorUtilLinux = gstage4.target_features.TailorUtilLinux(remove_items=[
+            "runuser",
+        ])
+        self.ftTailorSystemd = gstage4.target_features.TailorSystemd(
+            disable_items=[
+                "systemd-udevd-socket-activation",
+                "kmod-static-nodes",
+            ],
+            remove_items=[
+                "systemd-battery-check",
+                "systemd-boot",
+                "systemd-coredump",                         # diagnosing things are beyound us
+                "systemd-dissect",
+                "systemd-hostnamed",                        # we don't change hostname dynamically
+                "systemd-firstboot",
+                "systemd-kexec",
+                "systemd-localed",                          # "eselect locale" is enough
+                "systemd-machined",
+                "systemd-networkd",
+                "systemd-oomd",
+                "systemd-portabled",
+                "systemd-pstore",
+                "systemd-resolvd",
+                "systemd-storagetm",
+                "systemd-sysext",
+                "systemd-sysupdate",
+                "systemd-sysusers",
+                "systemd-timedated",                        # "eselect timezone" is enough
+                "systemd-timesyncd",                        # chrony is better
+                "systemd-update",
+                "systemd-userdbd",
+                "systemd-ssh-proxy",
+                "systemd-run-generator",                    # we don't tell systemd to run something through kernel command line
+                "systemd-efi-boot-generator",               # we mount /boot in initramfs so this is uneccessary
+                "systemd-gpt-auto-generator",               # all the key mount point are established in initramfs, no automation needed
+                "systemd-ssh-generator",
+                "kernel-management",
+                "fstab",
+                "fs-operations",
+                "ldconfig.service",                         # we update ld cache during package install, not system boot
+                "initrd-facility",                          # we don't use systemd in initramfs
+                "debug-facility",
+            ]
+        )
+        self.ftTailorShadow = gstage4.target_features.TailorShadow(remove_items=[
+            "logoutd",                                  # we don't use /etc/porttime
+            "chfn",                                     # we don't use user finger info, it's too old and too limited
+            "chsh",                                     # FIXME: we use a simpler implementation
+            "expiry",                                   # we don't use password expiry
+            "groupmems",                                # we use strict_pgs, no extra member is allowed for a user's primary group
+            "old-group-operations",
+        ])
+        self.ftTailorPam = gstage4.target_features.TailorPam(remove_items=[
+            "pam_access",           # it uses /etc/security
+            "pam_env_conf",         # it uses /etc/security, remove /etc/security/pam_env.conf only
+            "pam_faillock_conf",    # it uses /etc/security, remove /etc/security/faillock.conf only
+            "pam_group",            # it uses /etc/security
+            "pam_limits",           # it uses /etc/security
+            "pam_namespace",        # it uses /etc/security
+            "pam_pwhistory",        # it uses /etc/security
+            "pam_time",             # it uses /etc/security, the whole /etc/security directory would be removed with these items specified
+        ])
+        self.ftTailorAvahi = gstage4.target_features.TailorAvahi(disable_items=[
+            "auto-activation",
+        ])
+        self.ftTailorEselect = gstage4.target_features.TailorEselect(remove_items=[
+            "kernel-module",
+            "rc-module",
+        ])
+        self.ftTailorGit = gstage4.target_features.TailorGit(add_items=[
+            "http-connection-timeout-extension",
+            "robust-extension",
+        ])
+        self.ftTailorWget = gstage4.target_features.TailorWget(add_items=[
+            "robust-extension",
+        ])
+        self.ftTailorRsync = gstage4.target_features.TailorRsync(add_items=[
+            "robust-extension",
+        ])
+        # self.ftTailorQemu = gstage4.target_features.TailorQemu(add_items=[
+        #     "3dfx-patch",
+        # ])
+        self.ftTailorWine = gstage4.target_features.TailorWine(disable_items=[
+            "auto-adding-menu-entries",
+        ])
+        self.ftUseGithubMirror = gstage4.target_features.UseGithubMirror()
+        self.ftUseGogMirror = gstage4.target_features.UseGogMirror()
+        self.ftUseHbMirror = gstage4.target_features.UseHbMirror()
+        self.ftUseHuggingFaceMirror = gstage4.target_features.UseHuggingFaceMirror()
+        self.ftSystemService = gstage4.target_features.AddSystemServiceUseFlag()
+        self.ftFpemudOs = TargetFeatureFpemudOs()
+
+    def update_target_settings(self, ts):
+        self.ftFixbug.update_target_settings(ts)
+        self.ftKernel.update_target_settings(ts)
+        self.ftPackageManager.update_target_settings(ts)
+        self.ftServiceManager.update_target_settings(ts)
+        self.ftAcceptAllLicenses.update_target_settings(ts)
+        self.ftNoDeprecate.update_target_settings(ts)
+        self.ftDeNeutral.update_target_settings(ts)
+        self.ftUseCapability.update_target_settings(ts)
+        self.ftUseGnomeKeyring.update_target_settings(ts)
+        self.ftUseFcitx.update_target_settings(ts, for_wayland=True, for_x11=False)
+        self.ftPreferGnu.update_target_settings(ts)
+        self.ftPreferSystemComponent.update_target_settings(ts)
+        self.ftPreferWayland.update_target_settings(ts)
+        self.ftPreferPipewire.update_target_settings(ts)
+        self.ftPreferBlockDeviceUAccess.update_target_settings(ts)
+        self.ftPreferLibtorrentRasterbar.update_target_settings(ts)
+        self.ftPreferPythonMagic.update_target_settings(ts)
+        self.ftNoVt.update_target_settings(ts)
+        self.ftDisableFstab.update_target_settings(ts)
+        self.ftNotUsePypy.update_target_settings(ts)
+        for x in self.ftSupportAll:
+            x.update_target_settings(ts)
+        self.ftMemTest.update_target_settings(ts)
+        self.ftChrony.update_target_settings(ts)
+        self.ftNetworkManager.update_target_settings(ts)
+        if hasattr(self.ftZeroConf, "update_target_settings"):
+            self.ftZeroConf.update_target_settings(ts)
+        if hasattr(self.ftBluetooth, "update_target_settings"):
+            self.ftBluetooth.update_target_settings(ts)
+        if hasattr(self.ftPrinting, "update_target_settings"):
+            self.ftPrinting.update_target_settings(ts)
+        self.ftUseAllLlvmTargets.update_target_settings(ts)
+        self.ftUseAllQemuTargets.update_target_settings(ts)
+        self.ftNoPolkit.update_target_settings(ts)
+        self.ftNoLogrotate.update_target_settings(ts)
+        self.ftNoSudo.update_target_settings(ts)
+        self.ftTailorBaselayout.update_target_settings(ts)
+        self.ftTailorUtilLinux.update_target_settings(ts)
+        self.ftTailorSystemd.update_target_settings(ts)
+        self.ftTailorShadow.update_target_settings(ts)
+        self.ftTailorPam.update_target_settings(ts)
+        self.ftTailorAvahi.update_target_settings(ts)
+        self.ftTailorEselect.update_target_settings(ts)
+        self.ftTailorGit.update_target_settings(ts)
+        self.ftTailorWget.update_target_settings(ts)
+        self.ftTailorRsync.update_target_settings(ts)
+        # self.ftTailorQemu.update_target_settings(ts)
+        self.ftTailorWine.update_target_settings(ts)
+        self.ftUseGithubMirror.update_target_settings(ts)
+        self.ftUseGogMirror.update_target_settings(ts)
+        self.ftUseHbMirror.update_target_settings(ts)
+        self.ftUseHuggingFaceMirror.update_target_settings(ts)
+        self.ftSystemService.update_target_settings(ts)
+        self.ftFpemudOs.update_target_settings(ts)
+        self.ftFpemudOs.update_target_settings_for_sessions(ts)
+
+    def update_world_set(self, worldSet):
+        self.ftPackageManager.update_world_set(worldSet)
+        self.ftServiceManager.update_world_set(worldSet)
+        self.ftSupportAllTermType.update_world_set(worldSet)
+        self.ftChrony.update_world_set(worldSet)
+        self.ftNetworkManager.update_world_set(worldSet)
+        if hasattr(self.ftZeroConf, "update_world_set"):
+            self.ftZeroConf.update_world_set(worldSet)
+        if hasattr(self.ftBluetooth, "update_world_set"):
+            self.ftBluetooth.update_world_set(worldSet)
+        if hasattr(self.ftPrinting, "update_world_set"):
+            self.ftPrinting.update_world_set(worldSet)
+
+    def update_service_list(self, serviceList):
+        self.ftChrony.update_service_list(serviceList)
+        self.ftNetworkManager.update_service_list(serviceList)
+        if hasattr(self.ftZeroConf, "update_service_list"):
+            self.ftZeroConf.update_service_list(serviceList)
+        if hasattr(self.ftBluetooth, "update_service_list"):
+            self.ftBluetooth.update_service_list(serviceList)
+        if hasattr(self.ftPrinting, "update_service_list"):
+            self.ftPrinting.update_service_list(serviceList)
+
+
 class TargetFeatureFpemudOs:
 
     @staticmethod

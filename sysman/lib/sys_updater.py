@@ -194,6 +194,8 @@ class FmSysUpdater:
         tKernelParams = {}
         if os.path.exists(FmConst.bbkiKernelFile):
             tKernelType, tKernelParams = BbkiCfgFileUtil.parseKernelCfgFile(FmConst.bbkiKernelFile)
+        else:
+            pass                                # use default
 
         tKernelAddonDict = {}
         if os.path.exists(FmConst.bbkiKernelAddonDir):
@@ -205,8 +207,7 @@ class FmSysUpdater:
                     else:
                         tKernelAddonDict.pop(addonName)
         else:
-            # base
-            tKernelAddonDict.update({
+            tKernelAddonDict.update({           # use default
                 "pnp": {
                     "peripheral": None,
                 },
@@ -236,7 +237,6 @@ class FmSysUpdater:
                 },
             })
 
-            # cpu
             if self.param.runMode == "normal":
                 cpu = Util.hwcfgGetCpuCoreDevice(machine)
                 if cpu.get_vendor() == "intel":
@@ -263,7 +263,6 @@ class FmSysUpdater:
             else:
                 assert False
 
-            # mother board
             if self.param.runMode == "normal":
                 mobo = Util.hwcfgGetMoboComponent(machine)
                 if mobo is not None and mobo.get_numa():
@@ -278,13 +277,11 @@ class FmSysUpdater:
             # bluetooth
             #     standardBuf += "rtl8761\n"
 
-            # can-be-virtual-machine
             tKernelAddonDict.update({
                 "vm_as_guest": {},
                 # "virtualbox_as_guest": {},
             })
 
-            # desktop
             tKernelAddonDict.update({
                 "iwd": {},
                 "ddcci_driver": {},
