@@ -416,6 +416,60 @@ class FpemudOs:
         if hasattr(self.ftPrinting, "update_service_list"):
             self.ftPrinting.update_service_list(serviceList)
 
+    def checkPortageConfigDirByTargetSettings(self, dirObj, c, ts, bAutoFix, errCb):
+        # check /etc/portage/repo.postsync.d directory
+        if isinstance(dirObj, gstage4.RepoPostSyncDir):
+            assert len(ts.repo_postsync_patch_directories) > 0
+            scriptFn = "10-" + os.path.basename(gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
+            scriptDirFn = scriptFn + ".d"
+            for fn in ts.repo_postsync_patch_directories:
+                fullfn = os.path.join(dirObj.path, scriptDirFn, fn)
+                if not os.path.islink(fullfn) or os.readlink(fullfn) != os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn):
+                    if bAutoFix:
+                        Util.forceSymlink(os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn), fullfn)
+                    else:
+                        errCb("invalid symlink \"%s\"" % (fullfn))
+
+        # check /etc/portage/package.license file
+        if isinstance(dirObj, gstage4.PackageLicense):
+            c.check_file(content="".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
+            assert len(ts.pkg_license_files) == 0
+
+        # check /etc/portage/package.mask directory
+        if isinstance(dirObj, gstage4.PackageMask):
+            for fn, buf in ts.pkg_mask_files.items():   # gstage4 files
+                c.check_member_file(fn, buf)            # FIXME: need to process self.ts.pkg_mask
+
+        # check /etc/portage/package.use directory
+        if isinstance(dirObj, gstage4.PackageUse):
+            for fn, buf in ts.pkg_use_files.items():    # gstage4 files
+                c.check_member_file(fn, buf)            # FIXME: need to process self.ts.pkg_use
+
+        # check /etc/portage/package.env and /etc/portage/env directory
+        if isinstance(dirObj, gstage4.PackageEnv):
+            data = ts.install_mask_files.copy()
+            assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
+            if len(ts.install_mask) > 0:
+                data["00-common"] = {
+                    "*/*": ts.install_mask
+                }
+
+            for file_name, obj in data.items():
+                envData = dict()
+                buf = ""
+                i = 1
+                for pkgWildcard, installMaskList in obj.items():
+                    if len(obj) > 1:
+                        innerFn = "%s-%d.env" % (file_name, i)
+                    else:
+                        innerFn = "%s.env" % (file_name)
+                    envData[innerFn] = "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList])
+                    buf += "%s %s\n" % (pkgWildcard, innerFn)
+                    i += 1
+                c.check_member_file(file_name, content=buf, env_data=envData)
+
+        assert False
+
 
 class TargetFeatureFpemudOs:
 

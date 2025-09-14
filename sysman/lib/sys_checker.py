@@ -696,8 +696,9 @@ class FmSysChecker:
                 raise FmCheckException("\"%s\" is not a directory" % (FmConst.distDir))
 
         # check /etc/portage
-        portageConfigDir = strict_portage.cfg.PortageConfigDir()
         if True:
+            portageConfigDir = strict_portage.cfg.PortageConfigDir()
+
             def __errCb(msg):
                 raise FmCheckException(msg)
 
@@ -857,19 +858,12 @@ class FmSysChecker:
             if len(ts.repo_postsync_patch_directories) > 0:
                 scriptFn = "10-" + os.path.basename(gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
                 scriptDirFn = scriptFn + ".d"
-
                 reposPostSyncDir = portageConfigDir.get_repo_postsync_dir_obj()
                 with reposPostSyncDir.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
                     c.check_member_link(scriptFn, target=gstage4.REPO_POSTSYNC_PATCH_SCRIPT)
                     c.check_extra_dir(scriptDirFn)
-                    for fn in ts.repo_postsync_patch_directories:
-                        fullfn = os.path.join(reposPostSyncDir.path, scriptDirFn, fn)
-                        if not os.path.islink(fullfn) or os.readlink(fullfn) != os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn):
-                            if self.bAutoFix:
-                                Util.forceSymlink(os.path.join(gstage4.REPO_POSTSYNC_PATCH_SOURCE_DIR, fn), fullfn)
-                            else:
-                                raise FmCheckException("invalid symlink \"%s\"" % (fullfn))
+                    self.fpemudOs.checkPortageConfigDirByTargetSettings(reposPostSyncDir, c, ts, self.bAutoFix, __errCb)
             else:
                 checker.disallow_repo_postsync_dir()
 
@@ -886,7 +880,7 @@ class FmSysChecker:
             if len(ts.pkg_license) > 0:
                 packageLicense = portageConfigDir.get_package_license_obj(file_or_dir=True)
                 with packageLicense.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
-                    c.check_file(content="".join(["%s %s\n" % (k, v) for k, v in ts.pkg_license.items()]))
+                    self.fpemudOs.checkPortageConfigDirByTargetSettings(packageLicense, c, ts, self.bAutoFix, __errCb)
             else:
                 checker.disallow_package_license_file_or_dir()
             assert len(ts.pkg_license_files) == 0
@@ -896,8 +890,7 @@ class FmSysChecker:
                 packageMask = portageConfigDir.get_package_mask_obj(file_or_dir=False)
                 with packageMask.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
-                    for fn, buf in ts.pkg_mask_files.items():   # gstage4 files
-                        c.check_member_file(fn, buf)            # FIXME: need to process self.ts.pkg_mask
+                    self.fpemudOs.checkPortageConfigDirByTargetSettings(packageMask, c, ts, self.bAutoFix, __errCb)
                     c.check_member_file("98-manual")            # /etc/portage/package.mask/98-manual
 
                 # check package atom validity
@@ -924,12 +917,11 @@ class FmSysChecker:
                 c = packageUse.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb)
                 if True:
                     c.check_self()
-                    c.check_member_link("?-base", os.path.join(commonDir, "package.use.base"))                 # standard files
-                    c.check_member_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))   # standard files
-                    for fn, buf in ts.pkg_use_files.items():                                                   # gstage4 files
-                        c.check_member_file(fn, buf)                                                           # FIXME: need to process self.ts.pkg_use
-                    c.check_member_file("98-autouse-manual")                                                   # /etc/portage/package.use/98-autouse-manual
-                    c.check_member_file("99-autouse")                                                          # /etc/portage/package.use/99-autouse
+                    c.check_member_link("?-base", os.path.join(commonDir, "package.use.base"))                      # standard files
+                    c.check_member_link("?-base_bugfix", os.path.join(commonDir, "package.use.base_bugfix"))        # standard files
+                    self.fpemudOs.checkPortageConfigDirByTargetSettings(packageUse, c, ts, self.bAutoFix, __errCb)
+                    c.check_member_file("98-autouse-manual")                                                        # /etc/portage/package.use/98-autouse-manual
+                    c.check_member_file("99-autouse")                                                               # /etc/portage/package.use/99-autouse
 
                     fn = packageUse.get_member_obj("99-autouse")
                     for pkgName, useList in fn.get_use_flag_mapping().items():
@@ -987,29 +979,10 @@ class FmSysChecker:
             # check /etc/portage/package.env and /etc/portage/env directory
             # FIXME
             if True:
-                data = ts.install_mask_files.copy()
-                assert "00-common" not in data and all([len(x) >= 1 for x in data.values()])
-                if len(ts.install_mask) > 0:
-                    data["00-common"] = {
-                        "*/*": ts.install_mask
-                    }
-
                 packageEnv = portageConfigDir.get_package_env_obj(file_or_dir=False)
                 with packageEnv.create_checker(auto_fix=self.bAutoFix, error_callback=__errCb) as c:
                     c.check_self()
-                    for file_name, obj in data.items():
-                        envData = dict()
-                        buf = ""
-                        i = 1
-                        for pkgWildcard, installMaskList in obj.items():
-                            if len(obj) > 1:
-                                innerFn = "%s-%d.env" % (file_name, i)
-                            else:
-                                innerFn = "%s.env" % (file_name)
-                            envData[innerFn] = "".join(['INSTALL_MASK="${INSTALL_MASK} %s"\n' % (x) for x in installMaskList])
-                            buf += "%s %s\n" % (pkgWildcard, innerFn)
-                            i += 1
-                        c.check_member_file(file_name, content=buf, env_data=envData)
+                    self.fpemudOs.checkPortageConfigDirByTargetSettings(packageEnv, c, ts, self.bAutoFix, __errCb)
 
             # check dispatch-conf.conf
             if True:
@@ -1059,6 +1032,9 @@ class FmSysChecker:
             # FIXME
             # if bFullCheck:
             #     checker.finalize()
+
+        # check /etc/portage by target settings
+        self.fpemudOs.checkPortageConfigDirByTargetSettings(ts, self.bAutoFix, __errCb)
 
     def _checkCupsCfg(self):
         cfg = strict_cups.CupsCfg("2.4.0")
