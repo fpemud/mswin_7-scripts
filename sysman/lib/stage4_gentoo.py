@@ -677,7 +677,6 @@ class FpemudOsCustomActions:
     @staticmethod
     def update_fpemud_os():
         custom_script_list = []
-        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman check --auto-fix"))
         custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update --use-cache"))      # FIXME: sysman update should not rebuild kernel here
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
