@@ -167,12 +167,7 @@ class Stage4GentooBuilder:
 
         # step
         self._p.printInfo("- Installing extra packages...")
-        if True:
-            builder.add_and_run_custom_action("install_extra_packages", FpemudOsCustomActions.install_extra_packages())
-
-            # installed package can affect system config reversely
-            # for example, net-wireless/bluez in @world can affect USE flags
-            builder.add_and_run_custom_action("update_fpemud_os", FpemudOsCustomActions.update_fpemud_os())
+        builder.add_and_run_custom_action("install_extra_packages", FpemudOsCustomActions.install_extra_packages())
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -675,12 +670,6 @@ class FpemudOsCustomActions:
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     @staticmethod
-    def update_fpemud_os():
-        custom_script_list = []
-        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update --use-cache"))      # FIXME: sysman update should not rebuild kernel here
-        return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
-
-    @staticmethod
     def robustify_by_barkspider():
         custom_script_list = []
 
@@ -698,6 +687,7 @@ class FpemudOsCustomActions:
     def install_extra_packages():
         packageSet = set()
         serviceList = []
+        custom_script_list = []
 
         ftSshServer = gstage4.target_features.SshServer()
         ftSshServer.update_world_set(packageSet)
@@ -726,11 +716,16 @@ class FpemudOsCustomActions:
                 packageSet.add("app-editors/vscode")
                 packageSet.add("media-gfx/gimp")
 
-        custom_script_list = []
         for p in packageSet:
             custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))
+
+        # installed package can affect system config reversely
+        # for example, net-wireless/bluez in @world can affect USE flags
+        custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman update --use-cache"))      # FIXME: sysman update should not rebuild kernel here
+
         for s in serviceList:
             custom_script_list.append(gstage4.scripts.OneLinerScript("systemctl enable %s -q" % (s)))
+
         return gstage4.custom_actions.SimpleCustomAction(*custom_script_list)
 
     @staticmethod
