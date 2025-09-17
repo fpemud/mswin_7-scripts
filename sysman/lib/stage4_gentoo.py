@@ -707,16 +707,17 @@ class FpemudOsCustomActions:
 
         for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
             if access == "physical" and ui == "gui" and business == "workstation":
-                packageSet.add("x11-terms/kitty")
+                packageSet.add("app-editors/vscodium")
+                packageSet.add("app-office/libreoffice")
+                packageSet.add("app-text/tree")
+                packageSet.add("dev-util/meld")
+                packageSet.add("media-gfx/gimp")
                 packageSet.add("media-fonts/noto")
                 packageSet.add("media-fonts/noto-cjk")
                 packageSet.add("media-fonts/noto-emoji")
                 packageSet.add("www-client/chromium")
                 packageSet.add("www-client/firefox")
-                # packageSet.add("app-office/libreoffice")      # FIXME: it has X dependency
-                packageSet.add("dev-util/meld")
-                packageSet.add("app-editors/vscodium")
-                packageSet.add("media-gfx/gimp")
+                packageSet.add("x11-terms/kitty")
 
         for p in packageSet:
             custom_script_list.append(gstage4.scripts.OneLinerScript("FPEMUD_OS_PREPARE=1 sysman install-package %s" % (p)))
