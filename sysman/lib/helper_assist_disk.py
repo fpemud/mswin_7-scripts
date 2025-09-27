@@ -495,6 +495,7 @@ class TargetFeatureAssistOs:
                         "efi-bcache-btrfs": None,       # for target os
                         "efi-btrfs": None,              # for target os
                         "efi-ext4": None,               # for target os
+                        "efi-msr-ntfs": None,           # for target os
                         "bios-ext4": None,              # for target os
                         "bios-ntfs": None,              # for target os
                         "squashfs-on-fat": None,
