@@ -492,11 +492,11 @@ class TargetFeatureAssistOs:
                         "strict": None
                     },
                     "storage_layouts": {
-                        "efi-bcache-btrfs": None,
-                        "efi-btrfs": None,
-                        "efi-ext4": None,
-                        "bios-ext4": None,
-                        "bios-ntfs": None,
+                        "efi-bcache-btrfs": None,       # for target os
+                        "efi-btrfs": None,              # for target os
+                        "efi-ext4": None,               # for target os
+                        "bios-ext4": None,              # for target os
+                        "bios-ntfs": None,              # for target os
                         "squashfs-on-fat": None,
                         "squashfs-on-isofs": None,
                     },
