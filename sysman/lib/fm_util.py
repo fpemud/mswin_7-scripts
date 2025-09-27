@@ -245,6 +245,11 @@ class Util:
         return int(pathlib.Path(os.path.join("/sys", "fs", "bcache", setUuid, "stats_day", "cache_hit_ratio")).read_text().rstrip("\n"))
 
     @staticmethod
+    def mbrReadBootCode(devPath):
+        with open(devPath, "rb") as f:
+            return f.read(440)
+
+    @staticmethod
     def fatGenerateRandomFsUuid():
         ret = ''.join(random.choice('0123456789ABCDEF') for _ in range(8))
         ret = ret[:4] + "-" + ret[4:]
@@ -258,6 +263,17 @@ class Util:
         with open(devPath, "rb+") as f:
             f.seek(0x43)
             f.write(fsUuid)
+
+    @staticmethod
+    def fatReadBootCode(devPath):
+        # FIXME
+        assert False
+
+    @staticmethod
+    def ntfsReadBootCode(devPath):
+        with open(devPath, "rb") as f:
+            f.seek(0x54)
+            return f.read(426)
 
     @staticmethod
     def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):

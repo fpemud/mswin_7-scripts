@@ -689,11 +689,19 @@ class AssistDiskBuilder:
         # copy mswin_xp stage4 files
         if self._wdirStage4WinXp is not None:
             with self._wdirStage4WinXp.mount_image_file() as m:
+                with open(os.path.join(dataDir, "mswin_xp-mbr_boot_code.bin"), "wb") as f:    # read boot code from master boot sector
+                    f.write(Util.mbrReadBootCode(self._wdirStage4WinXp.image_filepath))
+                with open(os.path.join(dataDir, "mswin_xp-pbr_boot_code.bin"), "wb") as f:    # read boot code from partition boot sector
+                    f.write(Util.ntfsReadBootCode(m.drive_c_loop_file))
                 Util.compressMultiVolume7z(m.drive_c_dir, os.path.join(dataDir, "mswin_xp-drive_c.7z"), "4G")
 
         # copy mswin_7 stage4 files
         if self._wdirStage4Win7 is not None:
             with self._wdirStage4Win7.mount_image_file() as m:
+                with open(os.path.join(dataDir, "mswin_7-mbr_boot_code.bin"), "wb") as f:    # read boot code from master boot sector
+                    f.write(Util.mbrReadBootCode(self._wdirStage4Win7.image_filepath))
+                with open(os.path.join(dataDir, "mswin_7-pbr_boot_code.bin"), "wb") as f:    # read boot code from partition boot sector
+                    f.write(Util.ntfsReadBootCode(m.drive_c_loop_file))
                 Util.compressMultiVolume7z(m.drive_c_dir, os.path.join(dataDir, "mswin_7-drive_c.7z"), "4G")
 
         # install target system files (amd64) into usb stick
