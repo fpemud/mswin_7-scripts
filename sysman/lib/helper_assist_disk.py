@@ -266,7 +266,7 @@ class AssistOsBuilder:
                 "sys-fs/btrfs-progs",           # manipulate btrfs filesystem
                 "sys-fs/dosfstools",            # manipulate fat filesystem
                 "sys-fs/e2fsprogs",             # manipulate ext2/3/4 filesystem
-                "sys-fs/exfat-utils",           # manipulate exfat filesystem
+                "sys-fs/exfatprogs",            # manipulate exfat filesystem
                 "sys-fs/f2fs-tools",            # manipulate f2fs filesystem
                 "sys-fs/lsscsi",
                 "sys-fs/mtools",
