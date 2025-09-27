@@ -76,7 +76,7 @@ class AssistOsBuilder:
         ftPreferWayland = gstage4.target_features.PreferWayland()
         ftPreferBlockDeviceUAccess = gstage4.target_features.PreferBlockDeviceUAccess()
         ftPreferPythonMagic = gstage4.target_features.PreferPythonMagic()
-        ftNoVt = gstage4.target_features.DontUseVT()
+        # ftNoVt = gstage4.target_features.DontUseVT()
         ftDisableFstab = gstage4.target_features.DisableFstab()
         ftNotUsePypy = gstage4.target_features.DontUsePypy()
         ftSupportAllTermType = gstage4.target_features.SupportAllTermType()
@@ -179,7 +179,7 @@ class AssistOsBuilder:
             ftPreferWayland.update_target_settings(ts)
             ftPreferBlockDeviceUAccess.update_target_settings(ts)
             ftPreferPythonMagic.update_target_settings(ts)
-            ftNoVt.update_target_settings(ts)
+            # ftNoVt.update_target_settings(ts)
             ftDisableFstab.update_target_settings(ts)
             ftNotUsePypy.update_target_settings(ts)
             if self._bHasMemTest:
