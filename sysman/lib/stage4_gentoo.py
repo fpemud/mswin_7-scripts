@@ -716,7 +716,6 @@ class FpemudOsCustomActions:
                 packageSet.add("media-fonts/noto-cjk")
                 packageSet.add("media-fonts/noto-emoji")
                 packageSet.add("www-client/chromium")
-                packageSet.add("www-client/firefox")
                 packageSet.add("x11-terms/kitty")
 
         for p in packageSet:
