@@ -496,6 +496,7 @@ class TargetFeatureAssistOs:
                         "efi-btrfs": None,
                         "efi-ext4": None,
                         "bios-ext4": None,
+                        "bios-ntfs": None,
                         "squashfs-on-fat": None,
                         "squashfs-on-isofs": None,
                     },
