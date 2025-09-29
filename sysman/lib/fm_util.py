@@ -283,6 +283,8 @@ class Util:
             boot_mft_record = f.read(1024)
             boot_file_offset = sector_size                                          # $Boot file starts from the 2nd sector
             boot_file_size = struct.unpack('<Q', boot_mft_record[0x30:0x38])[0]
+            if boot_file_size != 16 * 512:                                          # $Boot file should occupy 16 sectors
+                raise Exception("invalid $Boot file size %d" % (boot_file_size))
 
             ret = boot_sector[0x54:0x54+426]                                        # read the 426 bytes of boot code in boot sector
             f.seek(boot_file_offset)
