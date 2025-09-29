@@ -707,7 +707,7 @@ class FpemudOsCustomActions:
 
         for access, ui, business in TargetFeatureFpemudOs.getSupportedSessionTypes():
             if access == "physical" and ui == "gui" and business == "workstation":
-                packageSet.add("app-editors/vscodium")
+                packageSet.add("app-editors/vscode")                # some extensions crashes in app-editors/vscodium
                 packageSet.add("app-office/libreoffice")
                 packageSet.add("app-text/tree")
                 packageSet.add("dev-util/meld")
