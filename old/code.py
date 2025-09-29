@@ -2225,3 +2225,68 @@ class CoreDumpHandler:
         f.seek(boot_file_offset)
         ret += f.read(boot_file_size - sector_size)                             # read the rest content in $Boot file
 
+
+
+
+
+    @classmethod
+    def ntfsReadBootCode(cls, devPath):
+        ret = b''
+        with open(devPath, "rb") as f:
+            boot_sector, _, boot_file_size = cls._ntfsGetBootFileInfo(f)
+            ret += boot_sector[0x54:0x54 + 426]     # read the 426 bytes of boot code in boot sector
+            f.seek(512)
+            ret += f.read(boot_file_size - 512)     # read the rest content in $Boot file
+        return ret
+
+    @classmethod
+    def ntfsWriteBootCode(cls, devPath, bootCode):
+        with open(devPath, "rb+") as f:
+            boot_sector, sector_size, boot_file_size = cls._ntfsGetBootFileInfo(f)
+            if 426 + (boot_file_size - 512) != len(bootCode):
+                raise Exception("invalid $Boot file size %d" % (boot_file_size))
+
+            # read and compare backup boot sector
+            backup_boot_sector_offset = cls._ntfsGetBackupBootSectorOffset(f, sector_size)
+            f.seek(backup_boot_sector_offset)
+            if f.read(512) != boot_sector:
+                raise Exception("invalid backup boot sector content")
+
+            # write to $Boot file
+            f.seek(0)
+            f.write(bootCode[:426])
+            f.seek(512)
+            f.write(bootCode[426:])
+
+            # write to backup boot sector
+            f.seek(backup_boot_sector_offset + 0x54)
+            f.write(bootCode[:426])
+
+    @staticmethod
+    def _ntfsGetBootFileInfo(f):
+        boot_sector = f.read(512)
+
+        sector_size = struct.unpack('<H', boot_sector[0xB:0xD])[0]
+        if sector_size != 512:
+            # FIXME: do we need to support this?
+            raise Exception("invalid sector size %d" % (sector_size))
+
+        mft_cluster = struct.unpack('<Q', boot_sector[0x28:0x30])[0]
+        sectors_per_cluster = boot_sector[0x40]
+        mft_offset = mft_cluster * sectors_per_cluster * sector_size
+        boot_mft_record_offset = mft_offset + 1 * 1024                          # $Boot file is at position 1 in MFT, MFT record default size is 1024 bytes
+
+        f.seek(boot_mft_record_offset)
+        boot_mft_record = f.read(1024)
+        boot_file_size = struct.unpack('<Q', boot_mft_record[0x30:0x38])[0]
+        if boot_file_size != 16 * 512:                                          # $Boot file should occupy 16 sectors
+            raise Exception("invalid $Boot file size %d" % (boot_file_size))
+
+        return (boot_sector, sector_size, boot_file_size)
+
+    @staticmethod
+    def _ntfsGetBackupBootSectorOffset(f, sector_size):
+        f.seek(0, 2)
+        device_size = f.tell()
+        total_sectors = device_size // sector_size
+        return (total_sectors - 1) * sector_size
