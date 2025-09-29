@@ -272,8 +272,23 @@ class Util:
     @staticmethod
     def ntfsReadBootCode(devPath):
         with open(devPath, "rb") as f:
-            f.seek(0x54)
-            return f.read(426)
+            boot_sector = f.read(512)
+            sector_size = struct.unpack('<H', boot_sector[0xB:0xD])[0]
+            mft_cluster = struct.unpack('<Q', boot_sector[0x28:0x30])[0]
+            sectors_per_cluster = boot_sector[0x40]
+            mft_offset = mft_cluster * sectors_per_cluster * sector_size
+            boot_mft_record_offset = mft_offset + 1 * 1024                          # $Boot file is at position 1 in MFT, MFT record default size is 1024 bytes
+
+            f.seek(boot_mft_record_offset)
+            boot_mft_record = f.read(1024)
+            boot_file_offset = sector_size                                          # $Boot file starts from the 2nd sector
+            boot_file_size = struct.unpack('<Q', boot_mft_record[0x30:0x38])[0]
+
+            ret = boot_sector[0x54:0x54+426]                                        # read the 426 bytes of boot code in boot sector
+            f.seek(boot_file_offset)
+            ret += f.read(boot_file_size - sector_size)                             # read the rest content in $Boot file
+
+        return ret
 
     @staticmethod
     def makeSquashedRootfsFiles(rootfsDir, dstDir, exclude=[]):
