@@ -123,7 +123,7 @@ class BbkiConfig(bbki.ConfigBase):
             self._offlineMountPoints = []
             self._onlineMountPoints = []
             for x in layout.get_mount_commands():
-                mp = bbki.HostMountPoint(mountpoint=x.mountpoint, dev_path_or_uuid=x.device, fstype=x.fstype, opts=x.opts)
+                mp = bbki.HostMountPoint(mountpoint=x.mountpoint, dev_path_or_uuid=x.device, fstype=x.fstype.value, opts=x.opts)
                 for disk in mp.underlay_disk.walk("pre-order"):
                     # note: even offline mountpoint also has "write_safety"
                     if isinstance(disk, bbki.HostDiskScsiHdd) or isinstance(disk, bbki.HostDiskNvmeHdd):
