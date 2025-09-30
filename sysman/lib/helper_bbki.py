@@ -150,9 +150,9 @@ class BbkiConfig(bbki.ConfigBase):
 
         # self._bootMode
         if layout is not None:
-            if layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_EFI:
+            if layout.boot_mode == strict_hdds.BootMode.EFI:
                 self._bootMode = bbki.BootMode.EFI
-            elif layout.boot_mode == strict_hdds.StorageLayout.BOOT_MODE_BIOS:
+            elif layout.boot_mode == strict_hdds.BootMode.BIOS:
                 self._bootMode = bbki.BootMode.BIOS
             else:
                 assert False
