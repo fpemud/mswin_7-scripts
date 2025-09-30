@@ -314,7 +314,6 @@ class AssistOsBuilder:
         # step
         self._p.printInfo("- Customizing...")
         if True:
-            # builder.add_and_run_custom_action("auto_login", ftGettyAutoLogin.get_custom_action())
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
             builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
