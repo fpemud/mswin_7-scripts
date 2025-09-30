@@ -248,6 +248,7 @@ class AssistOsBuilder:
                 "dev-python/bbki",
                 "dev-vcs/git",
                 "dev-vcs/subversion",
+                "gui-wm/cage",
                 "net-misc/rsync",
                 "net-misc/wget",
                 "sys-apps/dmidecode",
@@ -274,6 +275,7 @@ class AssistOsBuilder:
                 "sys-process/bpytop",
                 "sys-process/lsof",
                 "sys-process/iotop",
+                "x11-terms/kitty",
             }
             if c.is_enabled():
                 worldSet.add("dev-util/ccache")
@@ -316,7 +318,7 @@ class AssistOsBuilder:
             builder.add_and_run_custom_action("set_root_password", gstage4.custom_actions.SetRootPassword("123456"))
             builder.add_and_run_custom_action("remove_usr_src_dir_content", gstage4.custom_actions.RemoveUsrSrcDirectoryContent())
             builder.add_and_run_custom_action("generate_machine_id", ftAssistOs.get_custom_action_generate_machine_id())
-            builder.add_and_run_custom_action("establish_seat_main", ftAssistOs.get_custom_action_establish_seat_main())
+            builder.add_and_run_custom_action("enable_console_service", ftAssistOs.get_custom_action_enable_console_service())
 
         # step
         self._p.printInfo("- Cleaning up...")
@@ -574,9 +576,24 @@ class TargetFeatureAssistOs:
         s.append_file("/etc/machine-id", Util.generateRandomMachineId() + "\n")
         return gstage4.custom_actions.SimpleCustomAction(s)
 
-    def get_custom_action_establish_seat_main(self):
+    # def get_custom_action_establish_seat_main(self):
+    #     s = gstage4.scripts.PlacingFilesScript()
+    #     s.append_file("/etc/udev/rules.d/72-seat-main.rules", 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
+    #     return gstage4.custom_actions.SimpleCustomAction(s)
+
+    def get_custom_action_enable_console_service(self):
+        buf = ""
+        buf += "[Unit]\n"
+        buf += "Description=Assistant Disk Console\n"
+        buf += "\n"
+        buf += "[Service]\n"
+        buf += "ExecStart=/usr/bin/cage -- /usr/bin/kitty\n"
+        buf += "\n"
+        buf += "[Install]\n"
+        buf += "WantedBy=graphical.target\n"
+
         s = gstage4.scripts.PlacingFilesScript()
-        s.append_file("/etc/udev/rules.d/72-seat-main.rules", 'TAG=="seat", ENV{ID_SEAT}="seat-main"\n')
+        s.append_file("/etc/systemd/system/assist-disk-console.service", buf)
         return gstage4.custom_actions.SimpleCustomAction(s)
 
     def get_custom_action_create_livecd_mount_point(self):
