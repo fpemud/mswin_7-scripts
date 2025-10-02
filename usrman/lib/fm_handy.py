@@ -65,7 +65,7 @@ class FmWayFire:
 
         fullfn = cls.get_template_config_filepath()
         cfg = configparser.ConfigParser(interpolation=None)
-        cfg.read(fullfn)
+        cfg.read(fullfn)        # it is ok that fullfn does not exist here
         pluginList = [x.strip(" ") for x in cfg.get("core", "plugins", fallback="").split(" ") if x.strip(" ") != ""]
         bModified = False
 
