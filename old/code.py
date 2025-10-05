@@ -3063,3 +3063,36 @@ class DumbComponentsFile:
     def _modifyConnector(cls, item, connector):
         if "peer_connector_matcher" in item:
             connector.set_peer_connector_matcher(item["peer_connector_matcher"], pre_ready_call=True)
+
+
+    @staticmethod
+    def ddcGetI2cDevice(drmConnector):
+        try:
+            out = subprocess.check_output(["ddcutil", "detect"], text=True)
+        except FileNotFoundError:
+            # ddcutil not installed
+            return None
+
+        tmpDev, tmpConnector = None, None
+
+        for line in out.split("\n"):
+            if line.startswith("Display "):
+                tmpDev, tmpConnector = None, None
+                continue
+            if True:
+                m = re.search(r"\s+I2C bus:\s+(\S+)", line)
+                if m is not None:
+                    tmpDev = m.group(1)
+                    continue
+            if True:
+                m = re.search(r"\s+DRM connector:\s+(\S+)", line)
+                tmpConnector = m.group(1)
+                if tmpConnector == drmConnector:
+                    break
+                continue
+
+        if tmpDev is not None and tmpConnector == drmConnector:
+            return tmpDev
+
+        return None
+
