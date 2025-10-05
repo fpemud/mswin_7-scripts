@@ -50,8 +50,15 @@ class WayFireInstance:
                 if True:
                     srcResX = d.get_resolution().split("x")[0]
                     dstResX = FmScreen.get_best_resolution_x(machine.get_type(), d.get_aspect_ratio(), d.get_screen_diagonal())
-                    if dstResX < srcResX:
-                        cfg.set(outputName, "scale", str(srcResX / dstResX))
+                    if dstResX is not None:
+                        if dstResX < srcResX:
+                            cfg.set(outputName, "scale", str(srcResX / dstResX))
+                        else:
+                            # only zoom-in, don't zoom-out
+                            pass
+                    else:
+                        # dstResX is None means don't scale
+                        pass
                 # FIXME
                 # cfg.set("output", "mode", "auto")
                 # cfg.set("output", "position", "auto")
