@@ -18,7 +18,7 @@ class UsrSessionHelperAdvancedCli(UsrSessionHelperBase):
         super().__init__(parent, session_id)
         self._kmsconProc = None
 
-    def start(self):
+    def start(self, machine):
         command = ["pipewire"]
         subprocess.Popen(command)
 

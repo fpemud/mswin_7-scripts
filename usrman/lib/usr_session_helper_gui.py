@@ -28,12 +28,12 @@ class UsrSessionHelperGui(UsrSessionHelperBase):
         self._panelProc = None
         self._wirePlumberProc = None
 
-    def start(self):
+    def start(self, machine):
         envDict = os.environ.copy()
         try:
             self._pwObj = PipeWire(self._sessionId)
 
-            self._wayfireObj = WayFireInstance(self._sessionId, os.path.join(self._tmpDir, "wayfire.ini"), "fcitx", "pipewire", False)
+            self._wayfireObj = WayFireInstance(self._sessionId, os.path.join(self._tmpDir, "wayfire.ini"), machine, "fcitx", "pipewire", False)
             assert all([x not in os.environ for x in self._wayfireObj.envDict])
             envDict.update(self._wayfireObj.envDict)
 

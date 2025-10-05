@@ -2,6 +2,7 @@
 # -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
 
 import os
+import re
 import abc
 import enum
 import json
@@ -12,7 +13,7 @@ import subprocess
 import configparser
 from fm_util import Util
 from fm_param import FmConst
-from fm_handy import FmWayFire
+from fm_handy import FmScreen, FmWayFire
 from gi.repository import GLib
 
 
@@ -23,7 +24,7 @@ class UsrSessionHelperBase(abc.ABC):
         self._sessionId = session_id
 
     @abc.abstractmethod
-    def start(self):
+    def start(self, machine):
         pass
 
     @abc.abstractmethod
@@ -33,7 +34,7 @@ class UsrSessionHelperBase(abc.ABC):
 
 class WayFireInstance:
 
-    def __init__(self, session_id, config_filepath, imf_type, sound_server_type, headless):
+    def __init__(self, session_id, config_filepath, machine, imf_type, sound_server_type, headless):
         # wayfire config ini
         FmWayFire.check_template_config_file(bAutoFix=True)
         if True:
@@ -41,11 +42,20 @@ class WayFireInstance:
             cfg.read(FmWayFire.get_template_config_filepath())
 
             # modify output
-            # FIXME: currently we only supports static, simple output layout
-            # cfg.set("output", "mode", "auto")
-            # cfg.set("output", "position", "auto")
-            # cfg.set("output", "scale", "1.000000")
-            # cfg.set("output", "transform", "normal")
+            for d in Util.hwcfgGetScreenDevices(machine):
+                outputName = re.fullmatch('card[0-9]+-(.*)', d.get_drm_name()).group(1)     # why wayfire don't use the "cardX" prefix?
+                outputName = "output:%s" % (outputName)
+                if not cfg.has_section(outputName):
+                    cfg.add_section(outputName)
+                if True:
+                    srcResX = d.get_resolution().split("x")[0]
+                    dstResX = FmScreen.get_best_resolution_x(machine.get_type(), d.get_aspect_ratio(), d.get_screen_diagonal())
+                    if dstResX < srcResX:
+                        cfg.set(outputName, "scale", str(srcResX / dstResX))
+                # FIXME
+                # cfg.set("output", "mode", "auto")
+                # cfg.set("output", "position", "auto")
+                # cfg.set("output", "transform", "normal")
 
             # modify autostart
             if not cfg.has_section("autostart"):

@@ -13,6 +13,6 @@ class UsrSessionHelperLightbox(UsrSessionHelperBase):
 
         self._seat = os.environ["XDG_SEAT"]
 
-    def start(self):
+    def start(self, machine):
         command = ["lightbox"]
         subprocess.Popen(command)

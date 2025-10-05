@@ -20,6 +20,7 @@ import blessed
 import zipfile
 import tempfile
 import subprocess
+import strict_hwcfg
 from datetime import datetime
 from OpenSSL import crypto
 from gi.repository import Gio
@@ -492,6 +493,19 @@ class Util:
                 line = line.strip()
                 if line != "" and not line.startswith("#"):
                     ret.append(line)
+        return ret
+
+    @staticmethod
+    def hwcfgGetScreenDevices(machine):
+        ret = []
+        for d in machine.get_devices():
+            if d.get_type() == strict_hwcfg.DeviceType.SCREEN:
+                ret.append(d)
+        for c in machine.get_components():
+            if c.get_type() == strict_hwcfg.ComponentType.MONITOR:
+                for d in c.get_devices():
+                    if d.get_type() == strict_hwcfg.DeviceType.SCREEN:
+                        ret.append(d)
         return ret
 
     @staticmethod

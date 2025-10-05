@@ -5,6 +5,7 @@ import signal
 import pathlib
 import asyncio
 import asyncio_glib
+import strict_hwcfg
 from usr_session_common import UsrSessionHelperBase
 from usr_session_helper_acli import UsrSessionHelperAdvancedCli
 from usr_session_helper_gui import UsrSessionHelperGui
@@ -106,7 +107,9 @@ class UsrSession:
         asyncio.set_event_loop_policy(asyncio_glib.GLibEventLoopPolicy())
         self._mainloop = asyncio.get_event_loop()
 
-        self._helper.start()
+        machine = strict_hwcfg.probe()
+
+        self._helper.start(machine)
         try:
             self._mainloop.add_signal_handler(signal.SIGINT, self._sigHandlerINT)
             self._mainloop.add_signal_handler(signal.SIGTERM, self._sigHandlerTERM)

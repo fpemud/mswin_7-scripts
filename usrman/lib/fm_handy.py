@@ -3,6 +3,52 @@
 
 import os
 import configparser
+import strict_hwcfg
+
+
+class FmScreen:
+
+    @staticmethod
+    def get_best_resolution_x(machineType, aspectRatio, diagnoal):
+        if machineType == strict_hwcfg.MachineType.COMPUTER:
+            if diagnoal == "27in":
+                if aspectRatio in ["16:9", "16:10"]:
+                    return 2560
+                else:
+                    # FIXME: should assert
+                    return None
+            else:
+                # FIXME: should assert
+                return None
+        elif machineType == strict_hwcfg.MachineType.LAPTOP:
+            if diagnoal in ["13.3in", "12.3in"]:
+                if aspectRatio in ["16:9", "16:10"]:
+                    return 1920
+                elif aspectRatio == "3:2":
+                    return 1440
+                else:
+                    # FIXME: should assert
+                    return None
+            else:
+                # FIXME: should assert
+                return None
+        elif machineType == strict_hwcfg.MachineType.TABLET:
+            # FIXME: should have content
+            return None
+        elif machineType == strict_hwcfg.MachineType.HANDSET:
+            # FIXME: should have content
+            return None
+        elif machineType == strict_hwcfg.MachineType.SERVER:
+            # don't scale
+            return None
+        elif machineType == strict_hwcfg.MachineType.VM:
+            # don't scale
+            return None
+        elif machineType == strict_hwcfg.MachineType.CONTAINER:
+            # don't scale
+            return None
+        else:
+            assert False
 
 
 class FmWayFire:

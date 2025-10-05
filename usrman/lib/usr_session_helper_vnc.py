@@ -18,10 +18,10 @@ class UsrSessionHelperVnc(UsrSessionHelperBase):
         self._wayfireObj = None
         self._wayvncProc = None
 
-    def start(self):
+    def start(self, machine):
         envDict = os.environ.copy()
 
-        self._wayfireObj = WayFireInstance(self._sessionId, os.path.join(self._tmpDir, "wayfire.ini"), "fcitx", "pipewire", True)
+        self._wayfireObj = WayFireInstance(self._sessionId, os.path.join(self._tmpDir, "wayfire.ini"), machine, "fcitx", "pipewire", True)
         assert all([x not in os.environ for x in self._wayfireObj.envDict])
         envDict.update(self._wayfireObj.envDict)
 
