@@ -1,0 +1,140 @@
+#!/usr/bin/python3
+# -*- coding: utf-8; tab-width: 4; indent-tabs-mode: t -*-
+
+# Copyright (c) 2005-2014 Fpemud <fpemud@sina.com>
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+# THE SOFTWARE.
+
+
+import os
+import re
+import sys
+import pyudev
+import pathlib
+from gi.repository import Gio
+
+
+class Peripheral:
+
+    def __init__(self, name, status):
+        self.name = name
+        self.status = status
+
+
+def usage():
+    print('Usage:')
+    print('   my-peripherals [-v|--verbose]')
+
+
+def get_current_seat_name():
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         "/org/freedesktop/login1",           # object_path
+                                         "org.freedesktop.login1.Manager")    # interface_name
+    session = obj.GetSessionByPID("(u)", os.getpid())
+
+    obj = Gio.DBusProxy.new_for_bus_sync(Gio.BusType.SYSTEM,
+                                         Gio.DBusProxyFlags.NONE,
+                                         None,
+                                         "org.freedesktop.login1",            # bus_name
+                                         session,                             # object_path
+                                         'org.freedesktop.DBus.Properties')   # interface_name
+    seatName = obj.Get('(ss)', 'org.freedesktop.login1.Session', 'Seat')[0]
+
+    return seatName
+
+
+def get_peripheral_list(seatName):
+    ret = []
+
+    cfgFile = os.path.join("/etc/udev/rules.d/72-%s.rules" % (seatName))
+    if not os.path.exists(cfgFile):
+        return ret
+
+    context = pyudev.Context()
+    for line in pathlib.Path(cfgFile).read_text().split("\n"):
+        line = line.strip()
+        if line == "" or line.startswith("#"):
+            continue
+
+        m = re.search(r'ENV\{ID_COMPONENT_NAME\}="(.*?)"', line)
+        if m is None:
+            continue
+        pName = m.group(1)
+
+        m = re.search(r'TAG+="peripheral"', line)
+        if m is not None:
+            pRemovable = False
+        else:
+            m = re.search(r'TAG+="removable-peripheral"', line)
+            if m is not None:
+                pRemovable = True
+            else:
+                continue
+
+        tlist = context.list_devices(tag=seatName, ID_COMPONENT_NAME=pName)
+        if len(tlist) == 0:
+            if pRemovable:
+                pStatus = "Not Connected"
+            else:
+                pStatus = "Offline"
+        elif len(tlist) == 1:
+            if pRemovable:
+                pStatus = "Connected"
+            else:
+                pStatus = "Online"
+        else:
+            die("Invalid udev information for peripheral %s" % (pName))
+
+        ret.append(Peripheral(pName, pStatus))
+
+    return ret
+
+
+def die(msg):
+    print(msg, file=sys.stderr)
+    sys.exit(1)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == "--help":
+        usage()
+        sys.exit(0)
+
+    bVerbose = False
+    if len(sys.argv) >= 2 and sys.argv[2] in ["-v", "--verbose"]:
+        bVerbos = True
+
+    seatName = get_current_seat_name()
+    if seatName is not None:
+        print("You are on seat %s." % (seatName))
+        print("")
+        print("Peripheral Name             Status")
+        pList = get_peripheral_list(seatName)
+        for i in range(0, len(pList)):
+            buf += pList[i].name
+            buf += " " * (28 - len(pList[i].name))
+            buf += pList[i].status
+            print(buf)
+    else:
+        print("Currently you are not on any seat, you have no peripheral, sorry.")
+
+    sys.exit(0)

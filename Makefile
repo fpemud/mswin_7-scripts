@@ -37,6 +37,9 @@ install:
 	cp -r usrman/libexec/* "$(DESTDIR)/$(prefix)/libexec/fpemud-os-usrman"
 	find "$(DESTDIR)/$(prefix)/libexec/fpemud-os-usrman" | xargs chmod 755
 
+	# my-peripherals
+	install -m 0755 my-peripherals/bin/* "$(DESTDIR)/$(prefix)/bin"
+
 	# cmds
 	install -m 0755 cmds/* "$(DESTDIR)/$(prefix)/bin"
 
