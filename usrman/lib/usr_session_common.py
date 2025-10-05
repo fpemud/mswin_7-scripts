@@ -52,7 +52,7 @@ class WayFireInstance:
                     dstResX = FmScreen.get_best_resolution_x(machine.get_type(), d.get_aspect_ratio(), d.get_screen_diagonal())
                     if dstResX is not None:
                         if dstResX < srcResX:
-                            cfg.set(outputName, "scale", str(srcResX / dstResX))
+                            cfg.set(outputName, "scale", srcResX / dstResX)
                         else:
                             # only zoom-in, don't zoom-out
                             pass

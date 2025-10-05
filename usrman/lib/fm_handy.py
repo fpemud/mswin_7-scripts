@@ -15,10 +15,10 @@ class FmScreen:
                 if aspectRatio in ["16:9", "16:10"]:
                     return 2560
                 else:
-                    # FIXME: should assert
+                    # don't scale for unknown configuration
                     return None
             else:
-                # FIXME: should assert
+                # don't scale for unknown configuration
                 return None
         elif machineType == strict_hwcfg.MachineType.LAPTOP:
             if diagnoal in ["13.3in", "12.3in"]:
@@ -27,25 +27,33 @@ class FmScreen:
                 elif aspectRatio == "3:2":
                     return 1440
                 else:
-                    # FIXME: should assert
+                    # don't scale for unknown configuration
                     return None
             else:
-                # FIXME: should assert
+                # don't scale for unknown configuration
                 return None
         elif machineType == strict_hwcfg.MachineType.TABLET:
-            # FIXME: should have content
-            return None
+            if True:
+                # FIXME: should have content
+                return None
+            else:
+                # don't scale for unknown configuration
+                return None
         elif machineType == strict_hwcfg.MachineType.HANDSET:
-            # FIXME: should have content
-            return None
+            if True:
+                # FIXME: should have content
+                return None
+            else:
+                # don't scale for unknown configuration
+                return None
         elif machineType == strict_hwcfg.MachineType.SERVER:
-            # don't scale
+            # UI is not important, don't scale
             return None
         elif machineType == strict_hwcfg.MachineType.VM:
-            # don't scale
+            # FIXME: UI is not important, don't scale, really
             return None
         elif machineType == strict_hwcfg.MachineType.CONTAINER:
-            # don't scale
+            # FIXME: UI is not important, don't scale, really
             return None
         else:
             assert False
