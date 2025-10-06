@@ -218,7 +218,7 @@ class PkgWarehouse:
 
     def _operateHardwareUseFlags(self, checkOrRefresh, id, name, machine):
         usefn = os.path.join(FmConst.portageCfgUseDir, "%s-%s" % (id, name))
-        cpu = Util.hwcfgGetCpuCoreDevice(machine)
+        cpuVendor, cpuModel = Util.hwcfgGetCpuVendorModel(machine)
         gpuCards = Util.hwcfgGetGraphicsCardComponents(machine)
         ret = {}
 
@@ -233,7 +233,7 @@ class PkgWarehouse:
             return ret
 
         buf = ""
-        if cpu.get_vendor() in ["intel", "amd"]:
+        if cpuVendor in ["intel", "amd"]:
             buf += "# ACPI must be used for x86 series architecture\n"
             buf += "*/* acpi\n"
             buf += "\n"
@@ -247,12 +247,12 @@ class PkgWarehouse:
         ret["general"] = buf
 
         buf = ""
-        if cpu.get_vendor() in ["intel", "amd"]:
+        if cpuVendor in ["intel", "amd"]:
             buf += "# we enable all cpu flags for x86, applications will find out what is really supported by themselves\n"
             buf += "*/*               CPU_FLAGS_X86: -* aes avx avx2 avx512_4fmaps avx512_4vnniw avx512_bitalg avx512_fp16 avx512_vbmi2 avx512_vnni avx512_vpopcntdq avx512bw avx512cd avx512dq avx512er avx512f avx512ifma avx512pf avx512vbmi avx512vl f16c fma3 fma4 mmx mmxext popcnt sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3\n"
-            if cpu.get_vendor() == "amd" and cpu.get_model() == "ryzen-2990wx":
+            if cpuVendor == "amd" and cpuModel == "ryzen-2990wx":
                 buf += "\n"
-                buf += '# for cpu "%s %s"\n' % (cpu.get_vendor(), cpu.get_model())
+                buf += '# for cpu "%s %s"\n' % (cpuVendor, cpuModel)
                 buf += "media-libs/opencv CPU_FLAGS_X86: -avx512f\n"
                 buf += "dev-python/numpy CPU_FLAGS_X86: -avx512f -fma4 -xop\n"
         ret["cpu flags"] = buf

@@ -284,13 +284,13 @@ class FmSysUpdater:
             })
 
             if self.param.runMode == "normal":
-                cpu = Util.hwcfgGetCpuCoreDevice(machine)
-                if cpu.get_vendor() == "intel":
+                cpuVendor, _ = Util.hwcfgGetCpuVendorModel(machine)
+                if cpuVendor == "intel":
                     tKernelAddonDict.update({
                         "x86_32": {},
                         "x86_intel": {},
                     })
-                elif cpu.get_vendor() == "amd":
+                elif cpuVendor == "amd":
                     tKernelAddonDict.update({
                         "x86_32": {},
                         "x86_amd": {},
