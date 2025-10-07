@@ -28,7 +28,7 @@ class Stage4LineageOs:
             s.verbose_level = 2
             s.host_cpu_core_count = multiprocessing.cpu_count()
             s.host_memory_size = Util.getPhysicalMemorySize() * 1024 * 1024 * 1024
-            s.host_cooling_level = 10 if Util.hwcfgGetFanComponent(self._machine) is not None else 1
+            s.host_cooling_level = 10 if Util.hwcfgHasFan(self._machine) is not None else 1
 
             ts = lineage_stage4.TargetSettings()
 

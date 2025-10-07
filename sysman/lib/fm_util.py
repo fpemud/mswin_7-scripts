@@ -1427,7 +1427,7 @@ class Util:
     def portageDetectJobCountAndLoadAverage(machine):
         # determine parallelism parameters
         # note: when doing emerge by fpemud-os-sysman, there's other additional filter mechanisms
-        if Util.hwcfgGetFanComponent(machine) is None:
+        if not Util.hwcfgHasFan(machine):
             jobcount = 1
             loadavg = 1
         else:
@@ -1927,11 +1927,14 @@ class Util:
         return None
 
     @staticmethod
-    def hwcfgGetFanComponent(machine):
+    def hwcfgHasFan(machine):
+        for d in machine.get_devices():
+            if d.get_type() == strict_hwcfg.DeviceType.FAN:
+                return True
         for c in machine.get_components():
-            if c.get_type() == strict_hwcfg.ComponentType.FAN:
-                return c
-        return None
+            if c.get_type() in [strict_hwcfg.ComponentType.CPU_FAN, strict_hwcfg.ComponentType.CHASSIS_FAN]:
+                return True
+        return False
 
     @staticmethod
     def hwcfgGetGraphicsCardComponents(machine):
