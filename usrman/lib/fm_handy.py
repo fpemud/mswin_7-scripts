@@ -10,7 +10,10 @@ class FmScreen:
 
     @staticmethod
     def get_best_resolution_x(machineType, aspectRatio, diagnoal):
-        if machineType == strict_hwcfg.MachineType.COMPUTER:
+        if machineType is None:
+            # don't scale for unknown configuration
+            return None
+        elif machineType == strict_hwcfg.MachineType.DESKTOP:
             if diagnoal == "27in":
                 if aspectRatio in ["16:9", "16:10"]:
                     return 2560
@@ -20,7 +23,7 @@ class FmScreen:
             else:
                 # don't scale for unknown configuration
                 return None
-        elif machineType == strict_hwcfg.MachineType.LAPTOP:
+        elif machineType in [strict_hwcfg.MachineType.LAPTOP, strict_hwcfg.MachineType.TABLET, strict_hwcfg.MachineType.CONVERTIBLE]:
             if diagnoal in ["13.3in", "12.3in"]:
                 if aspectRatio in ["16:9", "16:10"]:
                     return 1920
@@ -32,14 +35,14 @@ class FmScreen:
             else:
                 # don't scale for unknown configuration
                 return None
-        elif machineType == strict_hwcfg.MachineType.TABLET:
+        elif machineType == strict_hwcfg.MachineType.HANDSET:
             if True:
                 # FIXME: should have content
                 return None
             else:
                 # don't scale for unknown configuration
                 return None
-        elif machineType == strict_hwcfg.MachineType.HANDSET:
+        elif machineType == strict_hwcfg.MachineType.WATCH:
             if True:
                 # FIXME: should have content
                 return None
