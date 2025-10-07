@@ -10,10 +10,7 @@ class FmScreen:
 
     @staticmethod
     def get_best_resolution_x(machineType, aspectRatio, diagnoal):
-        if machineType is None:
-            # don't scale for unknown configuration
-            return None
-        elif machineType == strict_hwcfg.MachineType.DESKTOP:
+        if machineType == strict_hwcfg.MachineType.DESKTOP:
             if diagnoal == "27in":
                 if aspectRatio in ["16:9", "16:10"]:
                     return 2560
