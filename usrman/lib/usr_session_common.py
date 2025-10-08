@@ -48,7 +48,7 @@ class WayFireInstance:
                 if not cfg.has_section(outputName):
                     cfg.add_section(outputName)
                 if True:
-                    srcResX = d.get_resolution().split("x")[0]
+                    srcResX = int(d.get_resolution().split("x")[0])
                     dstResX = FmScreen.get_best_resolution_x(machine.get_type(), d.get_aspect_ratio(), d.get_screen_diagonal())
                     if dstResX is not None:
                         if dstResX < srcResX:
